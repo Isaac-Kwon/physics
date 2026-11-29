@@ -1,305 +1,516 @@
 /**
- * sc.its3 — scrub scene: from ITS2 to ITS3 (ALICE inner tracker; design values as of 2025).
- *  its2        end view, true radii: 22.4, 30.1, 37.8 | 194.4, 243.9, 342.3, 391.8 mm, polygons with the stave counts 12/16/20/24/30/42/48.
- *  limits      inner three layers zoomed; X₀ per layer: 0.35 % of which silicon (50 µm / 93.7 mm = 0.05 %).
- *  flat-wafer  300 mm wafer, stitched sensor 26 cm × π R(layer 0) ≈ 6 cm; thinning 775 µm → 50 µm.
- *  bending     arc of fixed length π R(layer 0) bent from flat to R = 19 mm.
- *  cylinder    two half-cylinders at 19, 25, 31 mm around the beam pipe; carbon-foam spacers, air flow along z.
- *  material    X₀ bars 0.35 % vs 0.07 %, and σ_d0(p_T): ITS2 shape from the simplified model in _sc3-common; ITS3 drawn as ITS2/2,
- *              the improvement quoted by the ALICE ITS3 design studies (LoI/TDR: "about a factor of two over all momenta").
- *              (The 3-layer toy model alone would understate it: it ignores ITS3's smaller pixels and the full-detector fit.)
+ * sc.its3 — ALICE ITS2 -> ITS3 as a rotatable 3D figure (drag, or arrow keys when focused). Beam along z, 1 unit = 100 mm.
+ *  its2        all seven ITS2 layers as real polygons of flat staves (radii 22.4 ... 391.8 mm, 12/16/20/24/30/42/48 staves,
+ *              stave lengths 290 / 900 / 1500 mm). Staves are drawn at most as wide as their pitch (the real ones overlap
+ *              slightly) and thicker than real. Control: inner barrel ITS2 / ITS3 (the inner three layers replaced), peel
+ *              slider (hides layers from the outside in). The HUD table lists radius, stave count and material per layer.
+ *  limits      camera zooms on the inner barrel; HUD bar: 0.35 % X0 of which silicon 0.05 % (50 um / 93.7 mm).
+ *  flat-wafer  300 mm wafer, stitched sensor 266 mm x pi R0 (R0 = 19 mm) outlined with its repeating units; thickness
+ *              775 um -> 50 um (slab thickness drawn x8).
+ *  bending     the same sensor bends about the beam axis: flat -> half-cylinder of R = 19 mm (width pi R fixed). Control: bend.
+ *  cylinder    three layers of two half-cylinders at 19 / 25.2 / 31.5 mm around a 16 mm beam pipe (indicative); carbon-foam
+ *              spacers, air flow along z. The halves close in.
+ *  material    X0 per layer 0.35 % -> 0.07 % (inner three), sigma(d0) inset: ITS2 shape from the simplified model in
+ *              _sc3-common, ITS3 drawn as ITS2/2 (ITS3 design studies: "about a factor of two").
+ * Dimensions: _sc7c-util.ts (ITS TDR CERN-LHCC-2013-024; ITS3 TDR CERN-LHCC-2024-003, design values as of 2025).
  */
+import * as THREE from 'three';
 import type { SceneModule } from '../shared/types';
-import { plot, type Rect } from '../shared/plot';
+import { createStage3D, type OrbitPose, type V3 } from '../shared/orbit';
+import { createFigureControls } from '../shared/figure-controls';
+import { plot } from '../shared/plot';
+import { dprCap } from '../../lib/device';
 import { SC } from '../../data/semiconductor';
-import { dim, ease, fadeStage, hatch, ITS2, ITS3, ln, poly, rect, seg, sigmaD0, txt, X0_SI_MM, type Fr, type G, wideOf } from './_sc3-common';
-import { wrapText } from './_sc1-common';
-import { drawSheet } from './_sc3-sheet';
+import { ITS2 as ITS2G, sigmaD0 } from './_sc3-common';
+import { Fader, ITS2_LAYERS, ITS3_LEN, ITS3_R, ITS3_RSU, K, PIPE_R_ITS2, PIPE_R_ITS3, Sheet, seg01 } from './_sc7c-util';
 
 const STATES = ['its2', 'limits', 'flat-wafer', 'bending', 'cylinder', 'material'] as const;
-const ITS2_R = [22.4, 30.1, 37.8, 194.4, 243.9, 342.3, 391.8];
-const ITS2_N = [12, 16, 20, 24, 30, 42, 48];
-const X0_ITS2 = SC.ITS2_X0_INNER_PCT.value as number; // % X0
-const X0_ITS3 = SC.ITS3_X0_PCT.value as number;
-const SI_PCT = (((SC.ITS3_SENSOR_THICKNESS_UM.value as number) * 1e-3) / X0_SI_MM) * 100; // 0.053 %
+type St = (typeof STATES)[number];
 const R0 = SC.ITS3_R_INNER_MM.value as number;
+const X0_SI_MM = 93.7;
+const T_SI = SC.ITS3_SENSOR_THICKNESS_UM.value as number;
+const SI_PCT = ((T_SI * 1e-3) / X0_SI_MM) * 100;
+const X0_ITS3 = SC.ITS3_X0_PCT.value as number;
+const WAFER_D = 300;
+const THICK_EXAG = 8;
+const DUR = 3.2;
+const FOAM_ANG = [0, Math.PI / 2, Math.PI];
+
+const POSES: Record<St, OrbitPose> = {
+  its2: { az: 0.85, polar: 1.28, radius: 27, target: [0, 0, 0] },
+  limits: { az: 0.85, polar: 1.2, radius: 4.4, target: [0, 0, 0] },
+  'flat-wafer': { az: 0.35, polar: 0.62, radius: 6.6, target: [0, R0 * K, 0] },
+  bending: { az: 0.75, polar: 1.12, radius: 4.1, target: [0, 0.12, 0] },
+  cylinder: { az: 0.8, polar: 1.18, radius: 3.6, target: [0, 0, 0] },
+  material: { az: 0.85, polar: 1.28, radius: 27, target: [0, 0, 0] },
+};
+const RADIUS_NOTE: Record<St, number> = { its2: 1, limits: 1, 'flat-wafer': 1, bending: 1, cylinder: 1, material: 1 };
+void RADIUS_NOTE;
+
+const ease = (x: number) => seg01(x, 0, 1);
 
 const mod: SceneModule = {
   lightReady: true,
   states: STATES,
-  mount(ctx) {
+  async mount(ctx) {
+    const th = ctx.theme;
+    const dark = th.mode === 'dark';
     const L = (k: string) => ctx.label(k);
-    const { accent, accent2, fg } = ctx.theme;
-    const fmt = (v: number, d = 0) => ctx.formatNumber(v, { maximumFractionDigits: d, minimumFractionDigits: d });
+    const f0 = (v: number) => ctx.formatNumber(v, { maximumFractionDigits: 0 });
+    const f1 = (v: number) => ctx.formatNumber(v, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const f2 = (v: number) => ctx.formatNumber(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    const polygon = (g: G, cx: number, cy: number, r: number, n: number, col: string, alpha: number, w = 1.25) => {
-      const rv = r / Math.cos(Math.PI / n);
-      const pts: [number, number][] = [];
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 + Math.PI / n;
-        pts.push([cx + rv * Math.cos(a), cy + rv * Math.sin(a)]);
+    let state: St = 'its2';
+    let ts = ctx.reducedMotion ? 1e3 : 0;
+    let scrubP: number | null = null;
+    let variant: 'its2' | 'its3' = 'its2';
+    let peel = 0;
+    let bendOv: number | null = null;
+    let rf = 1; // radius factor for narrow panels
+    let narrow = false;
+    let fading = false;
+
+    const st = await createStage3D(ctx, THREE, {
+      pose: POSES.its2,
+      autoRotate: 0.04,
+      tick(dt) {
+        ts += dt;
+        update(dt);
+        return fading || ts < DUR + 0.3;
+      },
+    });
+    const { scene, c } = st;
+    const hud = st.hud;
+    const neutral = c.mix(dark ? 0.62 : 0.6);
+    const m4 = new THREE.Matrix4();
+    const q4 = new THREE.Quaternion();
+    const e4 = new THREE.Euler();
+    const sc4 = new THREE.Vector3();
+    const p4 = new THREE.Vector3();
+
+    // ---------------- ITS2 staves (InstancedMesh per layer + edge lines)
+    const its2F: Fader[] = [];
+    const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+    ITS2_LAYERS.forEach((ly, li) => {
+      const f = new Fader();
+      const pitch = (2 * Math.PI * ly.r) / ly.n;
+      const w = Math.min(ly.w, pitch * 1.1);
+      const t = ly.w > 20 ? 3 : 2;
+      const mat = new THREE.MeshBasicMaterial({ color: li < 3 ? c.accent2 : neutral, transparent: true, opacity: 0, depthWrite: false });
+      const mesh = new THREE.InstancedMesh(boxGeo, mat, ly.n);
+      mesh.frustumCulled = false;
+      const pts: number[] = [];
+      const corners: [number, number, number][] = [];
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) corners.push([sx, sy, sz]);
+      const edgeIdx: [number, number][] = [];
+      for (let a = 0; a < 8; a++) for (const bit of [1, 2, 4]) if (!(a & bit)) edgeIdx.push([a, a | bit]);
+      for (let i = 0; i < ly.n; i++) {
+        const a = ((i + 0.5) / ly.n) * Math.PI * 2;
+        e4.set(0, 0, a);
+        q4.setFromEuler(e4);
+        p4.set(ly.r * Math.cos(a) * K, ly.r * Math.sin(a) * K, 0);
+        sc4.set(t * K, w * K, ly.len * K);
+        m4.compose(p4, q4, sc4);
+        mesh.setMatrixAt(i, m4);
+        const wc = (k: [number, number, number]) => {
+          const lx = (k[0] * t) / 2;
+          const ly2 = (k[1] * w) / 2;
+          return [(ly.r + lx) * Math.cos(a) - ly2 * Math.sin(a), (ly.r + lx) * Math.sin(a) + ly2 * Math.cos(a), (k[2] * ly.len) / 2].map((v, j) => (j < 2 ? v * K : v * K));
+        };
+        for (const [ea, eb] of edgeIdx) pts.push(...wc(corners[ea]), ...wc(corners[eb]));
       }
-      poly(g, pts, { close: true, color: col, alpha, width: w });
-    };
+      const eg = new THREE.BufferGeometry();
+      eg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      const lm = new THREE.LineBasicMaterial({ color: li < 3 ? c.accent2 : neutral, transparent: true, opacity: 0 });
+      const lines = new THREE.LineSegments(eg, lm);
+      lines.frustumCulled = false;
+      const g = new THREE.Group();
+      g.add(mesh, lines);
+      scene.add(g);
+      f.add(g, [mat, lm], [li < 3 ? 0.4 : 0.22, li < 3 ? 0.95 : 0.7]);
+      f.set(0, true);
+      its2F.push(f);
+    });
 
-    // ---- its2
-    const drawIts2 = (g: G, f: Fr) => {
-      const S = (Math.min(f.w * 0.5, f.h) * 0.42) / 400;
-      const cx = f.w * 0.5;
-      const cy = f.h / 2 + 6;
-      ITS2_R.forEach((r, i) => {
-        const a = seg(f.p, i * 0.1, i * 0.1 + 0.25);
-        if (a > 0) polygon(g, cx, cy, r * S, ITS2_N[i], accent, 0.9 * a, i < 3 ? 1.5 : 1.1);
-      });
-      ln(g, cx, cy - 3, cx, cy + 3, { alpha: 0.8 });
-      ln(g, cx - 3, cy, cx + 3, cy, { alpha: 0.8 });
-      const r0 = ITS2_R[0] * S;
-      const a = seg(f.p, 0.5, 0.75);
-      const ro = ITS2_R[6] * S;
-      const right = wideOf(f);
-      const lx = right ? cx + ro + 28 : 16;
-      const ly = right ? cy - ro * 0.55 : 50;
-      ln(g, cx + r0 * 0.7, cy - r0 * 0.7, lx - 4, ly, { color: accent, alpha: 0.7 * a });
-      txt(g, L('innermost'), lx, ly - 8, { color: accent, alpha: a });
-      txt(g, `$r \\approx ${fmt(ITS2_R[0])}\\,\\mathrm{mm}$`, lx, ly + 10, { mono: true, color: accent, alpha: a });
-      txt(g, L('outer'), cx - ro * 0.72 - 8, cy + ro * 0.72 + 4, { align: 'right', alpha: 0.75 * seg(f.p, 0.7, 0.95) });
-      txt(g, L('sevenLayers'), 16, 22, { alpha: 0.85 });
-      txt(g, L('endView'), 16, f.h - 14, { alpha: 0.55 });
-      dim(g, cx + ro + 14, cy + ro, cx + ro + 14, cy + ro - 100 * S, '10 cm', { off: -26, alpha: 0.6 });
-    };
-
-    // ---- limits
-    const drawLimits = (g: G, f: Fr) => {
-      const wide = wideOf(f);
-      const S = (Math.min(wide ? f.w * 0.5 : f.w * 0.6, f.h) * 0.42) / 42;
-      const cx = wide ? f.w * 0.27 : f.w * 0.3;
-      const cy = f.h / 2 + 8;
-      ln(g, cx, cy - 3, cx, cy + 3, { alpha: 0.8 });
-      ln(g, cx - 3, cy, cx + 3, cy, { alpha: 0.8 });
-      g.save();
-      g.beginPath();
-      g.arc(cx, cy, 18.2 * S, 0, Math.PI * 2);
-      g.strokeStyle = accent2;
-      g.globalAlpha = 0.8;
-      g.lineWidth = 1.25;
-      g.setLineDash([4, 3]);
-      g.stroke();
-      g.restore();
-      for (let i = 0; i < 3; i++) polygon(g, cx, cy, ITS2_R[i] * S, ITS2_N[i], accent, 0.95, 1.5);
-      txt(g, L('beamPipe'), cx, cy + 18, { align: 'center', color: accent2, alpha: 0.9 });
-      const a = seg(f.p, 0.1, 0.5);
-      const ang = -Math.PI * 0.28;
-      const rr = ITS2_R[2] * S;
-      const sx = cx + rr * Math.cos(ang);
-      const sy = cy + rr * Math.sin(ang);
-      ln(g, sx, sy, sx + 24, sy - 34, { alpha: 0.6 * a });
-      txt(g, L('stave'), sx + 28, sy - 40, { alpha: a });
-      if (wide) txt(g, L('flatChips'), sx + 28, sy - 24, { alpha: 0.7 * a });
-      else txt(g, L('flatChips'), 16, f.h - 14, { alpha: 0.7 * a });
-      // material bar
-      const bx = wide ? f.w * 0.62 : f.w * 0.62;
-      const by = 56;
-      const bh = f.h - 56 - 40;
-      const bw = 40;
-      const g2 = seg(f.p, 0.15, 0.7);
-      txt(g, L('layerMaterial'), bx, by - 26, { alpha: 0.85 });
-      ln(g, bx - 8, by + bh, bx + bw + 8, by + bh, { alpha: 0.5 });
-      const hT = bh * g2;
-      const hS = (SI_PCT / X0_ITS2) * bh * g2;
-      rect(g, bx, by + bh - hT, bw, hT - hS, { fill: accent2, fillAlpha: 0.35, stroke: accent2, alpha: 0.7 });
-      rect(g, bx, by + bh - hS, bw, hS, { fill: accent, fillAlpha: 0.85, stroke: accent, alpha: 1 });
-      if (g2 > 0.9) {
-        const ySi = by + bh * (1 - SI_PCT / X0_ITS2);
-        txt(g, `${fmt(X0_ITS2, 2)} % $X_0$`, bx + bw + 10, by + 2, { mono: true, alpha: 0.9 });
-        txt(g, `${L('silicon')} ≈ ${fmt(SI_PCT, 2)} %`, bx + bw + 10, ySi + 4, { mono: true, color: accent, alpha: 1 });
-        txt(g, L('everythingElse'), bx + bw + 10, (by + ySi) / 2 - 8, { color: accent2, alpha: 1 });
-        if (wide) txt(g, L('elseList'), bx + bw + 10, (by + ySi) / 2 + 10, { alpha: 0.65 });
-      }
-    };
-
-    // ---- flat wafer
-    const drawWafer = (g: G, f: Fr) => {
-      const wide = wideOf(f);
-      const D = Math.min(wide ? f.w * 0.52 : f.w * 0.8, f.h - 110);
-      const cx = wide ? f.w * 0.34 : f.w / 2;
-      const cy = f.h / 2 - 6;
-      const k = D / 300; // px per mm
-      g.save();
-      g.beginPath();
-      g.arc(cx, cy, D / 2, 0, Math.PI * 2);
-      g.fillStyle = fg;
-      g.globalAlpha = 0.06;
-      g.fill();
-      g.globalAlpha = 0.5;
-      g.strokeStyle = fg;
-      g.lineWidth = 1;
-      g.stroke();
-      g.restore();
-      const Ls = (SC.ITS3_SENSOR_LENGTH_CM.value as number) * 10;
-      const Wd = Math.PI * R0;
-      rect(g, cx - (Ls * k) / 2, cy - (Wd * k) / 2, Ls * k, Wd * k, { fill: accent, fillAlpha: 0.3, stroke: accent, alpha: 1, width: 1.5 });
-      dim(g, cx - (Ls * k) / 2, cy - (Wd * k) / 2 - 8, cx + (Ls * k) / 2, cy - (Wd * k) / 2 - 8, '≈ 26 cm', { off: -12, alpha: 0.9, color: accent });
-      txt(g, `$\\approx ${fmt(Wd / 10, 0)}\\,\\mathrm{cm} = \\pi R$`, cx, cy, { align: 'center', mono: true, color: accent, alpha: 1 });
-      dim(g, cx - D / 2, cy + D / 2 + 16, cx + D / 2, cy + D / 2 + 16, `${L('wafer')} 300 mm`, { off: 16, alpha: 0.7 });
-      txt(g, L('stitched'), cx, cy + (Wd * k) / 2 + 16, { align: 'center', alpha: 0.85 });
-      const t = 775 - 725 * ease(f.p);
-      const px = wide ? f.w * 0.72 : f.w * 0.5;
-      const py = wide ? f.h / 2 - 30 : f.h - 52;
-      const th = Math.max(2, t * 0.04);
-      if (wide) {
-        rect(g, px, py - th / 2, 120, th, { fill: accent, fillAlpha: 0.5, stroke: accent, alpha: 1 });
-        txt(g, L('thinning'), px, py - 46, { alpha: 0.85 });
-        txt(g, `${fmt(t)} µm`, px, py + 40, { mono: true, color: accent, alpha: 1 });
-        txt(g, `775 µm → ≲ ${fmt(SC.ITS3_SENSOR_THICKNESS_UM.value as number)} µm`, px, py + 60, { mono: true, alpha: 0.65 });
-      } else {
-        txt(g, `${L('thinning')}: ${fmt(t)} µm`, f.w / 2, f.h - 18, { align: 'center', mono: true, color: accent, alpha: 1 });
-      }
-    };
-
-    // ---- bending
-    const drawBending = (g: G, f: Fr) => {
-      const c = Math.max(0.02, f.p);
-      const Ws = Math.min(f.w * 0.5, f.h * 0.78 * (Math.PI / 2) * 0.9, 420);
-      const geo = drawSheet(g, f.w / 2 - Ws * 0.1, f.h / 2 + f.h * 0.04, Ws, c, accent, fg);
-      const below = Math.max(...geo.pts.map((p) => p[1])) + 26;
-      const Rmm = R0 / c;
-      txt(g, `${L('radius')} = ${Rmm > 999 ? '∞' : fmt(Rmm)} mm`, f.w / 2, Math.min(f.h - 34, below + 6), { align: 'center', mono: true, color: accent2, alpha: 1 });
-      txt(g, `${L('width')} π R = ${fmt(Math.PI * R0)} mm  (R = ${fmt(R0)} mm)`, f.w / 2, Math.min(f.h - 14, below + 26), { align: 'center', mono: true, alpha: 0.7 });
-      const [dx, dy] = geo.depth;
-      const last = geo.pts[geo.pts.length - 1];
-      dim(g, last[0] + 14, last[1] + 6, last[0] + 14 + dx, last[1] + 6 + dy, '≈ 26 cm', { off: 16, alpha: 0.8 });
-    };
-
-    // ---- cylinder
-    const drawCylinder = (g: G, f: Fr) => {
-      const wide = wideOf(f);
-      const S = (Math.min(f.h, wide ? f.w * 0.55 : f.w * 0.7) * 0.42) / 33;
-      const cx = wide ? f.w * 0.36 : f.w * 0.3;
-      const cy = f.h / 2;
-      const gap = (1 - ease(f.p)) * 9 * S;
-      g.save();
-      g.beginPath();
-      g.arc(cx, cy, ITS3.rPipe * S, 0, Math.PI * 2);
-      g.strokeStyle = accent2;
-      g.globalAlpha = 0.8;
-      g.setLineDash([4, 3]);
-      g.stroke();
-      g.restore();
-      ln(g, cx - 3, cy, cx + 3, cy, { alpha: 0.8 });
-      ln(g, cx, cy - 3, cx, cy + 3, { alpha: 0.8 });
-      for (const half of [-1, 1]) {
-        const oy = half * gap;
-        ITS3.r.forEach((r) => {
-          g.save();
-          g.beginPath();
-          g.arc(cx, cy + oy, r * S, half < 0 ? Math.PI : 0, half < 0 ? 2 * Math.PI : Math.PI);
-          g.strokeStyle = accent;
-          g.lineWidth = 2;
-          g.globalAlpha = 0.95;
-          g.stroke();
-          g.restore();
-        });
-        for (const ang of [0, Math.PI / 2, Math.PI]) {
-          const ca = Math.cos(ang);
-          const sa = -half * Math.sin(ang);
-          for (let i = 0; i < 2; i++) {
-            const r1 = ITS3.r[i] * S + 2;
-            const r2 = ITS3.r[i + 1] * S - 2;
-            const px = cx + (ca * (r1 + r2)) / 2;
-            const py = cy + oy + (sa * (r1 + r2)) / 2;
-            const horiz = Math.abs(ca) > 0.5;
-            const w2 = horiz ? r2 - r1 : 3.5 * S;
-            const h2 = horiz ? 3.5 * S : r2 - r1;
-            hatch(g, px - w2 / 2, py - h2 / 2, w2, h2, accent2, 4, 0.8);
-            rect(g, px - w2 / 2, py - h2 / 2, w2, h2, { stroke: accent2, alpha: 0.6 });
-          }
+    // ---------------- beam pipes
+    const mkPipe = (r: number, len: number) => {
+      const pts: number[] = [];
+      const nA = 40;
+      const rings = 17;
+      for (let k = 0; k < rings; k++) {
+        const z = ((k / (rings - 1)) - 0.5) * len;
+        for (let i = 0; i < nA; i++) {
+          const a0 = (i / nA) * Math.PI * 2;
+          const a1 = ((i + 1) / nA) * Math.PI * 2;
+          pts.push(r * K * Math.cos(a0), r * K * Math.sin(a0), z * K, r * K * Math.cos(a1), r * K * Math.sin(a1), z * K);
         }
-        if (gap < 1)
-          for (const ang of [Math.PI * 0.25, Math.PI * 0.75]) {
-            for (let i = 0; i < 2; i++) {
-              const rm = ((ITS3.r[i] + ITS3.r[i + 1]) / 2) * S;
-              const px = cx + Math.cos(ang) * rm;
-              const py = cy + oy - half * Math.sin(ang) * rm;
-              g.save();
-              g.strokeStyle = fg;
-              g.globalAlpha = 0.7;
-              g.lineWidth = 1;
-              g.beginPath();
-              g.arc(px, py, 4, 0, Math.PI * 2);
-              g.moveTo(px - 2.5, py - 2.5);
-              g.lineTo(px + 2.5, py + 2.5);
-              g.moveTo(px - 2.5, py + 2.5);
-              g.lineTo(px + 2.5, py - 2.5);
-              g.stroke();
-              g.restore();
-            }
-          }
       }
-      const lx = cx + 36 * S + 16;
-      const place = (i: number) => cy - 52 + i * 26;
-      ITS3.r.forEach((r, i) => {
-        const a = -Math.PI * (0.12 + 0.08 * i);
-        const px = cx + r * S * Math.cos(a);
-        const py = cy - gap + r * S * Math.sin(a);
-        ln(g, px, py, lx - 4, place(i), { alpha: 0.4 });
-        txt(g, `${L('layer')} ${i}`, lx, place(i), { alpha: 0.85 });
-        txt(g, `${fmt(r)} mm`, lx + (wide ? 56 : 48), place(i), { mono: true, color: accent, alpha: 1 });
-      });
-      txt(g, L('foam'), lx, place(3) + 6, { color: accent2, alpha: 0.95 });
-      txt(g, L('air'), lx, place(3) + 26, { alpha: 0.8 });
-      txt(g, L('pipeLabel'), lx, place(3) + 46, { color: accent2, alpha: 0.8 });
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        pts.push(r * K * Math.cos(a), r * K * Math.sin(a), (-len / 2) * K, r * K * Math.cos(a), r * K * Math.sin(a), (len / 2) * K);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      const lm = new THREE.LineBasicMaterial({ color: c.accent2, transparent: true, opacity: 0 });
+      const o = new THREE.LineSegments(g, lm);
+      o.frustumCulled = false;
+      scene.add(o);
+      const f = new Fader();
+      f.add(o, [lm], [0.5]);
+      f.set(0, true);
+      return f;
     };
+    const pipe2 = mkPipe(PIPE_R_ITS2, 1600);
+    const pipe3 = mkPipe(PIPE_R_ITS3, 1600);
 
-    // ---- material
-    const drawMaterial = (g: G, f: Fr) => {
-      const wide = wideOf(f);
-      const bx0 = wide ? 70 : 20;
-      const bw = wide ? 56 : 34;
-      const by = 60;
-      const bh = f.h - by - 80;
-      const pr = seg(f.p, 0, 0.5);
-      txt(g, L('xPerLayer'), bx0 - 4, by - 30, { alpha: 0.85 });
-      ln(g, bx0 - 10, by + bh, bx0 + 2 * bw + 40, by + bh, { alpha: 0.5 });
-      [
-        { x: bx0, v: X0_ITS2, c: accent2, n: 'ITS2' },
-        { x: bx0 + bw + 24, v: X0_ITS3, c: accent, n: 'ITS3' },
-      ].forEach((b) => {
-        const h = (b.v / X0_ITS2) * bh * pr;
-        rect(g, b.x, by + bh - h, bw, h, { fill: b.c, fillAlpha: 0.6, stroke: b.c, alpha: 1 });
-        txt(g, b.n, b.x + bw / 2, by + bh + 14, { align: 'center', color: b.c, alpha: 1 });
-        if (pr > 0.95) txt(g, `${fmt(b.v, 2)} %`, b.x + bw / 2, by + bh - h - 10, { align: 'center', mono: true, color: b.c, alpha: 1 });
-      });
-      if (wide) txt(g, L('designValues'), bx0 - 4, f.h - 14, { alpha: 0.6 });
-      else wrapText(g, L('designValues'), 10, f.h - 30, f.w - 20, 14, { alpha: 0.6 });
-      const x0 = bx0 + 2 * bw + (wide ? 130 : 82);
-      const pr2: Rect = { x: x0, y: 56, w: f.w - x0 - (wide ? 110 : 56), h: f.h - 56 - (wide ? 70 : 56) };
+    // ---------------- ITS3: half-cylinders (3 layers x 2 halves), foam, air arrows
+    const its3F: Fader[] = [];
+    const halves: THREE.Group[][] = [];
+    const sheets: Sheet[] = [];
+    const foamMat = new THREE.MeshBasicMaterial({ color: c.accent2, transparent: true, opacity: 0, depthWrite: false });
+    const foamLm = new THREE.LineBasicMaterial({ color: c.accent2, transparent: true, opacity: 0 });
+    const foamF = new Fader();
+    foamF.set(0, true);
+    const foamGroups: THREE.Group[] = [];
+    ITS3_R.forEach((r, li) => {
+      const f = new Fader();
+      const sh = new Sheet(r, ITS3_LEN);
+      sheets.push(sh);
+      const fm = new THREE.MeshBasicMaterial({ color: c.accent, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+      const lm = new THREE.LineBasicMaterial({ color: c.accent, transparent: true, opacity: 0 });
+      const pair: THREE.Group[] = [];
+      for (const half of [0, 1]) {
+        const g = new THREE.Group();
+        g.add(new THREE.Mesh(sh.geo, fm), new THREE.LineSegments(sh.edges, lm));
+        g.rotation.z = half ? Math.PI : 0;
+        scene.add(g);
+        pair.push(g);
+      }
+      halves.push(pair);
+      f.add(pair[0], [fm, lm], [0.24, 0.95]);
+      f.objs.push(pair[1]);
+      f.set(0, true);
+      its3F.push(f);
+    });
+    // foam blocks live in the two half groups of the layer pairs (0-1 and 1-2)
+    const foamBoxGeo = new THREE.BoxGeometry(1, 1, 1);
+    const foamEdgeGeo = new THREE.EdgesGeometry(foamBoxGeo);
+    [0, 1].forEach((gi) => {
+      for (const half of [0, 1]) {
+        const grp = new THREE.Group();
+        grp.rotation.z = half ? Math.PI : 0;
+        for (const a of FOAM_ANG) {
+          const r1 = ITS3_R[gi] + 0.8;
+          const r2 = ITS3_R[gi + 1] - 0.8;
+          const m = new THREE.Mesh(foamBoxGeo, foamMat);
+          const rm = (r1 + r2) / 2;
+          m.position.set(rm * Math.cos(a) * K, rm * Math.sin(a) * K, 0);
+          m.rotation.z = a;
+          m.scale.set((r2 - r1) * K, 3.5 * K, ITS3_LEN * K);
+          const e = new THREE.LineSegments(foamEdgeGeo, foamLm);
+          e.position.copy(m.position);
+          e.rotation.z = a;
+          e.scale.copy(m.scale);
+          grp.add(m, e);
+        }
+        scene.add(grp);
+        foamGroups.push(grp);
+        halves[gi].push(grp); // follows layer gi's half motion
+      }
+    });
+    foamF.add(foamGroups[0], [foamMat, foamLm], [0.5, 0.9]);
+    foamGroups.slice(1).forEach((g) => foamF.objs.push(g));
+    foamF.set(0, true);
+    // the foam groups were pushed into `halves[gi]` after the pair: indices 2,3 of that array
+    const airMat = new THREE.MeshBasicMaterial({ color: c.fg, transparent: true, opacity: 0 });
+    const airF = new Fader();
+    const airG = new THREE.Group();
+    const coneGeo = new THREE.ConeGeometry(0.012, 0.05, 8);
+    for (const zz of [-0.9, -0.3, 0.3, 0.9]) {
+      const m = new THREE.Mesh(coneGeo, airMat);
+      m.rotation.x = Math.PI / 2; // cone axis +y -> +z
+      const rm = (ITS3_R[1] + ITS3_R[2]) / 2;
+      m.position.set(0.0, rm * K * Math.sin(Math.PI / 4) * 1.0, zz);
+      m.position.x = rm * K * Math.cos(Math.PI / 4);
+      airG.add(m);
+    }
+    scene.add(airG);
+    airF.add(airG, [airMat], [0.85]);
+    airF.set(0, true);
+
+    // ---------------- flat wafer + morphing sensor
+    const sensor = new Sheet(R0, ITS3_LEN);
+    const sFill = new THREE.MeshBasicMaterial({ color: c.accent, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+    const sLine = new THREE.LineBasicMaterial({ color: c.accent, transparent: true, opacity: 0 });
+    const sensorG = new THREE.Group();
+    sensorG.add(new THREE.Mesh(sensor.geo, sFill), new THREE.LineSegments(sensor.edges, sLine));
+    scene.add(sensorG);
+    const sensorF = new Fader();
+    sensorF.add(sensorG, [sFill, sLine], [0.3, 1]);
+    sensorF.set(0, true);
+    const waferMat = new THREE.MeshBasicMaterial({ color: neutral, transparent: true, opacity: 0, depthWrite: false });
+    const waferLine = new THREE.LineBasicMaterial({ color: neutral, transparent: true, opacity: 0 });
+    const waferG = new THREE.Group();
+    const waferMesh = new THREE.Mesh(new THREE.CylinderGeometry(WAFER_D * K / 2, WAFER_D * K / 2, 1, 72), waferMat);
+    waferG.add(waferMesh);
+    const ringPts: number[] = [];
+    for (let i = 0; i < 72; i++) {
+      const a0 = (i / 72) * Math.PI * 2;
+      const a1 = ((i + 1) / 72) * Math.PI * 2;
+      ringPts.push(Math.cos(a0) * WAFER_D * K / 2, 0, Math.sin(a0) * WAFER_D * K / 2, Math.cos(a1) * WAFER_D * K / 2, 0, Math.sin(a1) * WAFER_D * K / 2);
+    }
+    const ringGeo = new THREE.BufferGeometry();
+    ringGeo.setAttribute('position', new THREE.Float32BufferAttribute(ringPts, 3));
+    const waferRing = new THREE.LineSegments(ringGeo, waferLine);
+    waferG.add(waferRing);
+    scene.add(waferG);
+    const waferF = new Fader();
+    waferF.add(waferG, [waferMat, waferLine], [0.1, 0.7]);
+    waferF.set(0, true);
+
+    // ---------------- labels
+    const aWafer = hud.anchor(`${L('wafer')} ${WAFER_D} mm`, [(WAFER_D / 2) * K * 0.72, R0 * K, (WAFER_D / 2) * K * 0.72], { dx: 8, dy: 6 });
+    const aSensor = hud.anchor(`${L('stitched')} ≈ ${SC.ITS3_SENSOR_LENGTH_CM.value} cm`, [0, R0 * K, -(ITS3_LEN / 2) * K], { align: 'right', color: th.accent, dx: -22, dy: -4 });
+    const aFoam = hud.anchor(L('foam'), [((ITS3_R[0] + ITS3_R[1]) / 2) * K, 0, (ITS3_LEN / 2) * K], { color: th.accent2, dx: 10, dy: 8 });
+    const aAir = hud.anchor(L('air'), [((ITS3_R[1] + ITS3_R[2]) / 2) * K * 0.7, ((ITS3_R[1] + ITS3_R[2]) / 2) * K * 0.7, 0.9], { dx: 10, dy: -16 });
+    const aPipe = hud.anchor(L('pipeLabel'), [-PIPE_R_ITS3 * K, 0, -(ITS3_LEN / 2) * K], { color: th.accent2, align: 'right', dx: -6, dy: 12 });
+    const aStave = hud.anchor(L('stave'), [ITS2_LAYERS[2].r * K * 0.7, ITS2_LAYERS[2].r * K * 0.7, (ITS2_LAYERS[2].len / 2) * K], { dx: 8, dy: -14 });
+    const hTab = hud.fixed('left:14px;top:10px;line-height:1.55', true);
+    const hNote = hud.fixed('left:14px;bottom:56px;opacity:.8;max-width:calc(100% - 28px);white-space:normal');
+    const hNum = hud.fixed('right:14px;top:64px;text-align:right;line-height:1.5', true);
+    const hBar = hud.fixed('right:14px;bottom:52px;width:200px;white-space:normal');
+    // stacked material bar (limits)
+    hBar.innerHTML = `<div style="font-size:12px;margin-bottom:3px;text-align:right">${L('matBar')}</div><div style="display:flex;height:12px;border:1px solid currentColor"><div style="flex:${SI_PCT};background:${th.accent}"></div><div style="flex:${0.35 - SI_PCT};background:${th.accent2};opacity:.55"></div></div><div style="font:11px var(--font-mono,monospace);margin-top:3px;line-height:1.45;text-align:right"><span style="color:${th.accent}">${L('silicon')} ≈ ${f2(SI_PCT)} %</span><br><span style="color:${th.accent2}">${L('everythingElse')} ≈ ${f2(0.35 - SI_PCT)} %</span></div>`;
+
+    // d0 inset (material)
+    const inset = document.createElement('canvas');
+    inset.style.cssText = 'position:absolute;right:14px;bottom:52px;pointer-events:none;z-index:1;display:none';
+    ctx.container.appendChild(inset);
+    const drawInset = (p: number) => {
+      const w = narrow ? 200 : 250;
+      const h = narrow ? 118 : 150;
+      const dpr = dprCap();
+      if (inset.width !== Math.round(w * dpr)) {
+        inset.width = Math.round(w * dpr);
+        inset.height = Math.round(h * dpr);
+        inset.style.width = `${w}px`;
+        inset.style.height = `${h}px`;
+      }
+      const g = inset.getContext('2d')!;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, h);
+      g.fillStyle = th.bg;
+      g.globalAlpha = 0.72;
+      g.fillRect(0, 0, w, h);
+      g.globalAlpha = 1;
       const pl = plot(
         g,
         ctx,
-        pr2,
+        { x: 40, y: 22, w: w - 56, h: h - 22 - 34 },
         { min: 0.2, max: 10, log: true, label: '$p_T$ (GeV/$c$)', ticks: [0.3, 1, 3, 10].map((v) => ({ v, label: String(v) })) },
-        { min: 5, max: 150, log: true, label: L('d0axis'), ticks: [10, 30, 100].map((v) => ({ v, label: String(v) })) },
+        { min: 5, max: 150, log: true, label: '', ticks: [10, 30, 100].map((v) => ({ v, label: String(v) })) },
       );
       pl.axes();
-      const q = seg(f.p, 0.35, 1);
-      pl.curve((p) => sigmaD0(ITS2, p), { color: accent2, width: 1.75, progress: q }, 160);
-      const s3 = (p: number) => sigmaD0(ITS2, p) / 2; // ITS3 design studies: ~×2 better over all momenta
-      pl.curve(s3, { color: accent, width: 1.75, progress: q }, 160);
+      g.save();
+      g.fillStyle = th.fg;
+      g.globalAlpha = 0.85;
+      g.font = '12px system-ui, sans-serif';
+      g.fillText(`σ(d₀) (µm)`, 8, 13);
+      g.restore();
+      const q = seg01(p, 0.1, 1);
+      pl.curve((x) => sigmaD0(ITS2G, x), { color: th.accent2, width: 1.75, progress: q }, 120);
+      pl.curve((x) => sigmaD0(ITS2G, x) / 2, { color: th.accent, width: 1.75, progress: q }, 120);
       if (q > 0.95) {
-        txt(g, 'ITS2', pl.X(10) + 8, pl.Y(sigmaD0(ITS2, 10)) - 10, { color: accent2, alpha: 1 });
-        txt(g, 'ITS3', pl.X(10) + 8, pl.Y(s3(10)) + 10, { color: accent, alpha: 1 });
-        const p0 = 0.3;
-        const x = pl.X(p0);
-        ln(g, x, pl.Y(sigmaD0(ITS2, p0)), x, pl.Y(s3(p0)), { alpha: 0.7, dash: [3, 3] });
-        txt(g, `×${fmt(2, 0)}`, x + 8, (pl.Y(sigmaD0(ITS2, p0)) + pl.Y(s3(p0))) / 2, { mono: true, alpha: 1 });
+        g.save();
+        g.font = '11px ui-monospace, monospace';
+        g.fillStyle = th.accent2;
+        g.fillText('ITS2', pl.X(10) - 30, pl.Y(sigmaD0(ITS2G, 10)) - 6);
+        g.fillStyle = th.accent;
+        g.fillText('ITS3', pl.X(10) - 30, pl.Y(sigmaD0(ITS2G, 10) / 2) + 14);
+        g.restore();
       }
     };
 
-    return fadeStage(ctx, {
-      states: STATES,
-      draws: { its2: drawIts2, limits: drawLimits, 'flat-wafer': drawWafer, bending: drawBending, cylinder: drawCylinder, material: drawMaterial },
-      anim: 0.6,
+    // ---------------- controls
+    const ui = createFigureControls(ctx, {
+      onChange: () => {
+        layout(false);
+        update(0);
+        st.render();
+        st.wake();
+      },
     });
+    const ctlVariant = ui.choice(
+      L('ctl.inner'),
+      [
+        { value: 'its2' as const, label: 'ITS2' },
+        { value: 'its3' as const, label: 'ITS3' },
+      ],
+      'its2',
+      (v) => (variant = v),
+    );
+    const ctlPeel = ui.slider(L('ctl.peel'), { min: 0, max: 6, step: 1, value: 0, format: (v) => `${v}` }, (v) => (peel = v));
+    const ctlBend = ui.slider(L('ctl.bend'), { min: 0, max: 1, step: 0.01, value: 0, format: (v) => `${f0(v * 100)} %` }, (v) => (bendOv = v));
+
+    // ---------------- table / state logic
+    const layerVisible = (i: number) => i < 7 - peel;
+    const rows = () => {
+      const out: string[] = [];
+      for (let i = 0; i < 7; i++) {
+        if (!layerVisible(i)) continue;
+        const ly = ITS2_LAYERS[i];
+        const isIts3 = i < 3 && variant === 'its3';
+        if (i < 3 && state === 'material') {
+          out.push(narrow ? `L${i} ${f1(ly.r)}→${f1(ITS3_R[i])} mm ${f2(ly.x0)}→${f2(X0_ITS3)} %` : `L${i}  ${f1(ly.r)} → ${f1(ITS3_R[i])} mm  ${f2(ly.x0)} → ${f2(X0_ITS3)} % X₀`);
+          continue;
+        }
+        const r = isIts3 ? ITS3_R[i] : ly.r;
+        const x0 = isIts3 ? X0_ITS3 : ly.x0;
+        const what = isIts3 ? `2 ${L('halves')}` : `${ly.n} ${L('staves')}`;
+        out.push(narrow ? `L${i} ${f1(r)} mm ×${isIts3 ? 2 : ly.n} ${f2(x0)} %` : `L${i}  ${f1(r)} mm  ${what}  ${f2(x0)} % X₀`);
+      }
+      return out.join('<br>');
+    };
+    const showsDetector = () => state === 'its2' || state === 'limits' || state === 'cylinder' || state === 'material';
+    function layout(immediate: boolean) {
+      const det = showsDetector();
+      for (let i = 0; i < 7; i++) {
+        const on = det && layerVisible(i);
+        if (i < 3) {
+          its2F[i].set(on && variant === 'its2' ? 1 : 0, immediate);
+          its3F[i].set(on && variant === 'its3' ? 1 : 0, immediate);
+        } else its2F[i].set(on ? 1 : 0, immediate);
+      }
+      pipe2.set(det && variant === 'its2' ? 1 : 0, immediate);
+      pipe3.set((det && variant === 'its3') || state === 'bending' ? 1 : 0, immediate);
+      foamF.set(state === 'cylinder' && variant === 'its3' && layerVisible(2) ? 1 : 0, immediate);
+      airF.set(state === 'cylinder' && variant === 'its3' && layerVisible(2) ? 1 : 0, immediate);
+      sensorF.set(state === 'flat-wafer' || state === 'bending' ? 1 : 0, immediate);
+      waferF.set(state === 'flat-wafer' ? 1 : 0, immediate);
+    }
+
+    let lastKey = '';
+    function update(dt: number) {
+      const timed = ctx.reducedMotion ? 1 : Math.min(1, ts / DUR);
+      const p = scrubP ?? timed;
+      const pe = ease(p);
+      // faders
+      fading = false;
+      for (const f of [...its2F, ...its3F, pipe2, pipe3, foamF, airF, sensorF, waferF]) if (f.step(dt)) fading = true;
+      // morph sensor
+      if (state === 'flat-wafer') sensor.bend(0.001);
+      else if (state === 'bending') {
+        sensor.bend(bendOv ?? Math.max(0.002, pe));
+        if (bendOv === null) ctlBend.set(pe);
+      }
+      // wafer slab thickness
+      const tUm = state === 'flat-wafer' ? 775 - (775 - T_SI) * pe : T_SI;
+      const slab = Math.max(0.0015, tUm * 1e-3 * K * THICK_EXAG);
+      waferMesh.scale.y = slab;
+      waferMesh.position.y = R0 * K - slab / 2 - 0.0005;
+      waferG.position.y = 0;
+      waferRing.position.y = R0 * K - slab - 0.0005;
+      // halves of the cylinder close in
+      const gap = state === 'cylinder' ? (1 - pe) * 12 * K : 0;
+      for (const gi of [0, 1, 2]) {
+        halves[gi][0].position.y = gap;
+        halves[gi][1].position.y = -gap;
+        if (halves[gi][2]) {
+          halves[gi][2].position.y = gap;
+          halves[gi][3].position.y = -gap;
+        }
+      }
+      // HUD
+      const bendC = bendOv ?? Math.max(0.002, pe);
+      const key = `${state}|${variant}|${peel}`;
+      if (key !== lastKey) {
+        lastKey = key;
+        hTab.innerHTML = state === 'its2' || state === 'limits' || state === 'cylinder' || state === 'material' ? rows() : '';
+        hBar.style.display = state === 'limits' ? 'block' : 'none';
+        hNote.textContent = L(`note.${state}`);
+      }
+      if (state === 'flat-wafer') hNum.innerHTML = `${L('thinning')}<br><b>${f0(tUm)} µm</b>`;
+      else if (state === 'bending') hNum.innerHTML = `${L('radius')}<br><b>${bendC < 0.03 ? '∞' : f0(R0 / bendC)} mm</b><br><span style="opacity:.7">${L('width')} πR = ${f0(Math.PI * R0)} mm</span>`;
+      else if (state === 'material') hNum.innerHTML = '';
+      else hNum.textContent = '';
+      aWafer.alpha = state === 'flat-wafer' ? 1 : 0;
+      aSensor.alpha = state === 'flat-wafer' ? 1 : 0;
+      aFoam.alpha = state === 'cylinder' && variant === 'its3' && !narrow ? 1 : 0;
+      aAir.alpha = state === 'cylinder' && variant === 'its3' && !narrow ? 1 : 0;
+      aPipe.alpha = (state === 'cylinder' || state === 'bending') && !narrow ? 1 : 0;
+      aStave.alpha = state === 'limits' && variant === 'its2' && peel < 5 ? 1 : 0;
+      if (state === 'material') {
+        inset.style.display = 'block';
+        drawInset(p);
+      } else inset.style.display = 'none';
+    }
+
+    const poseFor = (s: St): OrbitPose => ({ ...POSES[s], radius: POSES[s].radius * rf, target: [...POSES[s].target] as V3 });
+    const apply = (s: St, immediate: boolean) => {
+      const was = state;
+      state = s;
+      ts = immediate || ctx.reducedMotion ? 1e3 : 0;
+      scrubP = null;
+      bendOv = null;
+      ctlBend.set(0);
+      const v = s === 'its2' || s === 'limits' ? 'its2' : 'its3';
+      if (was !== s || immediate) {
+        variant = v;
+        ctlVariant.set(v);
+        peel = s === 'limits' || s === 'cylinder' ? 4 : 0;
+        ctlPeel.set(peel);
+      }
+      const det = s === 'its2' || s === 'limits' || s === 'cylinder' || s === 'material';
+      ui.only(det ? [ctlVariant, ctlPeel] : s === 'bending' ? [ctlBend] : []);
+      layout(immediate || ctx.reducedMotion);
+      lastKey = '';
+      st.orbit.goTo(poseFor(s), immediate);
+      update(0);
+      st.render();
+      st.wake();
+    };
+    apply('its2', true);
+
+    return {
+      setState(s, opts) {
+        if ((STATES as readonly string[]).includes(s)) apply(s as St, opts.immediate);
+      },
+      setProgress(p) {
+        scrubP = Math.min(1, Math.max(0, p));
+        update(0);
+        st.render();
+        st.wake();
+      },
+      resize(w, h) {
+        narrow = w < 520;
+        const aspect = w / Math.max(1, h);
+        rf = Math.max(1, Math.min(1.5, 1.1 / aspect));
+        st.resize(w, h);
+        ui.resize(w, h);
+        lastKey = '';
+        hTab.style.top = narrow ? '' : '10px';
+        hTab.style.bottom = narrow ? '46px' : '';
+        hTab.style.fontSize = narrow ? '10px' : '';
+        hTab.style.lineHeight = narrow ? '1.4' : '';
+        hNote.style.fontSize = narrow ? '11px' : '';
+        hNote.style.bottom = narrow ? '8px' : '56px';
+        hNote.style.maxWidth = narrow ? 'calc(100% - 28px)' : 'calc(100% - 310px)';
+        hBar.style.bottom = narrow ? '46px' : '52px';
+        hBar.style.width = narrow ? '150px' : '200px';
+        inset.style.bottom = narrow ? '46px' : '52px';
+        st.orbit.goTo(poseFor(state), false);
+        update(0);
+        st.render();
+      },
+      setActive: (a) => st.setActive(a),
+      dispose() {
+        ui.dispose();
+        inset.remove();
+        sheets.forEach((s) => s.dispose());
+        sensor.dispose();
+        st.dispose();
+      },
+    };
   },
 };
 export default mod;

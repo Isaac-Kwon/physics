@@ -13,8 +13,80 @@ Reused shared scenes (no new work): `shared.tpc` (`drift`, `readout`), `shared.m
 
 ## Scenes
 
+### Wave 3 changes (2026-11-29, feedback D1/D3/D6)
+- Layers are now `hook` · `history` · `interactions` · `measurement` · **`stack`** (new, T3) · `design`.
+- `det.hook`: same states, new text (observing = interacting; pointer to the `observation` page). No visual change required.
+- `measurement` ends after `BetheBloch mode="pid"`. `det.onion`, `det.signatures`, `ParticleSignatures` and `det.walkthrough-muon`
+  moved to `stack`, after the new **`det.planar-stack`**. `det.onion` is now used only with `assembled`, `vertex`, `magnet`
+  (other states stay in the module, unused).
+- `design`: order is momentum resolution → trade-offs → trigger → simulation → **`det.sim-compare`** (new) → frontier → gallery.
+  `det.trigger` is used only with `rate` (levels/streaming moved to the `signal-to-data` page). `det.simulation` is used only
+  with `transport`, `digitize` (`generate` and `compare` unused: the side-by-side event displays read as a 1:1 match, feedback D6).
+
+### `det.planar-stack` — P2, steps (NEW, wave 4 to build)
+States: `one-block`, `tracker`, `magnet`, `ecal`, `hcal`, `identity`, `hermetic`.
+Side view, beam axis horizontal: particles enter from the **left**, all moving to the right, depth increases to the right.
+Six particles on six horizontal lanes (fixed order top→bottom, labelled at the left edge): electron e⁻, photon γ, muon μ⁻,
+charged pion π⁺, neutron n, neutrino ν. Each enters with the same energy (~20 GeV, schematic). Charged particles: solid accent line.
+Neutral particles: thin dashed `fg` line at 30 % alpha, drawn where they go even when nothing sees them (label "not seen" where
+nothing records them). Hits = 2.5 px dots; energy deposits = cells coloured by deposited energy (`interpolateInferno`, avoid the near-white
+end on light ground). Every element is added by sliding in (0.6 s) with a sentence-case label above it; existing elements stay.
+On the right, a small text table **"what we know"**: rows = the six lanes, columns = direction · momentum and charge · energy · identity;
+cells fill with ✓ (text) as each element adds the quantity. Ruler along the bottom: "not to scale".
+- `one-block`: one thick grey block filling most of the depth, read out as **one channel**. e, γ, π⁺, n end in showers inside it
+  (all cells the same flat colour: the block cannot tell them apart); μ exits the back with a few MIP dots; ν crosses untouched.
+  A single readout "E total = …" under the block. Table: only "energy (total)" filled, for the block as a whole, not per lane.
+- `tracker`: the block fades to a dashed outline labelled "later". Five thin vertical planes appear at the left ("thin tracking planes").
+  Charged lanes get one hit per plane and a straight fitted line through the hits; γ, n, ν lanes leave no hits. Table: direction ✓ for e, μ, π.
+- `magnet`: a faint field region over the planes with ⊙ symbols ("B out of the page"). Charged tracks become arcs: e⁻ and μ⁻ bend one
+  way, π⁺ the other (charge sign); give the three different momenta so that radii differ visibly (R = p / (0.3 B), schematic scale);
+  sagitta marker on one track. Table: momentum and charge ✓ for e, μ, π.
+- `ecal`: a dense segmented block after the tracker ("electromagnetic calorimeter, ~25 X₀"). e and γ: compact showers that stop inside
+  (cells coloured by energy). π⁺: a shower starts in it (≈ 2/3 of the time over ~1 λ_I; draw it starting) but leaks out of the back.
+  μ: a few MIP dots, continues. n: mostly passes (dashed). ν: passes. Table: energy ✓ for e, γ.
+- `hcal`: a thicker block ("hadron calorimeter, several λ_I", sampling look: absorber plates with thin active gaps). π⁺ and n: wide,
+  irregular showers that stop inside; n's lane changes from "not seen" to a shower. μ: MIP dots, continues. Table: energy ✓ for π, n.
+- `identity`: (a) the calorimeters shift right to open a gap after the tracker; a thin "speed (Cherenkov or time of flight)" layer slides in;
+  each charged track gets a small cone or a time stamp mark; label "speed + momentum → mass". (b) at the far right, an "iron absorber"
+  slab and two "muon chambers"; only μ reaches them, leaving hits. Table: identity ✓ for μ (muon chambers), π (speed), e and γ (track or no
+  track + ECAL), n (no track + HCAL); ν row still empty.
+- `hermetic`: the ν lane highlights with "?". Then the whole stack **bends around a point at the left edge** (polar morph over ~1.2 s:
+  depth → radius, lane height → angle) into an end view of nested rings (tracker, speed layer, ECAL, HCAL, muon chambers), the particles
+  now radiating from the centre in different directions. Arrows for the visible transverse momenta; a dashed accent2 arrow for the missing
+  transverse momentum, opposite their sum, labelled "missing momentum". Table: ν row "inferred from imbalance". Reduced motion: final
+  frame (end view) directly.
+Labels: `e`, `gamma`, `mu`, `pi`, `n`, `nu`, `notSeen`, `block`, `eTotal`, `later`, `tracker`, `field`, `ecal`, `hcal`, `speed`, `speedMass`,
+`absorber`, `muonChambers`, `missing`, `notToScale`, table headers `know`, `direction`, `momentum`, `energy`, `identity`, `inferred`.
+
+### `det.sim-compare` — P8 inside `<Figure kind="simulated">` (NEW, wave 4 to build)
+States: `reconstruct`, `distribution`, `tune`, `signal`.
+**Pseudo-data**: the points are drawn once, with a fixed seed (`mulberry32`), by Poisson sampling of the *background-only* model; error
+bars ±√N. This is the only figure on the page with points and error bars; the `<Figure kind="simulated">` badge and caption say so
+("pseudo-data drawn from a model, not a measurement"). Use `plot()`; linear y axes; no legend box, label stacks directly.
+- `reconstruct`: two inputs on the left, "simulated events" (a stack of small event icons, tinted accent2) and "recorded events" (tinted fg),
+  both flow as dots into **one** box "same reconstruction" and out to the right into two empty histograms that begin to fill. No pairing lines
+  between individual events.
+- `distribution`: left panel "control sample": x = reconstructed mass of a particle pair, 70–110 GeV, 40 bins; y = events per bin.
+  Simulated expectation as a stacked filled histogram (two processes: the known resonance peak at 91 GeV, Breit–Wigner Γ = 2.5 GeV convolved
+  with a Gaussian resolution of 2 GeV, accent at 35 % alpha; a small smooth falling background, fg at 20 %). Pseudo-data points with error bars
+  on top. In this state the simulation is **deliberately off**: energy scale −1.5 % (peak drawn at ≈ 89.6 GeV), so points and stack visibly
+  disagree. Below the panel, a thin ratio strip "data / simulation" with a line at 1.
+- `tune`: a horizontal parameter bar under the panel, "energy scale" from −3 % to +3 % with a marker; the marker moves from −1.5 % to 0 over
+  ~1.5 s and the stacked expectation shifts with it until the peak sits on the points; the ratio strip flattens to 1 within errors. Then a
+  light band around the stack ("systematic uncertainty", fg 15 %). Scrub-free: plain transition with `approach()`.
+- `signal`: a second panel appears to the right, "search region": x = 150–450 GeV, 30 bins, smoothly falling background stack (same two
+  colours as before, no peak). A shaded window 280–320 GeV labelled "where the effect would appear". At first the window's points are
+  hidden behind a grey mask labelled "hidden until tuning is done"; the mask lifts and the pseudo-data appear (drawn from background only).
+  A dashed accent2 outline shows "with the effect" (background + a Gaussian bump at 300 GeV, σ = 8 GeV, large enough to stand ~4σ above
+  the background in the window). Label near the window: "data follow 'without the effect'".
+All numbers are illustrative; no experiment names on the figure.
+Labels: `simEvents`, `recEvents`, `sameReco`, `control`, `search`, `mass`, `events`, `ratio`, `knownPeak`, `background`, `energyScale`,
+`syst`, `window`, `hidden`, `withEffect`, `withoutEffect`, `pseudoData`.
+
 ### `det.hook` — P1, mode `scrub` (topic hero)
-States: `dark`, `burst`, `detector`.
+States: `dark`, `burst`, `detector`. Text (wave 3): `dark` = what observing means (light from a cup absorbed in the eye: two things
+interact, the interaction leaves a record); `burst` = a particle is seen only where it interacts, each line is drawn through those points;
+`detector` = what we build depends on what we want to know. Visuals unchanged.
 - `dark`: black field, a single faint dot (vertex) at the centre.
 - `burst`: tracks leave the vertex. Order 10^2 curved tracks (helices in a field), track length ∝ progress; colour = momentum (viridis, stiffer = brighter); a few arcs curve opposite ways (charge sign).
 - `detector`: camera pulls out; concentric detector silhouette (barrel cross-section, 5–6 rings of the onion) appears around the tracks; scale bar "~20 m". No labels beyond the scale bar.
@@ -82,7 +154,9 @@ States: `goal`, `cone`, `ring`, `radius`, `focus`.
 - `focus`: two radiators with different n on the same momentum axis; thresholds (β > 1/n) as vertical marks.
 
 ### `det.onion` — P1 pinned, steps (state change + exploded/assembled morph)
-States: `assembled`, `vertex`, `tracker`, `ecal`, `hcal`, `magnet`, `muon`.
+States: `assembled`, `vertex`, `tracker`, `ecal`, `hcal`, `magnet`, `muon`. Wave 3: the MDX uses only `assembled`, `vertex`, `magnet`,
+right after `det.planar-stack` `hermetic`; `assembled` should look like the end frame of that morph (same ring order) so the hand-off reads as
+"the flat stack, wrapped".
 End view and side view of a barrel detector with concentric layers: beam pipe, vertex detector, tracker, electromagnetic calorimeter, hadron calorimeter, magnet, muon system.
 - `assembled`: all layers drawn together, scale bar "~20 m".
 - each later state highlights one layer (the scene explodes progressively as steps advance): layer pulls out radially, name and role appear (role keywords: "where it started", "charge and momentum", "energy of e and γ", "energy of hadrons", "bend", "muons only"). Highlight uses accent, others fade to 20 %.
@@ -109,7 +183,7 @@ States: `goal`, `drift-tube`, `circles`, `fit`, `muon-trick`.
 - `muon-trick`: other particles (e, γ, hadron) drawn stopping in the absorber; only the muon reaches the chambers.
 
 ### `det.trigger` — P2
-States: `rate`, `levels`, `streaming`.
+States: `rate`, `levels`, `streaming`. Wave 3: the MDX uses only `rate` (the rest of the trigger story lives on `signal-to-data`).
 - `rate`: time axis with 40 MHz bunch crossings as ticks (density-scaled; labelled), counter "40 MHz → ~kHz" (`DET.LHC_BUNCH_CROSSING_HZ`, `DET.STORED_EVENTS_HZ`).
 - `levels`: funnel: 40 MHz → Level 1 (~100 kHz, `DET.L1_ACCEPT_HZ`, "microseconds") → software (~kHz); events as dots filtering; rejected dots fall away.
 - `streaming`: no funnel; all hits time-stamped flow to a buffer and are sorted by time into collisions.
@@ -128,7 +202,8 @@ States: `generate`, `transport`, `digitize`, `compare`.
 - `generate`: vertex with particle arrows from a generator.
 - `transport`: random walk of each particle through the detector geometry, interactions drawn as in `det.matter-block`.
 - `digitize`: energy deposits → signal pulses with noise → threshold line.
-- `compare`: two event displays side by side (labelled "simulated" and "recorded"), no real data: both drawn from the same random generator with different seeds; labelled "illustration".
+- `compare`: two event displays side by side (labelled "simulated" and "recorded"), no real data: both drawn from the same random generator with different seeds; labelled "illustration". **Unused since wave 3** (replaced by `det.sim-compare`).
+Wave 3: the MDX uses `transport` and `digitize` only; `transport` must show physical helices (W3-det-fix).
 
 ### `det.frontier` — P2
 States: `timing4d`, `ml`, `next`.

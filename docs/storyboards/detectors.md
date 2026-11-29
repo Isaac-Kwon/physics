@@ -4,16 +4,23 @@
 - 장면 디렉터리: `src/scenes/detectors/`
 - 스케일 여정: 거대한 범용 검출기 (수십 m) → 층 하나 → 물질 속 입자 하나의 경로 → 원자 하나의 이온화
 - 액센트: 시안 / 화이트
-- 핵심 메시지: **"우리는 입자를 본 적이 없다. 입자가 물질에 남긴 흔적을 읽을 뿐이다."**
+- 핵심 메시지: **"입자를 관측한다는 것은 입자가 물질과 상호작용하게 하고, 그 변화를 기록하는 것이다."**
 - 성격: 그 자체로 완결된 독립 토픽 ("보이지 않는 것을 보는 기술"). 다른 페이지의 선수 과목이 아니다.
   다만 여러 Primer 의 **원본** 이므로, 이 페이지의 해당 내용이 바뀌면 Primer 도 함께 갱신한다.
+- 앞뒤 페이지 (wave 3): **앞** = `observation` (왜 입자를 검출하는가: 궁금한 것은 입자를 만든 상호작용; "관측" 의 정의),
+  **뒤** = `signal-to-data` (신호 판독 · 디지털화 · 트리거 · 재구성 · 저장). 이 페이지는 둘을 반복하지 않고 링크만 한다
+  (MDX 에서 상대 링크 `../observation/`, `../signal-to-data/`).
 
 ## 층별 구성
-층 5개: `hook` (T0) → `history` (T1) → `interactions` (T2) → `measurement` (T3) → `design` (T4)
+층 6개: `hook` (T0) → `history` (T1) → `interactions` (T2) → `measurement` (T3) → `stack` (T3, wave 3 신설) → `design` (T4)
 
 ### 1. Hook — `hook` · T0
 - 비주얼: 어둠 속 한 점에서 궤적 다발이 터져 나옴 (이벤트 디스플레이), 그 뒤로 거대한 검출기 실루엣 (P1)
-- 문장: "입자는 너무 작아서 볼 수 없다. 그래서 우리는 그것이 지나간 자리를 본다."
+- 문장 (wave 3, 피드백 D3): "무언가를 관측한다는 것은? 컵이 보이는 것은 컵에서 튕긴 빛이 눈에 흡수되기 때문이다. 모든 관측은
+  두 대상의 상호작용이 남긴 기록이다." → "입자도 마찬가지. 물질과 상호작용한 곳에서만 보인다. 선은 그 점들을 이은 것이지 입자 자체가 아니다."
+  → "무엇을 지을지는 무엇을 알고 싶은지(위치, 운동량, 에너지, 종류)에 달렸다."
+- 이어서 한 문단: "궁금한 것은 대개 입자가 아니라 입자를 만든 충돌·붕괴다 → `observation` 페이지. 이 페이지는 *어떻게* 관측하는가."
+  (이전 문장 "입자는 너무 작아서 볼 수 없다…" 는 폐기)
 
 ### 2. 흔적의 역사 — `history` · T1
 P6 가로 갤러리, 연대기:
@@ -53,24 +60,49 @@ Primer 원본: `scintillation`, `tpc`, `magnetic-tracking`, `particle-id`. 삽�
 | 입자 식별 (PID) | dE/dx, 비행 시간(TOF), 체렌코프 각, 전이복사 | 같은 운동량, 다른 질량 → 다른 신호 |
 | 시간 | 빠른 신호, 수십 ps 정밀도 | 시계 비유 |
 
-**양파 구조** (P1 핀 고정, Apple 스타일 분해 애니메이션):
-빔 파이프 → 꼭짓점 검출기 → 트래커 → 전자기 열량계 → 하드론 열량계 → 자석 → 뮤온 체임버
-- 각 층이 한 겹씩 떨어져 나가며 이름·역할 표시
-- **입자별 서명** 위젯(P5): 광자 / 전자 / 뮤온 / 하전 하드론 / 중성 하드론 / 중성미자 를 쏘면 어떤 층에 어떤 흔적을 남기는지 → 마지막에 "흔적만 보고 입자 맞히기" 퀴즈
+- 신호 변환 뒤: "펄스가 그 다음 어떻게 되는지는 `signal-to-data` 페이지" 한 문장.
+- 층의 끝: 각 도구는 일부 입자에 대해서만 한 가지 질문에 답한다 → 다음 층.
+- (양파 구조 · 입자별 서명 · 뮤온 워크스루는 wave 3 에서 `stack` 층으로 이동)
 
-### 5. 실제 검출기를 설계한다는 것 — `design` · T4
-- **트리거와 DAQ**: LHC 는 40 MHz 충돌 → 저장 가능한 건 kHz 수준 → 무엇을 버릴지 실시간 결정. 최근 흐름: 트리거 없는 연속 판독 (ALICE Run 3)
-- **분해능의 트레이드오프**: 물질량(다중 산란) vs 신호 크기, 판독 속도 vs 전력 vs 냉각, 방사선 내성, 비용
-- 운동량 분해능의 직관: 궤적이 길수록(레버 암), 자기장이 셀수록, 점 위치가 정확할수록 좋아진다 — 그리고 고운동량일수록 나빠진다 (거의 직선이므로)
-- **시뮬레이션**: Geant4 — 실제 검출기 설계는 수십억 개의 가상 입자로 먼저 만들어진다
+### 5. 검출기는 왜 층으로 쌓이는가 — `stack` · T3 (wave 3 신설, 피드백 D1)
+- **왜 나눌 수밖에 없나** (도입 두 문단): 입자마다 상호작용이 다르다 — 하전 vs 중성 (이온화 유무), 가벼운 전자 (제동복사) vs 무거운 뮤온
+  (거의 복사 안 함), 강한 상호작용 하는 하드론 (λ_I 는 X₀ 의 10–30배), 철 수 m 를 뚫는 뮤온, 거의 모든 것을 통과하는 중성미자.
+  한 가지 물질로 전부를 잴 수 없다. 그리고 하나를 재면 다른 것을 망친다: 모든 물질은 입자를 산란시키고, 열량계는 입자를 파괴한다
+  → 층의 순서가 정해진다. (Primer `standard-model` 삽입)
+- **평면 스택 (`det.planar-stack`, P2)**: 원통 검출기를 먼저 보여주지 않는다. 왼쪽에서 한 방향으로 입사하는 입자 6종 (e, γ, μ, π⁺, n, ν),
+  알고 싶은 물리량에 따라 요소를 하나씩 추가:
+  1. `one-block` 두꺼운 블록 하나 → 총 에너지 하나만 알 수 있음
+  2. `tracker` 위치/방향 → 얇은 추적 평면
+  3. `magnet` 운동량·전하 → 자기장 (트래커가 먼저: 입자가 온전할 때)
+  4. `ecal` 에너지 (e, γ) → 전자기 열량계 (~25 X₀, 파괴적이라 트래커 뒤)
+  5. `hcal` 에너지 (하드론) → 하드론 열량계 (수 λ_I), 중성자가 처음으로 보임
+  6. `identity` 종류 → 속도 측정 층 (체렌코프/TOF, 운동량과 함께 질량) + 철 흡수체 뒤 뮤온 체임버
+  7. `hermetic` 빠져나간 것 → 빈틈을 막아 운동량 불균형으로 중성미자 추정 → 평면 스택을 충돌점 둘레로 말아 원통으로
+- 그 다음에야 **실제 양파 구조** (`det.onion`: `assembled`, `vertex`, `magnet`) — 꼭짓점 검출기, 자석 위치 (CMS: 열량계 밖 솔레노이드, ATLAS: 안쪽 얇은 솔레노이드 + 바깥 토로이드)
+- "스택을 거꾸로 읽기": **입자별 서명** (`det.signatures`) + 위젯 `ParticleSignatures` (퀴즈) → 뮤온 워크스루 (ATLAS)
+
+### 6. 실제 검출기를 설계한다는 것 — `design` · T4
+- **분해능의 트레이드오프**: 운동량 분해능 개략도 (레버 암, 자기장, 점 정밀도; 고운동량일수록 나빠짐), 물질량 vs 신호, 판독 속도 vs 전력 vs 냉각, 방사선 내성, 비용
+- **트리거** 한 스텝 (`det.trigger` `rate`): 40 MHz → kHz, 검출기 일부(열량계·뮤온)는 빠르고 거칠게 읽히도록 설계된다. 단계별 트리거,
+  연속 판독(ALICE Run 3), 데이터량 계산은 `signal-to-data` 페이지로 이동
+- **시뮬레이션** (`det.simulation` `transport`, `digitize`): 생성기 → Geant4 → 전자회로 모델
+- **시뮬레이션과 데이터의 비교** (`det.sim-compare`, 피드백 D6): 사건 1:1 비교가 아니다.
+  1. `reconstruct` 시뮬레이션·실제 사건 모두 같은 재구성 소프트웨어
+  2. `distribution` 많은 사건에 대한 관측량 분포 (데이터 점 + 오차 막대 vs 과정별로 쌓은 시뮬레이션 예측)
+  3. `tune` 조절 가능한 변수 (에너지 스케일, 분해능, 정렬, 물리 모형) 를 제어 표본 (Z 보손 질량 피크) 에 맞춤, 남는 것은 계통 오차
+  4. `signal` 그 뒤에 신호 영역을 연다 (블라인드): 효과 없는 예측과 맞는가, 효과가 필요한가 → 여기서는 효과 없음 → 상한도 결과
 - 미래: 타이밍 검출기 (4D 트래킹), 머신러닝 재구성
+- 끝: `signal-to-data` 로 이어지는 링크
 
 ## 장면 / 상태
-- `det.event-burst`
+- `det.hook` — `dark`, `burst`, `detector`
 - `det.history` — 시대별 갤러리
-- `det.matter-block` — `ionization`, `brems`, `photon-pe`, `photon-compton`, `photon-pair`, `em-shower`, `had-shower`, `cherenkov`
-- `det.onion` — `assembled`, `exploded`, 층별 하이라이트
+- `det.matter-block` — `ionization`, `brems`, `photon-pe`, `photon-compton`, `photon-pair`, `em-shower`, `had-shower`, `neutral`, `cherenkov`, `scintillation`
+- `det.planar-stack` (신설) — `one-block`, `tracker`, `magnet`, `ecal`, `hcal`, `identity`, `hermetic`
+- `det.onion` — `assembled`, `vertex`, `magnet` 사용
 - `det.signatures` — 입자별 상태
+- `det.sim-compare` (신설) — `reconstruct`, `distribution`, `tune`, `signal`
+- 상세 명세: `docs/scenes/detectors.md`
 
 ## 위젯
 - `BetheBloch` · `TrackCurvature` · `ParticleSignatures` (+ 퀴즈 모드)
@@ -106,3 +138,4 @@ Primer 원본: `scintillation`, `tpc`, `magnetic-tracking`, `particle-id`. 삽�
   - `measurement` (TPC 사용처) → Dark Matter `#direct-detection`, Heavy-Ion `#detection`
 - **공유 장면 · 위젯**: `BetheBloch` (Heavy-Ion 과 공유), `shared.magnetic-track`, `shared.tpc` — 시안 테마
 - **Related Topics**: Semiconductor Detectors, Neutrinos, Heavy-Ion
+- **앞/뒤 페이지 링크**: `observation` (hook 의 문단), `signal-to-data` (measurement 신호 변환 뒤, design 의 트리거 스텝, 페이지 끝)

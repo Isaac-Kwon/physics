@@ -2,14 +2,15 @@
 topic: detectors
 lang: en
 title: Particle Detectors
-subtitle: Seeing the unseen by the trail it leaves
-description: "Particles are far too small to see. Learn how detectors read the traces they leave in matter: ionization, showers, light and curved tracks."
-tagline: We never see a particle. We read what it leaves behind.
+subtitle: Observing a particle through what it does to matter
+description: "We observe a particle only when it interacts with matter. Learn how detectors use ionization, showers, light and curved tracks, and why they are built in layers."
+tagline: To observe a particle is to let it interact, and to record what changed.
 layers:
-  - { id: hook, title: We only ever see traces }
+  - { id: hook, title: Observing means interacting }
   - { id: history, title: A short history of traces }
   - { id: interactions, title: What a particle does to matter }
   - { id: measurement, title: From trace to measurement }
+  - { id: stack, title: Why a detector comes in layers }
   - { id: design, title: Designing a real detector }
 references:
   - title: "Review of Particle Physics: Passage of particles through matter"
@@ -35,11 +36,20 @@ draft: true
 
 <Layer id="hook">
   <Scene id="det.hook" mode="scrub">
-    <Step state="dark">A particle is too small to see.</Step>
-    <Step state="burst">So we look at the trail it leaves.</Step>
-    <Step state="detector">Around the trail, a machine the size of a building.</Step>
+    <Step state="dark">
+      What does it mean to observe something? You see a cup because light bounces off it and is absorbed in your eye. Every observation works like this: two things interact, and the interaction leaves a record.
+    </Step>
+    <Step state="burst">
+      A particle is observed the same way. We see it only where it interacts with matter: where it frees an electron from an atom, makes a flash of light, or breaks up a nucleus. Each line here is drawn through such points. It is not the particle itself.
+    </Step>
+    <Step state="detector">
+      What we build depends on what we want to know: where a particle went, how much momentum it had, how much energy it carried, what kind it was. Each question needs its own kind of interaction. So a detector is many instruments around one point, together the size of a building.
+    </Step>
   </Scene>
-  <BigNumber value={1e8} unit="channels" approx caption="A large detector at the LHC reads out about a hundred million channels, all to rebuild the trails of particles nobody will ever see directly." />
+
+  Why go to all this trouble? Usually the particle is not what we are after. We want the collision or decay that made it, and the particles are our only witnesses. That question has [a page of its own](../observation/). This page is about how the observing is done.
+
+  <BigNumber value={1e8} unit="channels" approx caption="A large detector at the LHC reads out about a hundred million channels. Each one reports whether, and how strongly, a particle interacted in one small piece of the detector." />
 </Layer>
 
 <Layer id="history">
@@ -166,7 +176,7 @@ draft: true
     which gives a few hundred photons per cm in the visible range for $z = 1$ in water. Cherenkov light carries only a tiny fraction of the particle's energy compared with ionization.
   </Deeper>
 
-  This is the full list. Everything a detector does is one of these: ionization, radiation, nuclear collision, light. The next layer asks how to turn each into a number.
+  This is the full list. Everything a detector does is one of these: ionization, radiation, nuclear collision, light. Notice that no particle does all of them, and each kind of particle does a different few. The next layer asks how to turn each into a number.
 </Layer>
 
 <Layer id="measurement">
@@ -193,7 +203,7 @@ draft: true
 
   <Bridge id="det-measurement-to-nu-detection" />
 
-  Now suppose we can read the signals. Four quantities are worth measuring: position and momentum, energy, identity and time. They need different tools, so a real detector layers them one after another.
+  Each of these ends as a small electrical pulse. What happens to the pulse next, as it is digitized, selected and turned into stored data, is the subject of [the page after this one](../signal-to-data/). Here we ask what the pulses can tell us. Four quantities are worth measuring: position and momentum, energy, identity and time. Each needs its own tool. We take them one at a time, and in the next layer put the tools together.
 
   <Scene id="shared.magnetic-track">
     <Step state="tracks">
@@ -300,31 +310,53 @@ draft: true
 
   <Widget name="BetheBloch" mode="pid" />
 
-  <Scene id="det.onion">
-    <Step state="assembled">
-      **Putting it together.** Real detectors are built like an onion. Each layer measures something different, and each is chosen so that it disturbs the next layer as little as possible.
-    </Step>
-    <Step state="vertex">
-      The innermost layers are silicon pixels, a few centimetres from the beam pipe. They record a few precise points, enough to locate where a particle started, and whether it came from a decay a few millimetres away.
+  Each tool answers one question, about some particles and not others. The next layer asks why they cannot be merged into one, and in what order they must be stacked.
+</Layer>
+
+<Layer id="stack">
+  Why not build one perfect instrument that measures everything at once? Because particles are not alike. Charged particles ionize and neutral ones do not. Electrons are light and radiate; muons are two hundred times heavier and barely do. Hadrons feel the strong force and shower over the nuclear interaction length, ten to thirty times longer than the radiation length that sets the size of an electron's shower. Muons cross metres of iron. Neutrinos cross almost anything. No single material responds to all of these in a useful way.
+
+  And measuring one thing can spoil another. Every layer of matter scatters a particle a little. A calorimeter measures energy by destroying the particle completely, so nothing behind it can measure that particle again. The order of the layers follows from this.
+
+  <Primer id="standard-model" />
+
+  <Scene id="det.planar-stack">
+    <Step state="one-block">
+      Start simple. Particles arrive from the left, all in one direction, and hit one thick block of dense matter. Electrons, photons and hadrons stop inside it and deposit their energy. A muon comes out of the back. A neutrino does not notice the block at all. We learn one total energy, and almost nothing about which particle was which, or where each was going.
     </Step>
     <Step state="tracker">
-      The tracker follows, in a strong magnetic field. It is built light, since every bit of material scatters the particles it is trying to measure. It gives charge and momentum.
-    </Step>
-    <Step state="ecal">
-      The electromagnetic calorimeter is next. It is dense, to stop electrons and photons in a few tens of centimetres. It is destructive on purpose.
-    </Step>
-    <Step state="hcal">
-      Then the hadron calorimeter, thicker and made from iron, brass or steel, stops hadrons. Everything that is not a muon or a neutrino is absorbed here.
+      **Where did it go? Add tracking planes.** Put thin sensor planes in front, so light that particles cross them almost undisturbed. Each charged particle leaves a hit in every plane, and a line through the hits gives its direction. The photon and the neutron leave nothing: without charge, they do not ionize.
     </Step>
     <Step state="magnet">
-      Beyond the calorimeters, a magnet and its return yoke. In some detectors the solenoid sits inside the calorimeter; in others the field is outside.
+      **How much momentum? Add a magnet.** A magnetic field across the planes bends every charged track. Particles with less momentum bend more. The radius gives the momentum and the direction of the bend gives the sign of the charge. The tracker has to come first, while each particle is still intact.
     </Step>
-    <Step state="muon">
-      The outermost layer is the muon system. Only muons, which barely radiate and do not feel the strong force, get this far. A track out here is a muon.
+    <Step state="ecal">
+      **How much energy? Add an electromagnetic calorimeter.** Behind the tracker comes a dense block about 25 radiation lengths deep. Electrons and photons shower and stop in it, and their energy is measured. This destroys them, which is why it must come after the tracker. Hadrons often start to shower here too, but the block is too short to stop them, and most of their energy carries on.
+    </Step>
+    <Step state="hcal">
+      **And the hadrons? Add a hadron calorimeter.** Next comes a much thicker block, usually steel or brass with sensor layers in between, several nuclear interaction lengths deep. Pions, protons and neutrons shower and stop. The neutron, invisible until now, finally shows up. Its energy is measured less precisely, because hadronic showers fluctuate more.
+    </Step>
+    <Step state="identity">
+      **What was it? Add identification.** Two more pieces. Between the tracker and the calorimeters, a layer that measures speed, with Cherenkov light or time of flight. With the momentum, the speed gives the mass, and that tells a pion from a kaon or a proton. And behind everything, after thick iron, a set of muon chambers. Only muons get that far, so a track there names the particle.
+    </Step>
+    <Step state="hermetic">
+      **What escaped? Close every gap.** The neutrino crossed every layer without a trace. We can still infer it, but only if the detector catches everything else: then the momentum that does not balance must have been carried away. So bend the stack around the collision point until it covers every direction. The flat layers become nested cylinders, closed at both ends.
     </Step>
   </Scene>
 
-  <Primer id="standard-model" />
+  <Scene id="det.onion">
+    <Step state="assembled">
+      Seen end-on, this is a real collider detector. Around the beam pipe sits the same sequence as in the flat stack: tracker, electromagnetic and hadron calorimeters, muon system. The largest are 15 to 25 metres across.
+    </Step>
+    <Step state="vertex">
+      Two details the flat picture left out. The innermost layers are silicon pixels, a few centimetres from the beam. They are precise enough to tell whether a track started at the collision itself or at a decay a few millimetres away.
+    </Step>
+    <Step state="magnet">
+      And the magnet must go somewhere. In CMS the solenoid sits outside the calorimeters, so its coil does not get in their way. In ATLAS a thin solenoid sits inside them, and large toroid magnets outside bend the muons.
+    </Step>
+  </Scene>
+
+  Now read the stack backwards. A particle's identity is the pattern of layers in which it interacts.
 
   <Scene id="det.signatures">
     <Step state="photon">
@@ -367,26 +399,10 @@ draft: true
     </Step>
   </Walkthrough>
 
-  This page's list of principles is the same in every experiment. In the last layer, we ask how to assemble them into a working instrument.
+  The same stack, in the same order, is found in almost every collider experiment. In the last layer we ask what it costs to build one, and how we know it works.
 </Layer>
 
 <Layer id="design">
-  <Scene id="det.trigger">
-    <Step state="rate">
-      **What to keep.** At the LHC, bunches of protons cross 40 million times each second, and each crossing is a possible event. Writing every one down is impossible: the data would fill a large disc store in seconds. Only about a thousand events per second can be stored permanently. The detector must decide, in real time, which are worth keeping.
-    </Step>
-    <Step state="levels">
-      This is the job of the <Term id="trigger">trigger</Term>. A first level, built from fast custom electronics, looks coarsely at the calorimeters and muon system and decides within a few microseconds, bringing the rate to about a hundred thousand per second. A second stage, running software on a computer farm, reconstructs the event more fully and keeps about one in a hundred. Anything discarded is gone for good, so the trigger encodes what the experiment is looking for.
-    </Step>
-    <Step state="streaming">
-      The recent trend is to trigger less. When the questions are about many common events rather than rare ones, a detector can read out everything continuously, with each hit time-stamped, and sort it later. ALICE has done this since Run 3 (as of 2025), and LHCb has moved to a purely software trigger. The cost is moving much more data, much faster.
-    </Step>
-  </Scene>
-
-  <Deeper title="Data volume, in numbers">
-    Suppose an event is 1 MB. At 40 MHz the stream would be 40 TB per second. After a first level with about 100 kHz accept rate, it is 100 GB per second, and after the software stage with a few kHz output, a few GB per second. Even the last figure means petabytes per year. Real events vary in size and detectors compress their data, but the order of magnitude explains why the trigger exists.
-  </Deeper>
-
   <Figure kind="schematic" caption="Schematic: relative momentum resolution of a tracker versus momentum. Multiple scattering dominates at low momentum. The curvature measurement dominates at high momentum, where it grows in proportion to p.">
     <Scene id="det.momentum-resolution">
       <Step state="terms">
@@ -422,20 +438,37 @@ draft: true
     </Step>
   </Scene>
 
-  <Scene id="det.simulation">
-    <Step state="generate">
-      **Build it on a computer first.** Before steel is cut, the detector exists as a simulation. A generator produces the particles from a collision.
-    </Step>
-    <Step state="transport">
-      A program such as **Geant4** then follows each particle through a full 3D model of the detector, step by step, sampling every interaction described in this page: ionization, radiation, scattering, showers, light.
-    </Step>
-    <Step state="digitize">
-      A model of the electronics turns energy deposits into the signals the real sensors would give: noise, thresholds, dead channels.
-    </Step>
-    <Step state="compare">
-      The same reconstruction software is run on simulated and real events. Billions of virtual particles are produced before a design is chosen, and the match to data is tested continuously. Where they disagree, the physics or the model is wrong.
+  <Scene id="det.trigger">
+    <Step state="rate">
+      **What to keep.** At the LHC, bunches of protons cross 40 million times each second, and only about a thousand events per second can be stored. So part of the detector, mainly the calorimeters and the muon system, is built to be read out quickly and coarsely, fast enough to decide within microseconds which collisions to keep. This decision is the <Term id="trigger">trigger</Term>. How it works, and how the pulses become stored data, is the subject of [the next page](../signal-to-data/).
     </Step>
   </Scene>
+
+  <Scene id="det.simulation">
+    <Step state="transport">
+      **Build it on a computer first.** Before steel is cut, the detector exists as a simulation. An event generator draws the particles of a collision at random, following a physics model. A program such as **Geant4** then carries each particle through a full 3D model of the detector, step by step, sampling every interaction on this page: ionization, radiation, scattering, showers, light.
+    </Step>
+    <Step state="digitize">
+      A model of the electronics turns each energy deposit into the signal the real sensor would give, with its noise, thresholds and dead channels. What comes out looks like raw data from the real detector. Billions of such virtual particles are produced before a design is chosen.
+    </Step>
+  </Scene>
+
+  <Figure kind="simulated" caption="Simulated example: counts of a reconstructed quantity over many events. The points are pseudo-data drawn at random from a model for this figure, not a measurement.">
+    <Scene id="det.sim-compare">
+      <Step state="reconstruct">
+        Once the detector runs, simulated events and recorded events go through exactly the same reconstruction software. It finds tracks, showers and particles in both, and it does not know which is which.
+      </Step>
+      <Step state="distribution">
+        But we never compare one simulated event with one recorded event. Collisions are random, so no simulated event is meant to be a copy of a real one. Instead we choose a quantity we can measure, such as the mass computed from two reconstructed particles, and count how often each value occurs over many events. The points are the recorded counts with their statistical uncertainty. The stacked shape is what the simulation predicts, process by process.
+      </Step>
+      <Step state="tune">
+        The simulation has adjustable parts: the energy scale and resolution of the calorimeter, the alignment of the tracker, details of the physics model. They are tuned on control samples, where we know what to expect, such as decays of the Z boson, whose mass is known to a few parts in a hundred thousand. Here, changing the energy scale moves the simulated peak until it sits on the data. Whatever cannot be pinned down this way is carried as a systematic uncertainty.
+      </Step>
+      <Step state="signal">
+        Only then do we look where the effect we are searching for would appear. The question is whether the counts there agree with the prediction without the effect, or need it. This region is often kept hidden until the tuning is finished, so that the answer cannot steer the tuning. Here the counts follow the prediction without the effect, which rules out an effect as large as the dashed one. A limit is a result too.
+      </Step>
+    </Scene>
+  </Figure>
 
   <Scene id="det.frontier">
     <Step state="timing4d">
@@ -463,9 +496,9 @@ draft: true
       Gas chambers behind all the absorber. Measures the one particle that gets through.
     </GalleryItem>
     <GalleryItem title="Trigger and data acquisition">
-      Fast electronics and computers. Decide what is kept.
+      Fast electronics and computers. Decide what is kept, and turn pulses into data.
     </GalleryItem>
   </Gallery>
 
-  This page uses simplified pictures and no real data. For detail, start with the Particle Data Group reviews and the two textbooks in the references below.
+  This page uses simplified pictures and no real data. The story continues with [what happens to the signals](../signal-to-data/) once they leave the detector. For detail, start with the Particle Data Group reviews and the two textbooks in the references below.
 </Layer>

@@ -6,7 +6,6 @@
   "scene.obs.hook.electron": "전자",
   "scene.obs.hook.click": "딸깍",
   "scene.obs.hook.slowed": "점 하나가 광자 하나입니다. 빛의 속력은 보기 좋게 늦췄습니다.",
-
   "scene.obs.probe.atom": "원자",
   "scene.obs.probe.charged": "빠른 하전 입자",
   "scene.obs.probe.electron": "전자",
@@ -24,7 +23,6 @@
   "scene.obs.probe.none": "아무 일도 없음",
   "scene.obs.probe.legendDots": "떨어져 나온 전자: 기록할 수 있는 것",
   "scene.obs.probe.legendDash": "어떤 장치도 보지 못하는 경로",
-
   "scene.obs.lifetimes.stable": "안정",
   "scene.obs.lifetimes.proton": "양성자",
   "scene.obs.lifetimes.atom": "원자",
@@ -33,7 +31,6 @@
   "scene.obs.lifetimes.productsOnly": "붕괴 산물로만 보임",
   "scene.obs.lifetimes.displaced": "붕괴 지점이 보임",
   "scene.obs.lifetimes.finalState": "검출기에 닿음: 최종 상태",
-
   "scene.obs.event.tracker": "비적 검출기",
   "scene.obs.event.ecal": "전자기 열량계",
   "scene.obs.event.hcal": "강입자 열량계",
@@ -48,14 +45,14 @@
   "scene.obs.event.arrowsNote": "횡운동량, 충돌 지점에서",
   "scene.obs.event.dv": "떨어진 꼭짓점",
   "scene.obs.event.pointsNowhere": "궤적을 거슬러 가도 아무 데도 닿지 않음",
-
+  "scene.obs.mass-peak.xZ": "$m_{\\mu\\mu}$ (GeV)",
+  "scene.obs.mass-peak.xH": "$m_{\\gamma\\gamma}$ (GeV)",
   "scene.obs.mass-peak.y": "GeV당 사건 수",
   "scene.obs.mass-peak.events": "사건",
   "scene.obs.mass-peak.oneEvent": "사건 하나",
   "scene.obs.mass-peak.width": "폭",
   "scene.obs.mass-peak.bkgZ": "Z에서 나오지 않은 쌍",
   "scene.obs.mass-peak.bkgH": "배경",
-
   "scene.obs.quantities.silicon": "실리콘 층",
   "scene.obs.quantities.timing": "시간 측정 층",
   "scene.obs.quantities.calorimeter": "열량계",

@@ -16,6 +16,7 @@ export const SCENE_DIR_PREFIX: Record<string, string> = {
   'semiconductor-detectors': 'sc',
   observation: 'obs',
   detectors: 'det',
+  'signal-to-data': 'sig',
   hub: 'hub',
   common: 'shared',
   demo: 'demo',

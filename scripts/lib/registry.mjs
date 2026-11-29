@@ -49,7 +49,7 @@ export function loadTopicRegistry() {
 }
 
 /** Mirrors src/scenes/registry.ts auto-discovery: src/scenes/<dir>/<name>.ts → "<prefix>.<name>". */
-const SCENE_DIR_PREFIX = { 'heavy-ion': 'hi', 'dark-matter': 'dm', neutrinos: 'nu', 'semiconductor-detectors': 'sc', observation: 'obs', detectors: 'det', hub: 'hub', common: 'shared', demo: 'demo' };
+const SCENE_DIR_PREFIX = { 'heavy-ion': 'hi', 'dark-matter': 'dm', neutrinos: 'nu', 'semiconductor-detectors': 'sc', observation: 'obs', detectors: 'det', 'signal-to-data': 'sig', hub: 'hub', common: 'shared', demo: 'demo' };
 export function loadSceneIds() {
   const ids = new Set();
   for (const [dir, prefix] of Object.entries(SCENE_DIR_PREFIX)) {

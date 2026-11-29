@@ -1,5 +1,25 @@
 # Wave 7 — real experiments as interactive 3D figures
 
+## Status (2026-11-30, paused for budget; resume from here)
+All tracks were stopped mid-way and what existed was committed as is (build passes, check-content 0 errors), one commit
+per track (the nine "… (wave 7 …)" commits after `804e78e`). Only obs, sc-b and det-b got a lead review (screenshots); the rest are **unreviewed**.
+| Track | State | Still to do |
+|---|---|---|
+| obs (`obs.event`) | 3D done | review fixes sent, maybe partly applied: in `displaced` fade the tracker wireframe and put "tracks point back to nothing" on the dashed lines with the miss distance; light theme: edges instead of grey filled shells, hit chambers in accent in `pair`; muon chambers at real size (~2.5 m); confirm `ui.dispose()` |
+| sc-b (its3-heavyflavour, testbeam) | 3D done | review fixes maybe partly applied: `vertex` teal wash (camera inside layers), raw TeX "hits ($\sigma \approx 3$ µm)" in testbeam HUD, σ(d₀) ITS2/ITS3 ratio 1.4 vs "about two" in the Deeper text (check model vs ITS3 TDR, else fix text), phone layout, walk the page |
+| sc-c (its3, cbm-silicon) | 3D done | review |
+| sc-a (hybrid, maps, lgad) | hybrid, maps 3D | **`sc.walkthrough-lgad` (ATLAS HGTD) not started**; review maps (was in progress) |
+| det-a (calorimeter, rich) | 3D done | review; radii consistent with det.hook CMS barrel |
+| det-b (muon, cloud-chamber) | 3D done | muon-trick: e/γ/hadron stops render as a blob, draw labelled tracks; cloud chamber: trails nearly invisible, need dense white droplet trails on a dark plate, fewer vapour dots, camera looking down, inset curve labels (fix may be partly applied) |
+| dm (xenon-tpc, axion-cavity) | 3D done | review |
+| hi (collider, fixed-target) | 3D done | review |
+| nu-a (radiochem, ibd, lartpc) | radiochem 3D | **`nu.ibd` (JUNO) and `nu.lartpc` (DUNE) not started** |
+| nu-b (cevns, dbd-spectrum, retrofit) | done or nearly | review; was adding constants to `src/data/neutrinos.ts` when stopped |
+Then for everything: walk each page with `?slides=1` on desktop + Pixel 7; ko/it labels for the new `scene.*` keys (Haiku,
+KPS glossary); MDX fix in en/ko/it for testbeam step 2 ("The cluster size tells about charge sharing": the simulation has
+no charge sharing); remove unused keys reported by tracks; move the FEEDBACK.md item to 해결됨. Session `-52` separately
+builds `det.walkthrough-dual-readout` and `det.walkthrough-bic` (its own files, not part of these commits).
+
 Goal (reader, 2026-11-29): every experiment that really exists — built, running, under construction, or with published
 results — shows its **observation process** as a 3D figure the reader can operate. Already done this way: Super-Kamiokande
 (`nu.water-cherenkov`), IceCube (`nu.neutrino-telescope`), AMoRE/CUPID (`nu.bolometer-3d`). They are the reference.
@@ -23,7 +43,8 @@ until then. Only new files exist so far: this plan and `src/scenes/shared/figure
 5. **The reader operates it**: drag to rotate everywhere, and on the readout/trick states at least one control from
    `src/scenes/shared/figure-controls.ts`: **New event** (reseed, replay), and where the step is about a knob, that knob
    (particle type, energy, angle, field, time window, purity …). The control must change what the detector *sees*, not
-   only the camera. The companion widget stays where it is.
+   only the camera. The companion widget stays where it is. Call `ui.resize(w, h)` from the scene's resize and
+   `ui.dispose()` from its dispose (`stage.dispose()` does not remove the bar).
 6. **Plots stay 2D**: spectra, pulses, rates, residual histograms go in a small 2D inset canvas over the stage
    (`shared/plot.ts`, `fillTextMath` for `$…$`), never as text pretending to be a plot.
 7. **Phone**: Pixel 7 panel, no HUD label overlaps, controls reachable (bar moves top-left on narrow panels), vertical swipe
@@ -44,6 +65,8 @@ until then. Only new files exist so far: this plan and `src/scenes/shared/figure
 | nu | `nu.dbd-spectrum` | LEGEND | 2D | **3D**: Ge detector strings in LAr; event in one detector → spectrum inset; control: resolution |
 | det | `det.walkthrough-calorimeter` | CMS ECAL | 2D | **3D**: PbWO₄ crystal barrel → one 5×5 array, shower, light, APDs; control: energy |
 | det | `det.walkthrough-rich` | LHCb RICH | 2D | **3D**: radiator, mirrors, photodetector planes, ring; control: particle (π/K/p), momentum |
+| det | `det.walkthrough-dual-readout` (new) | DREAM / RD52 → IDEA dual-readout calorimeter | — | **3D**, built by session `-52` (own files, `scenes-det-5.json`) |
+| det | `det.walkthrough-bic` (new) | ePIC barrel imaging calorimeter | — | **3D**, built by session `-52` |
 | det | `det.walkthrough-muon` | ATLAS muon spectrometer | 2D | **3D**: toroid coils, three MDT stations, drift circles, sagitta; control: momentum |
 | sc | `sc.walkthrough-hybrid` | ATLAS pixel | 2D | **3D**: barrel layers → module → pixel cell with bump; control: angle |
 | sc | `sc.walkthrough-maps` | ALICE ITS2 (ALPIDE) | 2D | **3D**: 7 layers of staves → chip → epi layer collection |

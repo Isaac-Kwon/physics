@@ -190,3 +190,51 @@ animation ghosting into the next · O19 big things over-simplified · N5 sterile
 DM3 "detect with a thermometer" not obvious · SC1 sensor-making step text ≠ figure (check everywhere) · SC2 (bias/depletion,
 comment unfinished) · HI1 transparency/stopping should start from the collision · HI2 LHC in TeV · HI3 BES ranges per
 experiment indistinguishable.
+
+---
+
+# Wave 4 — per-topic figure work (after wave 3 landed, 2026-11-29)
+
+## Engine facts you need (wave 3, `a895506`)
+- Slide model (`src/lib/checkpoints.ts`): one ▼ / ArrowDown = one slide. A step card is one slide; a figure + caption is one
+  slide; prose is grouped per heading while it fits. Review scripts can read `window.__slides` / `window.__slide`, press
+  ArrowDown to walk the page, and `?slides=1` shows slide numbers (`3.4` = layer 3, slide 4) — quote them in reports.
+- Scrub scenes no longer follow the scroll position: each state plays as a timed build (default 1.8 s, `<Scene build={s}>`)
+  when its card becomes current, i.e. `setProgress` is driven 0→1 by time.
+- Stages: `.scene__pin` wrapper; stage follows the page theme only for `lightReady` modules.
+- Text in figures: `fillTextMath` / `drawRichLabel` from `src/scenes/shared/math-label.ts` for anything with `$…$`.
+- Audit of too-fast animations and light-readiness: `docs/audit-wave3.md` (line numbers are estimates — verify).
+
+## Wave 4 ownership (Sonnet tracks, parallel)
+| Track | Paths |
+|---|---|
+| **W4-det** | `src/scenes/detectors/**`, `src/i18n/en/scenes-det-*.json`, widgets `ParticleSignatures`, `TrackCurvature`, `BetheBloch`, `src/content/topics/detectors/en.mdx`, `docs/scenes/detectors.md` |
+| **W4-nu-new** | new `src/scenes/neutrinos/{setups,bolometer-3d}.ts` (+ private `_n3-*.ts`), `src/i18n/en/scenes-nu-3.json`, `src/scenes/shared/orbit.ts` |
+| **W4-nu** | all other `src/scenes/neutrinos/**`, `src/i18n/en/scenes-nu-{1,2}.json`, widgets `DbdSpectrum`, `IbdCoincidence`, `Oscillation`, `RingClassifier`, `src/content/topics/neutrinos/en.mdx`, `docs/scenes/neutrinos.md` |
+| **W4-hi** | `src/scenes/heavy-ion/**`, `src/i18n/en/scenes-hi-*.json`, widgets `CollisionEnergy`, `EnergyScan`, `FlowDemo`, `ImpactParameter`, `src/content/topics/heavy-ion/en.mdx`, `docs/scenes/heavy-ion.md` |
+| **W4-dm** | `src/scenes/dark-matter/**`, `src/i18n/en/scenes-dm-*.json`, widgets `ErNrClassifier`, `RotationCurve`, `src/content/topics/dark-matter/en.mdx`, `docs/scenes/dark-matter.md` |
+| **W4-sc** | `src/scenes/semiconductor-detectors/**`, `src/i18n/en/scenes-sc-*.json`, widgets `BiasDepletion`, `ChargeSharing`, `MipCharge`, `TestbeamResiduals`, `src/content/topics/semiconductor-detectors/en.mdx`, `docs/scenes/semiconductor-detectors.md` |
+| **W4-hub** | `src/components/hub/**`, `src/components/connections/**`, `src/content/connections.yaml`, `src/lib/connections.ts`, `src/i18n/en/{connections,chrome}.json` |
+Widget strings live in shared `src/i18n/en/widgets*.json`: edit only your widgets' keys with small Edits; re-read on "file modified".
+Nobody edits ko/it files in wave 4 (translation is wave 5, after en settles — new en keys fall back to English meanwhile),
+`src/scenes/shared/**` (except orbit.ts by W4-nu-new), `src/scenes/common/**`, engine components, `topics.ts` (ask the lead).
+
+## Checklist for every topic track
+1. **Light (O12)**: make every scene of your topic `lightReady` — shared `_*.ts` helpers first. Verify each scene on light and `--dark`.
+2. **Timing (N2, "other pages too")**: fix your topic's rows in `docs/audit-wave3.md`; check your helpers for the `ts = 1e3` /
+   dt=0 jump bug fixed in `neutrinos/_n2-common.ts` (`7bc7703`). A timed sequence starts only when its state is entered *and*
+   the scene is active, each phase ≥ ~1 s, final frame held.
+3. **Ghosting (O18)**: entering a state never leaves marks of the previous state on top — cross-fade (see `xfade` in
+   `src/scenes/observation/_obs-common.ts`) or clear.
+4. **Text ↔ figure (SC1, "check everywhere")**: walk your page in context with ArrowDown (`?slides=1`) on desktop and Pixel 7;
+   for every step the figure must show what the text says at that moment. Fix the scene or the step text.
+5. **Mobile (O11)**: no label overlaps inside figures at Pixel 7 size.
+6. **Math (O16)**: no plain-text formulas left in your scenes, strings or widgets (widgets are HTML/SVG — use KaTeX
+   `katex.renderToString` there, it is installed).
+7. **Walkthrough prefixes**: remove the leading "Goal:", "Signal:", "Readout:", "Trick:" from walkthrough step text in your
+   en.mdx — the step already shows its kind label.
+8. **O19 ("big things over-simplified")**: pick the one or two figures of your topic where a big experiment/detector is a bare
+   box and give it its real structure and scale. Say which in your report.
+Verify with `node scripts/build.mjs .build-<track>`, `node scripts/check-content.mjs` (ko/it lag errors are expected),
+serve on your port (det 4501 · nu-new 4502 · nu 4503 · hi 4504 · dm 4505 · sc 4506 · hub 4507), `scripts/dev/shoot.mjs`.
+No git commits — the lead commits each track after review.

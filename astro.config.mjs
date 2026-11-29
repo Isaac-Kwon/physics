@@ -6,6 +6,7 @@ import sitemap from '@astrojs/sitemap';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import remarkDisplayMath from './src/lib/remark-display-math.mjs';
+import offlineManifest from './scripts/offline-manifest.mjs';
 
 export default defineConfig({
   site: 'https://isaac-kwon.github.io',
@@ -25,5 +26,6 @@ export default defineConfig({
     mdx(),
     svelte(),
     sitemap({ i18n: { defaultLocale: 'en', locales: { ko: 'ko-KR', en: 'en-US', it: 'it-IT' } } }),
+    offlineManifest(), // last: hashes the finished dist/ (PWA offline copy)
   ],
 });

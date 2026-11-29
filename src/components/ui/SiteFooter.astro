@@ -1,5 +1,6 @@
 ---
 import { localizePath, useT, type Lang } from '../../i18n';
+import OfflinePanel from './OfflinePanel.astro';
 interface Props {
   lang: Lang;
 }
@@ -19,6 +20,7 @@ const t = useT(lang);
     </p>
     <p>{t('footer.license')}</p>
     <p>{t('chrome.footer.draftNote')}</p>
+    <OfflinePanel lang={lang} />
   </div>
 </footer>
 

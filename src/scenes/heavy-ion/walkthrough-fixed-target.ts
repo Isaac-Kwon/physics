@@ -124,6 +124,7 @@ const sup = (n: number) => String(n).replace(/[-0-9]/g, (ch) => '⁻⁰¹²³⁴
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);

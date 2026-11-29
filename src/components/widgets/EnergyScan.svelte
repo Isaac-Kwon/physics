@@ -8,12 +8,16 @@
   import { scaleLinear } from 'd3';
   import { useT, type Lang } from '../../i18n';
   import { formatNumber } from '../../lib/format';
+  import { rich } from './_tex';
   import { SQRTS_MAX, SQRTS_MIN, Tch, muB, sqrtsFromT, tFromSqrts } from './_physics';
 
   let { lang = 'en' }: { lang?: Lang } = $props();
   const t = useT(lang);
   const fmt = (n: number, d = 0) => formatNumber(lang, n, { maximumFractionDigits: d });
   const sig = (n: number) => formatNumber(lang, n, { maximumSignificantDigits: 3 });
+  // energies: TeV from 1000 GeV up
+  const eVal = (g: number) => (g >= 1000 ? sig(g / 1000) : sig(g));
+  const eUnit = (g: number) => (g >= 1000 ? 'TeV' : 'GeV');
 
   let tt = $state(tFromSqrts(19.6));
   const s = $derived(sqrtsFromT(tt));
@@ -33,11 +37,11 @@
 <div class="w">
   <h3 class="w-title">{t('widget.EnergyScan.title')}</h3>
   <div class="w-ctl">
-    <label for="es-s"><span>{t('widget.EnergyScan.slider')}</span><span class="w-val">{sig(s)} <span class="w-unit">GeV</span></span></label>
-    <input id="es-s" type="range" min="0" max="1" step="0.001" bind:value={tt} aria-valuetext="{sig(s)} GeV" />
+    <label for="es-s"><span>{@html rich(t('widget.EnergyScan.slider'))}</span><span class="w-val">{eVal(s)} <span class="w-unit">{eUnit(s)}</span></span></label>
+    <input id="es-s" type="range" min="0" max="1" step="0.001" bind:value={tt} aria-valuetext="{eVal(s)} {eUnit(s)}" />
     <div class="w-marks">
       {#each marks as m}
-        <button type="button" onclick={() => (tt = tFromSqrts(Math.min(Math.max(m, SQRTS_MIN), SQRTS_MAX)))}>{fmt(m, 1)} GeV</button>
+        <button type="button" onclick={() => (tt = tFromSqrts(Math.min(Math.max(m, SQRTS_MIN), SQRTS_MAX)))}>{m >= 1000 ? fmt(m / 1000, 2) : fmt(m, 1)} {eUnit(m)}</button>
       {/each}
     </div>
   </div>
@@ -54,8 +58,8 @@
           <line class="axis" x1={L - 4} x2={L} y1={y(v)} y2={y(v)} />
           <text class="n" x={L - 7} y={y(v) + 4} text-anchor="end">{v}</text>
         {/each}
-        <text x={(L + W) / 2} y={H - 6} text-anchor="middle">μ_B (MeV)</text>
-        <text x={L + 6} y={Tp + 8}>T (MeV)</text>
+        <foreignObject x={(L + W) / 2 - 60} y={H - 24} width="120" height="20"><div class="tex-c">{@html rich('$\\mu_B$ (MeV)')}</div></foreignObject>
+        <foreignObject x={L + 6} y={Tp - 2} width="90" height="20"><div class="tex-l">{@html rich('$T$ (MeV)')}</div></foreignObject>
 
         <!-- crossover band, lattice, mu_B ~ 0, T ~ 155-160 MeV -->
         <rect class="band" x={x(0)} y={y(160)} width={x(160) - x(0)} height={y(155) - y(160)} />
@@ -80,11 +84,23 @@
     </figure>
     <div aria-live="polite">
       <dl class="w-read">
-        <dt>√s_NN</dt><dd>{sig(s)}<span class="w-unit">GeV</span></dd>
-        <dt>{t('widget.EnergyScan.mu')}</dt><dd>{fmt(mu)}<span class="w-unit">MeV</span></dd>
-        <dt>{t('widget.EnergyScan.T')}</dt><dd>{fmt(T)}<span class="w-unit">MeV</span></dd>
+        <dt>{@html rich('$\\sqrt{s_{NN}}$')}</dt><dd>{eVal(s)}<span class="w-unit">{eUnit(s)}</span></dd>
+        <dt>{@html rich(t('widget.EnergyScan.mu'))}</dt><dd>{fmt(mu)}<span class="w-unit">MeV</span></dd>
+        <dt>{@html rich(t('widget.EnergyScan.T'))}</dt><dd>{fmt(T)}<span class="w-unit">MeV</span></dd>
       </dl>
     </div>
   </div>
-  <p class="w-note">{t('widget.EnergyScan.note')}</p>
+  <p class="w-note">{@html rich(t('widget.EnergyScan.note'))}</p>
 </div>
+
+<style>
+  .tex-c,
+  .tex-l {
+    font-size: 12px;
+    color: var(--fg-muted);
+    line-height: 20px;
+  }
+  .tex-c {
+    text-align: center;
+  }
+</style>

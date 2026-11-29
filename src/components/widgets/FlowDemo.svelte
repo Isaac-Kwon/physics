@@ -7,6 +7,7 @@
   import './_widget.css';
   import { useT, type Lang } from '../../i18n';
   import { formatNumber } from '../../lib/format';
+  import { rich } from './_tex';
   import { rng } from './_physics';
 
   let { lang = 'en' }: { lang?: Lang } = $props();
@@ -80,15 +81,15 @@
   <h3 class="w-title">{t('widget.FlowDemo.title')}</h3>
   <div class="w-body" style="grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))">
     <div class="w-ctl">
-      <label for="fd-e"><span>{t('widget.FlowDemo.eps')}</span><span class="w-val">{fmt(eps)}</span></label>
+      <label for="fd-e"><span>{@html rich(t('widget.FlowDemo.eps'))}</span><span class="w-val">{fmt(eps)}</span></label>
       <input id="fd-e" type="range" min="0" max="0.6" step="0.01" bind:value={eps} aria-valuetext={fmt(eps)} />
     </div>
     <div class="w-ctl">
-      <label for="fd-k"><span>{t('widget.FlowDemo.kappa')}</span><span class="w-val">κ = {fmt(kappa)}</span></label>
+      <label for="fd-k"><span>{t('widget.FlowDemo.kappa')}</span><span class="w-val">{@html rich('$\\kappa$')} = {fmt(kappa)}</span></label>
       <input id="fd-k" type="range" min="0" max="1" step="0.01" bind:value={kappa} aria-valuetext="κ {fmt(kappa)}" />
     </div>
     <div class="w-ctl" aria-live="polite">
-      <span class="w-lab"><span>{t('widget.FlowDemo.v2')} ≈ {fmt(K, 1)}·κ·ε</span><span class="w-val">{fmt(v2, 3)}</span></span>
+      <span class="w-lab"><span>{@html rich(t('widget.FlowDemo.v2') + ' $\\approx ' + fmt(K, 1) + '\\,\\kappa\\varepsilon$')}</span><span class="w-val">{fmt(v2, 3)}</span></span>
     </div>
   </div>
   <div class="w-body w-body--3">
@@ -111,7 +112,7 @@
         <text x="236" y="236" text-anchor="end">{t('widget.FlowDemo.inplane')} →</text>
         <text x="4" y="12">↑ {t('widget.FlowDemo.outplane')}</text>
       </svg>
-      <figcaption>{t('widget.FlowDemo.polar')} · {t('widget.FlowDemo.iso')}</figcaption>
+      <figcaption>{@html rich(t('widget.FlowDemo.polar'))} · {t('widget.FlowDemo.iso')}</figcaption>
     </figure>
     <figure class="w-fig">
       <svg class="w-svg" viewBox="0 0 {W} {Hh}" role="img" aria-label={t('widget.FlowDemo.hist')}>
@@ -127,8 +128,8 @@
         <text x={X0 + 4} y={Y0 + 30}>φ (rad)</text>
         <text x={W - 6} y="10" text-anchor="end" class="strong">{t('widget.FlowDemo.sampled')}</text>
       </svg>
-      <figcaption>{t('widget.FlowDemo.hist')} · {t('widget.FlowDemo.expected')}</figcaption>
+      <figcaption>{t('widget.FlowDemo.hist')} · {@html rich(t('widget.FlowDemo.expected'))}</figcaption>
     </figure>
   </div>
-  <p class="w-note">{t('widget.FlowDemo.note')}</p>
+  <p class="w-note">{@html rich(t('widget.FlowDemo.note'))}</p>
 </div>

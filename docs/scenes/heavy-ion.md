@@ -49,7 +49,7 @@ States in order: `axes`, `early-universe`, `crossover`, `nuclear-matter`, `liqui
 - `critical-point`: endpoint dot with "?" label "critical point?" — no coordinates beyond a loose "somewhere here".
 - `energy-scan`: collision paths: bold arrows from the top left going down-right as √s_NN lowers; scrub progress sweeps √s_NN from 5000 GeV to ~3 GeV (log scale), marker moves along the freeze-out curve.
 - `freezeout-curve`: curve of freeze-out points T_ch(μ_B) from (1 MeV, 156) via (25, ~160) at 200 GeV, (420, ~140) at 7.7 GeV to (720, ~?) at 3 GeV — **qualitative shape only** (flat then falling), see `HI.MU_B_*`.
-- `experiments`: coloured bands for ALICE/LHC, STAR BES, SPS NA61, HADES, CBM, NICA, J-PARC-HI (dashed/"planned"), each with a text label; colour is not the only cue (add labels).
+- `experiments` (HI3): one lane per experiment (staircase, highest energy on top), each a bar spanning that experiment's μ_B range with a thick segment on the freeze-out curve and a dotted connector to the bar. Encoding without a legend: collider = solid bar in the accent, fixed target = hollow outlined bar in the second colour, planned = hollow dashed bar. Every lane is labelled at its bar: name, kind and the √s range (as much as fits; TeV above 1000 GeV).
 Setprogress (scrub): in `energy-scan` and `freezeout-curve` only.
 
 ### `hi.collision` — P1 `scrub` and P2 `steps`
@@ -67,7 +67,7 @@ Layout: side view (beam axis horizontal), plus a clock "t = … fm/c" (1 fm/c �
 Quantities: t (fm/c), T (qualitative), Lorentz contraction factor, participant fraction. Bjorken ε is not drawn.
 
 ### `hi.stopping` — P2
-States: `transparent`, `stopped`. Two panels or one panel with a morph:
+States: `transparent`, `stopped` (HI1). Self-timed (6.5 s, final frame held; works in steps and scrub mode): each state starts from the two nuclei approaching at constant speed, they meet at 50 % of the time, and then the energy decides what the picture does. Top panel: side view; bottom panel: net-baryon rapidity distribution (starts at the two beam rapidities; the stopped state turns it into one peak at y = 0).
 - `transparent`: pancakes pass through each other; the baryons (blue dots) continue along ±z; between them a hot central region full of new particles (amber, baryon-free).
 - `stopped`: thicker nuclei; baryon dots pile up in the centre (the net baryon rapidity distribution as a single peak); the central region is dense and red.
 Quantity: baryon number location vs rapidity; label "baryon density".
@@ -107,7 +107,7 @@ States: `fluctuations`, `fluctuations-plot`, `directed-flow`, `turn-off`, `dilep
 
 ### `hi.geometry` — P2
 States: `collider`, `fixed-target`.
-- `collider`: two beams meeting at a point; a cylindrical (barrel) detector around the point, tracks in all directions; solenoid field arrow.
+- `collider` (O19): two beams meeting at a point; an ALICE-like barrel in side view with its real nesting and relative scale: silicon tracker (r < 0.4 m), TPC (0.85-2.5 m, gas volume shaded), time-of-flight barrel (3.7 m), solenoid magnet (5.9 m), 2 m scale bar; tracks in all directions; solenoid field arrow.
 - `fixed-target`: beam entering a thin target; particles in a forward cone (angles ≈ 1/γ_cm scale); detector stations in a line along the beam; dipole magnet.
 Quantity: the angular distribution is isotropic in the CM frame and boosted forward in the lab; the cone must follow that.
 

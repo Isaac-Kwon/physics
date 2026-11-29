@@ -53,7 +53,8 @@ export function createStage<P extends Record<string, number>>(ctx: SceneContext,
       if (Math.abs(cur[k] - tgt[k]) > 1e-3) settled = false;
       else cur[k] = tgt[k];
     }
-    ts = dt === 0 ? 1e3 : ts + dt;
+    // dt = 0 frames (first tick after a kick, resize, repaint off-screen) must not fast-forward a timed animation.
+    ts = ctx.reducedMotion ? 1e3 : ts + dt;
     cfg.draw(g, s, cur, { state, ts, t: s.t, reduced: ctx.reducedMotion });
     c.animate = !settled || !!cfg.loop?.includes(state) || ts < (cfg.anim?.[state] ?? 0);
   });
@@ -241,5 +242,6 @@ export function drawFireball(g: G, cx: number, cy: number, R: number, alpha = 1,
 }
 
 export const gauss = (x: number, c: number, w: number) => Math.exp(-((x - c) ** 2) / (2 * w * w));
+/** Kept for importers; not light-ground safe, scenes should use ctx.theme.fg. */
 export const FG = '#ffffff';
 export { FONT_MONO, FONT_SANS };

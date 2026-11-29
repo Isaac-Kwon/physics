@@ -1,32 +1,40 @@
 /**
- * hi.stopping — Canvas2D. Top: a snapshot of a central collision (beam axis horizontal) at the moment the nuclei have
- * overlapped; bottom: the net-baryon rapidity distribution dN_B/dy, the quantity that tells transparent from stopped.
+ * hi.stopping — Canvas2D, self-timed (each state plays from the approach: works in steps and scrub mode, ~6.5 s, final frame held).
+ * Top: side view of a central collision (beam axis horizontal): the nuclei approach at constant speed, meet at u = 0.5, and
+ * what happens next depends on the energy. Bottom: the net-baryon rapidity distribution dN_B/dy, the quantity that tells
+ * transparent from stopped (it starts at the two beam rapidities in both states).
  *
- * transparent (√s_NN ≈ 5 TeV, γ ≈ 2700): the pancakes (blue dots = net baryons, drawn from Woods–Saxon positions) keep going at ±c;
- *   the hot central matter (dot colour = temperature, inferno) carries almost no net baryon number. dN_B/dy has two peaks
- *   at large |y| and a valley at y = 0.
- * stopped (√s_NN ≈ 4.5 GeV, γ ≈ 2.4): thick nuclei decelerate and pile up in the centre; the matter is cooler and baryon-rich.
- *   dN_B/dy is a single peak at y = 0.
- * Both distributions are drawn with equal area (net baryon number is conserved). Schematic shapes (Gaussians), no data.
+ * transparent (√s_NN ≈ 5 TeV, γ ≈ 2700): the pancakes (blue dots = net baryons, Woods–Saxon positions) pass through each other
+ *   and keep going at ±c; the hot central matter (dot colour = temperature, inferno) carries almost no net baryon number.
+ *   dN_B/dy keeps its two peaks at large |y| and a valley at y = 0.
+ * stopped (√s_NN ≈ 4.5 GeV, γ ≈ 2.4): thick nuclei (14 fm/γ ≈ 6 fm) decelerate and pile up in the centre; the matter is cooler
+ *   and baryon-rich. dN_B/dy turns into a single peak at y = 0.
+ * Both distributions have equal area (net baryon number is conserved). Schematic shapes (Gaussians), no data.
  */
 import { interpolateInferno } from 'd3';
 import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
-import { approach, clamp, createCanvas2D, gaussian, lerp, mulberry32 } from '../shared/canvas2d';
+import { clamp, createCanvas2D, gaussian, lerp, mulberry32, smooth } from '../shared/canvas2d';
 import { plot } from '../shared/plot';
 import { arrow, label } from './_s2-draw';
 import { sampleNucleus } from './_s2-nuclei';
 
 const STATES = ['transparent', 'stopped'] as const;
-const BARYON = '#6fa8ff';
-const tColor = (tt: number) => interpolateInferno(0.45 + 0.52 * Math.pow(clamp((tt - 0.7) / 2.7), 0.7));
+const DUR = 6.5; // s for the whole sequence
+const U_HIT = 0.5; // the nuclei meet
+const Z0 = 13; // starting distance of each nucleus centre (picture units, fm)
 
 const gauss = (y: number, mu: number, s: number) => Math.exp(-0.5 * ((y - mu) / s) ** 2) / (s * Math.sqrt(2 * Math.PI));
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const th = ctx.theme;
     const lab = ctx.label;
+    const dark = th.mode !== 'light';
+    const BARYON = dark ? '#6fa8ff' : '#2563c9';
+    // inferno: the pale-yellow end vanishes on a light ground
+    const tColor = (tt: number) => interpolateInferno((dark ? 0.45 : 0.4) + (dark ? 0.52 : 0.45) * Math.pow(clamp((tt - 0.7) / 2.7), 0.7));
     const rnd = mulberry32(31);
 
     const nA = sampleNucleus(11);
@@ -34,6 +42,7 @@ const mod: SceneModule = {
     const baryons = [...nA.map((n) => ({ n, side: -1 })), ...nB.map((n) => ({ n, side: 1 }))].map(({ n, side }) => ({
       x: n.x,
       zJit: (rnd() - 0.5) * 0.35,
+      zThick: n.z / 2.4, // Lorentz-contracted at gamma = 2.4 (the stopped case)
       side,
       zStop: gaussian(rnd) * 2.4,
       xStop: n.x * 0.62,
@@ -45,16 +54,22 @@ const mod: SceneModule = {
       return { rz: rho * Math.cos(ph), rx: rho * Math.sin(ph), rho };
     });
 
-    let m = 0;
-    let mT = 0;
+    let stopped = false;
+    let ts = 1e3; // seconds since the state was entered (1e3 = final frame)
+    // The first state is applied immediately at mount, which would show its final frame; replay it once the figure is on screen.
+    let replay = !ctx.reducedMotion;
     const c = createCanvas2D(ctx, draw);
 
     function draw(g: CanvasRenderingContext2D, s: { w: number; h: number; dt: number }) {
       const { w, h } = s;
-      m = approach(m, mT, s.dt, 0.55);
-      c.animate = Math.abs(m - mT) > 0.002;
-      if (!c.animate) m = mT;
-      const e = m * m * (3 - 2 * m);
+      // dt = 0 frames (first tick, resize, repaint off-screen) never fast-forward the sequence
+      if (ctx.reducedMotion) ts = 1e3;
+      else ts += s.dt;
+      c.animate = ts < DUR && !ctx.reducedMotion;
+      const u = clamp(ts / DUR);
+      const e = smooth(0.46, 0.9, u); // after-collision development (stopping)
+      const gm = smooth(U_HIT, U_HIT + 0.25, u); // matter appears
+      const es = stopped ? e : 0;
 
       const compact = h < 340;
       const picH = h * (compact ? 0.5 : 0.56);
@@ -74,29 +89,34 @@ const mod: SceneModule = {
       g.setLineDash([]);
       g.globalAlpha = 1;
 
-      // central matter: colour = temperature (T/Tc ≈ 2.4 when transparent, 1.0 when stopped)
-      const Tm = lerp(2.4, 1.0, e);
-      const az = lerp(7.5, 4.2, e) * sc;
-      const ax = lerp(5.2, 4.6, e) * sc;
-      const dr = clamp(0.13 * sc, 1.1, 1.6);
-      for (const p of matter) {
-        g.fillStyle = tColor(Tm * (1.2 - 0.2 * p.rho * p.rho));
-        g.globalAlpha = 0.85;
-        g.beginPath();
-        g.arc(cx + p.rz * az, cy - p.rx * ax, dr, 0, Math.PI * 2);
-        g.fill();
+      // central matter: colour = temperature (T/Tc about 2.4 when transparent, 1.0 when stopped), only after the collision
+      if (gm > 0.01) {
+        const Tm = lerp(3.0, stopped ? 1.0 : 2.4, smooth(U_HIT, 1, u));
+        const az = lerp(0.6, stopped ? 4.2 : 7.5, gm) * sc;
+        const ax = lerp(0.6, stopped ? 4.6 : 5.2, gm) * sc;
+        const dr = clamp(0.13 * sc, 1.1, 1.6);
+        for (const p of matter) {
+          g.fillStyle = tColor(Tm * (1.2 - 0.2 * p.rho * p.rho));
+          g.globalAlpha = 0.85 * gm;
+          g.beginPath();
+          g.arc(cx + p.rz * az, cy - p.rx * ax, dr, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.globalAlpha = 1;
       }
-      g.globalAlpha = 1;
 
-      // baryons: pancakes at ±12 fm (transparent) → piled up in the centre (stopped)
+      // baryons: constant-speed approach, then pass through (transparent) or decelerate and pile up (stopped)
       const dB = clamp(0.2 * sc, 1.3, 2.2);
       g.fillStyle = BARYON;
       g.globalAlpha = 0.9;
       g.beginPath();
+      // nucleus centre; the one that starts on the left (start = -1) moves right
+      const zc = (start: number, uu: number) => start * (Z0 - 2 * Z0 * uu);
       for (const b of baryons) {
-        const zT = b.side * 12 + b.zJit;
-        const z = lerp(zT, b.zStop, e);
-        const x = lerp(b.x, b.xStop, e);
+        const off = stopped ? b.zThick : b.zJit;
+        const zFree = zc(b.side, Math.min(u, stopped ? 0.46 : 1)) + off;
+        const z = stopped ? lerp(zFree, b.zStop, es) : zFree;
+        const x = lerp(b.x, b.xStop, es);
         const px = cx + z * sc;
         const py = cy - x * sc;
         g.moveTo(px + dB, py);
@@ -105,36 +125,48 @@ const mod: SceneModule = {
       g.fill();
       g.globalAlpha = 1;
 
-      // velocity arrows: the baryons keep going when transparent
-      if (!compact) arrow(g, cx - 12 * sc - 10, cy - 8.4 * sc, cx - 12 * sc - 38, cy - 8.4 * sc, th.fg, 1.2, 1 - e);
-      if (!compact) arrow(g, cx + 12 * sc + 10, cy - 8.4 * sc, cx + 12 * sc + 38, cy - 8.4 * sc, th.fg, 1.2, 1 - e);
+      // velocity arrows follow each nucleus while it keeps going (the stopped nuclei lose theirs)
+      if (!compact) {
+        const aA = stopped ? 1 - smooth(0.4, 0.55, u) : 1;
+        for (const start of [-1, 1]) {
+          const zz = zc(start, Math.min(u, stopped ? 0.46 : 1));
+          const dir = -start;
+          const x0 = cx + zz * sc + dir * 10;
+          arrow(g, x0, cy - 8.4 * sc, x0 + dir * 28, cy - 8.4 * sc, th.fg, 1.2, aA);
+        }
+      }
 
       // labels
-      const a0 = 1 - e;
-      const a1 = e;
-      label(g, lab('t.baryons'), compact ? cx : cx - 12 * sc, cy + 8.3 * sc + (compact ? 14 : 26), BARYON, { align: 'center', alpha: a0 * 0.95 });
-      if (!compact) label(g, lab('t.baryons'), cx + 12 * sc, cy + 8.3 * sc + 26, BARYON, { align: 'center', alpha: a0 * 0.95 });
+      const aAfter = smooth(0.62, 0.8, u);
+      const a0 = stopped ? 0 : aAfter;
+      const a1 = stopped ? aAfter : 0;
+      const phase = u < U_HIT - 0.04 ? 'phase.before' : u < 0.62 ? 'phase.collide' : 'phase.after';
+      label(g, lab(phase), cx, picH + 12, th.fg, { align: 'center', alpha: 0.8, mono: true });
+      label(g, lab('t.baryons'), compact ? cx : cx - Z0 * sc, cy + 8.3 * sc + (compact ? 14 : 26), BARYON, { align: 'center', alpha: a0 * 0.95 });
+      if (!compact) label(g, lab('t.baryons'), cx + Z0 * sc, cy + 8.3 * sc + 26, BARYON, { align: 'center', alpha: a0 * 0.95 });
       label(g, lab('t.matter'), cx, cy - 5.2 * sc - 8, th.fg, { align: 'center', alpha: a0 * 0.9 });
       label(g, lab('s.baryons'), cx, cy + 6.2 * sc + 16, BARYON, { align: 'center', alpha: a1 * 0.95 });
       label(g, lab('s.matter'), cx, cy - 4.8 * sc - 8, th.fg, { align: 'center', alpha: a1 * 0.9 });
-      label(g, lab('t.title'), 16, 24, th.fg, { alpha: a0 * 0.95 });
-      label(g, lab('s.title'), 16, 24, th.fg, { alpha: a1 * 0.95 });
-      label(g, lab('t.energy'), w - 16, 24, th.fg, { mono: true, align: 'right', alpha: a0 * 0.9 });
-      label(g, lab('s.energy'), w - 16, 24, th.fg, { mono: true, align: 'right', alpha: a1 * 0.9 });
-      if (!compact) label(g, lab('t.thick'), w - 16, 40, th.fg, { mono: true, align: 'right', alpha: a0 * 0.6 });
-      if (!compact) label(g, lab('s.thick'), w - 16, 40, th.fg, { mono: true, align: 'right', alpha: a1 * 0.6 });
+      const k0 = stopped ? 0 : 1;
+      const k1 = stopped ? 1 : 0;
+      label(g, lab('t.title'), 16, 24, th.fg, { alpha: k0 * 0.95 });
+      label(g, lab('s.title'), 16, 24, th.fg, { alpha: k1 * 0.95 });
+      label(g, lab('t.energy'), w - 16, 24, th.fg, { mono: true, align: 'right', alpha: k0 * 0.9 });
+      label(g, lab('s.energy'), w - 16, 24, th.fg, { mono: true, align: 'right', alpha: k1 * 0.9 });
+      if (!compact) label(g, lab('t.thick'), w - 16, 40, th.fg, { mono: true, align: 'right', alpha: k0 * 0.6 });
+      if (!compact) label(g, lab('s.thick'), w - 16, 40, th.fg, { mono: true, align: 'right', alpha: k1 * 0.6 });
       // keys
       if (!compact) {
-      g.fillStyle = BARYON;
-      g.beginPath();
-      g.arc(20, 44, 3, 0, Math.PI * 2);
-      g.fill();
-      label(g, lab('keyBaryon'), 30, 48, th.fg, { alpha: 0.75 });
-      g.fillStyle = tColor(2);
-      g.beginPath();
-      g.arc(20, 60, 3, 0, Math.PI * 2);
-      g.fill();
-      label(g, lab('keyNew'), 30, 64, th.fg, { alpha: 0.75 });
+        g.fillStyle = BARYON;
+        g.beginPath();
+        g.arc(20, 44, 3, 0, Math.PI * 2);
+        g.fill();
+        label(g, lab('keyBaryon'), 30, 48, th.fg, { alpha: 0.75 });
+        g.fillStyle = tColor(2);
+        g.beginPath();
+        g.arc(20, 60, 3, 0, Math.PI * 2);
+        g.fill();
+        label(g, lab('keyNew'), 30, 64, th.fg, { alpha: 0.75 });
       }
 
       // ---- net-baryon rapidity distribution ----
@@ -156,7 +188,7 @@ const mod: SceneModule = {
         ticks: [{ v: 0, label: '0' }],
       });
       pl.axes();
-      const dens = (y: number) => (1 - e) * (0.5 * gauss(y, -0.72, 0.2) + 0.5 * gauss(y, 0.72, 0.2)) + e * gauss(y, 0, 0.32);
+      const dens = (y: number) => (1 - es) * (0.5 * gauss(y, -0.72, 0.2) + 0.5 * gauss(y, 0.72, 0.2)) + es * gauss(y, 0, 0.32);
       // area under curve is the same in both states: fill lightly to show it
       pl.band(() => 0, dens, BARYON, 0.18);
       pl.curve(dens, { color: BARYON, width: 1.8 }, 240);
@@ -165,13 +197,21 @@ const mod: SceneModule = {
 
     return {
       setState(state: string, opts: SetStateOptions) {
-        mT = state === 'stopped' ? 1 : 0;
-        if (opts.immediate || ctx.reducedMotion) m = mT;
-        c.animate = true;
+        stopped = state === 'stopped';
+        if (!opts.immediate) replay = false;
+        ts = opts.immediate || ctx.reducedMotion ? 1e3 : 0;
+        c.animate = ts < DUR;
         c.invalidate();
       },
       resize: c.resize,
-      setActive: c.setActive,
+      setActive(a: boolean) {
+        if (a && replay) {
+          replay = false;
+          ts = 0;
+          c.animate = true;
+        }
+        c.setActive(a);
+      },
       dispose: c.dispose,
     };
   },

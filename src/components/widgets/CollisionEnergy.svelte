@@ -7,12 +7,16 @@
   import { interpolateRgb } from 'd3';
   import { useT, type Lang } from '../../i18n';
   import { formatNumber } from '../../lib/format';
+  import { rich } from './_tex';
   import { D_PB_FM, SQRTS_MAX, SQRTS_MIN, gammaOf, sqrtsFromT, stopFraction, tFromSqrts, thicknessFm } from './_physics';
 
   let { lang = 'en' }: { lang?: Lang } = $props();
   const t = useT(lang);
   const fmt = (n: number, d = 2) => formatNumber(lang, n, { maximumFractionDigits: d });
   const sig = (n: number, s = 3) => formatNumber(lang, n, { maximumSignificantDigits: s });
+  // energies: TeV from 1000 GeV up
+  const eVal = (g: number, s = 3) => (g >= 1000 ? sig(g / 1000, s) : sig(g, s));
+  const eUnit = (g: number) => (g >= 1000 ? 'TeV' : 'GeV');
 
   let tt = $state(tFromSqrts(5020 > SQRTS_MAX ? SQRTS_MAX : 5020));
   const s = $derived(sqrtsFromT(tt));
@@ -36,11 +40,11 @@
 <div class="w">
   <h3 class="w-title">{t('widget.CollisionEnergy.title')}</h3>
   <div class="w-ctl">
-    <label for="ce-s"><span>{t('widget.CollisionEnergy.slider')}</span><span class="w-val">{sig(s, 3)} <span class="w-unit">GeV</span></span></label>
-    <input id="ce-s" type="range" min="0" max="1" step="0.001" bind:value={tt} aria-valuetext="{sig(s, 3)} GeV" />
+    <label for="ce-s"><span>{@html rich(t('widget.CollisionEnergy.slider'))}</span><span class="w-val">{eVal(s)} <span class="w-unit">{eUnit(s)}</span></span></label>
+    <input id="ce-s" type="range" min="0" max="1" step="0.001" bind:value={tt} aria-valuetext="{eVal(s)} {eUnit(s)}" />
     <div class="w-marks">
       {#each marks as m}
-        <button type="button" onclick={() => (tt = tFromSqrts(Math.min(Math.max(m.s, SQRTS_MIN), SQRTS_MAX)))}>{t('widget.CollisionEnergy.mark.' + m.k)} · {fmt(m.s, 1)} GeV</button>
+        <button type="button" onclick={() => (tt = tFromSqrts(Math.min(Math.max(m.s, SQRTS_MIN), SQRTS_MAX)))}>{t('widget.CollisionEnergy.mark.' + m.k)} · {m.s >= 1000 ? fmt(m.s / 1000, 2) : fmt(m.s, 1)} {eUnit(m.s)}</button>
       {/each}
     </div>
   </div>
@@ -54,14 +58,14 @@
         <text x="240" y="165" text-anchor="middle">{t('widget.CollisionEnergy.centre')}</text>
         <text x="8" y="14">→</text>
         <text x="472" y="14" text-anchor="end">←</text>
-        <text class="n" x="240" y="12" text-anchor="middle">L = {fmt(L, L < 1 ? 3 : 1)} fm</text>
+        <text class="n" x="240" y="12" text-anchor="middle"><tspan font-style="italic">L</tspan> = {fmt(L, L < 1 ? 3 : 1)} fm</text>
       </svg>
       <figcaption>{t('widget.CollisionEnergy.view')}</figcaption>
     </figure>
     <div class="w-row" style="display:grid;gap:var(--space-3)">
       <div aria-live="polite">
         <dl class="w-read">
-          <dt>√s_NN</dt><dd>{sig(s)}<span class="w-unit">GeV</span></dd>
+          <dt>{@html rich('$\\sqrt{s_{NN}}$')}</dt><dd>{eVal(s)}<span class="w-unit">{eUnit(s)}</span></dd>
           <dt>{t('widget.CollisionEnergy.gamma')}</dt><dd>{gamma < 100 ? fmt(gamma, 1) : fmt(Math.round(gamma), 0)}</dd>
           <dt>{t('widget.CollisionEnergy.thickness')}</dt><dd>{L < 0.1 ? sig(L, 2) : fmt(L, 1)}<span class="w-unit">fm</span></dd>
         </dl>
@@ -73,5 +77,5 @@
       </div>
     </div>
   </div>
-  <p class="w-note">{t('widget.CollisionEnergy.note')}</p>
+  <p class="w-note">{@html rich(t('widget.CollisionEnergy.note'))}</p>
 </div>

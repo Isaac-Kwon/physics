@@ -31,6 +31,7 @@ const PERIOD = 3.6;
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const rnd = mulberry32(7);
     const ev = Array.from({ length: 26 }, (_, i) => {
@@ -71,7 +72,7 @@ const mod: SceneModule = {
         g.globalAlpha = 1;
         txt(g, c.label, c.x, y0 + 10 * cell + 18, { align: 'center' });
       }
-      txt(g, L('strangeShare'), R.x + R.w / 2, R.y + R.h * 0.5 - 5 * cell - 24, { align: 'center', color: accent, alpha: 1 });
+      txt(g, L('strangeShare'), R.x + R.w / 2, Math.max(R.y + 12, R.y + R.h * 0.5 - 5 * cell - 24), { align: 'center', color: accent, alpha: 1 });
       const pl = plot(g, ctx, lay.plotR, { min: 0, max: 0.4, label: L('mAxis'), ticks: [0, 0.1, 0.2, 0.3, 0.4].map((v) => ({ v, label: ctx.formatNumber(v, { maximumFractionDigits: 1 }) })) }, { min: 0, max: 1.05, label: L('boltzAxis'), ticks: [{ v: 0, label: '0' }, { v: 1, label: '1' }] });
       pl.axes();
       pl.curve((m) => Math.exp(-m / 0.07), { color: fg, dash: [4, 4], alpha: 0.75, width: 1.5 });
@@ -170,7 +171,7 @@ const mod: SceneModule = {
       pl.curve((x) => early(x) + late(x), { color: accent2, width: 1.75 });
       pl.text(2.9, early(2.9) * 2.2, L('early'), { align: 'right', alpha: 0.75 });
       pl.text(1.0, late(1.0) * 3, L('late'), { alpha: 0.75 });
-      pl.text(0.8, 0.09, L('slope'), { color: accent2, alpha: 1 });
+      pl.text(0.95, 0.35, L('slope'), { color: accent2, alpha: 1 });
     };
 
     const drawRatios = (g: G, w: number, h: number) => {

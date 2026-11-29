@@ -33,6 +33,7 @@ const SPECIES = [
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const rnd = mulberry32(2718);
     // Birth points sampled from the overlap density; angles from 1 + 2 v2 cos 2φ (rejection sampling).
@@ -198,11 +199,11 @@ const mod: SceneModule = {
         );
         pl.axes();
         pl.hline(0, { color: fg, dash: [4, 4], alpha: 0.5 });
-        pl.text(3, 0.012, L('freeStreaming'), { align: 'right', alpha: 0.7 });
+        pl.text(3, 0.024, L('freeStreaming'), { align: 'right', alpha: 0.7 });
         const cols = [accent, fg, accent2];
         SPECIES.forEach((sp, i) => {
           pl.curve(v2Curve(sp.m), { color: cols[i], width: 1.75, alpha: i === 1 ? 0.75 : 1 });
-          pl.text(3.06, v2Curve(sp.m)(3), L(sp.key), { color: cols[i], alpha: 1 });
+          pl.text(3.06, v2Curve(sp.m)(3) + (1 - i) * 0.016, L(sp.key), { color: cols[i], alpha: 1 });
         });
         pl.text(0.08, 0.235, L('massOrdering'), { alpha: 0.75 });
       });

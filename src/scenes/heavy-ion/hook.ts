@@ -9,7 +9,8 @@
  */
 import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
 import { approach, clamp, createCanvas2D, gaussian, mulberry32, smooth } from '../shared/canvas2d';
-import { hotColor, rgba } from './_s1-common';
+import { interpolateInferno, rgb as d3rgb } from 'd3';
+import { hotColor as hotDark, rgba } from './_s1-common';
 
 const STATES = ['dark', 'approach', 'impact', 'fireball', 'tracks'] as const;
 
@@ -22,6 +23,7 @@ interface Track {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const nTracks = Math.round(2200 * ctx.quality);
     const rnd = mulberry32(2760);
@@ -36,6 +38,13 @@ const mod: SceneModule = {
       const phi = rnd() * Math.PI * 2;
       tracks.push({ dx: Math.cos(theta), dy: Math.sin(theta) * Math.cos(phi), beta, bright: clamp(Math.log10(1 + p * 3) / 1.6) });
     }
+    const dark = ctx.theme.mode !== 'light';
+    // dark ground: white-hot emission, additive. light ground: the same temperature ramp without the white end, plain alpha.
+    const hotColor = (t: number): [number, number, number] => {
+      if (dark) return hotDark(t);
+      const o = d3rgb(interpolateInferno(0.3 + 0.5 * clamp(t)));
+      return [o.r, o.g, o.b];
+    };
     let u = 0;
     let uD = 0;
     let idx = 0;
@@ -78,7 +87,7 @@ const mod: SceneModule = {
         g.restore();
       }
       g.save();
-      g.globalCompositeOperation = 'lighter';
+      g.globalCompositeOperation = dark ? 'lighter' : 'source-over';
       if (uu > 2 && uu < 3.15) {
         const ov = clamp(uu - 2);
         const a = (1 - smooth(3, 3.15, uu)) * (0.25 + 0.7 * ov);

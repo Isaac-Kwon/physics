@@ -61,6 +61,7 @@ const EXPS: Exp[] = [
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     let idx = 0;
     let prog = 0;
@@ -233,9 +234,10 @@ const mod: SceneModule = {
         g.stroke();
         g.restore();
         const hi = idx === IX.crossover ? 0.95 : 0.8;
-        txt(L('plasma'), 330, 182, { align: 'center', a: hi * aCross });
+        // phones: the plasma label moves right, clear of the early-universe caption; the crossover label clears the T_c readout
+        txt(L('plasma'), narrow ? 880 : 330, narrow ? 192 : 182, { align: 'center', a: hi * aCross });
         txt(L('hadronGas'), 200, 70, { align: 'center', a: hi * aCross });
-        txt(L('crossover'), 235, tcOf(235) - 22, { align: 'center', a: hi * aCross });
+        txt(L('crossover'), narrow ? 520 : 235, tcOf(narrow ? 520 : 235) - 22, { align: 'center', a: hi * aCross });
         txt(L('tcRange'), 14, tcOf(14) - 24, { mono: true, a: 0.85 * aCross });
       }
       // ---- early universe / LHC marker
@@ -405,6 +407,12 @@ const mod: SceneModule = {
           const readout = `$\\mu_B = ${fmt(q.mu)}\\,\\mathrm{MeV}$  ·  $T = ${fmt(q.T)}\\,\\mathrm{MeV}$`;
           g.save();
           g.font = FONT_MONO;
+          if (narrow) {
+            // phones: a plate behind the readout keeps the background labels from running through it
+            g.fillStyle = ctx.theme.bg;
+            g.globalAlpha = 0.88;
+            g.fillRect(r.x + 6, r.y + r.h - 50, 196, 40);
+          }
           g.fillStyle = fg;
           g.globalAlpha = 0.9;
           g.textAlign = 'left';
@@ -437,73 +445,86 @@ const mod: SceneModule = {
       if (aExp > 0.01) {
         g.save();
         g.fillStyle = ctx.theme.bg;
-        g.globalAlpha = 0.62 * aExp;
+        g.globalAlpha = 0.82 * aExp;
         g.fillRect(r.x + 1, r.y - 20, r.w, r.h + 19);
         g.restore();
-        const lane = 13;
-        const fontLegend = FONT_SANS;
+        // One lane per experiment (staircase, highest energy on top), each with its own bar spanning that experiment's μ_B range.
+        // A thick segment on the freeze-out curve and a dotted connector show where the range sits in the diagram.
+        // Encoding without a legend: collider = solid bar in the accent, fixed target = hollow outlined bar in the second colour,
+        // planned = hollow dashed bar. Every lane is labelled at its bar with name, kind and √s range.
+        const pitch = Math.max(13, Math.min(18, (r.h - 24) / EXPS.length));
+        const laneY = (k: number) => r.y + r.h - 8 - (EXPS.length - 1 - k) * pitch;
+        const narrowLbl = W < 520;
+        const fmtS = (v: number) => (v >= 1000 ? fmt(v / 1000, 2) : fmt(v, 1));
         EXPS.forEach((e, k) => {
           const mLo = muOf(e.hi);
           const mHi = muOf(e.lo);
-          const off = 12 + k * lane;
           const col = e.collider ? acc : ctx.theme.accent2;
+          const yL = laneY(k);
+          const x0 = X(mLo);
+          const x1 = Math.max(X(mHi), x0 + 6);
           g.save();
-          g.globalAlpha = 0.85 * aExp;
+          g.globalAlpha = 0.9 * aExp;
           g.strokeStyle = col;
           g.fillStyle = col;
-          g.lineWidth = 5;
-          g.lineCap = 'butt';
-          if (e.planned) g.setLineDash([6, 4]);
+          // thick segment on the freeze-out curve + dotted connector down to the lane bar
+          g.lineWidth = 3.5;
           g.beginPath();
-          const n = 40;
-          const wMin = Math.max(mHi, mLo + 6);
+          const n = 30;
           for (let i = 0; i <= n; i++) {
-            const mu = mLo + ((wMin - mLo) * i) / n;
-            const y = Math.min(r.y + r.h - 3, Y(tChem(mu)) + off);
-            i ? g.lineTo(X(mu), y) : g.moveTo(X(mu), y);
+            const mu = mLo + (((x1 - x0) / (X(1) - X(0))) * i) / n;
+            i ? g.lineTo(X(mu), Y(tChem(mu))) : g.moveTo(X(mu), Y(tChem(mu)));
           }
           g.stroke();
+          g.lineWidth = 1;
+          g.globalAlpha = 0.35 * aExp;
+          g.setLineDash([2, 3]);
+          g.beginPath();
+          g.moveTo(x1, Y(tChem(mHi)) + 2);
+          g.lineTo(x1, yL - 4);
+          g.stroke();
+          g.setLineDash([]);
+          // lane bar
+          g.globalAlpha = 0.95 * aExp;
+          if (e.collider) g.fillRect(x0, yL - 4, x1 - x0, 8);
+          else {
+            g.globalAlpha = 0.18 * aExp;
+            g.fillRect(x0, yL - 4, x1 - x0, 8);
+            g.globalAlpha = 0.95 * aExp;
+            g.lineWidth = 1.5;
+            if (e.planned) g.setLineDash([4, 3]);
+            g.strokeRect(x0 + 0.75, yL - 3.25, x1 - x0 - 1.5, 6.5);
+            g.setLineDash([]);
+          }
           g.restore();
-          const yEnd = Math.min(r.y + r.h - 3, Y(tChem(wMin)) + off);
+          // direct label at the bar: name, then kind and range (as much as fits)
+          const name = L(e.key);
+          const kind = L(e.planned ? 'tagPlanned' : e.collider ? 'tagCollider' : 'tagFixed');
+          const range = e.hi >= 1000 ? fmtS(e.lo) + '–' + fmtS(e.hi) + ' TeV' : fmtS(e.lo) + '–' + fmtS(e.hi) + ' GeV';
           g.save();
-          g.font = fontLegend;
-          g.fillStyle = fg;
-          g.globalAlpha = 0.9 * aExp;
-          g.textAlign = 'left';
           g.textBaseline = 'middle';
-          const lw = g.measureText(L(e.key)).width;
-          if (X(wMin) + 8 + lw > W - 4) {
-            g.textAlign = 'right';
-            g.fillText(L(e.key), W - 6, yEnd - 9);
-          } else g.fillText(L(e.key), X(wMin) + 8, yEnd);
+          g.font = FONT_SANS;
+          const wName = g.measureText(name).width;
+          g.font = FONT_MONO.replace(/d+px/, '10.5px');
+          const room = W - 6 - (x1 + 8);
+          const wFull = g.measureText('  ' + kind + ' · ' + range).width;
+          const wKind = g.measureText('  ' + kind).width;
+          const tail = wName + wFull <= room ? '  ' + kind + ' · ' + range : wName + wKind <= room ? '  ' + kind : '';
+          const total = wName + (tail ? g.measureText(tail).width : 0);
+          const onLeft = x1 + 8 + total > W - 6 && x0 - 8 - total > r.x;
+          const lx = onLeft ? x0 - 8 - total : x1 + 8;
+          g.globalAlpha = 0.92 * aExp;
+          g.fillStyle = fg;
+          g.textAlign = 'left';
+          g.font = FONT_SANS;
+          g.fillText(name, lx, yL);
+          if (tail) {
+            g.font = FONT_MONO.replace(/d+px/, '10.5px');
+            g.globalAlpha = 0.6 * aExp;
+            g.fillText(tail, lx + wName, yL);
+          }
           g.restore();
         });
-        // key
-        g.save();
-        g.font = FONT_SANS;
-        g.textBaseline = 'middle';
-        g.globalAlpha = 0.85 * aExp;
-        const kx = r.x + 14;
-        const ky = r.y + r.h - 62;
-        g.fillStyle = acc;
-        g.fillRect(kx, ky - 2.5, 18, 5);
-        g.fillStyle = fg;
-        g.fillText(L('keyCollider'), kx + 26, ky);
-        g.fillStyle = ctx.theme.accent2;
-        g.fillRect(kx, ky + 15 - 2.5, 18, 5);
-        g.fillStyle = fg;
-        g.fillText(L('keyFixed'), kx + 26, ky + 15);
-        g.strokeStyle = ctx.theme.accent2;
-        g.lineWidth = 5;
-        g.setLineDash([4, 3]);
-        g.beginPath();
-        g.moveTo(kx, ky + 30);
-        g.lineTo(kx + 18, ky + 30);
-        g.stroke();
-        g.setLineDash([]);
-        g.fillStyle = fg;
-        g.fillText(L('keyPlanned'), kx + 26, ky + 30);
-        g.restore();
       }
     }
 

@@ -65,5 +65,8 @@
   "scene.hi.phase-diagram.expJparc": "J-PARC-HI (planned)",
   "scene.hi.phase-diagram.keyCollider": "collider (also fixed target at NICA, RHIC)",
   "scene.hi.phase-diagram.keyFixed": "fixed target",
-  "scene.hi.phase-diagram.keyPlanned": "planned"
+  "scene.hi.phase-diagram.keyPlanned": "planned",
+  "scene.hi.phase-diagram.tagCollider": "collider",
+  "scene.hi.phase-diagram.tagFixed": "fixed target",
+  "scene.hi.phase-diagram.tagPlanned": "planned"
 }

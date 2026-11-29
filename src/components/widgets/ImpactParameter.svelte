@@ -7,6 +7,7 @@
   import './_widget.css';
   import { useT, type Lang } from '../../i18n';
   import { formatNumber } from '../../lib/format';
+  import { rich } from './_tex';
   import { R_PB_FM as R, lensArea, lensEpsilon, lensPath } from './_physics';
 
   let { lang = 'en' }: { lang?: Lang } = $props();
@@ -26,7 +27,7 @@
 <div class="w">
   <h3 class="w-title">{t('widget.ImpactParameter.title')}</h3>
   <div class="w-ctl">
-    <label for="ip-b"><span>{t('widget.ImpactParameter.slider')}</span><span class="w-val">{fmt(b)} <span class="w-unit">fm</span></span></label>
+    <label for="ip-b"><span>{@html rich(t('widget.ImpactParameter.slider'))}</span><span class="w-val">{fmt(b)} <span class="w-unit">fm</span></span></label>
     <input id="ip-b" type="range" min="0" max="15" step="0.1" bind:value={b} aria-valuetext="{fmt(b)} fm" />
   </div>
   <div class="w-body">
@@ -47,14 +48,14 @@
     </figure>
     <div aria-live="polite">
       <dl class="w-read">
-        <dt>b</dt><dd>{fmt(b)}<span class="w-unit">fm</span></dd>
+        <dt>{@html rich('$b$')}</dt><dd>{fmt(b)}<span class="w-unit">fm</span></dd>
         <dt>{t('widget.ImpactParameter.area')}</dt><dd>{overlap ? fmt(A, 0) : t('widget.ImpactParameter.noOverlap')}{#if overlap}<span class="w-unit">fm²</span>{/if}</dd>
-        <dt>{t('widget.ImpactParameter.npart')}</dt><dd>{fmt(npart, 0)}</dd>
+        <dt>{@html rich(t('widget.ImpactParameter.npart'))}</dt><dd>{fmt(npart, 0)}</dd>
         <dt>{t('widget.ImpactParameter.centrality')}</dt><dd>{fmt(cent, 0)}<span class="w-unit">%</span></dd>
-        <dt>{t('widget.ImpactParameter.eps')}</dt><dd>{overlap ? fmt(eps, 2) : '—'}</dd>
+        <dt>{@html rich(t('widget.ImpactParameter.eps'))}</dt><dd>{overlap ? fmt(eps, 2) : '—'}</dd>
       </dl>
       <div class="w-bar" aria-hidden="true" style="margin-top:var(--space-2)"><span style="width:{overlap ? Math.max(eps, 0) * 100 : 0}%"></span></div>
     </div>
   </div>
-  <p class="w-note">{t('widget.ImpactParameter.note')}</p>
+  <p class="w-note">{@html rich(t('widget.ImpactParameter.note'))}</p>
 </div>

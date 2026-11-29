@@ -28,6 +28,7 @@ const COUNT: Record<string, number> = { e: 45, pi: 150, K: 55, p: 70, d: 22 };
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);

@@ -8,7 +8,7 @@
 import type { SceneModule } from '../shared/types';
 import { mulberry32, smooth, lerp } from '../shared/canvas2d';
 import { plot } from '../shared/plot';
-import { createStage, makeLayer, splitLayout, txt, type G } from './_s3-common';
+import { createStage, FONT_SANS, makeLayer, splitLayout, txt, type G } from './_s3-common';
 
 const STATES = ['bound', 'screening', 'melt-sequence'] as const;
 type P = { b: number; sc: number; m: number };
@@ -34,6 +34,7 @@ const ROWS = [
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const rnd = mulberry32(31);
     // exponential radii / angles for the screening cloud (fixed random numbers; scale with λ_D)
@@ -163,8 +164,8 @@ const mod: SceneModule = {
 
     const drawMelt = (g: G, w: number, h: number, ts: number, clock: number, reduced: boolean) => {
       const wide = w >= 560 && w > h * 1.05;
-      const barsR = wide ? { x: 92, y: 34, w: w * 0.6 - 92 - 20, h: h - 34 - 56 } : { x: 80, y: 30, w: w - 80 - 22, h: h * 0.55 - 30 - 46 };
-      const regR = wide ? { x: w * 0.6 + 10, y: h * 0.2, w: w * 0.4 - 30, h: h * 0.6 } : { x: 20, y: h * 0.6, w: w - 40, h: h * 0.38 };
+      const barsR = wide ? { x: 92, y: 34, w: w * 0.6 - 92 - 20, h: h - 34 - 56 } : { x: 80, y: 36, w: w - 80 - 22, h: h * 0.5 - 36 - 46 };
+      const regR = wide ? { x: w * 0.6 + 10, y: h * 0.2, w: w * 0.4 - 30, h: h * 0.6 } : { x: 20, y: h * 0.68, w: w - 40, h: h * 0.22 };
       const fin = ts > 100;
       const Tm = fin ? 1.45 : 0.8 + 3.2 * smooth(0.4, 8, ts);
       const pl = plot(g, ctx, barsR, { min: 0.8, max: 4, label: 'T / Tc', ticks: [1, 2, 3, 4].map((v) => ({ v, label: String(v) })) }, { min: 0, max: ROWS.length, ticks: [] });
@@ -189,9 +190,29 @@ const mod: SceneModule = {
         else g.stroke();
       });
       pl.vline(Tm, { color: accent2, alpha: 0.7, width: 1 });
-      txt(g, L('moreBound'), barsR.x - 78, barsR.y + 24, { alpha: 0.6, align: 'left' });
+      // phones: the hint sits above the plot (left), the temperature readout is at the right
+      if (wide) txt(g, L('moreBound'), barsR.x - 78, barsR.y + 24, { alpha: 0.6, align: 'left' });
+      else txt(g, L('moreBound'), barsR.x - 70, barsR.y - 14, { alpha: 0.6, align: 'left' });
       txt(g, `T = ${ctx.formatNumber(Tm, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} Tc`, barsR.x + barsR.w, barsR.y - 14, { mono: true, align: 'right', alpha: 0.85 });
-      txt(g, L('meltNote'), barsR.x, barsR.y + barsR.h + 48, { alpha: 0.6 });
+      if (wide) txt(g, L('meltNote'), barsR.x, barsR.y + barsR.h + 48, { alpha: 0.6 });
+      else {
+        // wrap the note to the panel width (words; Korean has spaces too)
+        g.save();
+        g.font = FONT_SANS;
+        const maxW = w - 36;
+        let line = '';
+        let ly = barsR.y + barsR.h + 46;
+        for (const word of L('meltNote').split(' ')) {
+          const next = line ? line + ' ' + word : word;
+          if (g.measureText(next).width > maxW && line) {
+            txt(g, line, 18, ly, { alpha: 0.6 });
+            ly += 14;
+            line = word;
+          } else line = next;
+        }
+        if (line) txt(g, line, 18, ly, { alpha: 0.6 });
+        g.restore();
+      }
       // regeneration sketch
       const rcx = regR.x + regR.w / 2;
       const rcy = regR.y + regR.h / 2;

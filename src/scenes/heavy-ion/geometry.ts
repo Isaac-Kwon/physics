@@ -20,6 +20,7 @@ const NMAX = 130;
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const th = ctx.theme;
     const lab = ctx.label;
@@ -75,11 +76,25 @@ const mod: SceneModule = {
       g.moveTo(ox - 4.4 * sc, oy);
       g.lineTo(ox + 4.4 * sc, oy);
       g.stroke();
-      // detector: tracker and solenoid
-      g.globalAlpha = a * 0.55;
-      g.strokeRect(ox - 2.4 * sc, oy - 1.5 * sc, 4.8 * sc, 3 * sc);
+      // detector, ALICE-like barrel in side view (radii in scale: 1 unit ~ 3.3 m): silicon tracker (r < 0.4 m), time projection
+      // chamber (0.85 to 2.5 m, filled gas volume), time-of-flight barrel (3.7 m), all inside the solenoid magnet (5.9 m).
+      g.fillStyle = th.fg;
       g.globalAlpha = a * 0.3;
       g.strokeRect(ox - 2.6 * sc, oy - 1.78 * sc, 5.2 * sc, 3.56 * sc);
+      g.globalAlpha = a * 0.5;
+      g.strokeRect(ox - 1.9 * sc, oy - 1.12 * sc, 3.8 * sc, 2.24 * sc);
+      for (const sg of [-1, 1]) {
+        g.globalAlpha = a * 0.07;
+        g.fillRect(ox - 1.5 * sc, sg > 0 ? oy + 0.26 * sc : oy - 0.75 * sc, 3.0 * sc, 0.49 * sc);
+        g.globalAlpha = a * 0.55;
+        g.strokeRect(ox - 1.5 * sc, sg > 0 ? oy + 0.26 * sc : oy - 0.75 * sc, 3.0 * sc, 0.49 * sc);
+      }
+      g.globalAlpha = a * 0.16;
+      g.fillRect(ox - 0.45 * sc, oy - 0.13 * sc, 0.9 * sc, 0.26 * sc);
+      g.globalAlpha = a * 0.8;
+      g.lineWidth = 1.5;
+      g.strokeRect(ox - 0.45 * sc, oy - 0.13 * sc, 0.9 * sc, 0.26 * sc);
+      g.lineWidth = 1;
       g.globalAlpha = 1;
       tracks(g, collider, P, gr, a);
       // beams
@@ -90,7 +105,33 @@ const mod: SceneModule = {
       label(g, lab('beam'), ox + 3.75 * sc, by - 8, th.fg, { align: 'center', alpha: a * 0.8 });
       // labels
       label(g, lab('solenoid'), ox - 2.6 * sc, oy - 1.78 * sc - 7, th.fg, { alpha: a * 0.75 });
-      if (!compact) label(g, lab('tracker'), ox - 2.35 * sc, oy - 1.5 * sc + 16, th.fg, { alpha: a * 0.75 });
+      if (!compact) {
+        label(g, lab('tofBarrel'), ox - 1.85 * sc, oy - 1.12 * sc - 6, th.fg, { alpha: a * 0.75 });
+        label(g, lab('tpc'), ox - 1.42 * sc, oy - 0.5 * sc + 4, th.fg, { alpha: a * 0.8 });
+        // silicon tracker is too small to hold its label: leader line to the lower TPC strip
+        g.strokeStyle = th.fg;
+        g.globalAlpha = a * 0.5;
+        g.beginPath();
+        g.moveTo(ox + 0.3 * sc, oy + 0.13 * sc);
+        g.lineTo(ox + 0.55 * sc, oy + 0.5 * sc);
+        g.stroke();
+        g.globalAlpha = 1;
+        label(g, lab('its'), ox + 0.62 * sc, oy + 0.5 * sc + 4, th.fg, { alpha: a * 0.8 });
+        // scale bar, 2 m
+        const sb = 2 * 0.3 * sc;
+        g.strokeStyle = th.fg;
+        g.globalAlpha = a * 0.7;
+        g.beginPath();
+        g.moveTo(ox - 2.5 * sc, oy + 1.55 * sc);
+        g.lineTo(ox - 2.5 * sc + sb, oy + 1.55 * sc);
+        g.moveTo(ox - 2.5 * sc, oy + 1.55 * sc - 3);
+        g.lineTo(ox - 2.5 * sc, oy + 1.55 * sc + 3);
+        g.moveTo(ox - 2.5 * sc + sb, oy + 1.55 * sc - 3);
+        g.lineTo(ox - 2.5 * sc + sb, oy + 1.55 * sc + 3);
+        g.stroke();
+        g.globalAlpha = 1;
+        label(g, lab('scale'), ox - 2.5 * sc + sb + 6, oy + 1.55 * sc + 4, th.fg, { mono: true, alpha: a * 0.75 });
+      }
       // field arrow along z
       arrow(g, ox + 0.7 * sc, oy + 1.28 * sc, ox + 1.9 * sc, oy + 1.28 * sc, th.fg, 1.2, a * 0.9);
       label(g, `B = ${fmt(B_BARREL)} T`, ox + 1.0 * sc, oy + 1.28 * sc - 6, th.fg, { mono: true, alpha: a * 0.85 });

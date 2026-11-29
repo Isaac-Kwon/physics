@@ -26,6 +26,7 @@ const binColor = (b: number) => interpolateInferno(0.3 + 0.7 * ((b + 0.5) / NBIN
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const th = ctx.theme;
     const lab = ctx.label;

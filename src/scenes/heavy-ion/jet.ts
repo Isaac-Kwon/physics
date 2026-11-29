@@ -11,7 +11,7 @@ import { arrow, createStage, drawLens, lensDensity, makeLayer, splitLayout, txt,
 const STATES = ['dijet', 'quenched', 'raa-plot'] as const;
 const B = 0.9;
 const K_LOSS = 0.6; // fractional energy loss = K_LOSS * L² (L in nuclear radii), capped
-const SPEED = 1.5; // R per second, only sets the animation pace
+const SPEED = 0.8; // R per second, only sets the animation pace (the longest jet is done after ~3.6 s)
 
 type P = { vx: number; vy: number; th: number; q: number; plot: number; L: number };
 const TARGETS: Record<string, P> = {
@@ -34,6 +34,7 @@ const raaHadron = (pT: number) => {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const rnd = mulberry32(99);
     const TR = 9;
@@ -171,7 +172,7 @@ const mod: SceneModule = {
       });
     };
 
-    return createStage<P>(ctx, { states: STATES, targets: TARGETS, loop: [], anim: { dijet: 2.6, quenched: 2.6, 'raa-plot': 2.6 }, tau: 0.7, draw: (g, s, p, e) => draw(g, s, p, e.ts) });
+    return createStage<P>(ctx, { states: STATES, targets: TARGETS, loop: [], anim: { dijet: 4.5, quenched: 4.5, 'raa-plot': 4.5 }, tau: 0.7, draw: (g, s, p, e) => draw(g, s, p, e.ts) });
   },
 };
 export default mod;

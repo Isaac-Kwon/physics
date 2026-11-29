@@ -37,6 +37,7 @@ interface Unit {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const rnd = mulberry32(13);
     const units: Unit[] = [];
@@ -89,9 +90,9 @@ const mod: SceneModule = {
         u.x += ((u.vx * 14 * speed * dt) / W) * 1;
         u.y += ((u.vy * 14 * speed * dt) / H) * 1;
         if (u.x < 0.04 || u.x > 0.96) u.vx *= -1;
-        if (u.y < 0.12 || u.y > 0.92) u.vy *= -1;
+        if (u.y < 0.3 || u.y > 0.92) u.vy *= -1;
         u.x = clamp(u.x, 0.03, 0.97);
-        u.y = clamp(u.y, 0.1, 0.94);
+        u.y = clamp(u.y, 0.28, 0.94);
       }
       const t = clock * (0.35 + 0.65 * speed);
       const roam = (u: Unit, k: number, amp: number): [number, number] => [amp * Math.sin(t * (1.1 + 0.25 * (k % 5)) + u.ph[k % 24]), amp * Math.sin(t * (0.9 + 0.2 * (k % 7)) + u.ph[(k + 7) % 24] + 1.3)];
@@ -180,8 +181,9 @@ const mod: SceneModule = {
       // photons: free streaming after recombination (emission → additive)
       if (bindA > 0.02) {
         g.save();
-        g.globalCompositeOperation = 'lighter';
-        g.strokeStyle = 'rgba(255,243,220,0.55)';
+        // emission: additive on the dark ground, a plain warm line on the light ground
+        g.globalCompositeOperation = ctx.theme.mode === 'light' ? 'source-over' : 'lighter';
+        g.strokeStyle = ctx.theme.mode === 'light' ? 'rgba(200,130,20,0.6)' : 'rgba(255,243,220,0.55)';
         g.lineWidth = 1;
         for (const p of photons) {
           p.x = (p.x + (p.dx * 110 * dt) / W + 1) % 1;
@@ -198,10 +200,10 @@ const mod: SceneModule = {
       }
       // labels
       const lab = ['contentsQgp', 'contentsHadrons', 'contentsNuclei', 'contentsAtoms'];
-      txt(g, L(lab[idx]), x0 + 4, y0 - 4, { a: 0.9, base: 'bottom' });
+      txt(g, L(lab[idx]), x0 + 4, y0 - 6, { a: 0.9, base: 'bottom' });
       if (idx >= 2 && labelAnchors.he) txt(g, L('he'), labelAnchors.he.x + 18, labelAnchors.he.y - 16, { a: 0.85 * bindN, mono: true });
       if (idx >= 2 && labelAnchors.h) txt(g, L('h'), labelAnchors.h.x + 16, labelAnchors.h.y - 14, { a: 0.85 * bindN, mono: true });
-      if (idx >= 3) txt(g, L('light'), x0 + W - 4, y0 - 2, { a: 0.85 * bindA, align: 'right', base: 'bottom' });
+      if (idx >= 3) txt(g, L('light'), x0 + W - 4, y0 - 6, { a: 0.85 * bindA, align: 'right', base: 'bottom' });
     }
 
     function draw(g: CanvasRenderingContext2D, W: number, H: number, dt: number) {
@@ -210,7 +212,7 @@ const mod: SceneModule = {
       g.beginPath();
       g.rect(8, 6, W - 16, panelH + 6);
       g.clip();
-      drawContents(g, 16, 32, W - 32, panelH - 20, dt);
+      drawContents(g, 16, 46, W - 32, panelH - 34, dt);
       g.restore();
       // hairline under panel
       g.save();
@@ -227,6 +229,9 @@ const mod: SceneModule = {
       const tick = (e: number) => ({ v: 10 ** e, label: `10${sup(String(e))}` });
       const p = plot(g, ctx, r, { min: 1e-6, max: 1e14, log: true, label: L('xaxis'), ticks: [-6, -3, 0, 3, 6, 9, 12].map(tick) }, { min: 1e2, max: 1e14, log: true, label: L('yaxis'), ticks: [3, 6, 9, 12].map(tick) });
       const tcur = 10 ** logT;
+      // the T_c line sits near the top of a short plot (phones): epoch labels go one row below it so the two never overlap
+      const yTc = p.Y(TC_K);
+      const bandY = W < 520 ? Math.max(r.y + 12, yTc + 26) : r.y + 12;
       // epoch bands
       const active = BANDS.findIndex((b) => tcur >= b.a && tcur < b.b);
       BANDS.forEach((b, i) => {
@@ -242,24 +247,37 @@ const mod: SceneModule = {
         g.font = FONT_SANS;
         const wide = x2 - x1 > g.measureText(label).width + 12;
         g.restore();
-        if (wide) txt(g, label, (x1 + x2) / 2, r.y + 12, { align: 'center', a: i === active ? 0.95 : 0.55 });
+        if (wide) txt(g, label, (x1 + x2) / 2, bandY, { align: 'center', a: i === active ? 0.95 : 0.55 });
         else if (i === active || W > 520) {
           g.save();
-          g.translate((x1 + x2) / 2 + 1, r.y + 8);
+          g.translate((x1 + x2) / 2 + 1, bandY - 4);
           g.rotate(Math.PI / 2);
           g.font = FONT_SANS;
+          // room above the t / T readout at the bottom; shrink to 10 px, then truncate
+          const room = Math.max(30, r.h - 66 - (bandY - r.y - 12));
+          let shown = label;
+          let px = 12;
+          g.font = FONT_SANS.replace(/\d+px/, px + 'px');
+          while (g.measureText(shown).width > room && px > 10) {
+            px--;
+            g.font = FONT_SANS.replace(/\d+px/, px + 'px');
+          }
+          if (g.measureText(label).width > room) {
+            while (shown.length > 2 && g.measureText(shown + '…').width > room) shown = shown.slice(0, -1);
+            shown += '…';
+          }
           g.fillStyle = ctx.theme.fg;
           g.globalAlpha = i === active ? 0.95 : 0.55;
           g.textAlign = 'left';
           g.textBaseline = 'middle';
-          fillTextMath(g, label, 0, 0);
+          g.fillText(shown, 0, 0);
           g.restore();
         }
       });
       p.axes();
       // T_c
       p.hline(TC_K, { dash: [2, 4], alpha: 0.6 });
-      p.text(1e8, TC_K * 2.8, L('tc'), { align: 'center', alpha: 0.75 });
+      txt(g, L('tc'), p.X(3e11), yTc + 11, { align: 'right', a: 0.75 });
       // curve: future dim, past bright
       p.curve(Tof, { color: ctx.theme.fg, alpha: 0.3, width: 1.5 }, 300);
       const frac = (logT - -6) / 20;
@@ -278,8 +296,9 @@ const mod: SceneModule = {
       p.dot(tcur, Tof(tcur), 4, ctx.theme.accent);
       const keysT = ['tQgp', 'tHadrons', 'tNuclei', 'tAtoms'];
       const keysTemp = ['kQgp', 'kHadrons', 'kNuclei', 'kAtoms'];
-      txt(g, L(keysT[idx]), r.x + 12, r.y + r.h - 34, { mono: true, a: 0.9 });
-      txt(g, L(keysTemp[idx]), r.x + 12, r.y + r.h - 16, { mono: true, a: 0.9 });
+      const kx = r.x + (W < 520 ? 44 : 14);
+      txt(g, L(keysT[idx]), kx, r.y + r.h - 34, { mono: true, a: 0.9 });
+      txt(g, L(keysTemp[idx]), kx, r.y + r.h - 16, { mono: true, a: 0.9 });
     }
 
     return {

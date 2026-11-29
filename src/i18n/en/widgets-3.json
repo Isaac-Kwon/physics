@@ -20,6 +20,7 @@
   "widget.Oscillation.survive": "Still the original flavour",
   "widget.Oscillation.appear": "Changed to the other flavour",
   "widget.Oscillation.note": "Two-flavour approximation: $P = \\sin^2 2\\theta \\cdot \\sin^2(1.27\\,\\Delta m^2 L / E)$, with $\\Delta m^2$ in eV², $L$ in km and $E$ in GeV. The real neutrinos mix three flavours, and matter in the Earth changes the picture slightly; both are left out here. Parameters are rounded.",
+
   "widget.RingClassifier.title": "Muon or electron? Read the ring",
   "widget.RingClassifier.view": "Simulated pattern of {n} lit light sensors on the tank wall, forming a ring",
   "widget.RingClassifier.sim": "Simulated example, not real data",
@@ -45,6 +46,7 @@
   "widget.RingClassifier.next": "Next event",
   "widget.RingClassifier.score": "Score: {right} right out of {asked}.",
   "widget.RingClassifier.note": "Simulated rings. A muon flies straight, so its ring has a thin, sharp edge; an electron starts a small shower, whose many cones blur the edge. The metric is the distance over which the light density falls from 80 % to 20 % of its peak, divided by the ring radius; below about {cut} counts as sharp. Noisy events can fool both you and the cut.",
+
   "widget.IbdCoincidence.title": "Delayed coincidence: pairs in time",
   "widget.IbdCoincidence.view": "Six milliseconds of simulated flashes in the detector: energy of each flash against time; {n} accepted pairs are drawn as connected lines",
   "widget.IbdCoincidence.axisT": "time (ms)",
@@ -68,6 +70,7 @@
   "widget.IbdCoincidence.accRate": "Chance-pair rate (counted)",
   "widget.IbdCoincidence.sb": "True / chance",
   "widget.IbdCoincidence.note": "Simulated, not real data: 1 kHz of single flashes and 20 true pairs per second (far more than a real reactor gives, so the statistics are visible). The second flash of a true pair comes after a delay drawn from an exponential with mean 200 µs. Chance pairs follow $R_{prompt} R_{delayed} \\Delta t$, so they shrink in proportion to the window; the signal kept follows $1 - \\exp(-\\Delta t / 200\\,\\mu\\mathrm{s})$.",
+
   "widget.DbdSpectrum.title": "Double-beta decay: finding the peak",
   "widget.DbdSpectrum.view": "Simulated energy spectrum on a logarithmic scale: a broad continuum from two-neutrino decay and a narrow peak at the end point from neutrinoless decay",
   "widget.DbdSpectrum.axisX": "summed electron energy / Q",
@@ -85,6 +88,7 @@
   "widget.DbdSpectrum.visible": "The peak stands above the continuum tail inside the window.",
   "widget.DbdSpectrum.swamped": "The continuum tail is larger than the peak inside the window: the peak is buried.",
   "widget.DbdSpectrum.note": "Schematic. The continuum uses the approximate shape $f(K) \\propto K (Q-K)^5 (1 + 2K + 4K^2/3 + K^3/3 + K^4/30)$, with $K$ and $Q$ in units of the electron mass; the peak is a Gaussian at Q. Both are normalised per unit of total events, and the window is $Q \\pm$ FWHM. No real half-lives are drawn, and the background from radioactivity is left out.",
+
   "widget.RotationCurve.title": "Rotation curve: with and without a halo",
   "widget.RotationCurve.view": "Orbital speed against distance from the galaxy centre: visible disc alone, dark halo alone, and the total",
   "widget.RotationCurve.axisX": "distance from centre r (kpc)",
@@ -106,6 +110,7 @@
   "widget.RotationCurve.falls": "The curve falls with distance: the halo is too weak to hold it flat.",
   "widget.RotationCurve.flatMsg": "With the halo the curve stays flat, as observed in real galaxies.",
   "widget.RotationCurve.note": "Disc: exponential, with the enclosed mass $M(r) = M_d\\,[1 - e^{-r/a}(1 + r/a)]$ (spherical approximation) and $v^2 = G M(r) / r$. Halo: pseudo-isothermal with core radius 5 kpc, $v_h^2 = v_\\mathrm{flat}^2\\,[1 - (r_c/r) \\arctan(r/r_c)]$. Total $v^2 = v_\\mathrm{disc}^2 + v_\\mathrm{halo}^2$. Round numbers, for the idea only.",
+
   "widget.ErNrClassifier.title": "Nuclear or electron recoil? Place the cut",
   "widget.ErNrClassifier.view": "Simulated events: log of the ratio of the two signals against the first signal. {k} of {n} nuclear recoils and {l} of {m} electron recoils lie below the cut line",
   "widget.ErNrClassifier.axisX": "S1 (detected photons)",

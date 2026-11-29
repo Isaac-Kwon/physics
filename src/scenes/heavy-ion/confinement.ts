@@ -17,10 +17,11 @@ import { QCOL } from './_s1-common';
 const STATES = ['string', 'stretch', 'break', 'deconfined'] as const;
 const KAPPA = HI.STRING_TENSION_GEV_FM.value; // GeV/fm
 const R_BREAK = 1.0; // fm
-const DUR = [1, 2.4, 2.2, 3.2];
+const DUR = [2.5, 2.4, 2.2, 3.2];
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const rnd = mulberry32(7);
     const colors = [QCOL.r, QCOL.g, QCOL.b];
@@ -317,7 +318,7 @@ const mod: SceneModule = {
           g.restore();
           txt(g, L('energy'), bx, by - 14, { a: 0.85 * barA });
           txt(g, `r = ${num(r)} fm`, bx, by + 22, { mono: true, a: 0.8 * barA });
-          txt(g, `$E \\approx \\kappa r = ${num(E)}\\,\\mathrm{GeV}$`, bx + bw, by + 22, { mono: true, a: 0.8 * barA, align: 'right' });
+          txt(g, `$E \\approx \\kappa r = ${num(E)}\\,\\mathrm{GeV}$`, bw < 300 ? bx : bx + bw, bw < 300 ? by + 38 : by + 22, { mono: true, a: 0.8 * barA, align: bw < 300 ? 'left' : 'right' });
         }
         g.restore();
       }
@@ -359,9 +360,9 @@ const mod: SceneModule = {
         g.arc(X(0), Y(0), R_PLASMA * S, 0, Math.PI * 2);
         g.stroke();
         g.restore();
-        txt(g, L('qgp'), X(0), Y(-R_PLASMA) - 14, { align: 'center', a: 0.95 * dec * a });
+        txt(g, L('qgp'), X(0), Math.max(Y(-R_PLASMA) - 14, 62), { align: 'center', a: 0.95 * dec * a });
         txt(g, L('overlap'), X(0), Y(R_PLASMA) + 18, { align: 'center', a: 0.8 * (1 - dec) * a });
-        txt(g, L('plasmaNote'), X(0), Y(R_PLASMA) + 18, { align: 'center', a: 0.8 * dec * a });
+        txt(g, L('plasmaNote'), W < 520 ? 16 : X(0), Y(R_PLASMA) + 18, { align: W < 520 ? 'left' : 'center', a: 0.8 * dec * a });
         g.restore();
       }
       // ---- fixed furniture: scale bar, colour legend

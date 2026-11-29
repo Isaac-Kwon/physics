@@ -88,6 +88,7 @@ function representative(make: (rnd: () => number) => [Nuc, Nuc]) {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);
@@ -127,7 +128,7 @@ const mod: SceneModule = {
       g.restore();
       pl.axes();
       // regions
-      txt(g, L('qgp'), pl.X(60), pl.Y(190), { color: th.fg, alpha: 0.75 * a });
+      txt(g, L('qgp'), pl.X(w < 520 ? 10 : 60), pl.Y(194), { color: th.fg, alpha: 0.75 * a });
       txt(g, L('hadrons'), pl.X(150), pl.Y(40), { color: th.fg, alpha: 0.75 * a });
       // crossover (solid) and hypothetical first-order line (dashed)
       g.save();
@@ -168,7 +169,7 @@ const mod: SceneModule = {
         const x = pl.X(mu);
         const y = pl.Y(Tfo(mu));
         dot(g, x, y, 3, th.accent, a);
-        if (i === 0) txt(g, 'LHC · 5 TeV', x + 8, y - 12, { mono: true, color: th.accent, alpha: a });
+        if (i === 0) txt(g, 'LHC · 5 TeV', x + 8, y + 17, { mono: true, color: th.accent, alpha: a });
         else if (i === 1) txt(g, '200 GeV', x + 12, y - 12, { mono: true, color: th.accent, alpha: a });
         else txt(g, `${name} GeV`, x, y + 16, { mono: true, color: th.accent, align: 'center', alpha: a });
       });
@@ -190,7 +191,7 @@ const mod: SceneModule = {
         g.stroke();
         g.restore();
         arrow(g, pl.X(m1 - 25), pl.Y(Tfo(m1 - 25)) + 8, pl.X(m1), pl.Y(Tfo(m1)) + 8, th.accent, 1.4, hiBes * a, 7);
-        txt(g, L('lowerE'), pl.X(520), pl.Y(Tfo(520) + 34), { color: th.accent, alpha: hiBes * a });
+        txt(g, L('lowerE'), pl.X(400), pl.Y(Tfo(400) - 30), { color: th.accent, alpha: hiBes * a });
         txt(g, L('densest'), pl.X(MU_CP) + 8, pl.Y(T_MAX) + 14, { color: th.accent2, alpha: hiBes * a });
       }
       if (hiAstro > 0.02) {
@@ -225,7 +226,7 @@ const mod: SceneModule = {
 
     // ---------- small systems ----------
     const drawSmall = (g: CanvasRenderingContext2D, w: number, h: number, a: number) => {
-      const ksf = (h * 0.3) / 7;
+      const ksf = Math.min((h * 0.3) / 7, (0.26 * w - 34) / 7);
       const cy = h * 0.46;
       const items = [
         { x: w * 0.17, R: 1.0, name: 'pp', flow: 0 },
@@ -277,15 +278,16 @@ const mod: SceneModule = {
 
     // ---------- shapes ----------
     const drawShapes = (g: CanvasRenderingContext2D, w: number, h: number, a: number) => {
-      const ksf = Math.min((w * 0.22) / 5, (h * 0.2) / 3.5);
+      const narrow = w < 520;
+      const ksf = Math.min((w * (narrow ? 0.16 : 0.22)) / 5, (h * 0.2) / 3.5);
       const rows = [
         { cy: h * 0.27, ev: oxy, key: 'O', name: 'o16' },
         { cy: h * 0.72, ev: ne, key: 'Ne', name: 'ne20' },
       ];
       rows.forEach((row) => {
         const [sa, sb] = nucOutline[row.key as 'O' | 'Ne'];
-        const cx1 = w * 0.17;
-        const cx2 = w * 0.62;
+        const cx1 = w * (narrow ? 0.15 : 0.17);
+        const cx2 = w * (narrow ? 0.52 : 0.62);
         // nucleus (projected along the beam)
         g.save();
         g.strokeStyle = th.fg;
@@ -335,8 +337,8 @@ const mod: SceneModule = {
           const y0 = row.cy - r.my * ksf + sgn * Math.sin(ang) * (2 * r.minor * ksf + 5);
           arrow(g, x0, y0, x0 + sgn * Math.cos(ang) * unit, y0 + sgn * Math.sin(ang) * unit, th.fg, 1.4, 0.95 * a, 6);
         }
-        txt(g, `$\\varepsilon_2 = ${f2(r.eps2)}$`, cx2 + 5.6 * ksf, row.cy - 8, { mono: true, color: th.accent, alpha: a });
-        txt(g, L(row.key === 'O' ? 'weaker' : 'stronger'), cx2 + 5.6 * ksf, row.cy + 10, { color: th.fg, alpha: 0.85 * a });
+        txt(g, `$\\varepsilon_2 = ${f2(r.eps2)}$`, cx2 + (narrow ? 6.6 : 5.6) * ksf, row.cy - 8, { mono: true, color: th.accent, alpha: a });
+        txt(g, L(row.key === 'O' ? 'weaker' : 'stronger'), cx2 + (narrow ? 6.6 : 5.6) * ksf, row.cy + 10, { color: th.fg, alpha: 0.85 * a });
       });
     };
 
@@ -363,7 +365,7 @@ const mod: SceneModule = {
         line(g, X(row.from - row.fuzz / 2), y, X(row.from + row.fuzz / 2), y, row.col, 2, 0.85 * a, [3, 3]);
         arrow(g, X(row.from + row.fuzz / 2), y, x1, y, row.col, 2, 0.95 * a, 7);
         txt(g, L(row.k), X(row.from - row.fuzz / 2), y - 14, { color: row.col, alpha: a });
-        txt(g, L(row.k + 'When'), x1, y - 14, { color: th.fg, align: 'right', alpha: 0.8 * a });
+        txt(g, L(row.k + 'When'), x1, y + 16, { color: th.fg, align: 'right', alpha: 0.8 * a });
       });
       txt(g, L('asof'), x0, 14, { color: th.fg, alpha: 0.65 * a });
     };

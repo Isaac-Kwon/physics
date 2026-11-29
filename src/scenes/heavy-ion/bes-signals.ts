@@ -65,6 +65,7 @@ const poisson = (rnd: () => number, mean: number) => {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const rnd = mulberry32(5);
     const samples = ENERGIES.map((en) => Array.from({ length: NEV }, () => poisson(rnd, en.p) - poisson(rnd, en.pb)));

@@ -50,7 +50,9 @@ function tempOf(t: number): number {
   return Math.cbrt(10 / Math.max(t, 0.3));
 }
 /** Perceptual colour for T/T_c ∈ [0.7, 3.4]; T_c is red-orange, 3 T_c pale yellow. */
-const tColor = (tt: number) => interpolateInferno(0.45 + 0.52 * Math.pow(clamp((tt - 0.7) / 2.7), 0.7));
+// The pale-yellow end of inferno vanishes on a light ground: clip it there (set at mount from ctx.theme.mode).
+let lightGround = false;
+const tColor = (tt: number) => interpolateInferno((lightGround ? 0.4 : 0.45) + (lightGround ? 0.45 : 0.52) * Math.pow(clamp((tt - 0.7) / 2.7), 0.7));
 
 function timeOf(state: St, p: number): number {
   const r = RANGE[state];
@@ -60,7 +62,9 @@ function timeOf(state: St, p: number): number {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
+    lightGround = ctx.theme.mode === 'light';
     const fmt = (n: number, o?: Intl.NumberFormatOptions) => ctx.formatNumber(n, o);
     const lab = ctx.label;
     const th = ctx.theme;
@@ -161,10 +165,10 @@ const mod: SceneModule = {
 
     function update(dt: number): boolean {
       // smoothing in time: stiff enough to follow scrub, soft enough to hide jumps between states
-      t = approach(t, tT, dt, first ? 0 : 0.14);
-      squeeze = approach(squeeze, squeezeT, dt, 0.5);
-      partsK = approach(partsK, partsT, dt, 0.4);
-      dims = approach(dims, dimsT, dt, 0.3);
+      t = approach(t, tT, dt, first ? 0 : 0.45);
+      squeeze = approach(squeeze, squeezeT, dt, 0.9);
+      partsK = approach(partsK, partsT, dt, 0.8);
+      dims = approach(dims, dimsT, dt, 0.7);
       inset = approach(inset, insetT, dt, 0.35);
       first = false;
       return (
@@ -631,8 +635,10 @@ const mod: SceneModule = {
       const a = smooth(-0.3, 0.2, t);
       if (a < 0.02) return;
       const x0 = 20;
-      const x1 = w - 20;
-      const y = h - 24;
+      // phones: the page's ▲/▼ buttons sit in the bottom-right corner, so the bar stops short of them and sits a little higher
+      const narrow = w < 520;
+      const x1 = narrow ? w - 78 : w - 20;
+      const y = h - (narrow ? 34 : 24);
       const L0 = Math.log10(0.1);
       const L1 = Math.log10(T_END);
       const X = (tt: number) => x0 + ((Math.log10(Math.max(0.1, tt)) - L0) / (L1 - L0)) * (x1 - x0);

@@ -64,13 +64,13 @@ const mod: SceneModule = {
       // layout
       const pix = tiny ? Math.min(w * 0.14, h * 0.26) : Math.min(wide ? w * 0.26 : w * 0.34, (wide ? h : h * 0.4) * 0.34, 130);
       const pcx = tiny ? w * 0.15 : wide ? w * 0.19 : w * 0.5;
-      const pcy = tiny ? h * 0.46 : wide ? h * 0.52 : h * 0.3;
+      const pcy = tiny ? h * 0.46 : wide ? h * 0.52 : Math.max(h * 0.3, 78 + pix / 2);
       const px0 = pcx - pix / 2;
       const py0 = pcy - pix / 2;
-      const plotR: Rect = tiny ? { x: w * 0.32 + 40, y: 40, w: w * 0.68 - 40 - 16, h: h - 40 - 44 } : wide ? { x: w * 0.4 + 44, y: 52, w: w * 0.6 - 44 - 28, h: h - 52 - 60 } : { x: 56, y: h * 0.52 + 20, w: w - 56 - 24, h: h * 0.48 - 20 - 54 };
+      const plotR: Rect = tiny ? { x: w * 0.32 + 40, y: 40, w: w * 0.68 - 40 - 16, h: h - 40 - 44 } : wide ? { x: w * 0.4 + 44, y: 52, w: w * 0.6 - 44 - 28, h: h - 52 - 60 } : { x: 66, y: h * 0.52 + 20, w: w - 66 - 24, h: h * 0.48 - 20 - 54 };
 
       // headline
-      txt(g, L(cam ? 'manyPhotons' : 'oneParticle'), wide ? 14 : w / 2, tiny ? 14 : 24, { align: wide ? 'left' : 'center', alpha: 0.95 });
+      txt(g, L(cam ? 'manyPhotons' : 'oneParticle'), wide ? 14 : w / 2, tiny || !wide ? 14 : 24, { align: wide ? 'left' : 'center', alpha: 0.95 });
 
       // pixel = charge bucket (fill level ∝ Q)
       g.fillStyle = accent;
@@ -95,17 +95,17 @@ const mod: SceneModule = {
           if (a < 0 || a > 1) continue;
           const x = px0 + 6 + arrowX[k] * (pix - 12);
           const yEnd = py0 - 2;
-          const yStart = py0 - (tiny ? 34 : 56);
+          const yStart = py0 - (tiny || !wide ? 34 : 56);
           const y1 = yStart + (yEnd - yStart) * a;
           arrow(g, x, y1 - 16, x, y1, { color: fg, alpha: 0.6, width: 1, head: 4 });
         }
-        if (!tiny) txt(g, L('arrowKey'), pcx, py0 - 72, { align: 'center', alpha: 0.6 });
+        if (!tiny) txt(g, L('arrowKey'), pcx, py0 - (wide ? 72 : 48), { align: 'center', alpha: 0.6 });
       } else {
         // one track crossing the pixel (thin line, straight), drawn at the start
         const a = env.ts >= 1e3 ? 1 : clamp(env.ts / (cam ? 0.8 : T_PART));
         const x0 = px0 - 20;
         const x1 = px0 + pix + 20;
-        const y0 = py0 - 50;
+        const y0 = py0 - (wide ? 50 : 34);
         const y1 = py0 + pix + 50;
         line(g, x0, y0, x0 + (x1 - x0) * a, y0 + (y1 - y0) * a, accent2, 0.9, 1.5);
         txt(g, L('track'), x0 - 6, y0 - 4, { align: 'right', color: accent2, alpha: 0.9 });
@@ -113,8 +113,9 @@ const mod: SceneModule = {
 
       // clock
       const clock = cam ? `t = ${ctx.formatNumber(tPhys, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} ms` : `t = ${ctx.formatNumber(tPhys, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} ns`;
-      txt(g, clock, pcx, py0 + pix + 38, { align: 'center', mono: true, alpha: 0.85 });
-      txt(g, `Q = ${sci(Math.round(Q / 10) * 10, 2)} e⁻`, pcx, py0 + pix + 56, { align: 'center', mono: true, color: accent });
+      if (wide || tiny) txt(g, clock, pcx, py0 + pix + 38, { align: 'center', mono: true, alpha: 0.85 });
+      else txt(g, clock, pcx + pix / 2 + 16, pcy - 8, { mono: true, alpha: 0.85 });
+      txt(g, `Q = ${sci(Math.round(Q / 10) * 10, 2)} e⁻`, wide || tiny ? pcx : pcx + pix / 2 + 16, wide || tiny ? py0 + pix + 56 : pcy + 12, { align: wide || tiny ? 'center' : 'left', mono: true, color: accent });
 
       // plot Q(t)
       const pl = plot(
@@ -128,7 +129,7 @@ const mod: SceneModule = {
       );
       pl.axes();
       pl.hline(QMAX, { color: fg, dash: [4, 4], alpha: 0.4 });
-      if (!tiny) pl.text(tEnd * 0.025, QMAX * 1.06, L('mipLine'), { alpha: 0.65 });
+      if (!tiny && wide) pl.text(tEnd * 0.025, QMAX * 1.06, L('mipLine'), { alpha: 0.65 });
       // Q(t) up to the current time
       g.save();
       g.beginPath();

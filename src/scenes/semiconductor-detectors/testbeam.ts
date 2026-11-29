@@ -155,7 +155,7 @@ const mod: SceneModule = {
       if (zp >= zUp) {
         ln(g, Z(zUp), ytr, Z(0), ytr, { color: accent, alpha: 0.9, width: 1.25, dash: [4, 3] });
         ring(g, Z(0), ytr, 6.5, accent, 1, 1.4);
-        txt(g, L('predicted'), Z(0) + 10, ytr - 16, { color: accent, alpha: 0.95 });
+        txt(g, L('predicted'), Z(0), yc - (H * 1.12) / 2 - 10, { align: 'center', color: accent, alpha: 0.95 });
       }
       // beam label
       txt(g, L('beam'), Z(-112), ytr - 14, { alpha: 0.75 });
@@ -223,11 +223,11 @@ const mod: SceneModule = {
       const ev = evs[f.ts > 1e2 ? 14 : Math.floor(f.ts / 0.7) % 40];
       const n = f.ts > 1e2 ? NEV : Math.min(NEV, Math.floor(f.ts * 30) + 1);
       const m = hitsOK.slice(0, n).filter(Boolean).length;
-      const sy = narrow ? 2.4 : 3.2;
+      const sy = narrow ? 2.0 : 3.2;
       const { Z, Y, yc } = drawEvent(g, R, ev, { sy, cells: true, shown: 6, labels: true, narrow });
       // labels
       txt(g, L('hitsLabel'), Z(-60), yc - 2.5 * PITCH * sy - 22, { align: 'center', color: accent2, alpha: 0.95 });
-      txt(g, L('fitLabel'), Z(60), yc + 2.5 * PITCH * sy + 20, { align: 'center', alpha: 0.85 });
+      txt(g, L('fitLabel'), Z(60), yc + 2.5 * PITCH * sy + (narrow ? 38 : 20), { align: 'center', alpha: 0.85 });
       const yb = yc - 2.5 * PITCH * sy - 22;
       txt(g, L('predicted'), Z(0), yb - 14, { align: 'center', alpha: 0.9 });
       ring(g, Z(0) - tw(g, L('predicted')) / 2 - 12, yb - 14, 4, fg, 0.9);

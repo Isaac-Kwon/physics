@@ -124,10 +124,10 @@ const mod: SceneModule = {
       const small = w < 620;
       const narrow = small && h >= 560; // stacked layout only on tall narrow panels
       const fr = small ? 0.4 : 0.44;
-      const S = narrow ? Math.min((h * 0.5 - 30) / D, (w - 70) / (2 * X_HALF)) : Math.min((h - 100) / D, (w * fr - (small ? 24 : 50)) / (2 * X_HALF));
+      const S = narrow ? Math.min((h * 0.5 - 30) / D, (w - 70) / (2 * X_HALF)) : Math.min((h - 100) / D, (w * fr - (small ? 38 : 50)) / (2 * X_HALF));
       const sw = 2 * X_HALF * S;
       const sh = D * S;
-      const sx0 = narrow ? (w - sw) / 2 : small ? 44 + (w * fr - 44 - sw) / 2 : 36 + (w * 0.44 - 36 - sw) / 2 + 10;
+      const sx0 = narrow ? (w - sw) / 2 : small ? 58 + (w * fr - 58 - sw) / 2 : 36 + (w * 0.44 - 36 - sw) / 2 + 10;
       const sy0 = narrow ? 52 : (h - sh) / 2 + 10;
       const X = (x: number) => sx0 + (x + X_HALF) * S;
       const Z = (z: number) => sy0 + z * S;
@@ -257,7 +257,7 @@ const mod: SceneModule = {
         if (tOne > 0) pl.dot(tEnd, iOne(Math.min(tEnd, one.arrival - pulse.dt)), 3, accent);
         g.save();
         g.globalAlpha = a;
-        pl.text(tl + 1, iOneMax * 0.5, L('lastStretch'), { alpha: 0.8, align: 'right' });
+        pl.text(0.2, iOneMax * 1.04, L('lastStretch'), { alpha: 0.8 });
         g.restore();
       }
 

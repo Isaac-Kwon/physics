@@ -101,9 +101,10 @@ const mod: SceneModule = {
       ln(g, X(zd) - 0, Y(0), X(zd), Y(0), { alpha: 0 });
       ring2(g, X(zd), Y(0), fg);
       if (b > 0.95) {
-        ln(g, X(zd), Y(0) - 5, X(zd) - 14, Y(0) - 52, { alpha: 0.6 });
-        txt(g, L('decay'), X(zd) - 18, Y(0) - 66, { alpha: 0.95 });
-        txt(g, L('decayNote'), X(zd) - 18, Y(0) - 50, { alpha: 0.65 });
+        const dn = f.w < 520 ? -1 : 1; // narrow: labels below the axis, clear of the station label
+        ln(g, X(zd), Y(0) - 5 * dn, X(zd) - 14, Y(0) - 52 * dn, { alpha: 0.6 });
+        txt(g, L('decay'), X(zd) - 18, Y(0) + (dn < 0 ? 64 : -66), { alpha: 0.95 });
+        txt(g, L('decayNote'), X(zd) - 18, Y(0) + (dn < 0 ? 80 : -50), { alpha: 0.65 });
       }
       dim(g, X(5), Y(-5) + 10, X(20), Y(-5) + 10, '15 cm', { off: 14, alpha: 0.6 });
       txt(g, L('zAxis'), f.w - 16, f.h - 14, { align: 'right', alpha: 0.55 });

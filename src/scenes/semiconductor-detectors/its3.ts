@@ -13,6 +13,7 @@ import type { SceneModule } from '../shared/types';
 import { plot, type Rect } from '../shared/plot';
 import { SC } from '../../data/semiconductor';
 import { dim, ease, fadeStage, hatch, ITS2, ITS3, ln, poly, rect, seg, sigmaD0, txt, X0_SI_MM, type Fr, type G, wideOf } from './_sc3-common';
+import { wrapText } from './_sc1-common';
 import { drawSheet } from './_sc3-sheet';
 
 const STATES = ['its2', 'limits', 'flat-wafer', 'bending', 'cylinder', 'material'] as const;
@@ -93,7 +94,8 @@ const mod: SceneModule = {
       const sy = cy + rr * Math.sin(ang);
       ln(g, sx, sy, sx + 24, sy - 34, { alpha: 0.6 * a });
       txt(g, L('stave'), sx + 28, sy - 40, { alpha: a });
-      txt(g, L('flatChips'), sx + 28, sy - 24, { alpha: 0.7 * a });
+      if (wide) txt(g, L('flatChips'), sx + 28, sy - 24, { alpha: 0.7 * a });
+      else txt(g, L('flatChips'), 16, f.h - 14, { alpha: 0.7 * a });
       // material bar
       const bx = wide ? f.w * 0.62 : f.w * 0.62;
       const by = 56;
@@ -267,7 +269,8 @@ const mod: SceneModule = {
         txt(g, b.n, b.x + bw / 2, by + bh + 14, { align: 'center', color: b.c, alpha: 1 });
         if (pr > 0.95) txt(g, `${fmt(b.v, 2)} %`, b.x + bw / 2, by + bh - h - 10, { align: 'center', mono: true, color: b.c, alpha: 1 });
       });
-      txt(g, L('designValues'), bx0 - 4, f.h - 14, { alpha: 0.6 });
+      if (wide) txt(g, L('designValues'), bx0 - 4, f.h - 14, { alpha: 0.6 });
+      else wrapText(g, L('designValues'), 10, f.h - 30, f.w - 20, 14, { alpha: 0.6 });
       const x0 = bx0 + 2 * bw + (wide ? 130 : 82);
       const pr2: Rect = { x: x0, y: 56, w: f.w - x0 - (wide ? 110 : 56), h: f.h - 56 - (wide ? 70 : 56) };
       const pl = plot(

@@ -332,9 +332,9 @@ const mod: SceneModule = {
           }
           const out = hits.map(([i, j]) => `(${F(j)}, ${F(i)})`).join('  ');
           txt(g2, L('addresses'), gx, by + 28, { alpha: 0.85 });
-          txt(g2, out, gx + cols * c, by + 28, { mono: true, align: 'right', alpha: 1, color: accent });
-          txt(g2, L('periphery'), gx + cols * c, by + 52, { align: 'right', alpha: 0.65 });
-          txt(g2, L('quiet'), gx, gy - 22, { alpha: 0.8 });
+          txt(g2, out, gx + cols * c, by + 46, { mono: true, align: 'right', alpha: 1, color: accent });
+          txt(g2, L('periphery'), gx, by + 46 + 20, { alpha: 0.65 });
+          txt(g2, L('quiet'), gx, gy - 34, { alpha: 0.8 });
           dimH(g2, gx + (cols - 1) * c, gx + cols * c, gy - 12 + 1, `${F(PIX)} µm`, fg, { below: false, alpha: 0.7 });
         });
       },

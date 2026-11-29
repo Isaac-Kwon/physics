@@ -30,10 +30,12 @@ const mod: SceneModule = {
       dim(g, last[0] + 14, last[1] + 6, last[0] + 14 + dx, last[1] + 6 + dy, L('length'), { off: 16, alpha: 0.85 });
       // thickness callout at the left front edge
       const lw = Math.max(tw(g, L('thinNote')), tw(g, L('thickness'), true));
+      const tight = first[0] - 38 - lw < 10;
       const lx = Math.max(10, first[0] - 38 - lw);
-      ln(g, first[0] - 2, first[1], lx + lw + 4, first[1] - 34, { alpha: 0.6 });
-      txt(g, L('thickness'), lx, first[1] - 44, { mono: true, color: accent, alpha: 1 });
-      txt(g, L('thinNote'), lx, first[1] - 28, { alpha: 0.7 });
+      const up = tight ? 30 : 0;
+      ln(g, first[0] - 2, first[1], lx + lw + 4, first[1] - 34 - up, { alpha: 0.6 });
+      txt(g, L('thickness'), lx, first[1] - 44 - up, { mono: true, color: accent, alpha: 1 });
+      txt(g, L('thinNote'), lx, first[1] - 28 - up, { alpha: 0.7 });
       // width / radius
       const below = Math.max(...geo.pts.map((p) => p[1])) + 26;
       if (c < 0.05) {

@@ -155,7 +155,7 @@ const mod: SceneModule = {
       dot(g, ex, ey, 3.5, accent);
       txt(g, '$e^-$', ex, ey - 12, { mono: true, color: accent, alpha: 0.9 });
       txt(g, '$h^+$', xa, yv + 22, { mono: true, color: accent2, align: 'center', alpha: 0.9 });
-      txt(g, L('twoStep'), bd.x, bd.y + bd.h + (wide ? 14 : 10), { alpha: 0.7 });
+      txt(g, L('twoStep'), bd.x, bd.y + bd.h + (wide ? 14 : 34), { alpha: 0.7 });
 
       // I–V sketch
       const pl = plot(
@@ -174,13 +174,16 @@ const mod: SceneModule = {
       pl.vline(VFD_REF, { dash: [3, 4], color: fg, alpha: 0.35 });
       pl.axes();
       const phis = [0, 1e13, 1e14, 1e15];
+      const lblY: number[] = [];
       phis.forEach((phi, i) => {
+        lblY[i] = pl.Y(IV(phi)(400)) - 10;
+        if (i > 0 && lblY[i - 1] - lblY[i] < 15) lblY[i] = lblY[i - 1] - 15;
         const prog = seg(f.ts, i * 0.35, i * 0.35 + 1.2);
         pl.curve(IV(phi), { color: i === 0 ? fg : accent, alpha: i === 0 ? 0.7 : 0.35 + 0.2 * i, width: 1.5, progress: prog }, 120);
-        if (prog > 0.95) txt(g, phi === 0 ? '$\\Phi = 0$' : `$\\Phi$ = ${sci(phi, 0)}`, pl.X(396), pl.Y(IV(phi)(400)) - 10, { mono: true, alpha: 0.9, color: i === 0 ? fg : accent, align: 'right' });
+        if (prog > 0.95) txt(g, phi === 0 ? '$\\Phi = 0$' : `$\\Phi$ = ${sci(phi, 0)}`, pl.X(396), lblY[i], { mono: true, alpha: 0.9, color: i === 0 ? fg : accent, align: 'right' });
       });
-      txt(g, `$\\Delta I = \\alpha\\,\\Phi_{\\mathrm{eq}}\\,V_{\\mathrm{act}}$`, pr.x + 10, pr.y + 8, { mono: true, color: accent, alpha: 1 });
-      txt(g, L('alphaNote'), pr.x + 10, pr.y + 26, { mono: true, alpha: 0.7 });
+      txt(g, `$\\Delta I = \\alpha\\,\\Phi_{\\mathrm{eq}}\\,V_{\\mathrm{act}}$`, pr.x + 56, pl.Y(5e-7), { mono: true, color: accent, alpha: 1 });
+      if (wide) txt(g, L('alphaNote'), pr.x + 56, pl.Y(1.6e-7), { mono: true, alpha: 0.7 });
     };
 
     // ---------------------------------------------------------------- doping

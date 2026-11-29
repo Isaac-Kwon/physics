@@ -330,12 +330,12 @@ const mod: SceneModule = {
     // ---------------- 3D sensor ----------------
     const drawThreeD = (g: G, w: number, h: number, t: number, reduced: boolean) => {
       const T = 200; // µm
-      const S = Math.min((h - 130) / T, (w - 90) / 330, 1.6);
+      const S = Math.min((h - 130) / T, (w - 120) / 330, 1.6);
       const y0 = 62;
       const gap = 36;
       const wp = 100 * S;
       const w3 = 200 * S;
-      const xA = (w - (wp + w3 + gap)) / 2;
+      const xA = Math.max(66, (w - (wp + w3 + gap)) / 2);
       const xB = xA + wp + gap;
       const ph = reduced ? 0.5 : (t % 5) / 5;
       // planar

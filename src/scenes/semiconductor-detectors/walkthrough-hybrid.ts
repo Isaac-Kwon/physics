@@ -72,7 +72,7 @@ const mod: SceneModule = {
         { S: sGoal, fy: (T_S + BUMP_D + T_C) / 2, fx: fxG },
         { S: sDrift, fy: 92, fx: 0 },
         { S: sZoom, fy: Y_BUMP + 14, fx: 0 },
-        { S: sZoom, fy: Y_CHIP + 6, fx: 0 },
+        { S: narrow ? Math.min(3.6, (main.h - 16) / 84) : sZoom, fy: Y_CHIP + (narrow ? 32 : 6), fx: 0 },
         { S: Math.min(sGoal, (main.h - 100) / (T_S + BUMP_D + T_C + 70)), fy: (T_S + BUMP_D + T_C) / 2, fx: fxG },
       ];
     };
@@ -244,7 +244,7 @@ const mod: SceneModule = {
         const lay = dualLayout(w, h, 0.62);
         const crossA = 1 - p.map;
         const mw = lerp(w - 28, lay.main.w, clamp(p.grid + p.wave));
-        const mainR = { x: 14, y: 14, w: mw, h: h - 28 };
+        const mainR = { x: 14, y: 14, w: mw, h: lay.wide ? h - 28 : lerp(h - 28, lay.main.h, clamp(p.wave)) };
         layCross(g, w, h, crossA, (g2) => drawCross(g2, mainR, p, s.t, env, 1));
 
         // goal: pixel grid in top view with one fired pixel
@@ -263,13 +263,13 @@ const mod: SceneModule = {
         // amplify: pulse and discriminator output
         layWave(g, w, h, p.wave * crossA, (g2) => {
           const a = lay.aux;
-          const r = { x: a.x + 56, y: a.y + 30, w: a.w - 56 - 14, h: a.h * 0.55 };
+          const r = { x: a.x + 56, y: a.y + 30, w: a.w - 56 - 14, h: a.h * (lay.wide ? 0.55 : 0.34) };
           const pl = plot(g2, ctx, r, { min: 0, max: 2.2, label: L('time'), ticks: [] }, {
             min: 0,
             max: 14000,
             label: L('signalE'),
             ticks: [
-              { v: 0, label: '0' },
+              { v: 0, label: lay.wide ? "0" : "" },
               { v: THR, label: F(THR) },
               { v: Math.round(A_PEAK), label: F(Math.round(A_PEAK / 100) * 100) },
             ],
@@ -279,9 +279,9 @@ const mod: SceneModule = {
           const prog = env.reduced ? 1 : smooth(0.2, 2.6, env.ts);
           pl.curve((x) => A_PEAK * pulse(x - t0), { color: accent, width: 1.75, progress: prog });
           pl.hline(THR, { color: accent2, dash: [4, 4], alpha: 0.9 });
-          pl.text(2.2, THR + 1100, L('threshold'), { align: 'right', color: accent2, alpha: 1 });
+          pl.text(2.2, THR + (lay.wide ? 1100 : 1900), L('threshold'), { align: 'right', color: accent2, alpha: 1 });
           // discriminator output (digital), below the plot
-          const dy = r.y + r.h + 66;
+          const dy = r.y + r.h + (lay.wide ? 66 : 52);
           const dh = 22;
           const xOn = pl.X(t0 + tCross);
           const xOff = pl.X(t0 + tOff);

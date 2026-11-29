@@ -96,8 +96,8 @@ const mod: SceneModule = {
       const ppe = (w - x0 - 28) / PH.W_GAS; // gas bar spans the width
       const bh = 22;
       const tiny = h < 260;
-      const y1 = tiny ? 52 : h * 0.26 + 30;
-      const y2 = y1 + (tiny ? 100 : 150);
+      const y1 = tiny ? 52 : Math.min(h * 0.26 + 30, h - 270);
+      const y2 = y1 + (tiny ? 100 : 130);
       const wSi = PH.W_PAIR * ppe;
       const gSi = PH.EG * ppe;
       // silicon
@@ -129,9 +129,9 @@ const mod: SceneModule = {
       // pairs per keV
       const nSi = Math.round(1000 / PH.W_PAIR);
       const nGas = Math.round(1000 / PH.W_GAS);
-      txt(g, L('perKeV'), x0, y2 + (tiny ? 30 : 52), { alpha: 0.75 * a });
-      txt(g, `${L('silicon')}: ${nSi} ${L('pairs')}`, x0, y2 + (tiny ? 48 : 72), { mono: false, color: accent, alpha: 0.95 * a });
-      txt(g, `${L('gas')}: ${nGas} ${L('pairs')}`, x0 + Math.min(240, w * 0.45), y2 + (tiny ? 48 : 72), { alpha: 0.9 * a });
+      txt(g, L('perKeV'), x0, y2 + (tiny ? 30 : 48), { alpha: 0.75 * a });
+      txt(g, `${L('silicon')}: ${nSi} ${L('pairs')}`, x0, y2 + (tiny ? 48 : 66), { mono: false, color: accent, alpha: 0.95 * a });
+      txt(g, `${L('gas')}: ${nGas} ${L('pairs')}`, x0 + Math.min(240, w * 0.45), y2 + (tiny ? 48 : 66), { alpha: 0.9 * a });
     };
 
     /* ------------------------------------------------ doping */
@@ -196,7 +196,7 @@ const mod: SceneModule = {
         const ex = dx + Math.cos(tt * 0.9) * sp * 1.55 + (reduced ? sp * 0.5 : 0);
         const ey = dy + Math.sin(tt * 1.3) * sp * 0.85 + (reduced ? sp * 0.4 : 0);
         electronDot(g, ex, ey, accent, 3.6, nA);
-        if (h >= 260) txt(g, L('freeElectron'), lat.x + lat.w / 2, ly + (rows - 1) * sp + 34, { align: 'center', color: accent, alpha: nA });
+        if (h >= 260) txt(g, L('freeElectron'), wide ? lat.x + lat.w / 2 : lx + (cols - 1) * sp + sp * 0.6, wide ? ly + (rows - 1) * sp + 34 : ly + sp * 1.2, { align: wide ? 'center' : 'left', color: accent, alpha: nA });
       }
       // p: hole hopping between atoms around the boron
       if (pA > 0.01) {
@@ -206,7 +206,7 @@ const mod: SceneModule = {
         const a0 = P(...path[k % path.length]);
         const a1 = P(...path[(k + 1) % path.length]);
         holeRing(g, a0[0] + (a1[0] - a0[0]) * f, a0[1] + (a1[1] - a0[1]) * f, accent2, 5, pA, 1.6);
-        if (h >= 260) txt(g, L('mobileHole'), lat.x + lat.w / 2, ly + (rows - 1) * sp + 34, { align: 'center', color: accent2, alpha: pA });
+        if (h >= 260) txt(g, L('mobileHole'), wide ? lat.x + lat.w / 2 : lx + (cols - 1) * sp + sp * 0.6, wide ? ly + (rows - 1) * sp + 34 : ly + sp * 1.2, { align: wide ? 'center' : 'left', color: accent2, alpha: pA });
       }
       if (h < 260) {
         wrapText(g, L('pCaption'), lat.x + 10, lat.y + lat.h - 30, lat.w - 14, 14, { alpha: 0.8 * nA });

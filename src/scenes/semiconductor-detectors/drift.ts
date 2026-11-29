@@ -178,7 +178,7 @@ const mod: SceneModule = {
           g.globalAlpha = 1;
           if (tPhys >= tLast) {
             line(g, X(tLast), y - 22, X(tLast), y + 12, col, a, 1.25);
-            txt(g, `${ctx.formatNumber(tLast, { maximumFractionDigits: 0 })} ns`, X(tLast) + 8, y, { mono: true, color: col, alpha: a });
+            txt(g, `${ctx.formatNumber(tLast, { maximumFractionDigits: 0 })} ns`, X(tLast) + (X(tLast) + 56 > w ? -8 : 8), y + (X(tLast) + 56 > w ? 20 : 0), { mono: true, color: col, align: X(tLast) + 56 > w ? 'right' : 'left', alpha: a });
           }
         };
         row(yE, L('electronsShort'), accent, pairs.map((q) => q.e.arrival), tE, false);

@@ -41,7 +41,7 @@ const mod: SceneModule = {
     // ---- timing
     const dTiming = (g: G, f: Fr) => {
       const wide = wideOf(f);
-      const top = wide ? 70 : 64;
+      const top = wide ? 80 : 88;
       const right = wide ? 90 : 60;
       const R: Rect = { x: 56, y: top + 14, w: f.w - 56 - right - 24, h: f.h - top - 14 - 54 };
       const zl = -1;
@@ -65,7 +65,7 @@ const mod: SceneModule = {
       hz.forEach((c, i) => {
         const x0 = pl.X(zl + ((zh - zl) * i) / nb);
         const x1 = pl.X(zl + ((zh - zl) * (i + 1)) / nb);
-        const hh = ((c / mz) * (top - 6)) * m;
+        const hh = ((c / mz) * (top - 44)) * m;
         rect(g, x0, R.y - 6 - hh, x1 - x0 - 1, hh, { fill: fg, fillAlpha: 0.45 });
       });
       ht.forEach((c, i) => {

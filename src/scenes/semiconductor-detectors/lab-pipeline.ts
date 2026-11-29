@@ -145,7 +145,7 @@ const mod: SceneModule = {
       const P = strip(g, f, 2);
       const wide = wideOf(f);
       const tall = !wide && f.h >= 520;
-      const D = tall ? Math.min(f.w * 0.7, (P.h - 140) * 0.55) : Math.min(wide ? f.w * 0.4 : f.w * 0.5, P.h - 40);
+      const D = tall ? Math.min(f.w * 0.7, (P.h - 140) * 0.55) : Math.min(wide ? f.w * 0.4 : f.w * 0.5, P.h - 76);
       const cx = tall ? f.w / 2 : wide ? f.w * 0.3 : f.w * 0.28;
       const cy = tall ? P.y + D / 2 + 24 : P.y + P.h / 2 + 6;
       g.save();

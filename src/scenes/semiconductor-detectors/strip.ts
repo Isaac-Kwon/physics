@@ -56,11 +56,12 @@ const mod: SceneModule = {
           }
         }
         const { b1, b2 } = best;
-        const hit1 = { x: xa(A1), y: yAt(A1, b1) };
-        const hit2 = { x: xa(A2), y: yAt(A2, b2) };
+        const cl = (y: number) => Math.min(ry + Hr - 10, Math.max(ry + 10, y)); // narrow panels: keep marks inside the sensor
+        const hit1 = { x: xa(A1), y: cl(yAt(A1, b1)) };
+        const hit2 = { x: xa(A2), y: cl(yAt(A2, b2)) };
         const ghosts = [
-          { x: xa(A1), y: yAt(A1, b2) },
-          { x: xa(A2), y: yAt(A2, b1) },
+          { x: xa(A1), y: cl(yAt(A1, b2)) },
+          { x: xa(A2), y: cl(yAt(A2, b1)) },
         ];
         // strips state: one particle, hit placed at the same crossing so the two states line up
         const second = env.state === 'stereo' ? (env.reduced ? 1 : smooth(2.2, 4.0, env.ts)) : 0;

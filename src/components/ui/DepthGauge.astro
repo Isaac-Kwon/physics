@@ -1,11 +1,17 @@
 ---
 /**
  * Depth Gauge: fixed vertical outline of the page (PLAN §2.4).
- *  - Layers: number + tick (tick length = tier). Click/keyboard to jump; title + tier on hover/focus.
+ *  - Layers: number + tick (tick length = tier). Click/keyboard to jump.
  *  - Slides (O5, O10): under each layer, one small tick per slide of src/lib/checkpoints.ts (the same list the ▲▼
  *    arrows and the slide numbers use), rebuilt on `slides:change`; the current slide is highlighted; click to go there.
- *    Hover/focus shows a styled tooltip (no native title=): chapter title + the slide's own name.
+ *  - Magnifier: at rest every tick is squeezed so the whole page fits the screen height. Under the mouse (hover) or a
+ *    finger (press and drag, like a phone's contact index), the ticks near the pointer spread out to a readable pitch
+ *    and show their slide names; chapter titles appear; far ticks shrink so the total height never changes. The tick
+ *    under the pointer stays under the pointer (the layout is solved for that), so nothing jitters. Releasing a
+ *    finger jumps to the tick under it.
+ *  - Keyboard focus on a tick shows a styled tooltip (no native title=).
  * Numbers hidden below 900px; the whole gauge is hidden on phones (≤ 600px), where the ▲▼ buttons remain.
+ * Touch screens: the gauge ends above the ▲▼ buttons stacked in the bottom-right corner (StepNav).
  */
 import { getLangFromUrl, useT } from '../../i18n';
 interface Props {
@@ -70,8 +76,9 @@ const t = useT(getLangFromUrl(Astro.url));
     sections.forEach((s) => io.observe(s));
     if (sections[0]) setLayer(sections[0].id);
 
-    // ---- styled tooltip ----
+    // ---- styled tooltip (keyboard focus) ----
     const showTip = (anchor: HTMLElement, chapter: string, name: string) => {
+      if (gauge.classList.contains('is-zoom')) return; // the magnifier already shows the names
       tipChapter.textContent = chapter;
       tipName.textContent = name;
       tipName.hidden = !name;
@@ -85,10 +92,16 @@ const t = useT(getLangFromUrl(Astro.url));
     const hideTip = () => (tip.hidden = true);
 
     // ---- slide ticks, one per slide, grouped under their layer ----
+    type Item = { el: HTMLElement; slide: number; label?: HTMLElement };
+    const texts = new Map<HTMLElement, () => string>(); // tick → its label text (slide numbers may toggle)
     let subs: HTMLButtonElement[] = [];
     let layerOf: string[] = [];
+    let items: Item[] = []; // chapter links and slide ticks in screen order: the magnifier's coordinate
+    let pitch = 7; // resting tick pitch (px)
+    let headH: number[] = []; // fixed height of each chapter row (px), by item index
     const render = () => {
       gauge.querySelectorAll('[data-gauge-steps]').forEach((ol) => ol.replaceChildren());
+      texts.clear();
       subs = [];
       layerOf = [];
       const slides = list();
@@ -99,42 +112,190 @@ const t = useT(getLangFromUrl(Astro.url));
         const chapterLink = byId.get(s.layerId);
         const chapter = `${chapterLink?.querySelector('.gauge__num')?.textContent ?? ''} ${chapterLink?.dataset.title ?? ''}`.trim();
         const name = slideName(s);
+        // Read again when shown: a widget's text changes once it has loaded ("Loading…" → its own heading).
+        const shown = () => {
+          const now = slideName(s);
+          return slideNumbersOn() ? `${s.id}  ${now}` : now;
+        };
         const li = document.createElement('li');
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'gauge__sub';
         b.setAttribute('aria-label', `${chapterLink?.dataset.title ?? ''}, ${stepLabel} ${s.id}: ${name}`);
         b.addEventListener('click', () => go(i));
-        const show = () => showTip(b, chapter, slideNumbersOn() ? `${s.id}  ${name}` : name);
-        b.addEventListener('pointerenter', show);
-        b.addEventListener('focus', show);
-        b.addEventListener('pointerleave', hideTip);
+        const label = document.createElement('span');
+        label.className = 'gauge__label';
+        label.setAttribute('aria-hidden', 'true');
+        label.textContent = name;
+        b.append(label);
+        b.addEventListener('focus', () => showTip(b, chapter, shown()));
         b.addEventListener('blur', hideTip);
+        texts.set(b, shown);
         li.append(b);
         ol.append(li);
         subs[i] = b;
       });
-      // Fit every tick into the visible height: tick pitch shrinks with the number of slides (3–7 px).
-      const avail = innerHeight - 120 - links.length * 24;
-      const pitch = Math.max(3, Math.min(7, avail / Math.max(1, subs.filter(Boolean).length)));
-      listEl.style.setProperty('--tick-pitch', `${pitch}px`);
+      // Item order = DOM order: chapter link, then its ticks.
+      items = [];
+      headH = [];
+      links.forEach((a) => {
+        headH[items.length] = a.offsetHeight;
+        items.push({ el: a, slide: -1 });
+        a.parentElement!.querySelectorAll<HTMLButtonElement>('.gauge__sub').forEach((b) => {
+          items.push({ el: b, slide: subs.indexOf(b), label: b.querySelector<HTMLElement>('.gauge__label')! });
+        });
+      });
+      fit();
       mark(currentIndex());
+    };
+    // Resting pitch: fit every tick into the gauge's box (1.5–7 px each).
+    const fit = () => {
+      const n = subs.filter(Boolean).length;
+      const heads = headH.reduce((s, h) => s + (h || 0), 0);
+      const cs = getComputedStyle(gauge);
+      const avail = gauge.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - heads;
+      pitch = Math.max(1.5, Math.min(7, avail / Math.max(1, n)));
+      listEl.style.setProperty('--tick-pitch', `${pitch}px`);
     };
     const mark = (i: number) => {
       subs.forEach((b, j) => (j === i ? b?.setAttribute('aria-current', 'step') : b?.removeAttribute('aria-current')));
       if (i >= 0 && layerOf[i]) setLayer(layerOf[i]);
     };
-    // layer links: the same styled tooltip (tier line + chapter title)
-    links.forEach((a) => {
-      const show = () => showTip(a, a.querySelector(".gauge__tier")?.textContent ?? "", a.dataset.title ?? "");
-      a.addEventListener("pointerenter", show);
-      a.addEventListener("focus", show);
-      a.addEventListener("pointerleave", hideTip);
-      a.addEventListener("blur", hideTip);
+
+    // ---- magnifier ----
+    const BIG = 20; // tick pitch at the pointer (px): room for one line of label
+    const RADIUS = 10; // items on each side that grow
+    const MIN_SHRINK = 0.3; // far ticks never shrink below this share of the resting pitch
+    let sizes: number[] = [];
+    // Item sizes for a focus at u (continuous item index). Total height is constant: what the near ticks gain,
+    // the far ticks give back.
+    const layout = (u: number) => {
+      const extra = items.map((it, i) => {
+        if (it.slide < 0) return 0;
+        const d = Math.abs(i + 0.5 - u) / RADIUS;
+        return d >= 1 ? 0 : (BIG - pitch) * 0.5 * (1 + Math.cos(Math.PI * d));
+      });
+      const nSub = items.length - links.length;
+      const pool = nSub * pitch;
+      let gain = extra.reduce((s, e) => s + e, 0);
+      const room = (1 - MIN_SHRINK) * pool;
+      const cut = gain > room ? room / gain : 1;
+      gain *= cut;
+      const k = (pool - gain) / pool;
+      return items.map((it, i) => (it.slide < 0 ? headH[i] : pitch * k + extra[i] * cut));
+    };
+    const posOf = (u: number, sz: number[]) => {
+      const f = Math.floor(u);
+      let y = 0;
+      for (let i = 0; i < f && i < sz.length; i++) y += sz[i];
+      return f < sz.length ? y + (u - f) * sz[f] : y;
+    };
+    // Solve for the focus u whose own position in its magnified layout is the pointer: the item under the
+    // pointer before the change is the item under it after.
+    const focusAt = (y: number) => {
+      let lo = 0;
+      let hi = items.length;
+      for (let it = 0; it < 22; it++) {
+        const mid = (lo + hi) / 2;
+        if (posOf(mid, layout(mid)) < y) lo = mid;
+        else hi = mid;
+      }
+      return (lo + hi) / 2;
+    };
+    let focused: Item | null = null;
+    const zoomTo = (clientY: number) => {
+      if (!items.length) return;
+      const y = clientY - listEl.getBoundingClientRect().top;
+      const u = focusAt(y);
+      sizes = layout(u);
+      const fi = Math.min(items.length - 1, Math.max(0, Math.floor(u)));
+      if (!gauge.classList.contains('is-zoom')) items.forEach((it) => it.label && (it.label.textContent = texts.get(it.el)?.() ?? ''));
+      gauge.classList.add('is-zoom');
+      hideTip();
+      items.forEach((it, i) => {
+        if (it.slide >= 0) {
+          it.el.style.height = `${sizes[i]}px`;
+          it.el.style.setProperty('--o', String(Math.max(0, Math.min(1, (sizes[i] - 10) / 5))));
+        }
+        it.el.classList.toggle('is-focus', i === fi);
+      });
+      focused = items[fi];
+    };
+    const unzoom = () => {
+      gauge.classList.remove('is-zoom');
+      items.forEach((it) => {
+        it.el.style.removeProperty('height');
+        it.el.classList.remove('is-focus');
+      });
+      focused = null;
+    };
+
+    // Mouse: magnify while hovering.
+    listEl.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse') zoomTo(e.clientY);
     });
+    listEl.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') unzoom();
+    });
+
+    // Touch / pen: press and drag to scrub; release to jump to the item under the finger.
+    let scrubbing = -1;
+    let lastX = 0; // last finger x while scrubbing (a pointerup's own coordinates are not always reliable)
+    let swallowClick = false;
+    listEl.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      e.preventDefault();
+      scrubbing = e.pointerId;
+      lastX = e.clientX;
+      listEl.setPointerCapture(e.pointerId);
+      zoomTo(e.clientY);
+    });
+    listEl.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== scrubbing) return;
+      lastX = e.clientX;
+      zoomTo(e.clientY);
+    });
+    const endScrub = (e: PointerEvent, jump: boolean) => {
+      if (e.pointerId !== scrubbing) return;
+      scrubbing = -1;
+      const target = focused;
+      // Released far to the left of the gauge: cancel, no jump.
+      const off = lastX < listEl.getBoundingClientRect().left - 120;
+      unzoom();
+      if (!jump || off || !target) return;
+      swallowClick = true;
+      setTimeout(() => (swallowClick = false), 400);
+      // After the touch sequence has finished: a smooth scroll started inside it is cancelled by the browser.
+      setTimeout(() => {
+        if (target.slide >= 0) go(target.slide);
+        else (target.el as HTMLAnchorElement).click();
+      }, 30);
+    };
+    listEl.addEventListener('pointerup', (e) => endScrub(e, true));
+    listEl.addEventListener('pointercancel', (e) => endScrub(e, false));
+    // The click that follows a scrub's pointerup would jump a second time (to wherever the finger first landed).
+    gauge.addEventListener(
+      'click',
+      (e) => {
+        if (swallowClick && e.isTrusted) {
+          e.preventDefault();
+          e.stopPropagation();
+          swallowClick = false;
+        }
+      },
+      true,
+    );
 
     document.addEventListener('slides:change', render);
     document.addEventListener('checkpoint:change', (e) => mark((e as CustomEvent<{ index: number }>).detail.index));
+    let rz = 0;
+    addEventListener('resize', () => {
+      cancelAnimationFrame(rz);
+      rz = requestAnimationFrame(() => {
+        headH = items.map((it) => (it.slide < 0 ? it.el.offsetHeight : 0));
+        fit();
+      });
+    });
     render();
 
     // ---- keyboard: arrow keys move focus between layer links ----
@@ -150,25 +311,42 @@ const t = useT(getLangFromUrl(Astro.url));
 </script>
 
 <style>
+  /* The gauge's box spans the screen below the header; the list is centred in it. Only the list takes pointers. */
   .gauge {
     position: fixed;
     right: 0;
-    top: 50%;
-    translate: 0 -50%;
+    top: calc(var(--header-h) + 1rem);
+    bottom: 1rem;
     z-index: var(--z-gauge);
     padding: var(--space-2) var(--space-2) var(--space-2) 0;
-    max-height: calc(100vh - var(--header-h) - 2rem);
     display: flex;
     flex-direction: column;
+    justify-content: center;
     align-items: flex-end;
+    pointer-events: none;
+  }
+  /* While magnified: a soft veil behind the labels so they read over the page. */
+  .gauge::before {
+    content: '';
+    position: absolute;
+    top: -1rem;
+    bottom: -1rem;
+    right: 0;
+    width: 24rem;
+    background: linear-gradient(to left, var(--bg) 65%, transparent);
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+    pointer-events: none;
+  }
+  .gauge.is-zoom::before {
+    opacity: 0.97;
   }
   .gauge__list {
     list-style: none;
     margin: 0;
     padding: 0;
     position: relative;
-    overflow-y: auto;
-    scrollbar-width: none;
+    pointer-events: auto;
   }
   .gauge__list::before {
     content: '';
@@ -220,11 +398,32 @@ const t = useT(getLangFromUrl(Astro.url));
     background: var(--accent);
     height: 2px;
   }
+  /* Magnified: every chapter shows its title. */
+  .gauge.is-zoom .gauge__text {
+    display: block;
+    max-width: 18rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--fg-muted);
+  }
+  .gauge.is-zoom .gauge__tier {
+    display: none;
+  }
+  .gauge.is-zoom .gauge__link.is-focus .gauge__text,
+  .gauge.is-zoom .gauge__link[aria-current] .gauge__text {
+    color: inherit;
+  }
+  .gauge.is-zoom .gauge__link.is-focus {
+    color: var(--fg);
+  }
 
   /* Slide ticks: short marks hanging off the rule, one per slide. */
   .gauge__steps {
     list-style: none;
-    margin: 0 0 0.25rem;
+    margin: 0;
     padding: 0;
   }
   .gauge__steps:empty {
@@ -241,6 +440,9 @@ const t = useT(getLangFromUrl(Astro.url));
     cursor: pointer;
     position: relative;
   }
+  .gauge:not(.is-zoom) .gauge__steps :global(.gauge__sub) {
+    transition: height var(--dur-fast) var(--ease-out);
+  }
   .gauge__steps :global(.gauge__sub)::after {
     content: '';
     position: absolute;
@@ -252,7 +454,8 @@ const t = useT(getLangFromUrl(Astro.url));
     opacity: 0.7;
   }
   .gauge__steps :global(.gauge__sub:hover)::after,
-  .gauge__steps :global(.gauge__sub:focus-visible)::after {
+  .gauge__steps :global(.gauge__sub:focus-visible)::after,
+  .gauge__steps :global(.gauge__sub.is-focus)::after {
     width: 0.6rem;
     opacity: 1;
     background: var(--fg);
@@ -263,8 +466,34 @@ const t = useT(getLangFromUrl(Astro.url));
     opacity: 1;
     background: var(--accent);
   }
+  /* Slide names, shown only while magnified; opacity follows the tick's size (--o, set by the script). */
+  .gauge__steps :global(.gauge__label) {
+    display: none;
+    position: absolute;
+    right: calc(100% + var(--space-1));
+    top: 50%;
+    translate: 0 -50%;
+    max-width: 17rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: var(--fs-xs);
+    line-height: 1.2;
+    color: var(--fg-muted);
+    opacity: var(--o, 0);
+    pointer-events: none;
+  }
+  .gauge.is-zoom .gauge__steps :global(.gauge__label) {
+    display: block;
+  }
+  .gauge.is-zoom .gauge__steps :global(.gauge__sub.is-focus .gauge__label) {
+    color: var(--fg);
+  }
+  .gauge.is-zoom .gauge__steps :global(.gauge__sub[aria-current] .gauge__label) {
+    color: var(--accent);
+  }
 
-  /* Styled tooltip for slide ticks (fast, unlike native title=). */
+  /* Styled tooltip for keyboard focus (fast, unlike native title=). */
   .gauge__tip {
     position: absolute;
     right: calc(100% + var(--space-1));
@@ -303,6 +532,26 @@ const t = useT(getLangFromUrl(Astro.url));
     }
     .gauge__link {
       height: 1.2rem;
+    }
+  }
+  /* Touch screens: a wider strip to put a finger on (drag to scrub, so the page does not scroll from it), and the
+     gauge ends above the ▲▼ buttons stacked in the bottom-right corner (StepNav: 2 × 2.2rem + gaps). */
+  @media (hover: none) {
+    .gauge {
+      bottom: calc(var(--space-3) * 2 + 4.4rem + var(--space-2));
+    }
+    .gauge__list {
+      padding-left: 1.25rem;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gauge::before,
+    .gauge:not(.is-zoom) .gauge__steps :global(.gauge__sub) {
+      transition: none;
     }
   }
   /* Phones: the gauge would sit on the text and figures, and its ticks are too small to touch. */

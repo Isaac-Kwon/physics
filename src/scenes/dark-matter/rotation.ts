@@ -13,6 +13,7 @@ const TARGETS: Record<string, P> = { 'disc-only': { halo: 0, kep: 1 }, 'with-hal
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const layer = makeLayer();
     const L = (k: string) => ctx.label(k);

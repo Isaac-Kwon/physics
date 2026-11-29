@@ -15,7 +15,7 @@ import { createCanvas2D, approach, mulberry32, clamp, smooth } from '../shared/c
 import { plot } from '../shared/plot';
 import { DM } from '../../data/dark-matter';
 import { arrow, dot, line, ring, txt, rect } from '../common/_draw';
-import { glow, wrap, loopPhase } from './_dm2-common';
+import { initFx, glow, wrap, loopPhase } from './_dm2-common';
 
 const STATES = ['muons', 'radioactivity'] as const;
 type St = (typeof STATES)[number];
@@ -50,7 +50,9 @@ const CUT_CM = 20;
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
+    initFx(ctx.theme);
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);
     const rnd = mulberry32(23);

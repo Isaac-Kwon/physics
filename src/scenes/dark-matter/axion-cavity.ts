@@ -37,6 +37,7 @@ const ueV = (ghz: number) => (ghz * 1000) / MHZ_PER_UEV;
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);

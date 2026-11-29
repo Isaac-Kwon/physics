@@ -14,7 +14,7 @@ import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/type
 import { createCanvas2D, approach, mulberry32, gaussian, clamp, smooth } from '../shared/canvas2d';
 import { plot, FONT_SANS } from '../shared/plot';
 import { arrow, dot, line, ring, txt, rect } from '../common/_draw';
-import { glow, loopPhase, PALE, gauss, wrap } from './_dm2-common';
+import { initFx, glow, loopPhase, PALE, gauss, wrap } from './_dm2-common';
 
 const STATES = ['bolometer', 'ccd', 'bubble', 'nai-modulation', 'argon-psd'] as const;
 type St = (typeof STATES)[number];
@@ -40,7 +40,9 @@ const MONTHS = ['Jan', 'Apr', 'Jul', 'Oct'];
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
+    initFx(ctx.theme);
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);
     const rnd = mulberry32(17);
@@ -98,7 +100,17 @@ const mod: SceneModule = {
         const ch = Math.min(r1.h * 0.6, 90);
         const cxx = r1.x + (portrait ? r1.w * 0.38 : r1.w * 0.4);
         const cyy = r1.y + r1.h * 0.52;
+        // thermometer reading: baseline 10 mK, a recoil adds ~1 uK (dT = E/C, with C tiny at mK), then the crystal cools back
+        const TP = 30; // ms on the time axis
+        const pulse = (t: number) => (Math.exp(-t / 6) - Math.exp(-t / 1)) / 0.583;
+        const pProg = clamp((p - 0.1) / 0.78);
+        const dTnow = pProg > 0 ? pulse(pProg * TP) : 0;
         rect(g, cxx - cw / 2, cyy - ch / 2, cw, ch, th.fg, 1.2, 0.8 * A, 0.07 * A);
+        g.save();
+        g.globalAlpha = 0.5 * dTnow * A;
+        g.fillStyle = th.accent;
+        g.fillRect(cxx - cw / 2, cyy - ch / 2, cw, ch);
+        g.restore();
         // thermometer on top, cold bath below
         rect(g, cxx - 10, cyy - ch / 2 - 8, 20, 8, th.accent, 1.2, 0.95 * A, 0.25 * A);
         line(g, cxx + 10, cyy - ch / 2 - 4, cxx + cw / 2 + 24, cyy - ch / 2 - 4, th.accent, 1, 0.7 * A);
@@ -107,6 +119,16 @@ const mod: SceneModule = {
         rect(g, cxx - cw / 2 - 8, cyy + ch / 2 + 12, cw + 16, 6, th.fg, 1, 0.6 * A, 0.12 * A);
         txt(g, L('t.bath'), cxx + cw / 2 + 14, cyy + ch / 2 + 15, { color: th.fg, alpha: 0.75 * A });
         txt(g, L('t.crystal'), cxx - cw / 2 - 8, cyy, { color: th.fg, align: 'right', alpha: 0.8 * A });
+        // digital thermometer readout
+        {
+          const bx = cxx + cw / 2 + 12;
+          const bw = 104;
+          const by = cyy - 12;
+          rect(g, bx, by, bw, 24, th.accent, 1.2, 0.9 * A, 0.08 * A);
+          txt(g, 'T = ' + (10 + 0.001 * dTnow).toFixed(4), bx + 6, by + 12, { color: th.fg, mono: true, alpha: A });
+          txt(g, 'mK', bx + bw + 4, by + 12, { color: th.fg, mono: true, alpha: 0.7 * A });
+          txt(g, L('t.dTE'), bx, by + 36, { color: th.accent, alpha: 0.95 * A });
+        }
         // light detector plate beside the crystal
         rect(g, cxx - cw / 2, cyy - ch / 2 - 22, cw, 5, th.fg, 1, 0.6 * A, 0.1 * A);
         txt(g, L('t.light'), cxx - cw / 2 - 8, cyy - ch / 2 - 19, { color: th.fg, align: 'right', alpha: 0.75 * A });
@@ -115,6 +137,7 @@ const mod: SceneModule = {
         const ey = cyy + ch * 0.1;
         const hit = smooth(0, 0.12, p);
         dot(g, ex, ey, 2.6, th.accent, hit * A);
+        txt(g, L('t.recoilE'), ex, ey + 14, { color: th.accent, align: 'center', alpha: hit * (1 - smooth(0.3, 0.5, p)) * A });
         g.save();
         g.beginPath();
         g.rect(cxx - cw / 2, cyy - ch / 2, cw, ch);
@@ -128,13 +151,12 @@ const mod: SceneModule = {
         const lq = clamp((p - 0.1) / 0.3);
         if (lq > 0 && lq < 1) glow(g, ex + (cxx - ex) * 0.2, ey + (cyy - ch / 2 - 19 - ey) * lq, 7, 0.5 * (1 - lq) * A);
         // the temperature pulse (linear dT axis; baseline 10 mK)
-        const pl2 = plot(g, ctx, { x: r2.x + 44, y: r2.y + 20, w: r2.w - 70, h: r2.h - 52 }, { min: 0, max: 20, label: L('t.ms'), ticks: [0, 10, 20].map((v) => ({ v, label: String(v) })) }, { min: 0, max: 1.15, label: L('t.dT'), ticks: [] });
+        const pl2 = plot(g, ctx, { x: r2.x + 44, y: r2.y + 20, w: r2.w - 70, h: r2.h - 52 }, { min: 0, max: TP, label: L('t.ms'), ticks: [0, 10, 20, 30].map((v) => ({ v, label: String(v) })) }, { min: 0, max: 1.15, label: L('t.dT'), ticks: [{ v: 0, label: '10.000' }, { v: 1, label: '10.001' }] });
         g.save();
         g.globalAlpha = A;
         pl2.axes();
-        const pulse = (t: number) => (Math.exp(-t / 5) - Math.exp(-t / 0.5)) / 0.78;
-        pl2.curve(pulse, { color: th.accent, width: 1.5, progress: clamp(p / 0.8) });
-        pl2.text(8, 0.8, L('t.pulse'), { alpha: 0.85 });
+        pl2.curve(pulse, { color: th.accent, width: 1.5, progress: pProg });
+        pl2.text(12, 0.8, L('t.pulse'), { alpha: 0.85 });
         g.restore();
         // yield plot
         const pl3 = plot(g, ctx, { x: r3.x + 44, y: r3.y + 26, w: r3.w - 66, h: r3.h - 74 }, { min: 1, max: 100, log: true, label: L('t.keV'), ticks: [1, 10, 100].map((v) => ({ v, label: String(v) })) }, { min: 0, max: 1.3, label: L('t.yield'), ticks: [{ v: 0, label: '0' }, { v: 1, label: '1' }] });

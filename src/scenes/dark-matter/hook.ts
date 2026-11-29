@@ -20,6 +20,7 @@ const ARROW_PX_PER_KMS = 0.025; // arrow length = v · 0.025 · (px per kpc)
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const stars = makeStars(Math.round(2400 * ctx.quality), 4461);
     const layer = makeLayer();

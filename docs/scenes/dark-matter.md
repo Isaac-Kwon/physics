@@ -51,7 +51,7 @@ One Feynman-like blob diagram: χ and SM legs on a central vertex (two lines lef
 - `direct`: arrow of time downwards: χ + nucleus → χ + nucleus; χ line highlighted, small nucleus recoil.
 - `indirect`: time rightwards: χχ → SM SM; photon/antimatter lines leaving.
 - `collider`: time leftwards: SM SM → χχ; χ lines dashed and leaving, missing-energy arrow.
-Transition = rotate the diagram (rotation about the vertex), same lines.
+Transition = the big time arrow (top left) rotates to the new direction; the legs' arrowheads follow. In every state a dashed equal-time line sweeps along the time arrow (about 4 s, then a pause, then repeats; static line under reduced motion). Where it crosses a leg a dot marks a particle existing at that moment; the two dots on one side are joined by a thick segment, so the gap visibly shrinks before the vertex and grows after it. A caption names what exists at that moment (before: chi and N / chi chi / SM SM; after: the products), and a hint line says the dashed line is one moment.
 
 ### `dm.xenon-tpc` — P9 (inside `<Walkthrough>`, violet theme)
 Cutaway of a cylinder (side view), liquid xenon (lower ~90 %) and a thin gas layer, PMT/SiPM arrays top and bottom, field cage, cathode below, gate/anode around the liquid surface. Does **not** reuse `shared.tpc` (states `drift`/`readout` are single-phase and have no S1/S2); may reuse `_draw.ts` helpers.
@@ -68,7 +68,7 @@ Quantities: drift speed (mm/µs), E field (V/cm), S1 photon count (tens), delay 
 
 ### `dm.technique-cards` — P2
 States: `bolometer`, `ccd`, `bubble`, `nai-modulation`, `argon-psd`. One small principle diagram each.
-- `bolometer`: crystal on a thermometer; recoil → temperature rise ΔT ~ 1 µK on a log-temperature inset; second panel (light or charge) with ER/NR bands.
+- `bolometer`: crystal at ~10 mK with a digital thermometer readout (10.0000 mK) that ticks up by ~1 µK when a 10 keV recoil hits (ΔT = E/C, tiny C at mK; the crystal tints with the rise), then relaxes; the same trace is plotted on a linear mK axis; second panel (light or charge) with ER/NR bands.
 - `ccd`: grid of pixels; a charge packet read many times (the readout histogram sharpens into peaks at 0, 1, 2, … electrons). Label "single-electron counting". Link visually to `src/scenes/semiconductor` if a shared sensor drawing exists.
 - `bubble`: liquid in a jar; a recoil makes one bubble that grows; an electron recoil leaves none.
 - `nai-modulation`: Earth orbit seen from above with the Sun's galactic velocity vector; June and December positions with the net speed through the halo (June larger). Right: a sinusoidal rate vs month, schematic, no numbers on y, plus a banner "claim not confirmed by COSINE-100, ANAIS-112".

@@ -33,6 +33,7 @@ const Dl = (l: number, dm: boolean) => rawD(l, dm) * D_NORM;
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const { accent, fg, bg } = ctx.theme;
     const L = (k: string) => ctx.label(k);

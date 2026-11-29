@@ -10,6 +10,7 @@
    */
   import './_widget.css';
   import './_widget3.css';
+  import { rich } from './_tex';
   import { useT, type Lang } from '../../i18n';
   import { formatNumber, formatSci } from '../../lib/format';
   import { ROT, discMass, haloMass, vDisc, vHalo, vTotal } from './_physics3';
@@ -86,11 +87,11 @@
     </figure>
     <div style="display:grid;gap:var(--space-4)">
       <div class="w-ctl">
-        <label for="rot-m"><span>{t('widget.RotationCurve.md')}</span><span class="w-val">{f1(md)} × 10¹⁰ <span class="w-unit">M☉</span></span></label>
+        <label for="rot-m"><span>{t('widget.RotationCurve.md')}</span><span class="w-val">{@html rich('$' + f1(md) + '\\times 10^{10}\\,M_\\odot$')}</span></label>
         <input id="rot-m" type="range" min="1" max="10" step="0.1" bind:value={md} aria-valuetext="{f1(md)} × 10¹⁰ M☉" />
       </div>
       <div class="w-ctl">
-        <label for="rot-v"><span>{t('widget.RotationCurve.vflat')}</span><span class="w-val">{f0(vf)} <span class="w-unit">km/s</span></span></label>
+        <label for="rot-v"><span>{@html rich(t('widget.RotationCurve.vflat'))}</span><span class="w-val">{f0(vf)} <span class="w-unit">km/s</span></span></label>
         <input id="rot-v" type="range" min="0" max="300" step="5" bind:value={vf} aria-valuetext="{f0(vf)} km/s" />
       </div>
       <div class="w-ctl">
@@ -106,5 +107,5 @@
       <p class="w-note" style="color:var(--fg)" aria-live="polite">{noHalo ? t('widget.RotationCurve.noHalo') : falls ? t('widget.RotationCurve.falls') : t('widget.RotationCurve.flatMsg')}</p>
     </div>
   </div>
-  <p class="w-note">{t('widget.RotationCurve.note')}</p>
+  <p class="w-note">{@html rich(t('widget.RotationCurve.note'))}</p>
 </div>

@@ -37,6 +37,7 @@ const BANDS = {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
     const { accent, fg } = ctx.theme;

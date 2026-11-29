@@ -19,7 +19,8 @@ import { createCanvas2D, approach, mulberry32, gaussian, clamp, smooth } from '.
 import { plot, FONT_SANS } from '../shared/plot';
 import { DM } from '../../data/dark-matter';
 import { arrow, dot, line, ring, txt, rect } from '../common/_draw';
-import { glow, loopPhase, PALE, gauss } from './_dm2-common';
+import { glow, loopPhase, PALE, gauss, initFx, lightOp } from './_dm2-common';
+import { rgba } from './_dm1-common';
 
 const STATES = ['exterior', 'cutaway', 'recoil', 's1', 'drift', 's2', 'reconstruct', 's2-s1-ratio'] as const;
 type St = (typeof STATES)[number];
@@ -42,8 +43,10 @@ const T_AX1 = 1.06;
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const th = ctx.theme;
+    initFx(th);
     const L = (k: string) => ctx.label(k);
     const f1 = (v: number) => ctx.formatNumber(v, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const f2 = (v: number) => ctx.formatNumber(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -223,7 +226,7 @@ const mod: SceneModule = {
             rect(g, pmtX(i) - pmtW / 2, y, pmtW, pmtH, th.fg, 1, 0.65 * ci);
             if (sh > 0.01) {
               g.save();
-              g.globalCompositeOperation = 'lighter';
+              g.globalCompositeOperation = lightOp();
               g.fillStyle = `rgba(${PALE},${0.85 * sh * ci})`;
               g.fillRect(pmtX(i) - pmtW / 2 + 1, y + 1, pmtW - 2, pmtH - 2);
               g.restore();
@@ -309,7 +312,7 @@ const mod: SceneModule = {
             line(g, pxE + 4, pyE - 2, ix - ir * 0.7, iy + ir * 0.7, th.fg, 1, 0.35 * iv, [2, 3]);
             g.save();
             g.globalAlpha = iv;
-            g.fillStyle = 'rgba(8,8,24,0.65)';
+            g.fillStyle = rgba(th.bg, 0.9);
             g.beginPath();
             g.arc(ix, iy, ir, 0, Math.PI * 2);
             g.fill();
@@ -344,7 +347,7 @@ const mod: SceneModule = {
           // rays to the PMTs: the front reaches the arrays at p2 ~ 0.6
           const reach = smooth(0.05, 0.6, p2);
           g.save();
-          g.globalCompositeOperation = 'lighter';
+          g.globalCompositeOperation = lightOp();
           for (let i = 0; i < N_PMT; i++) {
             for (const top of [true, false]) {
               const n = top ? topN[i] : botN[i];
@@ -395,7 +398,7 @@ const mod: SceneModule = {
             for (let k = 0; k < 5; k++) glow(g, pxE + (k - 2) * 3, ySurf - gasH * (0.15 + 0.15 * k), 14 + 10 * fl, 0.6 * fl * v4);
             // light reaches the top array: footprint rays
             g.save();
-            g.globalCompositeOperation = 'lighter';
+            g.globalCompositeOperation = lightOp();
             for (let i = 0; i < N_PMT; i++) {
               g.strokeStyle = `rgba(${PALE},${0.7 * s2Row[i] * fl * v4})`;
               g.lineWidth = 1;

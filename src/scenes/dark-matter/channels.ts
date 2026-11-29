@@ -33,18 +33,23 @@ function wavy(g: G, x0: number, y0: number, x1: number, y1: number, amp = 3.5, w
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
     const { accent, accent2, fg } = ctx.theme;
+    let lastState = '';
+    let tEntry = 0;
     return createStage<P>(ctx, {
       states: STATES,
       targets: TARGETS,
-      draw(g, s, p) {
+      loop: STATES,
+      draw(g, s, p, env) {
         const { w: W, h: H } = s;
         const cx = W / 2;
-        const cy = H * 0.54;
+        const compact = W < 520;
+        const cy = H * (compact ? 0.5 : 0.54);
         const Lx = Math.min(W * 0.26, 260);
-        const Ly = Math.min(H * 0.24, 150);
+        const Ly = Math.min(H * (compact ? 0.19 : 0.24), 150);
         const legs = [
           { id: 'ul', x: cx - Lx, y: cy - Ly, chi: true, k: p.ul },
           { id: 'll', x: cx - Lx, y: cy + Ly, chi: true, k: p.ll },
@@ -138,25 +143,112 @@ const mod: SceneModule = {
         }
         // collider: missing energy arrow
         if (p.wc > 0.01) {
-          const ax1 = Math.max(12, lx - 70);
+          const ax1 = Math.max(12, lx - 50);
           arrow(g, lx - 30, cy, ax1, cy, { color: accent, width: 2, head: 8, alpha: p.wc });
-          txt(g, L('missing'), (lx - 30 + ax1) / 2, cy - 14, { align: 'center', color: accent, alpha: p.wc });
+          txt(g, L('missing'), compact ? 6 : (lx - 30 + ax1) / 2, cy - 14, { align: compact ? 'left' : 'center', color: accent, alpha: p.wc });
         }
 
-        // title line and time compass
-        const tx = 44;
-        const ty = 44;
+        // ---- the sweeping equal-time line: which particles exist at one moment ----
+        // Time runs along T (the compass). A dashed line perpendicular to T sweeps from the past to the future; where it crosses a leg
+        // there is a particle at that moment. Before the vertex the two crossing points close in; after it they move apart.
+        const Tx = Math.cos(p.ang);
+        const Ty = Math.sin(p.ang);
+        const Px = -Ty;
+        const Py = Tx;
+        const D = Math.abs(Lx * Tx) + Math.abs(Ly * Ty);
+        if (env.state !== lastState) {
+          lastState = env.state;
+          tEntry = env.t;
+        }
+        const SW = 4.2;
+        const CYC = SW + 1.8;
+        let sPos = -0.45 * D;
+        let sAlpha = 1;
+        if (!ctx.reducedMotion) {
+          const tt = env.t - tEntry - 1.0; // wait for the diagram to finish rotating
+          const cyc = tt < 0 ? -1 : tt % CYC;
+          if (cyc < 0) sAlpha = 0;
+          else {
+            const fr = Math.min(1, cyc / SW);
+            sPos = D * (-1.12 + 2.24 * fr);
+            sAlpha = Math.min(1, cyc / 0.35) * (cyc > SW + 1.2 ? Math.max(0, 1 - (cyc - SW - 1.2) / 0.5) : 1);
+          }
+        }
+        let phase: 'before' | 'at' | 'after' = 'at';
+        if (sAlpha > 0.01) {
+          const half = Math.abs(Px) * Lx + Math.abs(Py) * Ly + 28;
+          const ox = cx + Tx * sPos;
+          const oy = cy + Ty * sPos;
+          g.save();
+          g.strokeStyle = accent;
+          g.globalAlpha = 0.75 * sAlpha;
+          g.lineWidth = 1.5;
+          g.setLineDash([6, 5]);
+          g.beginPath();
+          g.moveTo(ox - Px * half, oy - Py * half);
+          g.lineTo(ox + Px * half, oy + Py * half);
+          g.stroke();
+          g.restore();
+          const dots: { x: number; y: number; chi: boolean; side: number }[] = [];
+          for (const l of legs) {
+            const ta = (l.x - cx) * Tx + (l.y - cy) * Ty; // time coordinate of the leg's outer end
+            if (Math.abs(ta) < 1) continue;
+            const f = sPos / ta;
+            if (f < 0 || f > 1) continue;
+            dots.push({ x: cx + (l.x - cx) * f, y: cy + (l.y - cy) * f, chi: l.chi, side: Math.sign(ta) });
+          }
+          for (const sd of [-1, 1]) {
+            const pair = dots.filter((d) => d.side === sd);
+            if (pair.length === 2) {
+              g.save();
+              g.strokeStyle = accent;
+              g.globalAlpha = 0.95 * sAlpha;
+              g.lineWidth = 3.5;
+              g.lineCap = 'round';
+              g.beginPath();
+              g.moveTo(pair[0].x, pair[0].y);
+              g.lineTo(pair[1].x, pair[1].y);
+              g.stroke();
+              g.restore();
+            }
+          }
+          for (const d of dots) {
+            g.save();
+            g.globalAlpha = sAlpha;
+            g.fillStyle = d.chi ? accent : fg;
+            g.strokeStyle = ctx.theme.bg;
+            g.lineWidth = 2;
+            g.beginPath();
+            g.arc(d.x, d.y, 5.5, 0, Math.PI * 2);
+            g.stroke();
+            g.fill();
+            g.restore();
+          }
+          phase = Math.abs(sPos) < 0.07 * D ? 'at' : sPos < 0 ? 'before' : 'after';
+        }
+        // caption: what exists at the moment of the line
+        const st = env.state;
+        const capKey = phase === 'at' ? 'at' : st + (phase === 'before' ? 'Before' : 'After');
+        if (sAlpha > 0.01) {
+          txt(g, L(capKey), cx, H - (compact ? 34 : 40), { align: 'center', alpha: 0.95 * sAlpha, color: accent });
+          txt(g, L('howto'), cx, H - (compact ? 14 : 20), { align: 'center', alpha: 0.65 });
+        }
+
+        // time compass: a large arrow that turns with the reading
+        const kc = compact ? 0.6 : 1;
+        const tx = compact ? 38 : 62;
+        const ty = compact ? 40 : 66;
         g.save();
         g.strokeStyle = fg;
-        g.globalAlpha = 0.25;
+        g.globalAlpha = 0.22;
         g.lineWidth = 1;
         g.beginPath();
-        g.arc(tx, ty, 22, 0, Math.PI * 2);
+        g.arc(tx, ty, 42 * kc, 0, Math.PI * 2);
         g.stroke();
         g.restore();
-        arrow(g, tx - Math.cos(p.ang) * 14, ty - Math.sin(p.ang) * 14, tx + Math.cos(p.ang) * 18, ty + Math.sin(p.ang) * 18, { color: fg, width: 1.5, head: 6, alpha: 0.9 });
-        txt(g, L('time'), tx, ty + 36, { align: 'center', alpha: 0.8 });
-        const tl = (k: string, a: number) => a > 0.01 && txt(g, L(k), tx + 38, ty, { alpha: a });
+        arrow(g, tx - Tx * 32 * kc, ty - Ty * 32 * kc, tx + Tx * 36 * kc, ty + Ty * 36 * kc, { color: fg, width: 3, head: 11 * kc + 2, alpha: 0.95 });
+        txt(g, L('time'), tx, ty + 56 * kc, { align: 'center', alpha: 0.95, color: fg });
+        const tl = (k: string, a: number) => a > 0.01 && txt(g, L(k), tx + 58 * kc, compact ? ty : ty - 34, { alpha: a });
         tl('titleDirect', p.wd);
         tl('titleIndirect', p.wi);
         tl('titleCollider', p.wc);

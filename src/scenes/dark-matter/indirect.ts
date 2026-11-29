@@ -43,6 +43,7 @@ const DWARFS: [number, number][] = [
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
     const { accent, fg } = ctx.theme;
@@ -299,7 +300,7 @@ const mod: SceneModule = {
             g.stroke();
           });
           row(1, L('lgPulsar'), () => {
-            g.fillStyle = '#ffffff';
+            g.fillStyle = fg;
             g.beginPath();
             g.arc(4, ly, 1.8, 0, Math.PI * 2);
             g.fill();

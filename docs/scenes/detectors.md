@@ -15,7 +15,7 @@ Reused shared scenes (no new work): `shared.tpc` (`drift`, `readout`), `shared.m
 
 ### Wave 3 changes (2026-11-29, feedback D1/D3/D6)
 - Layers are now `hook` · `history` · `interactions` · `measurement` · **`stack`** (new, T3) · `design`.
-- `det.hook`: same states, new text (observing = interacting; pointer to the `observation` page). No visual change required.
+- `det.hook`: same states, new text (observing = interacting; pointer to the `observation` page). Wave 4 redrew the states to match: `dark` a lamp, a cup and an eye (photons lamp → cup → eye, absorbed in the eye = the record), `burst` the tracks drawn as hits with a line through them (legend: hit / track), `detector` as before.
 - `measurement` ends after `BetheBloch mode="pid"`. `det.onion`, `det.signatures`, `ParticleSignatures` and `det.walkthrough-muon`
   moved to `stack`, after the new **`det.planar-stack`**. `det.onion` is now used only with `assembled`, `vertex`, `magnet`
   (other states stay in the module, unused).
@@ -23,7 +23,7 @@ Reused shared scenes (no new work): `shared.tpc` (`drift`, `readout`), `shared.m
   `det.trigger` is used only with `rate` (levels/streaming moved to the `signal-to-data` page). `det.simulation` is used only
   with `transport`, `digitize` (`generate` and `compare` unused: the side-by-side event displays read as a 1:1 match, feedback D6).
 
-### `det.planar-stack` — P2, steps (NEW, wave 4 to build)
+### `det.planar-stack` — P2, steps (built in wave 4: `src/scenes/detectors/planar-stack.ts`, labels `scenes-det-3.json`)
 States: `one-block`, `tracker`, `magnet`, `ecal`, `hcal`, `identity`, `hermetic`.
 Side view, beam axis horizontal: particles enter from the **left**, all moving to the right, depth increases to the right.
 Six particles on six horizontal lanes (fixed order top→bottom, labelled at the left edge): electron e⁻, photon γ, muon μ⁻,
@@ -58,7 +58,7 @@ cells fill with ✓ (text) as each element adds the quantity. Ruler along the bo
 Labels: `e`, `gamma`, `mu`, `pi`, `n`, `nu`, `notSeen`, `block`, `eTotal`, `later`, `tracker`, `field`, `ecal`, `hcal`, `speed`, `speedMass`,
 `absorber`, `muonChambers`, `missing`, `notToScale`, table headers `know`, `direction`, `momentum`, `energy`, `identity`, `inferred`.
 
-### `det.sim-compare` — P8 inside `<Figure kind="simulated">` (NEW, wave 4 to build)
+### `det.sim-compare` — P8 inside `<Figure kind="simulated">` (built in wave 4: `src/scenes/detectors/sim-compare.ts`, labels `scenes-det-4.json`)
 States: `reconstruct`, `distribution`, `tune`, `signal`.
 **Pseudo-data**: the points are drawn once, with a fixed seed (`mulberry32`), by Poisson sampling of the *background-only* model; error
 bars ±√N. This is the only figure on the page with points and error bars; the `<Figure kind="simulated">` badge and caption say so

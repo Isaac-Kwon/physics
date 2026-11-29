@@ -28,6 +28,7 @@ const E_SC = (A / B) ** 2;
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const { accent, fg } = ctx.theme;
     const L = (k: string) => ctx.label(k);

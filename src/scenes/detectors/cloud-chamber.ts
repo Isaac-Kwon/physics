@@ -41,6 +41,7 @@ let zHi = 1;
 const BOX_CM = 20;
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const { accent, accent2, fg } = ctx.theme;
     const L = (k: string) => ctx.label(k);

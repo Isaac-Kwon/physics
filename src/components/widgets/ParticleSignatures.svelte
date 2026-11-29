@@ -185,7 +185,7 @@
         {/if}
         {#if sg.miss}
           <line x1={C + 30 * Math.cos(A)} y1={C + 30 * Math.sin(A)} x2={C + 192 * Math.cos(A)} y2={C + 192 * Math.sin(A)} stroke="var(--fg)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ps-arr)" />
-          <text class="strong halo" x={C + 112 * Math.cos(A) + 10} y={C + 112 * Math.sin(A) - 4}>{t('widget.ParticleSignatures.missShort')}</text>
+          <text class="strong halo" x={C + 112 * Math.cos(A) + 10} y={C + 112 * Math.sin(A) - 4}>{t('widget.ParticleSignatures.missLead')}<tspan baseline-shift="sub" font-size="9">T</tspan></text>
         {/if}
         <circle cx={C} cy={C} r="3.5" fill="var(--fg)" />
       </svg>

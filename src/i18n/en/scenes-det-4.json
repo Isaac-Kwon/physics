@@ -1,0 +1,21 @@
+{
+  "scene.det.sim-compare.simEvents": "simulated events",
+  "scene.det.sim-compare.recEvents": "recorded events",
+  "scene.det.sim-compare.sameReco": "same reconstruction",
+  "scene.det.sim-compare.simHist": "simulated",
+  "scene.det.sim-compare.recHist": "recorded",
+  "scene.det.sim-compare.control": "control sample",
+  "scene.det.sim-compare.search": "search region",
+  "scene.det.sim-compare.mass": "reconstructed mass of a pair (GeV)",
+  "scene.det.sim-compare.events": "events per bin",
+  "scene.det.sim-compare.ratio": "data / simulation",
+  "scene.det.sim-compare.knownPeak": "known resonance",
+  "scene.det.sim-compare.background": "background",
+  "scene.det.sim-compare.energyScale": "energy scale",
+  "scene.det.sim-compare.syst": "systematic uncertainty",
+  "scene.det.sim-compare.window": "where the effect would appear",
+  "scene.det.sim-compare.hidden": "hidden until tuning is done",
+  "scene.det.sim-compare.withEffect": "with the effect (dashed)",
+  "scene.det.sim-compare.withoutEffect": "the data follow \"without the effect\"",
+  "scene.det.sim-compare.pseudoData": "pseudo-data"
+}

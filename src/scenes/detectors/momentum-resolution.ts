@@ -24,6 +24,7 @@ const sum = (a: number) => (p: number) => Math.hypot(a * p, ms(p));
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);
@@ -57,8 +58,8 @@ const mod: SceneModule = {
       const al: CanvasTextAlign = narrow ? 'right' : 'left';
       const yMs = pl.Y(ms(1000));
       const yCv = pl.Y(curv(A)(1000));
-      txt(g, L('ms'), ex, narrow ? yMs - 12 : yMs, { color: th.fg, align: al, alpha: (full ? 1 : p1) * 0.9 });
-      txt(g, L('curv'), narrow ? pl.X(40) : ex, narrow ? pl.Y(curv(A)(40)) + 22 : yCv + 12, { color: th.fg, align: al, alpha: (full ? 1 : p2) * 0.9 });
+      txt(g, L('ms'), narrow ? r.x + 8 : ex, narrow ? pl.Y(ms(0.12)) - 16 : yMs, { color: th.fg, align: narrow ? 'left' : al, alpha: (full ? 1 : p1) * 0.9 });
+      txt(g, L('curv'), narrow ? r.x + r.w - 4 : ex, narrow ? pl.Y(1.2e-3) : yCv + 12, { color: th.fg, align: al, alpha: (full ? 1 : p2) * 0.9 });
       txt(g, L('sum'), ex, narrow ? pl.Y(sum(A)(1000)) - 14 : pl.Y(sum(A)(1000)) - 12, { color: th.accent, align: al, alpha: full ? 1 : p3 });
       if (lever > 0.02) {
         txt(g, L('big'), narrow ? r.x + r.w - 4 : ex, pl.Y(sum(A / 4)(1000)) - 6, { color: th.fg, align: al, alpha: 0.7 * lever });

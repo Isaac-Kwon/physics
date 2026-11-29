@@ -7,12 +7,11 @@
  * p = 20 GeV/c for pi and K. Photon smearing 1.5 mrad per photon (illustrative), seeded.
  * Simplifications: paraxial focusing is exact only for a ring centred on the mirror axis; dispersion, aerogel scattering and the second mirror omitted.
  */
-import { interpolateViridis } from 'd3';
 import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
 import { createCanvas2D, mulberry32, gaussian, clamp } from '../shared/canvas2d';
 import { plot } from '../shared/plot';
 import { arrow, dot, line, rect, ring, txt } from '../common/_draw';
-import { makeClock, stepLevels, type Lv } from './_d2-common';
+import { makeClock, stepLevels, type Lv, vir } from './_d2-common';
 
 const STATES = ['goal', 'cone', 'ring', 'radius', 'focus'] as const;
 type St = (typeof STATES)[number];
@@ -68,6 +67,7 @@ const TARGET: Record<St, Lv> = {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);
@@ -157,7 +157,7 @@ const mod: SceneModule = {
         // Cherenkov rays (emission: additive)
         if (lv.rays > 0.02) {
           g.save();
-          g.globalCompositeOperation = 'lighter';
+          g.globalCompositeOperation = th.mode === 'light' ? 'source-over' : 'lighter';
           const emit = state === 'cone' ? Array.from({ length: 14 }, (_, i) => 0.14 + i * 0.055) : EMIT;
           emit.forEach((ze, ei) => {
             if (ze > head) return;
@@ -186,7 +186,7 @@ const mod: SceneModule = {
             EMIT.forEach((ze) =>
               [-1, 1].forEach((sg) => {
                 const t = trace(ze, sg * TH);
-                dot(g, Z(t.H[0]), Y(t.H[1]), 3, interpolateViridis(0.15 + 0.7 * ((ze - 0.25) / 0.5)), lv.refl);
+                dot(g, Z(t.H[0]), Y(t.H[1]), 3, vir(th, ((ze - 0.25) / 0.5)), lv.refl);
               })
             );
           // angle mark at the first emission point
@@ -230,7 +230,7 @@ const mod: SceneModule = {
         line(g, FXc, FYc - 5, FXc, FYc + 5, th.fg, 1, 0.5 * a);
         const showHits = (hs: typeof hPi, col: (z: number) => string, k: number) => {
           g.save();
-          g.globalCompositeOperation = 'lighter';
+          g.globalCompositeOperation = th.mode === 'light' ? 'source-over' : 'lighter';
           hs.forEach((q, i) => {
             if (i / hs.length > k) return;
             g.globalAlpha = 0.9 * a;
@@ -243,11 +243,11 @@ const mod: SceneModule = {
         };
         const grow = clk.p(state === 'ring' ? 2.0 : 0.1, 1.0);
         if (state === 'ring') {
-          showHits(hPi, (z) => interpolateViridis(0.15 + 0.7 * z), grow);
+          showHits(hPi, (z) => vir(th, z), grow);
           ring(g, FXc, FYc, F_M * thPi * 100 * kf, th.accent, 1, 0.5 * a * grow, [3, 3]);
           txt(g, L('emissionDepth'), fv.x, fv.y + fv.s + 14, { color: th.fg, alpha: 0.75 * a });
           for (let i = 0; i < 30; i++) {
-            g.fillStyle = interpolateViridis(0.15 + 0.7 * (i / 29));
+            g.fillStyle = vir(th, (i / 29));
             g.globalAlpha = a;
             g.fillRect(fv.x + fv.s - 90 + i * 3, fv.y + fv.s + 8, 3, 5);
           }

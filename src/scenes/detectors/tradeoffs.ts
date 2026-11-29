@@ -36,6 +36,7 @@ const THRESH = 0.08;
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);

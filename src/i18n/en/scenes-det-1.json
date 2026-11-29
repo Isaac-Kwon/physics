@@ -1,5 +1,12 @@
 {
   "scene.det.hook.notToScale": "Layer radii schematic",
+  "scene.det.hook.lamp": "light source",
+  "scene.det.hook.cup": "cup",
+  "scene.det.hook.eye": "eye",
+  "scene.det.hook.scatter": "light scattered by the cup",
+  "scene.det.hook.absorbed": "absorbed: the record",
+  "scene.det.hook.hit": "hit: where the particle interacted",
+  "scene.det.hook.track": "track: a line drawn through the hits",
 
   "scene.det.history.screenName": "Scintillation screen",
   "scene.det.history.screenReadout": "Read out by: the eye",

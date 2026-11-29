@@ -39,6 +39,7 @@ const TARGET: Record<St, Lv> = {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);
@@ -257,7 +258,7 @@ const mod: SceneModule = {
           // drift time axis: display 100 ns per second
           const tn = state === 'drift-tube' ? Math.min(1.1 * (B_IMP / VD_MM_NS) , clk.t * 100 - 0) : 0;
           const tFirst = B_IMP / VD_MM_NS;
-          const tNow = ctx.reducedMotion ? tFirst * 1.1 : Math.max(0, clk.t * 250 - 20);
+          const tNow = ctx.reducedMotion ? tFirst * 1.1 : Math.max(0, clk.t * 100 - 20);
           void tn;
           clusters.pts.forEach((cl, i) => {
             const first = Math.abs(cl.r - B_IMP) < 1e-6 || cl.r === Math.min(...clusters.pts.map((q) => q.r));

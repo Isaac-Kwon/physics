@@ -68,5 +68,5 @@
   "widget.BetheBloch.name.p": "proton",
   "widget.BetheBloch.name.d": "deuteron",
   "widget.BetheBloch.view": "Schematic, simplified Bethe–Bloch curves for charge-1 particles versus momentum, log–log.",
-  "widget.BetheBloch.note": "Schematic, simplified Bethe–Bloch: −dE/dx ∝ (1/β²)[ln(2 m_e c² β²γ² / I) − β² − δ/2], I = 188 eV (argon-like), scaled so a minimum-ionising particle (βγ ≈ 3.5) equals 1. The density effect δ is modelled crudely so the curves level off at a plateau about 1.5 times the minimum, as in a gas detector."
+  "widget.BetheBloch.note": "Schematic, simplified Bethe–Bloch: $-dE/dx \\propto (1/\\beta^2)\\,[\\ln(2 m_e c^2 \\beta^2\\gamma^2 / I) - \\beta^2 - \\delta/2]$, $I = 188$ eV (argon-like), scaled so a minimum-ionising particle ($\\beta\\gamma \\approx 3.5$) equals 1. The density effect $\\delta$ is modelled crudely so the curves level off at a plateau about 1.5 times the minimum, as in a gas detector."
 }

@@ -92,7 +92,7 @@ export function makeA(ctx: SceneContext) {
     const k = prog(e, 2.6);
     const compact = A.h < 440;
     const x0 = A.x + 30;
-    const x1 = A.x + A.w - 30;
+    const x1 = A.x + A.w - 54;
     const u = (x1 - x0) / 4; // px per X0
     const yE = A.y + A.h * (compact ? 0.17 : 0.18);
     const yM = A.y + A.h * (compact ? 0.4 : 0.38);
@@ -157,8 +157,8 @@ export function makeA(ctx: SceneContext) {
       txt(g, String(i), x0 + i * u, yR + 14, { mono: true, align: 'center', alpha: 0.75 });
       txt(g, i === 0 ? '1' : ctx.formatNumber(Math.exp(-i), { maximumSignificantDigits: 2 }), x0 + i * u, yR + 30, { mono: true, align: 'center', alpha: 0.9, color: accent });
     }
-    txt(g, '$/X_0$', x1 + 6, yR + 14, { mono: true, alpha: 0.6 });
-    txt(g, '$E/E_0$', x1 + 6, yR + 30, { mono: true, alpha: 0.6, color: accent });
+    txt(g, '$/X_0$', x1 + 30, yR + 14, { mono: true, alpha: 0.6 });
+    txt(g, '$E/E_0$', x1 + 30, yR + 30, { mono: true, alpha: 0.6, color: accent });
     txt(g, L('bremsE'), x0 - 0, yR + 48, { alpha: 0.65 });
     const mats = [
       ['lead', DET.X0_LEAD_CM.value as number],

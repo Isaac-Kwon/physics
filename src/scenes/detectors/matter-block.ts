@@ -14,6 +14,7 @@ const TARGETS = Object.fromEntries(STATES.map((s) => [s, Object.fromEntries(STAT
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const a = makeA(ctx);
     const b = makeB(ctx);

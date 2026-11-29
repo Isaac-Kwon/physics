@@ -4,7 +4,7 @@
 import type { SceneContext } from '../shared/types';
 import { clamp, mulberry32, smooth } from '../shared/canvas2d';
 import { DET } from '../../data/detectors';
-import { arrow, dot, glow, hash01, infernoLit, line, para, rgba, txt, wavy, type Env, type G, type Rect } from './_d1-common';
+import { arrow, dot, glow, hash01, infernoLit, line, para, rgba, txt, wavy, type Env, type G, type Rect, lightOp } from './_d1-common';
 
 const prog = (e: Env, dur: number) => (e.reduced ? 1 : clamp(e.ts / dur));
 
@@ -330,7 +330,7 @@ export function makeB(ctx: SceneContext) {
     const xc = xp + 28 + R_MAX * sc;
     const add = (fn: () => void) => {
       g.save();
-      g.globalCompositeOperation = 'lighter';
+      lightOp(g);
       fn();
       g.restore();
     };
@@ -515,7 +515,7 @@ export function makeB(ctx: SceneContext) {
       lines.push({ x: xe, y: yTrk, x2, y2, col });
     }
     g.save();
-    g.globalCompositeOperation = 'lighter';
+    lightOp(g);
     lines.forEach((l, i) => {
       const t = clamp(a * 1.6 - (i / SC_N) * 0.6);
       if (t <= 0) return;

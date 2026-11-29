@@ -14,6 +14,15 @@ export { interpolateInferno, interpolateViridis, clamp, FONT_MONO, FONT_SANS };
 export type { Rect };
 
 let fgColor = '#ffffff';
+let darkGround = true;
+
+/** Remember the ground (light / dark) and the foreground colour for the helpers below. Scenes that do not use createStage call this once in mount(). */
+export function setTheme(ctx: SceneContext) {
+  fgColor = ctx.theme.fg;
+  darkGround = ctx.theme.mode !== 'light';
+}
+/** True on the dark figure ground. */
+export const isDark = () => darkGround;
 
 /** CSS colour (hex or rgb()) with an alpha. */
 export const rgba = (c: string, a: number) => {
@@ -21,8 +30,12 @@ export const rgba = (c: string, a: number) => {
   return `rgba(${Math.round(o.r)},${Math.round(o.g)},${Math.round(o.b)},${a})`;
 };
 /** Perceptual colours that stay visible on the dark figure ground. */
-export const viridisLit = (t: number) => interpolateViridis(0.12 + 0.88 * clamp(t));
-export const infernoLit = (t: number) => interpolateInferno(0.3 + 0.67 * clamp(t));
+export const viridisLit = (t: number) => interpolateViridis(darkGround ? 0.12 + 0.88 * clamp(t) : 0.02 + 0.7 * clamp(t));
+export const infernoLit = (t: number) => interpolateInferno(darkGround ? 0.3 + 0.67 * clamp(t) : 0.06 + 0.58 * clamp(t));
+/** Additive on the dark ground, plain source-over on the light ground. */
+export const lightOp = (g: CanvasRenderingContext2D) => {
+  g.globalCompositeOperation = darkGround ? 'lighter' : 'source-over';
+};
 
 export interface Env {
   state: string;
@@ -46,7 +59,7 @@ export interface StageConfig<P extends Record<string, number>> {
 
 /** Canvas2D scene driven by named states with eased numeric parameters (cross-fades) and a per-state clock. */
 export function createStage<P extends Record<string, number>>(ctx: SceneContext, cfg: StageConfig<P>): SceneInstance & { c: Canvas2D } {
-  fgColor = ctx.theme.fg;
+  setTheme(ctx);
   const first = cfg.states[0];
   const cur: P = { ...cfg.targets[first] };
   let tgt: P = cfg.targets[first];
@@ -62,7 +75,7 @@ export function createStage<P extends Record<string, number>>(ctx: SceneContext,
       if (Math.abs(cur[k] - tgt[k]) > 1e-3) settled = false;
       else cur[k] = tgt[k];
     }
-    ts = dt === 0 ? 1e3 : ts + dt;
+    ts = ctx.reducedMotion ? 1e3 : ts + dt;
     cfg.draw(g, s, cur, { state, ts, t: s.t, reduced: ctx.reducedMotion });
     c.animate = !settled || !!cfg.loop?.includes(state) || ts < (cfg.anim?.[state] ?? 0);
   });
@@ -247,9 +260,9 @@ export function line(g: G, x0: number, y0: number, x1: number, y1: number, color
 /** Additive soft disc: light emission (scintillation / Cherenkov / a flash on a screen). */
 export function glow(g: G, x: number, y: number, r: number, color: string, alpha: number) {
   g.save();
-  g.globalCompositeOperation = 'lighter';
+  lightOp(g);
   const gr = g.createRadialGradient(x, y, 0, x, y, r);
-  gr.addColorStop(0, rgba(color, alpha));
+  gr.addColorStop(0, rgba(color, darkGround ? alpha : Math.min(1, alpha * 0.7)));
   gr.addColorStop(1, rgba(color, 0));
   g.fillStyle = gr;
   g.beginPath();

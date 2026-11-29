@@ -1,6 +1,8 @@
 /**
  * det.hook — topic hero, scrub. End view (transverse plane) of a collision in a solenoid field.
- *   dark 0–1: a faint vertex dot · burst 1–2: ~10² charged tracks grow from the vertex · detector 2–3: camera pulls out, the barrel layers appear.
+ *   dark 0–1: what observing means: a lamp, a cup and an eye (light scattered by the cup is absorbed in the eye: two things interact, the
+ *     interaction leaves a record) · burst 1–2: ~10² charged tracks grow from the vertex, drawn as hits (where each particle interacted)
+ *     with a line through them · detector 2–3: camera pulls out, the barrel layers appear.
  * Physics: each track is a circle of radius R = pT / (0.3 B) with B = 3.8 T (the rule of thumb from the measurement layer),
  * pT = 0.25 GeV/c + exponential (mean 0.9); all particles travel at ≈ c, so the drawn arc length is the same for every track at one instant.
  * Tracks with 2R < tracker radius (1.1 m) curl up and never leave the tracker. Colour = pT (viridis, stiffer = brighter);
@@ -9,7 +11,7 @@
  */
 import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
 import { approach, clamp, createCanvas2D, mulberry32, smooth } from '../shared/canvas2d';
-import { dot, line, rgba, txt, viridisLit, type G } from './_d1-common';
+import { dot, line, rgba, setTheme, txt, viridisLit, type G } from './_d1-common';
 
 const STATES = ['dark', 'burst', 'detector'] as const;
 const B_T = 3.8;
@@ -27,6 +29,7 @@ interface Trk {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const rnd = mulberry32(4441);
     const n = Math.max(40, Math.round(110 * ctx.quality));
@@ -37,7 +40,8 @@ const mod: SceneModule = {
       const sExit = 2 * R > R_TRK ? 2 * R * Math.asin(R_TRK / (2 * R)) : Infinity;
       trks.push({ phi0: rnd() * Math.PI * 2, sig: rnd() < 0.5 ? 1 : -1, R, sExit, pT, t: clamp(Math.log10(pT / 0.25) / Math.log10(30)) });
     }
-    const { fg, accent } = ctx.theme;
+    setTheme(ctx);
+    const { fg, accent, accent2 } = ctx.theme;
     const L = (k: string) => ctx.label(k);
 
     const pos = (t: Trk, s: number): [number, number] => {
@@ -60,6 +64,83 @@ const mod: SceneModule = {
       draw(g, s.w, s.h, uD);
     });
 
+    /** Lamp, cup and eye. p in [0,1] builds the sequence: rays lamp to cup, rays cup to eye, absorption in the eye. */
+    function observing(g: G, W: number, H: number, p: number, alpha: number) {
+      if (alpha < 0.01) return;
+      const narrow = W < 520;
+      // on a wide stage the text card sits over the left part: keep the drawing in the right 60 %
+      const bx = W > 900 ? W * 0.4 : 0;
+      const bw = W - bx;
+      const lamp = { x: bx + bw * (narrow ? 0.14 : 0.1), y: H * 0.3 };
+      const cw = Math.max(40, Math.min(bw * 0.16, 92));
+      const cup = { x: bx + bw * 0.44, y: H * 0.64 };
+      const ew = Math.max(40, Math.min(bw * 0.15, 76));
+      const eye = { x: bx + bw * (narrow ? 0.84 : 0.84), y: H * 0.38 };
+      g.save();
+      g.globalAlpha = alpha;
+      // lamp
+      dot(g, lamp.x, lamp.y, 7, accent, 0.9);
+      txt(g, L('lamp'), lamp.x, lamp.y + 22, { align: 'center', alpha: 0.8 });
+      // cup: a tapered outline and a handle
+      const ch = cw * 0.85;
+      g.fillStyle = rgba(accent, 0.1);
+      g.strokeStyle = rgba(fg, 0.8);
+      g.lineWidth = 1.4;
+      g.beginPath();
+      g.moveTo(cup.x - cw / 2, cup.y - ch / 2);
+      g.lineTo(cup.x - cw * 0.36, cup.y + ch / 2);
+      g.lineTo(cup.x + cw * 0.36, cup.y + ch / 2);
+      g.lineTo(cup.x + cw / 2, cup.y - ch / 2);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      g.beginPath();
+      g.arc(cup.x + cw * 0.5, cup.y - ch * 0.05, ch * 0.25, -Math.PI * 0.5, Math.PI * 0.5);
+      g.stroke();
+      txt(g, L('cup'), cup.x, cup.y + ch / 2 + 16, { align: 'center', alpha: 0.8 });
+      // eye: an almond, an iris and a pupil
+      g.strokeStyle = rgba(fg, 0.8);
+      g.lineWidth = 1.4;
+      g.beginPath();
+      g.moveTo(eye.x - ew / 2, eye.y);
+      g.quadraticCurveTo(eye.x, eye.y - ew * 0.5, eye.x + ew / 2, eye.y);
+      g.quadraticCurveTo(eye.x, eye.y + ew * 0.5, eye.x - ew / 2, eye.y);
+      g.stroke();
+      g.beginPath();
+      g.arc(eye.x, eye.y, ew * 0.17, 0, Math.PI * 2);
+      g.stroke();
+      dot(g, eye.x, eye.y, ew * 0.07, fg, 0.85);
+      txt(g, L('eye'), eye.x, eye.y + ew * 0.5 + 16, { align: 'center', alpha: 0.8 });
+      // rays as photons: lamp to cup, then cup to eye
+      const along = (a: [number, number], b: [number, number], t0: number, dur: number, col: string) => {
+        const k = clamp((p - t0) / dur);
+        if (k <= 0) return;
+        const x = a[0] + (b[0] - a[0]) * k;
+        const y = a[1] + (b[1] - a[1]) * k;
+        line(g, a[0], a[1], x, y, col, 0.4, 1);
+        dot(g, x, y, 2.4, col, k < 1 ? 1 : 0.5);
+      };
+      const top = cup.y - ch / 2;
+      [-0.28, 0, 0.28].forEach((f, i) => along([lamp.x + 8, lamp.y + 3 + i * 3], [cup.x + cw * f, top], 0.05 + i * 0.03, 0.36, accent));
+      [[0.5, -0.4], [0.5, 0.05], [0.28, -0.5]].forEach(([fx, fy], i) =>
+        along([cup.x + cw * fx, cup.y + ch * fy], [eye.x - ew * 0.2, eye.y + (i - 1) * ew * 0.05], 0.5 + i * 0.03, 0.34, accent),
+      );
+      txt(g, L('scatter'), (cup.x + eye.x) / 2, Math.min(cup.y, eye.y) - 28, { align: 'center', alpha: 0.8 * smooth(0.45, 0.6, p) });
+      // absorption: the record
+      const ab = smooth(0.86, 1, p);
+      if (ab > 0.01) {
+        g.strokeStyle = accent2;
+        g.lineWidth = 1.4;
+        g.globalAlpha = alpha * (1 - 0.5 * ab);
+        g.beginPath();
+        g.arc(eye.x, eye.y, ew * 0.17 + 4 + 10 * ab, 0, Math.PI * 2);
+        g.stroke();
+        g.globalAlpha = alpha;
+        txt(g, L('absorbed'), eye.x, eye.y - ew * 0.5 - 22, { align: 'center', color: accent2, alpha: ab });
+      }
+      g.restore();
+    }
+
     function draw(g: G, W: number, H: number, uu: number) {
       const cx = W / 2;
       const cy = H / 2;
@@ -69,6 +150,8 @@ const mod: SceneModule = {
       const S = uu <= 2 ? S0 : S0 * Math.pow(S1 / S0, smooth(2, 3, uu));
       const X = (x: number) => cx + x * S;
       const Y = (y: number) => cy - y * S;
+
+      observing(g, W, H, clamp(uu), 1 - smooth(0.98, 1.2, uu));
 
       // detector layers (end view), fade in while the camera pulls out
       const la = smooth(2.1, 2.75, uu);
@@ -112,8 +195,8 @@ const mod: SceneModule = {
       }
 
       // tracks
-      const p = clamp(uu - 1);
-      if (uu > 1) {
+      const p = clamp((uu - 1.12) / 0.88);
+      if (uu > 1.12) {
         const head = p * 1.45; // arc length reached by every particle (all at ≈ c)
         for (const t of trks) {
           const s = Math.min(head, t.sExit === Infinity ? 1.6 : t.sExit);
@@ -121,11 +204,20 @@ const mod: SceneModule = {
           const steps = Math.max(2, Math.ceil(s / 0.02));
           for (let i = 0; i <= steps; i++) pts.push(pos(t, (s * i) / steps));
           g.strokeStyle = viridisLit(t.t);
-          g.globalAlpha = 0.5 + 0.45 * t.t;
+          g.globalAlpha = 0.28 + 0.3 * t.t;
           g.lineWidth = 1;
           g.beginPath();
           pts.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y))));
           g.stroke();
+          // hits: the places where the particle interacted with the detector
+          g.globalAlpha = 0.9;
+          g.fillStyle = viridisLit(t.t);
+          for (let hs = 0.1; hs <= s; hs += 0.1) {
+            const [hx, hy] = pos(t, hs);
+            g.beginPath();
+            g.arc(X(hx), Y(hy), 1.3, 0, Math.PI * 2);
+            g.fill();
+          }
           // energy deposit in the calorimeter for tracks that reached it
           if (t.sExit !== Infinity && head > t.sExit + 0.08 && uu > 2.15) {
             const [ex, ey] = pos(t, t.sExit);
@@ -148,8 +240,17 @@ const mod: SceneModule = {
       }
 
       // vertex
-      const va = uu < 1 ? 0.22 + 0.5 * smooth(0, 1, uu) : 0.9;
-      dot(g, cx, cy, uu < 1 ? 2.2 : 2, rgba(fg, 1), va);
+      const va = 0.9 * smooth(1, 1.12, uu);
+      dot(g, cx, cy, 2, rgba(fg, 1), va);
+
+      // legend while the tracks are shown close up
+      const la2 = smooth(1.5, 1.9, uu) * (1 - smooth(2.0, 2.3, uu));
+      if (la2 > 0.01) {
+        dot(g, 22, 28, 2, fg, 0.9 * la2);
+        txt(g, L('hit'), 34, 28, { alpha: 0.85 * la2 });
+        line(g, 15, 48, 29, 48, fg, 0.5 * la2, 1);
+        txt(g, L('track'), 34, 48, { alpha: 0.85 * la2 });
+      }
 
       // scale bar (10 m) once the whole detector is in view
       const sa = smooth(2.5, 2.95, uu);

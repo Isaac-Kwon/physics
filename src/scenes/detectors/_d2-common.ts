@@ -1,4 +1,5 @@
 /** Private helpers for the detectors bundle D2 (not a scene). */
+import { interpolateViridis } from 'd3';
 import { approach, clamp, smooth } from '../shared/canvas2d';
 import type { SceneContext } from '../shared/types';
 
@@ -46,3 +47,7 @@ export function split(w: number, h: number, frac = 0.58) {
 
 export const a01 = (x: number) => clamp(x, 0, 1);
 export { smooth, clamp };
+
+/** Perceptual energy colour for either ground: the pale end is avoided on light, the dark end on dark. t in [0,1]. */
+export const vir = (th: { mode: 'light' | 'dark' }, t: number) =>
+  interpolateViridis(th.mode === 'light' ? 0.04 + 0.7 * clamp(t) : 0.12 + 0.88 * clamp(t));

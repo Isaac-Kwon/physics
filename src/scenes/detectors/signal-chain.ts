@@ -10,7 +10,7 @@ import type { SceneModule } from '../shared/types';
 import { clamp, mulberry32, smooth } from '../shared/canvas2d';
 import { betaOf } from '../../components/widgets/_physics';
 import { DET } from '../../data/detectors';
-import { arrow, createStage, dot, glow, hash01, line, makeLayer, para, rgba, txt, type Env, type G, type Rect } from './_d1-common';
+import { arrow, createStage, dot, glow, hash01, line, makeLayer, para, rgba, txt, type Env, type G, type Rect, lightOp } from './_d1-common';
 import { makeB } from './_d1-matter-b';
 
 const STATES = ['charge', 'scintillation', 'cherenkov', 'timing'] as const;
@@ -19,6 +19,7 @@ const TARGETS = Object.fromEntries(STATES.map((s) => [s, Object.fromEntries(STAT
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const { accent, accent2, fg } = ctx.theme;
     const L = (k: string) => ctx.label(k);
@@ -99,7 +100,7 @@ const mod: SceneModule = {
         if (nArr > 0) {
           const nA = Math.min(160, nArr * 14);
           g.save();
-          g.globalCompositeOperation = 'lighter';
+          lightOp(g);
           for (let i = 0; i < nA; i++) {
             const a = hash01(i * 3 + 1) * Math.PI * 2;
             const rr = R * 0.12 * Math.sqrt(hash01(i * 3 + 2));
@@ -240,7 +241,7 @@ const mod: SceneModule = {
       glow(g, fx, fy, 46 * s, accent, 0.7 * flash);
       // photons in transit: along the guide to the PMT and down to the SiPM
       g.save();
-      g.globalCompositeOperation = 'lighter';
+      lightOp(g);
       for (let i = 0; i < 18; i++) {
         const t = clamp((ph - 0.12 - hash01(i) * 0.15) / 0.3);
         if (t <= 0 || t >= 1) continue;
@@ -297,7 +298,7 @@ const mod: SceneModule = {
         }
       }
       T('PMT', 310, 54, { align: 'center', alpha: 0.85, bold: true });
-      T(`${L('dynodes')}: $4^{10} \\approx 10^6$`, 310, 154, { align: 'center', alpha: 0.75 });
+      T(`${L('dynodes')}: $4^{10} \\approx 10^6$`, 440, 154, { align: 'right', alpha: 0.75 });
       // SiPM: grid of cells, each fires on one photon
       const cell = 12;
       const gx = 22;

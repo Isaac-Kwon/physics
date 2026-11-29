@@ -17,6 +17,7 @@ const NAMES = ['beam', 'vertex', 'tracker', 'ecal', 'hcal', 'magnet', 'muon'] as
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);

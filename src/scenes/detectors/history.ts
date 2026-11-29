@@ -22,6 +22,7 @@ const KEYS = ['screen', 'cloud', 'emulsion', 'bubble', 'wire', 'electronic'];
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const { accent, accent2, fg, bg } = ctx.theme;
     const L = (k: string) => ctx.label(k);
@@ -125,11 +126,17 @@ const mod: SceneModule = {
     const emulsion = (g: G, R: Rect, e: Env) => {
       head(g, R, 'emulsion');
       const pl = { x: R.x, y: R.y + R.h * 0.1, w: R.w, h: R.h * 0.72 };
-      g.fillStyle = rgba(fg, 0.8);
+      // a pale plate with dark grains on either ground (on the dark page: light plate, dark grains)
+      const lightGround = ctx.theme.mode === 'light';
+      g.fillStyle = lightGround ? rgba(fg, 0.07) : rgba(fg, 0.8);
       g.fillRect(pl.x, pl.y, pl.w, pl.h);
+      if (lightGround) {
+        g.strokeStyle = rgba(fg, 0.35);
+        g.strokeRect(pl.x, pl.y, pl.w, pl.h);
+      }
       const grains = emulsionGrains(pl, rngEm);
       const k = e.reduced ? 1 : clamp(e.ts / 1.8);
-      g.fillStyle = rgba(bg, 0.92);
+      g.fillStyle = lightGround ? rgba(fg, 0.9) : rgba(bg, 0.92);
       const nShow = Math.floor(grains.pts.length * k);
       for (let i = 0; i < nShow; i++) {
         g.beginPath();

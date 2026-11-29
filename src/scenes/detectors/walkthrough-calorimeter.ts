@@ -6,14 +6,13 @@
  * Simplifications: toy cascade (uniform energy sharing), light and pulse shapes schematic (decay 10 ns), centroid by linear weights.
  * Resolution in the last step: sigma/E = a / sqrt(E) with a = 3 % (DET.ECAL_STOCHASTIC), constant term ignored.
  */
-import { interpolateViridis } from 'd3';
 import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
 import { createCanvas2D, mulberry32, clamp } from '../shared/canvas2d';
 import { plot } from '../shared/plot';
 import { DET } from '../../data/detectors';
 import { arrow, dot, line, rect, ring, txt } from '../common/_draw';
 import { L_CRYSTAL, X0, nineTowers, simulate, type Seg, type Shower } from './_d2-shower';
-import { makeClock, stepLevels, type Lv } from './_d2-common';
+import { makeClock, stepLevels, type Lv, vir } from './_d2-common';
 
 const STATES = ['goal', 'shower', 'light', 'photosensor', 'sum', 'containment'] as const;
 type St = (typeof STATES)[number];
@@ -34,6 +33,7 @@ const TARGET: Record<St, Lv> = {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);
@@ -160,7 +160,7 @@ const mod: SceneModule = {
             if (sg.a[0] > reveal) return;
             const b2 = Math.min(sg.b[0], reveal);
             g.globalAlpha = segAlpha;
-            g.strokeStyle = interpolateViridis(0.15 + 0.85 * logE(sg.E, E0));
+            g.strokeStyle = vir(th, logE(sg.E, E0));
             g.lineWidth = sg.gamma ? 0.8 : 1.1;
             g.setLineDash(sg.gamma ? [3, 3] : []);
             g.beginPath();
@@ -173,7 +173,7 @@ const mod: SceneModule = {
           // scintillation light (additive): emission density follows the local energy deposit
           if (lv.light > 0.02) {
             g.save();
-            g.globalCompositeOperation = 'lighter';
+            g.globalCompositeOperation = th.mode === 'light' ? 'source-over' : 'lighter';
             g.beginPath();
             g.rect(Z(-1.2), sy - 2, (L_CRYSTAL + 1.2) * kz + 2, sh0 + 4);
             g.clip();
@@ -243,10 +243,10 @@ const mod: SceneModule = {
             if (lv.sum > 0.02) {
               g.save();
               g.globalAlpha = lv.sum * 0.9;
-              g.fillStyle = interpolateViridis(0.1 + 0.9 * clamp(e / (E0 * 0.8)));
+              g.fillStyle = vir(th, clamp(e / (E0 * 0.8)));
               g.fillRect(x0, y0, PITCH * kf, PITCH * kf);
               g.restore();
-              txt(g, f1(e, 1), x0 + 5, y0 + 11, { mono: true, color: e > E0 * 0.35 ? '#111' : th.fg, alpha: lv.sum });
+              txt(g, f1(e, 1), x0 + 5, y0 + 11, { mono: true, color: e > E0 * 0.35 ? '#111' : th.mode === 'light' ? '#fff' : th.fg, alpha: lv.sum });
             }
             rect(g, x0, y0, PITCH * kf, PITCH * kf, th.fg, i === 0 && j === 0 ? 1.4 : 1, (i === 0 && j === 0 ? 0.85 : 0.4) * a);
           }
@@ -254,7 +254,7 @@ const mod: SceneModule = {
         // deposit positions in the transverse plane (colour = energy of the deposit)
         if (state === 'photosensor') {
           g.save();
-          g.globalCompositeOperation = 'lighter';
+          g.globalCompositeOperation = th.mode === 'light' ? 'source-over' : 'lighter';
           sh.deps.forEach((d, i) => {
             if (i % 2) return;
             g.globalAlpha = 0.5 * lv.fv;
@@ -298,7 +298,7 @@ const mod: SceneModule = {
           g.clip();
           shw.segs.forEach((sg) => {
             g.globalAlpha = 0.5 * a;
-            g.strokeStyle = interpolateViridis(0.15 + 0.85 * logE(sg.E, E));
+            g.strokeStyle = vir(th, logE(sg.E, E));
             g.lineWidth = 0.8;
             g.beginPath();
             g.moveTo(sx + sg.a[0] * kc, y0 - sg.a[1] * kc);

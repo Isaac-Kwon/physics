@@ -10,6 +10,7 @@
   import './_widget.css';
   import { useT, type Lang } from '../../i18n';
   import { formatNumber } from '../../lib/format';
+  import { rich } from './_tex';
 
   let { lang = 'en' }: { lang?: Lang } = $props();
   const t = useT(lang);
@@ -63,12 +64,13 @@
     <figure class="w-fig">
       <svg class="w-svg" viewBox="0 0 {VW} {VH}" role="img" aria-label={t('widget.TrackCurvature.view', { sense: sign > 0 ? t('widget.TrackCurvature.cw') : t('widget.TrackCurvature.ccw') })}>
         <circle cx={X(0)} cy={Y(0)} r={k * RT} fill="var(--bg-sunken)" stroke="var(--fg)" stroke-width="1.2" />
+        <clipPath id="tc-clip"><circle cx={X(0)} cy={Y(0)} r={k * RT} /></clipPath>
         {#each ticks as m}
           <circle cx={X(0)} cy={Y(0)} r={k * m} fill="none" stroke="var(--line)" />
         {/each}
         <text class="n" x={X(0) + k * RT * 0.72} y={Y(0) - k * RT * 0.72 - 6}>R = {formatNumber(lang, RT)} m</text>
         {#if circ}
-          <circle cx={X(circ.cu)} cy={Y(circ.cv)} r={k * circ.r} fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="5 4" />
+          <circle clip-path="url(#tc-clip)" cx={X(circ.cu)} cy={Y(circ.cv)} r={k * circ.r} fill="none" stroke="var(--fg-muted)" stroke-width="1" stroke-dasharray="5 4" />
         {/if}
         {#if sagGeom}
           <line x1={X(0)} y1={Y(0)} x2={X(sagGeom.P[0])} y2={Y(sagGeom.P[1])} stroke="var(--fg)" stroke-width="1" />
@@ -100,15 +102,15 @@
         <label><input type="radio" name="tc-q" value={-1} bind:group={sign} /> −1</label>
       </fieldset>
       <dl class="w-read" aria-live="polite">
-        <dt>{t('widget.TrackCurvature.radius')}</dt><dd>{Number.isFinite(r) ? sig(r) : '∞'}<span class="w-unit">m</span></dd>
-        <dt>{t('widget.TrackCurvature.sag')}</dt><dd>{Number.isFinite(r) ? sig(sag * 1000) : '0'}<span class="w-unit">mm</span></dd>
+        <dt>{@html rich(t('widget.TrackCurvature.radius'))}</dt><dd>{Number.isFinite(r) ? sig(r) : '∞'}<span class="w-unit">m</span></dd>
+        <dt>{@html rich(t('widget.TrackCurvature.sag'))}</dt><dd>{Number.isFinite(r) ? sig(sag * 1000) : '0'}<span class="w-unit">mm</span></dd>
         <dt>{t('widget.TrackCurvature.dir')}</dt><dd>{B === 0 ? t('widget.TrackCurvature.none') : sign > 0 ? t('widget.TrackCurvature.cw') : t('widget.TrackCurvature.ccw')}</dd>
-        <dt>σ<sub>p</sub>/p ≈</dt><dd>{Number.isFinite(relRes) ? (relRes >= 1 ? '> 100' : sig(relRes * 100, 2)) : '—'}<span class="w-unit">%</span></dd>
+        <dt>{@html rich('$\\sigma_p/p \\approx$')}</dt><dd>{Number.isFinite(relRes) ? (relRes >= 1 ? '> 100' : sig(relRes * 100, 2)) : '—'}<span class="w-unit">%</span></dd>
       </dl>
       <p class="w-note" style="color:var(--fg)" aria-live="polite">
         {#if B === 0}{t('widget.TrackCurvature.noField')}{:else if looper}{t('widget.TrackCurvature.looper')}{:else if straight}{t('widget.TrackCurvature.straight')}{:else}{t('widget.TrackCurvature.ok')}{/if}
       </p>
     </div>
   </div>
-  <p class="w-note">{t('widget.TrackCurvature.note')}</p>
+  <p class="w-note">{@html rich(t('widget.TrackCurvature.note'))}</p>
 </div>

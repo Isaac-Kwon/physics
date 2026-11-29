@@ -182,7 +182,7 @@ const mod: SceneModule = {
             const col = wide ? 0 : i % per;
             const row = wide ? i : Math.floor(i / per);
             const colW = narrow ? 120 : 200;
-            txt(g, `${i + 1}   p = ${f1(e.p, 1)} GeV/c`, tx + col * colW, ty + row * 20, { mono: true, color: eColor(e.p / pMax, th.mode), alpha: q });
+            txt(g, `${i + 1}   $p = ${f1(e.p, 1)}\\ \\mathrm{GeV}/c$`, tx + col * colW, ty + row * 20, { mono: false, color: eColor(e.p / pMax, th.mode), alpha: q });
           });
           if (wide) txt(g, L('lenNote'), tx, ty + evA.sigs.length * 20 + 14, { color: th.fg, alpha: 0.65 });
         } else {

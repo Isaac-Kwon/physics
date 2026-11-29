@@ -22,6 +22,7 @@ const eB = (Z: number) => 5 * (82 / Z);
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const { accent, accent2, fg } = ctx.theme;
     const L = (k: string) => ctx.label(k);

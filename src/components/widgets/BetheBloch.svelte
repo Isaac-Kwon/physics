@@ -6,6 +6,7 @@
    * mode="pid": also shows a particle selector with beta and the time-of-flight delay over 4 m.
    */
   import './_widget.css';
+  import { rich } from './_tex';
   import { scaleLog } from 'd3';
   import { useT, type Lang } from '../../i18n';
   import { formatNumber } from '../../lib/format';
@@ -116,5 +117,5 @@
       <p class="w-note" style="color:var(--fg)">{close.length ? t('widget.BetheBloch.close', { pairs: close.join(', ') }) : t('widget.BetheBloch.separated')}</p>
     </div>
   </div>
-  <p class="w-note">{t('widget.BetheBloch.note')}</p>
+  <p class="w-note">{@html rich(t('widget.BetheBloch.note'))}</p>
 </div>

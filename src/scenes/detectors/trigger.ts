@@ -7,12 +7,11 @@
  *   streaming: every hit is time-stamped (arrival time minus a known channel delay) and sorted into collisions in the buffer.
  * Which crossings pass is a seeded pick: schematic, the criterion itself is not modelled.
  */
-import { interpolateViridis } from 'd3';
 import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
 import { createCanvas2D, mulberry32, lerp } from '../shared/canvas2d';
 import { DET } from '../../data/detectors';
 import { arrow, dot, line, txt } from '../common/_draw';
-import { makeClock } from './_d2-common';
+import { makeClock, vir } from './_d2-common';
 
 const STATES = ['rate', 'levels', 'streaming'] as const;
 type St = (typeof STATES)[number];
@@ -24,6 +23,7 @@ const N2 = Math.round(F_L1 / F_ST); // 100
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);
@@ -165,7 +165,7 @@ const mod: SceneModule = {
         const x = lerp(xa, xb, mv);
         const y = lerp(ypos, yq, mv);
         g.save();
-        g.fillStyle = mv > 0.6 ? interpolateViridis(0.15 + 0.35 * hh.ci) : th.fg;
+        g.fillStyle = mv > 0.6 ? vir(th, 0.4 * hh.ci) : th.fg;
         g.globalAlpha = 0.9;
         g.beginPath();
         g.arc(x, y, 2.4, 0, Math.PI * 2);
@@ -173,8 +173,8 @@ const mod: SceneModule = {
         g.restore();
       });
       T0.forEach((t0, i) => {
-        txt(g, `${L('coll')} ${i + 1}`, X(t0), yb + 52, { color: interpolateViridis(0.15 + 0.35 * i), align: 'center', alpha: clk.p(2.0, 0.5) });
-        line(g, X(t0 - 6), yb + 40, X(t0 + 6), yb + 40, interpolateViridis(0.15 + 0.35 * i), 1.5, clk.p(2.0, 0.5));
+        txt(g, `${L('coll')} ${i + 1}`, X(t0), yb + 52, { color: vir(th, 0.4 * i), align: 'center', alpha: clk.p(2.0, 0.5) });
+        line(g, X(t0 - 6), yb + 40, X(t0 + 6), yb + 40, vir(th, 0.4 * i), 1.5, clk.p(2.0, 0.5));
       });
       arrow(g, pad + W / 2, ya + 24, pad + W / 2, yb - 26, th.fg, 1, 0.5 * clk.p(0.6, 0.4), 6);
       txt(g, L('sort'), pad + W / 2 + 10, (ya + yb) / 2, { color: th.fg, alpha: 0.7 * clk.p(0.6, 0.4) });

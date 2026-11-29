@@ -6,13 +6,12 @@
  *   ml: simulated hits on six layers: the true helices plus random extra hits (combinatorial background); a network keeps the true ones.
  *   next: timeline now / about 2030 / later, "as of 2025", no dates beyond those in the text.
  */
-import { interpolateViridis } from 'd3';
 import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
 import { createCanvas2D, gaussian, mulberry32, approach } from '../shared/canvas2d';
 import { plot } from '../shared/plot';
 import { arrow, dot, line, ring, txt } from '../common/_draw';
 import { integrate, trackHits } from './_d2-onion';
-import { makeClock } from './_d2-common';
+import { makeClock, vir } from './_d2-common';
 
 const STATES = ['timing4d', 'ml', 'next'] as const;
 type St = (typeof STATES)[number];
@@ -25,6 +24,7 @@ const V = [
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);
@@ -63,7 +63,7 @@ const mod: SceneModule = {
         pl.axes();
         // per-track z/t uncertainty kept implicit; the points are the tracks
         pts.forEach((p) => {
-          const col = sep > 0.15 ? interpolateViridis(0.12 + 0.76 * ((p.t + 200) / 400)) : th.fg;
+          const col = sep > 0.15 ? vir(th, ((p.t + 200) / 400)) : th.fg;
           const y = p.t * sep;
           dot(g, pl.X(p.z), pl.Y(y), 3, col, 0.9);
         });
@@ -103,7 +103,7 @@ const mod: SceneModule = {
           const bh = R.h / nb;
           const val = sep > 0.05 ? (ht[b] / tmax) * hw * sep : 0;
           g.save();
-          g.fillStyle = interpolateViridis(0.12 + 0.76 * ((b + 0.5) / nb));
+          g.fillStyle = vir(th, ((b + 0.5) / nb));
           g.globalAlpha = 0.85;
           g.fillRect(hx, R.y + R.h - (b + 1) * bh + 1, val, bh - 2);
           g.restore();

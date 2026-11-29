@@ -223,7 +223,7 @@ draft: true
 
   <Walkthrough scene="sc.walkthrough-hybrid" experiment="ATLAS pixel detector" also="Lo stesso principio: i pixel di CMS, il VELO di LHCb e i chip Timepix usati in medicina e nello spazio.">
     <Step state="goal" kind="goal">
-      Obiettivo: segnare con esattezza dove è passata una particella, in due dimensioni, anche quando ogni secondo ne arrivano milioni di altre.
+      Segnare con esattezza dove è passata una particella, in due dimensioni, anche quando ogni secondo ne arrivano milioni di altre.
     </Step>
     <Step state="drift" kind="signal">
       La particella libera coppie in un sensore di silicio ad alta resistività, completamente svuotato. La carica deriva verso una griglia di piccoli elettrodi di pixel, larghi circa 50 micrometri ciascuno.
@@ -238,13 +238,13 @@ draft: true
       Il chip registra quali pixel si sono accesi, spesso anche con l'altezza dell'impulso. Un gruppo di pixel accesi è il passaggio di una particella, e il suo baricentro è la posizione.
     </Step>
     <Step state="trick" kind="trick">
-      Il trucco: sensore ed elettronica sono fabbricati separatamente, ciascuno con il processo che gli si addice di più. Il sensore è ottimizzato per la resistenza alle radiazioni, il chip per la velocità. I bump li collegano, pixel per pixel.
+      Sensore ed elettronica sono fabbricati separatamente, ciascuno con il processo che gli si addice di più. Il sensore è ottimizzato per la resistenza alle radiazioni, il chip per la velocità. I bump li collegano, pixel per pixel.
     </Step>
   </Walkthrough>
 
   <Walkthrough scene="sc.walkthrough-maps" experiment="ALICE ITS2 (ALPIDE chip)" also="Lo stesso principio: il rivelatore di vertice a MAPS di STAR, il micro-rivelatore di vertice di CBM e il futuro ITS3 di ALICE.">
     <Step state="goal" kind="goal">
-      Obiettivo: costruire un tracciatore sottilissimo e leggerissimo, in cui le particelle siano appena disturbate nel loro cammino verso l'esterno, a basso costo e su molti metri quadrati.
+      Costruire un tracciatore sottilissimo e leggerissimo, in cui le particelle siano appena disturbate nel loro cammino verso l'esterno, a basso costo e su molti metri quadrati.
     </Step>
     <Step state="epi-layer" kind="signal">
       Il sensore è uno strato sottile e poco drogato, fatto crescere sopra un chip di silicio, spesso circa 25 micrometri. Le particelle creano coppie all'interno di quello strato.
@@ -259,13 +259,13 @@ draft: true
       Dal chip escono solo gli indirizzi dei pixel che si sono accesi. Nient'altro viene inviato, perciò la potenza per unità di superficie resta abbastanza bassa da raffreddare con aria o con un po' d'acqua.
     </Step>
     <Step state="trick" kind="trick">
-      Il trucco: sensore ed elettronica sono lo stesso pezzo di silicio, realizzato in una comune fabbrica di chip. Niente bump bonding, quindi il chip può essere assottigliato fino a circa 50 micrometri, e un intero rivelatore costa molto meno.
+      Sensore ed elettronica sono lo stesso pezzo di silicio, realizzato in una comune fabbrica di chip. Niente bump bonding, quindi il chip può essere assottigliato fino a circa 50 micrometri, e un intero rivelatore costa molto meno.
     </Step>
   </Walkthrough>
 
   <Walkthrough scene="sc.walkthrough-lgad" experiment="ATLAS High-Granularity Timing Detector (HGTD)" also="Lo stesso principio: l'endcap timing layer (ETL) di CMS. Gli strati di timing aggiungono un orologio al tracciamento.">
     <Step state="goal" kind="goal">
-      Obiettivo: assegnare il tempo di arrivo di una particella con una precisione di poche decine di picosecondi, per distinguere le particelle di collisioni che si sovrappongono nello spazio ma non nel tempo.
+      Assegnare il tempo di arrivo di una particella con una precisione di poche decine di picosecondi, per distinguere le particelle di collisioni che si sovrappongono nello spazio ma non nel tempo.
     </Step>
     <Step state="drift" kind="signal">
       Un sensore di silicio sottile, spesso solo circa 50 micrometri, crea le coppie come al solito. Sottile significa deriva breve e impulso breve.
@@ -280,7 +280,7 @@ draft: true
       L'elettronica registra l'istante in cui il fronte supera una soglia. Il tempo di arrivo, con una precisione di circa 30-50 picosecondi, viene salvato insieme al colpo.
     </Step>
     <Step state="trick" kind="trick">
-      Il trucco: il guadagno si mantiene basso, circa 20, non le migliaia di un contatore Geiger. Basta per sollevare il fronte sopra il rumore, e l'impulso resta proporzionale alla carica originale.
+      Il guadagno si mantiene basso, circa 20, non le migliaia di un contatore Geiger. Basta per sollevare il fronte sopra il rumore, e l'impulso resta proporzionale alla carica originale.
     </Step>
   </Walkthrough>
 
@@ -332,32 +332,32 @@ draft: true
 
   <Scene id="sc.lab-pipeline">
     <Step state="tcad">
-      **1. Progettare e simulare.** Prima di costruire qualunque cosa, una simulazione del dispositivo (TCAD) risolve il campo elettrico, lo svuotamento e la raccolta di carica all'interno del silicio, con modelli per il danno da radiazione. Una simulazione delle particelle (Geant4, insieme al framework Allpix²) segue una particella attraverso il sensore e l'elettronica, e prevede che cosa vedrebbe la lettura.
+      **1. Simulare.** Prima di costruire qualunque cosa, una simulazione del dispositivo (TCAD) risolve il campo elettrico, lo svuotamento e la raccolta di carica all'interno del silicio, con modelli per il danno da radiazione. Una simulazione delle particelle (Geant4, insieme al framework Allpix²) segue una particella attraverso il sensore e l'elettronica, e prevede che cosa vedrebbe la lettura.
     </Step>
     <Step state="asic">
-      **1b. Progettare la lettura.** Un segnale debole deve essere amplificato, formato e confrontato con una soglia. Amplificando di più si ottiene più rumore; abbassando la soglia, il rumore comincia ad accendere pixel da solo; spendendo più potenza, il rivelatore si scalda. Scegliere il compromesso è il compito del progettista di circuiti.
+      **2. Progettare la lettura.** Un segnale debole deve essere amplificato, formato e confrontato con una soglia. Amplificando di più si ottiene più rumore; abbassando la soglia, il rumore comincia ad accendere pixel da solo; spendendo più potenza, il rivelatore si scalda. Scegliere il compromesso è il compito del progettista di circuiti.
     </Step>
     <Step state="probe">
-      **2. Produrre e controllare i wafer.** Dopo la fabbricazione, una probe station tocca i contatti di ogni sensore. Due misure sono standard: corrente in funzione della tensione (I–V) e capacità in funzione della tensione (C–V). Insieme danno la tensione di breakdown e la tensione che svuota completamente il sensore.
+      **3. Collaudare i wafer.** Dopo la fabbricazione, una probe station tocca i contatti di ogni sensore. Due misure sono standard: corrente in funzione della tensione (I–V) e capacità in funzione della tensione (C–V). Insieme danno la tensione di breakdown e la tensione che svuota completamente il sensore.
     </Step>
     <Step state="source">
-      **3. Sorgenti radioattive.** Una sorgente di ⁹⁰Sr emette elettroni che si comportano quasi come MIP. Una sorgente di ⁵⁵Fe emette raggi X da 5,9 keV che liberano ciascuno circa 1600 coppie, una carica nota e comoda per calibrare il guadagno di un chip.
+      **4. Sorgenti radioattive.** Una sorgente di ⁹⁰Sr emette elettroni che si comportano quasi come MIP. Una sorgente di ⁵⁵Fe emette raggi X da 5,9 keV che liberano ciascuno circa 1600 coppie, una carica nota e comoda per calibrare il guadagno di un chip.
     </Step>
     <Step state="tct">
-      **3b. Scansioni laser.** Un laser infrarosso focalizzato genera carica in un punto scelto. Facendolo scorrere sul sensore, o focalizzandolo a profondità diverse con l'assorbimento a due fotoni (TPA-TCT), si ottiene una mappa di quanto bene viene raccolta la carica, in profondità e in posizione.
+      **5. Scansioni laser.** Un laser infrarosso focalizzato genera carica in un punto scelto. Facendolo scorrere sul sensore, o focalizzandolo a profondità diverse con l'assorbimento a due fotoni (TPA-TCT), si ottiene una mappa di quanto bene viene raccolta la carica, in profondità e in posizione.
     </Step>
     <Step state="testbeam">
-      **4. Test su fascio.** Il sensore viene portato a un acceleratore (per esempio DESY o l'SPS del CERN) e posto in un fascio di particelle vere e veloci, tra piani di riferimento. È la prova vera, e la prossima sezione ne parla.
+      **6. Test su fascio.** Il sensore viene portato a un acceleratore (per esempio DESY o l'SPS del CERN) e posto in un fascio di particelle vere e veloci, tra piani di riferimento. È la prova vera, e la prossima sezione ne parla.
     </Step>
     <Step state="irradiation">
-      **5. Irraggiamento.** Il sensore viene bombardato con neutroni o protoni per invecchiarlo, come farebbero anni di funzionamento. Poi viene collaudato di nuovo.
+      **7. Irraggiamento.** Il sensore viene bombardato con neutroni o protoni per invecchiarlo, come farebbero anni di funzionamento. Poi viene collaudato di nuovo.
     </Step>
     <Step state="integration">
-      **6. Costruire il rivelatore.** Molti sensori vengono montati su supporti leggeri, collegati con wire bonding, raffreddati e connessi a un sistema di lettura. È tanto ingegneria meccanica e termica quanto fisica.
+      **8. Costruire il rivelatore.** Molti sensori vengono montati su supporti leggeri, collegati con wire bonding, raffreddati e connessi a un sistema di lettura. È tanto ingegneria meccanica e termica quanto fisica.
     </Step>
   </Scene>
 
-  <Figure kind="schematic" caption="Schema: corrente del sensore in funzione della tensione di polarizzazione. Una lieve corrente di fuga, poi una brusca salita al breakdown. Non sono dati reali.">
+  <Figure kind="schematic" caption="Schema: corrente (I–V) e capacità (C–V) di un sensore polarizzato inversamente, in funzione della tensione di polarizzazione.">
     <Scene id="sc.iv-curve">
       <Step state="iv">
         La curva I–V di un buon sensore è piatta e piccola, decine di nanoampere per centimetro quadrato, fino al breakdown. Poi la corrente schizza in alto. Il sensore deve funzionare ben al di sotto di questa tensione.
@@ -458,7 +458,7 @@ draft: true
 
   <Walkthrough scene="sc.walkthrough-its3-heavyflavour" experiment="ALICE ITS3" also="Lo stesso principio: qualunque rivelatore di vertice. Più il primo strato è vicino e sottile, migliore è la risoluzione sul vertice.">
     <Step state="goal" kind="goal">
-      Obiettivo: distinguere una particella con charm che decade dopo una frazione di millimetro dalle molte particelle prodotte nel punto stesso della collisione.
+      Distinguere una particella con charm che decade dopo una frazione di millimetro dalle molte particelle prodotte nel punto stesso della collisione.
     </Step>
     <Step state="vertex" kind="signal">
       Il primo strato misura un punto molto vicino alla collisione, e il secondo strato un altro. I due definiscono una retta che risale al vertice.
@@ -470,7 +470,7 @@ draft: true
       Una traccia che manca il vertice primario di decine di micrometri proviene da un decadimento più a valle. Gli adroni con charm e beauty, che vivono circa un picosecondo, producono proprio tracce di questo tipo.
     </Step>
     <Step state="trick" kind="trick">
-      Il trucco: la risoluzione sulla distanza di mancato incontro combina in quadratura l'errore del sensore e l'errore di scattering, entrambi scalati in base alla vicinanza del primo strato. Meno materiale e un raggio minore migliorano entrambi.
+      La risoluzione sulla distanza di mancato incontro combina in quadratura l'errore del sensore e l'errore di scattering, entrambi scalati in base alla vicinanza del primo strato. Meno materiale e un raggio minore migliorano entrambi.
     </Step>
   </Walkthrough>
 

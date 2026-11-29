@@ -53,6 +53,8 @@ draft: true
   <BigNumber value={40} unit="terabyte al secondo" approx caption="Ciò che un grande rivelatore di LHC dovrebbe scrivere se conservasse tutto: circa un megabyte per incrocio, quaranta milioni di incroci al secondo. Quello che arriva davvero alla memorizzazione è di pochi gigabyte al secondo." />
 
   La pagina [Rivelatori](../detectors/) mostra come una particella lascia una traccia nella materia. Questa pagina parte da dove l'altra finisce: da un piccolo impulso elettrico. Cinque passi lo trasformano in fisica: formare l'impulso, trasformarlo in numeri, decidere se tenerlo, ricostruire le particelle e conservare il risultato dove migliaia di persone possano analizzarlo.
+
+  <Bridge id="sig-hook-to-det-measurement" />
 </Layer>
 
 <Layer id="pulse">
@@ -87,6 +89,8 @@ draft: true
 
     Per un rumore gaussiano di larghezza $\sigma$, la probabilità che un campione superi $5\sigma$ è circa $3\times 10^{-7}$. Anche con $10^8$ canali sono solo alcune decine di hit di rumore per incrocio, contro migliaia di hit veri. Come il rumore dipenda dal tempo di formazione e dalla capacità del sensore è calcolato nella pagina sui rivelatori a semiconduttore.
   </Deeper>
+
+  <Bridge id="sig-pulse-to-sc-mechanism" />
 </Layer>
 
 <Layer id="digitize">
@@ -198,6 +202,8 @@ draft: true
   </Deeper>
 
   La ricostruzione è il passo più costoso dal punto di vista del calcolo. Quando le collisioni si accumulano, il numero di possibili combinazioni di hit cresce molto più in fretta del numero di particelle, perciò la ricerca delle tracce domina il tempo. Lo stesso software gira su eventi simulati, in modo da poter confrontare i due casi.
+
+  <Bridge id="sig-reco-to-hi-detection" />
 </Layer>
 
 <Layer id="storage">

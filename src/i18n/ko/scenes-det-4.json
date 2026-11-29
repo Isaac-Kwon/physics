@@ -1,0 +1,21 @@
+{
+  "scene.det.sim-compare.simEvents": "시뮬레이션 사건",
+  "scene.det.sim-compare.recEvents": "기록된 사건",
+  "scene.det.sim-compare.sameReco": "같은 재구성",
+  "scene.det.sim-compare.simHist": "시뮬레이션",
+  "scene.det.sim-compare.recHist": "기록",
+  "scene.det.sim-compare.control": "대조군 표본",
+  "scene.det.sim-compare.search": "탐색 영역",
+  "scene.det.sim-compare.mass": "쌍의 재구성 질량 (GeV)",
+  "scene.det.sim-compare.events": "구간당 사건 수",
+  "scene.det.sim-compare.ratio": "데이터 / 시뮬레이션",
+  "scene.det.sim-compare.knownPeak": "알려진 공명",
+  "scene.det.sim-compare.background": "배경",
+  "scene.det.sim-compare.energyScale": "에너지 척도",
+  "scene.det.sim-compare.syst": "계통 불확도",
+  "scene.det.sim-compare.window": "효과가 나타날 위치",
+  "scene.det.sim-compare.hidden": "조정이 끝날 때까지 가려 둠",
+  "scene.det.sim-compare.withEffect": "효과가 있을 때 (점선)",
+  "scene.det.sim-compare.withoutEffect": "데이터는 \"효과 없음\"을 따름",
+  "scene.det.sim-compare.pseudoData": "의사 데이터"
+}

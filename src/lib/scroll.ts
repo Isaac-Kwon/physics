@@ -342,4 +342,16 @@ export async function initScrolly(): Promise<void> {
 
   // Images/fonts/sticky layout may shift positions after load.
   window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
+  // Scenes/widgets above a gallery mount lazily while the reader scrolls and grow the page by thousands of px; a stale
+  // trigger start makes the gallery slide sideways before it is pinned, so the first items are already gone.
+  const content = document.querySelector<HTMLElement>('.topic__content') ?? document.body;
+  let lastH = 0;
+  let refreshTimer = 0;
+  new ResizeObserver((es) => {
+    const h = es[0].contentRect.height;
+    if (Math.abs(h - lastH) < 2) return;
+    lastH = h;
+    clearTimeout(refreshTimer);
+    refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+  }).observe(content);
 }

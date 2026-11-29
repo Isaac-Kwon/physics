@@ -13,9 +13,21 @@ const path = stripLang(Astro.url);
 
 <header class="site-header">
   <div class="bar">
-    <a class="logo" href={localizePath(lang, '/')} aria-label={t('chrome.logoLabel', { title: t('site.title') })}>
-      <span class="name">{t('site.title')}</span>
-    </a>
+    <div class="brand">
+      <a class="logo" href={localizePath(lang, '/')} aria-label={t('chrome.logoLabel', { title: t('site.title') })}>
+        <span class="name">{t('site.title')}</span>
+      </a>
+      {
+        topic && (
+          <>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <a class="crumb" href={localizePath(lang, `/${topic}/`)} aria-current={path === `/${topic}/` ? 'page' : undefined}>
+              {t(`topic.${topic}.title`)}
+            </a>
+          </>
+        )
+      }
+    </div>
 
     <nav class="nav" aria-label={t('nav.menu')}>
       <div class="app-actions">
@@ -307,11 +319,59 @@ const path = stripLang(Astro.url);
     justify-content: space-between;
     gap: var(--space-4);
   }
+  /* Site name / topic: the topic stays whole, the site name truncates first (down to a short stub that still links home). */
+  .brand {
+    flex: 1 1 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5em;
+    min-width: 0;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  /* Very narrow phones: the buttons leave too little room for both; the topic says where you are. */
+  @container (max-width: 9rem) {
+    .brand:has(.crumb) .logo,
+    .crumb-sep {
+      display: none;
+    }
+  }
   .logo {
     color: var(--fg);
     text-decoration: none;
     font-weight: 650;
     min-width: 0;
+  }
+  .brand:has(.crumb) .logo {
+    flex: 0 1000 auto;
+    min-width: 3.2em;
+  }
+  .crumb-sep {
+    flex: none;
+    color: var(--fg-faint);
+    font-size: var(--fs-sm);
+  }
+  .crumb {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--fg);
+    text-decoration: none;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+  }
+  .crumb:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @media (min-width: 40rem) {
+    .crumb,
+    .crumb-sep {
+      font-size: var(--fs-base);
+    }
   }
   .name {
     display: block;

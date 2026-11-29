@@ -1,6 +1,6 @@
 ---
 /**
- * <Deeper title> — undergraduate-level aside. Shown in the text as a compact link; the content opens in a modal
+ * <Deeper title> — undergraduate-level aside. Shown in the text as a block button ("+ Deeper: title"); the content opens in a modal
  * (native <dialog>, see src/lib/modal.ts), so it never takes a full-width block or an extra scroll stop.
  * The shared .aside-* styles here are also used by <Primer>.
  */
@@ -38,39 +38,66 @@ const uid = `deeper-${Math.random().toString(36).slice(2, 9)}`;
 </script>
 
 <style is:global>
-  /* ---- compact trigger in the text column ---- */
+  /* ---- trigger in the text column: a plain block button (O4) — hairline box, accent "+", "Deeper:" + title ---- */
   .aside {
     max-width: var(--measure);
-    margin: var(--space-2) auto var(--space-4);
+    margin: var(--space-3) auto var(--space-4);
+  }
+  .aside + .aside {
+    margin-top: calc(-1 * var(--space-2));
   }
   .aside__open {
-    display: inline-flex;
+    display: flex;
     align-items: baseline;
-    gap: 0.45em;
-    max-width: 100%;
-    padding: 0.2rem 0;
-    border: 0;
-    border-bottom: 1px dotted var(--fg-faint);
-    background: none;
-    color: var(--fg-muted);
+    gap: 0.5em;
+    width: 100%;
+    padding: 0.55rem 0.85rem 0.55rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--fg);
     font: inherit;
     font-size: var(--fs-sm);
-    line-height: 1.4;
+    line-height: 1.45;
     text-align: left;
     cursor: pointer;
+    transition:
+      background var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+  .aside__open::before {
+    content: "+";
+    flex: none;
+    width: 1em;
+    text-align: center;
+    color: var(--accent);
+    font-size: 1.3em;
+    font-weight: 500;
+    line-height: 1;
+    align-self: center;
   }
   .aside__open:hover,
   .aside__open:focus-visible {
-    color: var(--fg);
-    border-bottom-color: var(--accent);
+    background: var(--bg-raised);
+    border-color: var(--fg-faint);
   }
   .aside__kind {
+    flex: none;
     font-weight: 600;
+    color: var(--fg);
+  }
+  .aside__kind::after {
+    content: ":";
+  }
+  .aside__title {
+    flex: 1 1 auto;
+    min-width: 0;
     color: var(--fg);
   }
   .aside__icon {
     flex: none;
     align-self: center;
+    margin-left: auto;
     color: var(--fg-faint);
   }
 

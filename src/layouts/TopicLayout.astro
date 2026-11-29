@@ -1,12 +1,13 @@
 ---
-/** Topic page shell: hero, Depth Gauge, content slot, then "after" slot (related topics, references). Also used by the lab page. */
+/**
+ * Topic page shell: title block, Depth Gauge, content slot, then "after" slot (related topics, references). Also used by the lab page.
+ * No hero figure (O7): the T0 hook scene that opens the content is the big full-width, full-height opener.
+ */
 import 'katex/dist/katex.min.css';
 import BaseLayout from './BaseLayout.astro';
 import DepthGauge from '../components/ui/DepthGauge.astro';
 import StepNav from '../components/scrolly/StepNav.astro';
-import Scene from '../components/scrolly/Scene.astro';
 import { getEntry } from 'astro:content';
-import { scenes } from '../scenes/registry';
 import { TOPICS, type TopicId } from '../data/topics';
 import { useT, type Lang } from '../i18n';
 
@@ -21,7 +22,6 @@ interface Props {
 }
 const { lang, topic, title, subtitle, description, layers, noindex = false } = Astro.props;
 const t = useT(lang);
-const heroScene = topic ? TOPICS[topic].heroScene : undefined;
 const minutes = topic ? TOPICS[topic].readingMinutes : undefined;
 const entry = topic ? await getEntry('topics', `${topic}/${lang}`) : undefined;
 const meta = [minutes ? t('card.readingTime', { min: minutes }) : null, entry?.data.draft ? t('scrolly.hero.draft') : null].filter(Boolean).join(' · ');
@@ -33,7 +33,6 @@ const meta = [minutes ? t('card.readingTime', { min: minutes }) : null, entry?.d
     <h1>{title}</h1>
     {subtitle && <p class="hero__sub">{subtitle}</p>}
     {meta && <p class="hero__meta">{meta}</p>}
-    {heroScene && heroScene in scenes && <Scene id={heroScene} />}
   </header>
   <DepthGauge layers={layers} />
   <StepNav />
@@ -50,7 +49,7 @@ const meta = [minutes ? t('card.readingTime', { min: minutes }) : null, entry?.d
 <style is:global>
   /* One text column for the whole page: hero, layer headings, prose and asides share the same left edge. */
   .hero {
-    padding: var(--space-16) var(--space-4) var(--space-8);
+    padding: var(--space-12) var(--space-4) var(--space-6);
   }
   .hero > h1,
   .hero > .hero__sub,
@@ -75,7 +74,7 @@ const meta = [minutes ? t('card.readingTime', { min: minutes }) : null, entry?.d
   .hero__meta {
     font-size: var(--fs-sm);
     color: var(--fg-muted);
-    margin: 0 0 var(--space-8);
+    margin: 0;
   }
   /* The text column is centred; at >=1100px the side margins (~250px+) hold the floating Bridge notes and the
      Depth Gauge. No overflow:hidden here (Bridge floats out of the column). */

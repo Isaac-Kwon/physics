@@ -9,6 +9,7 @@ export function installModals() {
   if (installed) return;
   installed = true;
   document.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element)) return;
     const t = e.target as HTMLElement;
     const opener = t.closest<HTMLElement>('[data-modal-open]');
     if (opener) {

@@ -45,11 +45,21 @@ export function createCanvas2D(ctx: SceneContext, draw: (g: CanvasRenderingConte
   let pending = false;
 
   const paint = (dt: number) => {
+    // Every frame starts from a clean context (O18 "previous frame printed over the next"): a clip region,
+    // composite mode ('lighter'), alpha or shadow left by the last draw() must not leak into this frame —
+    // clearRect itself is limited by a leftover clip. save/restore around draw() keeps scene state per frame.
+    // (Not ctx.reset(): scenes may set fonts/line styles once at mount.)
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, canvas.width, canvas.height);
     const dpr = dprCap();
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, st.w, st.h);
     st.dt = dt;
-    draw(g, st);
+    g.save();
+    try {
+      draw(g, st);
+    } finally {
+      g.restore();
+    }
   };
 
   const tick = (now: number) => {

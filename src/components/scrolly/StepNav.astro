@@ -1,8 +1,7 @@
 ---
 /**
  * Previous / next arrows for the reading area (not on the Depth Gauge).
- * They walk through every block of the page in reading order (headings, prose, figures, widgets, step boxes) —
- * see src/lib/checkpoints.ts.
+ * One press = one slide (a step card, a figure with its caption, a group of text blocks) — see src/lib/checkpoints.ts.
  *
  * Mouse: hidden until the pointer enters the top (▲) or bottom (▼) 15 % of the screen; then a translucent gradient
  * band fades in with a large button. Touch screens (no hover): the buttons stay visible. Keyboard focus shows them.
@@ -120,7 +119,7 @@ const t = useT(getLangFromUrl(Astro.url));
   }
   .stepnav__btn:hover {
     background: var(--accent);
-    transform: scale(1.05);
+
   }
   .stepnav__btn:focus-visible {
     outline: 2px solid var(--accent);
@@ -137,21 +136,31 @@ const t = useT(getLangFromUrl(Astro.url));
     pointer-events: auto;
   }
 
-  /* Touch screens: no hover — keep the buttons visible (no band), still large. */
+  /* Touch screens: no hover — keep both buttons visible, stacked in the bottom-right corner (not over figure titles). */
   @media (hover: none) {
     .stepnav__zone {
       background: none;
       height: auto;
+      left: auto;
+      right: var(--space-3);
+      padding: 0;
+    }
+    .stepnav__zone--top {
+      top: auto;
+      bottom: calc(var(--space-3) + 2.2rem + var(--space-2));
+    }
+    .stepnav__zone--bottom {
+      bottom: var(--space-3);
     }
     .stepnav.is-on .stepnav__zone {
-      opacity: 0.9;
+      opacity: 0.7;
     }
     .stepnav.is-on .stepnav__btn {
       pointer-events: auto;
     }
     .stepnav__btn {
-      width: 3rem;
-      height: 2.5rem;
+      width: 2.6rem;
+      height: 2.2rem;
     }
   }
 

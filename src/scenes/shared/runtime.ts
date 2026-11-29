@@ -1,6 +1,11 @@
 /**
  * Scene runtime (PLAN §4.2/§4.3): finds every [data-scene-root] on the page, lazily mounts the scene module when the
  * root is near the viewport, pauses it off-screen and forwards resize. scroll.ts drives it via getController().
+ *
+ * Light/dark figures (O12): a module that exports `lightReady: true` gets a stage that follows the page theme
+ * (`.theme-page` instead of `.theme-dark`, set after the module loads and before mount, so readTheme sees the right
+ * color-scheme). When the reader toggles the theme (html[data-theme]), every mounted lightReady scene is disposed and
+ * remounted with its last state and progress applied immediately.
  */
 import type { SceneContext, SceneInstance, SceneModule, SetStateOptions } from './types';
 import { getSharedRenderer } from './renderer';
@@ -16,13 +21,14 @@ export interface SceneController {
 }
 
 const controllers = new WeakMap<HTMLElement, SceneController>();
+const remounters = new Set<() => void>();
 export const getController = (root: HTMLElement) => controllers.get(root);
 
 /**
  * Resolve theme tokens to concrete colours *inside the scene's container*.
- * Tokens are `light-dark(…)` expressions (tokens.css), so reading the raw custom property would return
- * the unresolved expression; a probe element resolves them for the container's color-scheme
- * (scene stages are `.theme-dark`, so scenes get dark-ground colours).
+ * Tokens are `light-dark(…)` expressions (tokens.css; the topic accent too), so reading the raw custom property would
+ * return the unresolved expression; a probe element resolves them for the container's color-scheme
+ * (`.theme-dark` stage → dark-ground colours; `.theme-page` stage → the page's current scheme).
  */
 function readTheme(el: HTMLElement): SceneContext['theme'] {
   const probe = document.createElement('span');
@@ -43,26 +49,61 @@ function createController(root: HTMLElement): SceneController {
   const id = root.dataset.sceneId ?? '';
   const lang = (root.dataset.lang ?? 'en') as Lang;
   const container = root.querySelector<HTMLElement>('[data-scene-canvas]')!;
+  const stage = root.querySelector<HTMLElement>('.scene__stage');
   const t = useT(lang);
+  let mod: SceneModule | null = null;
   let instance: SceneInstance | null = null;
-  let pending: { state: string; opts: SetStateOptions } | null = root.dataset.initialState ? { state: root.dataset.initialState, opts: { direction: 1, immediate: true } } : null;
+  // Last requested state / progress: applied on mount and re-applied (immediately) on a theme remount.
+  let lastState: string | null = root.dataset.initialState ?? null;
+  let lastOpts: SetStateOptions = { direction: 1, immediate: true };
   let progress: number | null = null;
   let active = false;
   let started = false;
+  let generation = 0; // bumps on every (re)mount; stale async mounts are disposed (no two instances in one stage)
 
   const controller: SceneController = {
     id,
     root,
     setState(state, opts) {
-      if (instance) instance.setState(state, opts);
-      else pending = { state, opts: { ...opts, immediate: true } };
+      lastState = state;
+      lastOpts = opts;
+      instance?.setState(state, opts);
     },
     setProgress(p) {
-      if (instance) instance.setProgress?.(p);
-      else progress = p;
+      progress = p;
+      instance?.setProgress?.(p);
     },
   };
   controllers.set(root, controller);
+
+  const context = (): SceneContext => ({
+    container,
+    getRenderer: getSharedRenderer,
+    theme: readTheme(container),
+    lang,
+    label: (key) => (t(`scene.${id}.${key}`) === `scene.${id}.${key}` ? key : t(`scene.${id}.${key}`)),
+    formatNumber: (n, o) => new Intl.NumberFormat(NUMBER_LOCALE[lang], o).format(n),
+    reducedMotion: prefersReducedMotion(),
+    quality: qualityHint(),
+  });
+
+  async function mountInstance() {
+    if (!mod) return;
+    const gen = ++generation;
+    const inst = await mod.mount(context());
+    if (gen !== generation) {
+      inst.dispose(); // a newer mount (theme toggled again) superseded this one
+      return;
+    }
+    instance = inst;
+    root.dataset.sceneReady = '';
+    const r = container.getBoundingClientRect();
+    inst.resize(r.width, r.height);
+    const state = lastState ?? mod.states[0];
+    if (state) inst.setState(state, { direction: lastOpts.direction, immediate: true });
+    if (progress !== null) inst.setProgress?.(progress);
+    inst.setActive(active);
+  }
 
   async function start() {
     if (started) return;
@@ -71,25 +112,13 @@ function createController(root: HTMLElement): SceneController {
       const { scenes } = await import('../registry');
       const loader = scenes[id];
       if (!loader) return; // build-time placeholder already shown
-      const mod: SceneModule = (await loader()).default;
-      const ctx: SceneContext = {
-        container,
-        getRenderer: getSharedRenderer,
-        theme: readTheme(container),
-        lang,
-        label: (key) => t(`scene.${id}.${key}`) === `scene.${id}.${key}` ? key : t(`scene.${id}.${key}`),
-        formatNumber: (n, o) => new Intl.NumberFormat(NUMBER_LOCALE[lang], o).format(n),
-        reducedMotion: prefersReducedMotion(),
-        quality: qualityHint(),
-      };
-      instance = await mod.mount(ctx);
-      root.dataset.sceneReady = '';
-      const r = container.getBoundingClientRect();
-      instance.resize(r.width, r.height);
-      const init = pending ?? { state: mod.states[0], opts: { direction: 1 as const, immediate: true } };
-      if (init.state) instance.setState(init.state, init.opts);
-      if (progress !== null) instance.setProgress?.(progress);
-      instance.setActive(active);
+      mod = (await loader()).default;
+      if (mod.lightReady && stage) {
+        stage.classList.remove('theme-dark');
+        stage.classList.add('theme-page');
+      }
+      await mountInstance();
+      if (mod.lightReady) remounters.add(remount);
     } catch (err) {
       console.warn(`[scene ${id}]`, err);
       const msg = document.createElement('p');
@@ -97,6 +126,16 @@ function createController(root: HTMLElement): SceneController {
       msg.textContent = t('scrolly.scene.error');
       container.appendChild(msg);
     }
+  }
+
+  /** Theme changed: rebuild the instance with the new colours, same state and progress, no transition. */
+  function remount() {
+    if (!instance) return;
+    instance.setActive(false);
+    instance.dispose();
+    instance = null;
+    container.replaceChildren(); // never leave an old canvas behind (O18)
+    mountInstance().catch((err) => console.warn(`[scene ${id}] remount`, err));
   }
 
   new IntersectionObserver(
@@ -121,7 +160,22 @@ function createController(root: HTMLElement): SceneController {
   return controller;
 }
 
+let themeWatch = false;
+function watchTheme() {
+  if (themeWatch) return;
+  themeWatch = true;
+  let last = document.documentElement.dataset.theme ?? '';
+  new MutationObserver(() => {
+    const now = document.documentElement.dataset.theme ?? '';
+    if (now === last) return;
+    last = now;
+    // let the new color-scheme apply before reading tokens
+    requestAnimationFrame(() => remounters.forEach((fn) => fn()));
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+}
+
 export function initScenes(): SceneController[] {
+  watchTheme();
   return [...document.querySelectorAll<HTMLElement>('[data-scene-root]')]
     .filter((el) => !el.hasAttribute('data-missing'))
     .map((el) => controllers.get(el) ?? createController(el));

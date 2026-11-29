@@ -23,6 +23,12 @@ body {
   font-feature-settings: 'ss01', 'tnum' 0;
 }
 
+/* Full-bleed figures use 100vw-based widths; never let them (or the 100vw fallback before JS measures the
+   scrollbar) cause a horizontal scrollbar. clip (not hidden) keeps position: sticky working. */
+main {
+  overflow-x: clip;
+}
+
 :lang(ko) {
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -116,4 +122,37 @@ samp,
   [data-step] .step__card {
     scroll-snap-align: center;
   }
+}
+
+/* Slide numbers for feedback (O9, src/lib/slide-numbers.ts): absolutely placed in document coordinates. */
+.slide-badges {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 5; /* under pinned stages (z 10 on phones) so badges of cards scrolled under a stage stay hidden */
+}
+.slide-badge {
+  position: absolute;
+  translate: 0 calc(-100% - 3px);
+  padding: 2px 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.slide-badge:hover,
+.slide-badge:focus-visible {
+  color: var(--fg);
+  border-color: var(--fg-faint);
+}
+.slide-badge.is-copied {
+  font-family: var(--font-sans);
+  color: var(--accent);
 }

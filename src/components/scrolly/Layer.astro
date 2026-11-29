@@ -58,6 +58,11 @@ const tierNum = Number(tier.slice(1)) || 0;
   .layer__head--quiet {
     margin: 0;
   }
+  /* The T0 hook opens the page directly under the title block (O7): no rule, no top padding. */
+  .layer[data-tier=T0]:has(> .layer__body > .scene:first-child) {
+    padding-top: 0;
+    border-top: 0;
+  }
   .layer__head h2 {
     font-size: var(--fs-xl);
     letter-spacing: -0.01em;
@@ -70,6 +75,10 @@ const tierNum = Number(tier.slice(1)) || 0;
     margin: var(--space-1) 0 0;
     font-size: var(--fs-sm);
     color: var(--fg-muted);
+  }
+  /* contain floating margin notes (Bridge) so they never run into the next layer */
+  .layer__body {
+    display: flow-root;
   }
   .layer__body > :where(ul, ol) {
     padding-left: 1.4em;

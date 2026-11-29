@@ -1,10 +1,11 @@
 ---
 /**
  * Depth Gauge: fixed vertical outline of the page (PLAN §2.4).
- *  - Layers: number + tick (tick length = tier). Click/keyboard to jump; titles on hover/focus.
- *  - Steps: under each layer, one small tick per step text box (the scroll checkpoints, src/lib/checkpoints.ts),
- *    built on the client from the page; the current step is highlighted; click a tick to go there.
- * Numbers hidden below 900px.
+ *  - Layers: number + tick (tick length = tier). Click/keyboard to jump; title + tier on hover/focus.
+ *  - Slides (O5, O10): under each layer, one small tick per slide of src/lib/checkpoints.ts (the same list the ▲▼
+ *    arrows and the slide numbers use), rebuilt on `slides:change`; the current slide is highlighted; click to go there.
+ *    Hover/focus shows a styled tooltip (no native title=): chapter title + the slide's own name.
+ * Numbers hidden below 900px; the whole gauge is hidden on phones (≤ 600px), where the ▲▼ buttons remain.
  */
 import { getLangFromUrl, useT } from '../../i18n';
 interface Props {
@@ -19,7 +20,7 @@ const t = useT(getLangFromUrl(Astro.url));
     {
       layers.map((l, i) => (
         <li class="gauge__layer">
-          <a class="gauge__link" href={`#${l.id}`} data-gauge-link={l.id} style={`--tier:${Number(l.tier.slice(1)) || 0}`} aria-label={t('gauge.jump', { layer: l.title })}>
+          <a class="gauge__link" href={`#${l.id}`} data-gauge-link={l.id} data-title={l.title} style={`--tier:${Number(l.tier.slice(1)) || 0}`} aria-label={t('gauge.jump', { layer: l.title })}>
             <span class="gauge__text">
               <span class="gauge__title">{l.title}</span>
               <span class="gauge__tier">{t(`tier.${l.tier}`)}</span>
@@ -32,18 +33,27 @@ const t = useT(getLangFromUrl(Astro.url));
       ))
     }
   </ol>
+  <div class="gauge__tip" role="tooltip" hidden>
+    <span class="gauge__tip-chapter"></span>
+    <span class="gauge__tip-name"></span>
+  </div>
 </nav>
 
 <script>
-  import { list, go, currentIndex } from '../../lib/checkpoints';
+  import { list, go, currentIndex, slideName } from '../../lib/checkpoints';
+  import { slideNumbersOn } from '../../lib/slide-numbers';
 
   const gauge = document.querySelector<HTMLElement>('[data-gauge]');
   if (gauge) {
     const links = [...gauge.querySelectorAll<HTMLAnchorElement>('[data-gauge-link]')];
     const byId = new Map(links.map((a) => [a.dataset.gaugeLink!, a]));
     const stepLabel = gauge.dataset.stepLabel ?? 'Step';
+    const listEl = gauge.querySelector<HTMLElement>('.gauge__list')!;
+    const tip = gauge.querySelector<HTMLElement>('.gauge__tip')!;
+    const tipChapter = tip.querySelector<HTMLElement>('.gauge__tip-chapter')!;
+    const tipName = tip.querySelector<HTMLElement>('.gauge__tip-name')!;
 
-    // ---- layer highlight (fallback when no step box is near the centre) ----
+    // ---- layer highlight (fallback when no slide is current) ----
     const setLayer = (id: string) => {
       links.forEach((a) => {
         if (a.dataset.gaugeLink === id) a.setAttribute('aria-current', 'location');
@@ -60,34 +70,72 @@ const t = useT(getLangFromUrl(Astro.url));
     sections.forEach((s) => io.observe(s));
     if (sections[0]) setLayer(sections[0].id);
 
-    // ---- step ticks, one per checkpoint, grouped under their layer ----
-    const cards = list();
-    const subs: HTMLButtonElement[] = [];
-    const layerOf: string[] = [];
-    cards.forEach((card, i) => {
-      const layer = card.closest<HTMLElement>('section[data-layer]')?.id ?? '';
-      const ol = gauge.querySelector<HTMLOListElement>(`[data-gauge-steps="${layer}"]`);
-      layerOf[i] = layer;
-      if (!ol) return;
-      const n = ol.children.length + 1;
-      const text = (card.textContent ?? '').replace(/\s+/g, ' ').trim();
-      const li = document.createElement('li');
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'gauge__sub';
-      b.setAttribute('aria-label', `${stepLabel} ${n}: ${text.slice(0, 80)}${text.length > 80 ? '…' : ''}`);
-      b.title = text.length > 90 ? `${text.slice(0, 90)}…` : text;
-      b.addEventListener('click', () => go(i));
-      li.append(b);
-      ol.append(li);
-      subs[i] = b;
+    // ---- styled tooltip ----
+    const showTip = (anchor: HTMLElement, chapter: string, name: string) => {
+      tipChapter.textContent = chapter;
+      tipName.textContent = name;
+      tipName.hidden = !name;
+      tip.hidden = false;
+      const g = gauge.getBoundingClientRect();
+      const r = anchor.getBoundingClientRect();
+      const h = tip.offsetHeight;
+      const y = Math.max(8 - g.top, Math.min(innerHeight - 8 - g.top - h, r.top + r.height / 2 - g.top - h / 2));
+      tip.style.top = `${y}px`;
+    };
+    const hideTip = () => (tip.hidden = true);
+
+    // ---- slide ticks, one per slide, grouped under their layer ----
+    let subs: HTMLButtonElement[] = [];
+    let layerOf: string[] = [];
+    const render = () => {
+      gauge.querySelectorAll('[data-gauge-steps]').forEach((ol) => ol.replaceChildren());
+      subs = [];
+      layerOf = [];
+      const slides = list();
+      slides.forEach((s, i) => {
+        layerOf[i] = s.layerId;
+        const ol = s.layerId ? gauge.querySelector<HTMLOListElement>(`[data-gauge-steps="${s.layerId}"]`) : null;
+        if (!ol) return;
+        const chapterLink = byId.get(s.layerId);
+        const chapter = `${chapterLink?.querySelector('.gauge__num')?.textContent ?? ''} ${chapterLink?.dataset.title ?? ''}`.trim();
+        const name = slideName(s);
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'gauge__sub';
+        b.setAttribute('aria-label', `${chapterLink?.dataset.title ?? ''}, ${stepLabel} ${s.id}: ${name}`);
+        b.addEventListener('click', () => go(i));
+        const show = () => showTip(b, chapter, slideNumbersOn() ? `${s.id}  ${name}` : name);
+        b.addEventListener('pointerenter', show);
+        b.addEventListener('focus', show);
+        b.addEventListener('pointerleave', hideTip);
+        b.addEventListener('blur', hideTip);
+        li.append(b);
+        ol.append(li);
+        subs[i] = b;
+      });
+      // Fit every tick into the visible height: tick pitch shrinks with the number of slides (3–7 px).
+      const avail = innerHeight - 120 - links.length * 24;
+      const pitch = Math.max(3, Math.min(7, avail / Math.max(1, subs.filter(Boolean).length)));
+      listEl.style.setProperty('--tick-pitch', `${pitch}px`);
+      mark(currentIndex());
+    };
+    const mark = (i: number) => {
+      subs.forEach((b, j) => (j === i ? b?.setAttribute('aria-current', 'step') : b?.removeAttribute('aria-current')));
+      if (i >= 0 && layerOf[i]) setLayer(layerOf[i]);
+    };
+    // layer links: the same styled tooltip (tier line + chapter title)
+    links.forEach((a) => {
+      const show = () => showTip(a, a.querySelector(".gauge__tier")?.textContent ?? "", a.dataset.title ?? "");
+      a.addEventListener("pointerenter", show);
+      a.addEventListener("focus", show);
+      a.addEventListener("pointerleave", hideTip);
+      a.addEventListener("blur", hideTip);
     });
 
-    document.addEventListener('checkpoint:change', (e) => {
-      const i = (e as CustomEvent<{ index: number }>).detail.index;
-      subs.forEach((b, j) => (j === i ? b.setAttribute('aria-current', 'step') : b?.removeAttribute('aria-current')));
-      if (i >= 0 && layerOf[i]) setLayer(layerOf[i]);
-    });
+    document.addEventListener('slides:change', render);
+    document.addEventListener('checkpoint:change', (e) => mark((e as CustomEvent<{ index: number }>).detail.index));
+    render();
 
     // ---- keyboard: arrow keys move focus between layer links ----
     gauge.addEventListener('keydown', (e) => {
@@ -155,21 +203,6 @@ const t = useT(getLangFromUrl(Astro.url));
   }
   .gauge__text {
     display: none;
-    position: absolute;
-    right: calc(100% + var(--space-2));
-    top: 50%;
-    translate: 0 -50%;
-    width: max-content;
-    max-width: 14rem;
-    text-align: right;
-    font-size: var(--fs-sm);
-    line-height: 1.25;
-    color: var(--fg);
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    padding: var(--space-1) var(--space-2);
-    box-shadow: 0 2px 8px var(--shadow);
   }
   .gauge__tier {
     display: block;
@@ -180,10 +213,6 @@ const t = useT(getLangFromUrl(Astro.url));
   .gauge__link:focus-visible {
     color: var(--fg);
   }
-  .gauge__link:hover .gauge__text,
-  .gauge__link:focus-visible .gauge__text {
-    display: block;
-  }
   .gauge__link[aria-current] {
     color: var(--accent);
   }
@@ -192,7 +221,7 @@ const t = useT(getLangFromUrl(Astro.url));
     height: 2px;
   }
 
-  /* Step ticks: short marks hanging off the rule, one per step box. */
+  /* Slide ticks: short marks hanging off the rule, one per slide. */
   .gauge__steps {
     list-style: none;
     margin: 0 0 0.25rem;
@@ -204,8 +233,8 @@ const t = useT(getLangFromUrl(Astro.url));
   .gauge__steps :global(.gauge__sub) {
     display: block;
     margin-left: auto;
-    width: 0.9rem;
-    height: 0.45rem;
+    width: 1rem;
+    height: var(--tick-pitch, 7px);
     padding: 0;
     border: 0;
     background: transparent;
@@ -235,6 +264,36 @@ const t = useT(getLangFromUrl(Astro.url));
     background: var(--accent);
   }
 
+  /* Styled tooltip for slide ticks (fast, unlike native title=). */
+  .gauge__tip {
+    position: absolute;
+    right: calc(100% + var(--space-1));
+    width: max-content;
+    max-width: 20rem;
+    padding: var(--space-1) var(--space-2);
+    background: var(--bg);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 2px 8px var(--shadow);
+    font-size: var(--fs-sm);
+    line-height: 1.35;
+    text-align: right;
+    pointer-events: none;
+    z-index: var(--z-tooltip);
+  }
+  .gauge__tip[hidden] {
+    display: none;
+  }
+  .gauge__tip-chapter {
+    display: block;
+    font-size: var(--fs-xs);
+    color: var(--fg-muted);
+  }
+  .gauge__tip-name {
+    display: block;
+  }
+
   @media (max-width: 899px) {
     .gauge {
       padding-right: 0;
@@ -245,8 +304,11 @@ const t = useT(getLangFromUrl(Astro.url));
     .gauge__link {
       height: 1.2rem;
     }
-    .gauge__steps :global(.gauge__sub) {
-      height: 0.35rem;
+  }
+  /* Phones: the gauge would sit on the text and figures, and its ticks are too small to touch. */
+  @media (max-width: 600px) {
+    .gauge {
+      display: none;
     }
   }
 </style>

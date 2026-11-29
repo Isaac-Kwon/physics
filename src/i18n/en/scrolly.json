@@ -19,5 +19,10 @@
   "scrolly.hero.draft": "draft",
   "scrolly.figure.label": "Figure",
   "scrolly.figure.schematic": "Schematic, not real data.",
-  "scrolly.figure.simulated": "Simulated example."
+  "scrolly.figure.simulated": "Simulated example.",
+  "scrolly.slides.toggle": "Slide numbers",
+  "scrolly.slides.show": "Show slide numbers (N)",
+  "scrolly.slides.hide": "Hide slide numbers (N)",
+  "scrolly.slides.copy": "Copy link to slide {id}",
+  "scrolly.slides.copied": "Link copied"
 }

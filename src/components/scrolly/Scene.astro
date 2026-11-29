@@ -2,7 +2,16 @@
 /**
  * <Scene id mode> + <Step state> — P1 (scrub) / P2 (steps) / P3 (portal, used by Portal.astro).
  * Without <Step> children it renders an inline figure (optionally at `state`).
- * The sticky stage is pure CSS; src/lib/scroll.ts adds the scroll triggers. Unregistered ids render a labelled placeholder.
+ * The sticky stage is pure CSS; src/lib/scroll.ts drives the steps. Unregistered ids render a labelled placeholder.
+ *
+ * Markup: .scene > .scene__pin (sticky; also receives a wrapping <Figure>'s caption) > .scene__stage, then .scene__steps.
+ * Every layout declares `--layout` (read by src/lib/checkpoints.ts to put step cards on the right line):
+ *   inline  — figure without steps: full browser width, height capped so figure + caption fit the visible area (O1, O6)
+ *   side    — steps / scrub on desktop: stage bleeds to the left viewport edge, text pane on the right; the stage is
+ *             centred on the reference line (centre of the visible area below the header) (O1, O3)
+ *   overlay — T0 hook (and scrub on phones): full width × full visible height, text cards over the lower part (O7)
+ *   top     — steps on phones: stage pinned under the header, cards centred in the area below it
+ * The stage starts as .theme-dark; the runtime swaps it to .theme-page for scenes that export lightReady (O12).
  */
 import { scenes } from '../../scenes/registry';
 import { getLangFromUrl, useT } from '../../i18n';
@@ -16,8 +25,10 @@ interface Props {
   label?: string;
   /** Portal target layer id. */
   to?: string;
+  /** Scrub only: seconds each state's build animation takes when its step becomes current (default 1.8). */
+  build?: number;
 }
-const { id, mode = 'steps', state, label, to } = Astro.props;
+const { id, mode = 'steps', state, label, to, build } = Astro.props;
 const lang = getLangFromUrl(Astro.url);
 const t = useT(lang);
 const missing = !(id in scenes);
@@ -34,38 +45,53 @@ const kind = mode === 'portal' ? 'portal' : hasSteps ? mode : 'inline';
   data-initial-state={state}
   data-missing={missing ? '' : undefined}
   data-portal-to={to}
+  data-build={build}
 >
-  <div class="scene__stage theme-dark">
-    <div class="scene__zoom">
-      <div class="scene__canvas" data-scene-canvas role="img" aria-label={label ?? t('scrolly.scene.label', { id })}>
-        {
-          missing && (
-            <div class="scene__placeholder">
-              <code class="scene__id">{id}</code>
-              <p>{t('scrolly.scene.missing')} {t('scrolly.scene.missingHint')}</p>
-            </div>
-          )
-        }
+  <div class="scene__pin">
+    <div class="scene__stage theme-dark">
+      <div class="scene__zoom">
+        <div class="scene__canvas" data-scene-canvas role="img" aria-label={label ?? t('scrolly.scene.label', { id })}>
+          {
+            missing && (
+              <div class="scene__placeholder">
+                <code class="scene__id">{id}</code>
+                <p>
+                  {t('scrolly.scene.missing')} {t('scrolly.scene.missingHint')}
+                </p>
+              </div>
+            )
+          }
+        </div>
       </div>
+      {to && <a class="scene__continue" href={`#${to}`}>{t('scrolly.portal.continue')} ↓</a>}
     </div>
-    {to && <a class="scene__continue" href={`#${to}`}>{t('scrolly.portal.continue')} ↓</a>}
   </div>
   {hasSteps && <div class="scene__steps"><slot /></div>}
 </div>
 
 <style is:global>
   .scene {
-    --stage-h: calc(100vh - var(--header-h) - 2rem);
+    --layout: side;
+    --pin-h: calc(var(--vis-h) - 2rem);
     position: relative;
     margin-block: var(--space-12);
   }
-  .scene__stage {
+  .scene__pin {
     position: relative;
     z-index: var(--z-canvas);
-    border-radius: var(--radius);
-    outline: 1px solid var(--line);
-    outline-offset: -1px;
+    display: flex;
+    flex-direction: column;
+  }
+  .scene__stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: hidden;
+  }
+  /* Panels that follow the page theme (scene module exports lightReady). */
+  .scene__stage.theme-page {
+    background: var(--bg);
+    color: var(--fg);
   }
   .scene__zoom {
     position: absolute;
@@ -117,105 +143,105 @@ const kind = mode === 'portal' ? 'portal' : hasSteps ? mode : 'inline';
     text-decoration: none;
     z-index: 2;
   }
-
-  /* inline */
-  .scene--inline .scene__stage {
-    aspect-ratio: 16 / 9;
-    max-width: var(--col-wide);
-    margin-inline: auto;
+  /* A <Figure> caption moved into the pin (steps scenes): stays visible under the stage while the steps scroll (O6). */
+  .scene__pin > .fig__caption {
+    flex: none;
+    margin: 0;
+    max-width: none;
+    padding: var(--space-2) var(--space-4) 0 max(var(--space-4), (100% - var(--measure)) / 2);
+    background: var(--bg);
   }
 
-  /* Phones: a 16:9 figure is only ~380×210 px — use 4:3 so labels and plots stay legible. */
+  /* ---- inline: full browser width; figure + caption fit the visible area ---- */
+  .scene--inline {
+    --layout: inline;
+  }
+  .scene--inline > .scene__pin {
+    width: var(--vw, 100vw);
+    margin-left: calc(50% - var(--vw, 100vw) / 2);
+  }
+  .scene--inline .scene__stage {
+    flex: none;
+    height: min(var(--vw, 100vw) * 9 / 16, var(--vis-h) - var(--cap-h, 0px) - 3.5rem);
+  }
   @media (max-width: 600px) {
+    /* Phones: 16:9 is only ~410×230 px — use 4:3 so labels and plots stay legible. */
     .scene--inline .scene__stage {
-      aspect-ratio: 4 / 3;
+      height: min(var(--vw, 100vw) * 3 / 4, var(--vis-h) - var(--cap-h, 0px) - 3.5rem);
     }
   }
 
-  /* steps (P2): stage left sticky, text right */
-  .scene--steps {
+  /* ---- side (desktop steps / scrub): stage bleeds to the left edge, text pane on the right ---- */
+  .scene--steps,
+  .scene--scrub {
+    --pane-w: clamp(17rem, 28vw, 26rem);
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 1fr);
-    gap: var(--space-8);
+    grid-template-columns: minmax(0, 1fr) var(--pane-w);
+    column-gap: var(--space-8);
     align-items: start;
-    max-width: var(--col-wide);
-    margin-inline: auto;
+    width: calc(var(--vw, 100vw) / 2 + min(50%, var(--col-wide) / 2));
+    margin-left: calc(50% - var(--vw, 100vw) / 2);
   }
-  .scene--steps .scene__stage {
+  .scene--steps > .scene__pin,
+  .scene--scrub > .scene__pin {
+    grid-area: 1 / 1;
     position: sticky;
-    top: calc(var(--header-h) + 1rem);
-    height: var(--stage-h);
+    top: calc(var(--header-h) + (var(--vis-h) - var(--pin-h)) / 2);
+    height: var(--pin-h);
   }
-  .scene--steps .step {
-    min-height: 85vh;
+  .scene--steps > .scene__steps,
+  .scene--scrub > .scene__steps {
+    grid-area: 1 / 2;
+    z-index: var(--z-content);
+  }
+  /* One step box = the pin height with the card centred: when a card is centred on the line, the stage is exactly at
+     its sticky position, so stage centre and card centre coincide (O3). */
+  .scene--steps .step,
+  .scene--scrub .step {
+    min-height: var(--pin-h);
     display: flex;
     align-items: center;
   }
 
-  /* scrub (P1): stage pinned (sticky) while the step segments scroll over it */
-  .scene--scrub {
-    display: grid;
-    max-width: var(--col-wide);
-    margin-inline: auto;
+  /* ---- overlay: the T0 hook (full width × full visible height) ---- */
+  .layer[data-tier='T0'] .scene--scrub {
+    --layout: overlay;
+    --pin-h: var(--vis-h);
+    grid-template-columns: minmax(0, 1fr);
+    width: var(--vw, 100vw);
   }
-  .scene--scrub > * {
+  .layer[data-tier='T0'] .scene--scrub > * {
     grid-area: 1 / 1;
   }
-  .scene--scrub .scene__stage {
-    position: sticky;
-    top: calc(var(--header-h) + 1rem);
-    height: var(--stage-h);
-    align-self: start;
-  }
-  .scene--scrub .scene__steps {
-    z-index: var(--z-content);
+  .layer[data-tier='T0'] .scene--scrub > .scene__steps {
     pointer-events: none;
   }
-  .scene--scrub .step {
-    min-height: 100vh;
-    display: flex;
-    align-items: flex-end;
-    padding-bottom: 12vh;
+  /* Card centre sits 3/4 down the visible area (the overlay anchor line in checkpoints.ts). */
+  .layer[data-tier='T0'] .scene--scrub .step {
+    min-height: var(--vis-h);
+    padding-top: calc(var(--vis-h) / 2);
   }
-  .scene--scrub .step__card {
+  .layer[data-tier='T0'] .scene--scrub .step__card {
     pointer-events: auto;
-    max-width: 26rem;
-    margin-left: var(--space-4);
+    width: min(28rem, calc(100% - 2 * var(--space-4)));
+    margin-left: max(var(--space-4), (100% - var(--col-wide)) / 2);
     background: var(--bg);
   }
-  /* Desktop: a scrub figure (plots, diagrams) keeps its text in a column beside the pinned stage, so cards never
-     cover the figure. Only the T0 hook keeps the cinematic overlay (short headlines over the opening animation). */
-  @media (min-width: 900px) {
-    .layer:not([data-tier='T0']) .scene--scrub {
-      grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
-      gap: var(--space-8);
-    }
-    .layer:not([data-tier='T0']) .scene--scrub > .scene__stage {
-      grid-area: 1 / 1;
-    }
-    .layer:not([data-tier='T0']) .scene--scrub > .scene__steps {
-      grid-area: 1 / 2;
-    }
-    .layer:not([data-tier='T0']) .scene--scrub .step {
-      align-items: center;
-      padding-bottom: 0;
-    }
-    .layer:not([data-tier='T0']) .scene--scrub .step__card {
-      margin-left: 0;
-    }
+  .layer[data-tier='T0'] > .layer__body > .scene:first-child {
+    margin-top: 0;
   }
 
   /* portal (P3) */
   .scene--portal {
     min-height: 260vh;
     margin-block: 0;
+    width: var(--vw, 100vw);
+    margin-left: calc(50% - var(--vw, 100vw) / 2);
   }
-  .scene--portal .scene__stage {
+  .scene--portal > .scene__pin {
     position: sticky;
     top: var(--header-h);
-    height: calc(100vh - var(--header-h));
-    border-radius: 0;
-    border-inline: 0;
+    height: var(--vis-h);
   }
 
   .step {
@@ -240,30 +266,77 @@ const kind = mode === 'portal' ? 'portal' : hasSteps ? mode : 'inline';
   /* Fade only the text of inactive steps — the card's backdrop must stay opaque so text over a scene stays legible. */
   .scrolly-on .scene .step__card > * {
     opacity: 0.4;
-    transition: opacity var(--dur) var(--ease-out);
+    transition: opacity var(--dur-fast) var(--ease-out);
   }
   .scrolly-on .scene .step.is-active .step__card > * {
     opacity: 1;
   }
 
+  /* Layer title moved to the top of the right text pane (O8, src/lib/scroll.ts). Zero height so the step-box geometry
+     is unchanged; it scrolls away with the first step. */
+  .scene__pane-head {
+    position: relative;
+    z-index: 2;
+    height: 0;
+  }
+  .scene__pane-head > .layer__head {
+    max-width: none;
+    margin: 0 0 var(--space-4);
+  }
+  .scene__pane-head > .aside {
+    max-width: none;
+    margin: 0 0 var(--space-2);
+  }
+
   @media (max-width: 899px) {
+    /* top: stage pinned under the header (full width), cards centred in the area below it */
     .scene--steps {
+      --layout: top;
+      --pin-h: 42svh;
       display: block;
+      width: auto;
+      margin-left: 0;
     }
-    .scene--steps .scene__stage {
+    .scene--steps > .scene__pin {
       z-index: var(--z-content);
-      height: 42vh;
       top: var(--header-h);
-      border-radius: 0 0 var(--radius) var(--radius);
+      width: var(--vw, 100vw);
+      margin-left: calc(50% - var(--vw, 100vw) / 2);
+      background: var(--bg);
     }
     .scene--steps .step {
-      min-height: 60vh;
+      min-height: calc(var(--vis-h) - var(--pin-h));
     }
     .scene--steps .step__card {
-      background: var(--bg-raised);
+      width: 100%;
     }
-    .scene--scrub .step__card {
-      margin-left: 0;
+    /* scrub on phones: overlay like the hook */
+    .scene--scrub {
+      --layout: overlay;
+      --pin-h: var(--vis-h);
+      grid-template-columns: minmax(0, 1fr);
+      width: var(--vw, 100vw);
+    }
+    .scene--scrub > * {
+      grid-area: 1 / 1 !important;
+    }
+    .scene--scrub > .scene__pin {
+      top: var(--header-h);
+    }
+    .scene--scrub > .scene__steps {
+      pointer-events: none;
+    }
+    .scene--scrub .step {
+      min-height: var(--vis-h);
+      padding-top: calc(var(--vis-h) / 2);
+    }
+    .scene--scrub .step__card,
+    .layer[data-tier='T0'] .scene--scrub .step__card {
+      pointer-events: auto;
+      width: calc(100% - 2 * var(--space-4));
+      margin-left: var(--space-4);
+      background: var(--bg);
+      padding: var(--space-3) var(--space-4);
     }
   }
 </style>

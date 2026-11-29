@@ -1,5 +1,10 @@
 ---
-/** <Figure kind caption> — figure wrapper with a numbered caption below. Optional `scene`/`state` renders an inline scene; otherwise wraps the slot (e.g. an image). */
+/**
+ * <Figure kind caption> — figure wrapper with a numbered caption below. Optional `scene`/`state` renders an inline scene;
+ * otherwise wraps the slot (e.g. an image, or a <Scene> with steps).
+ * Inline scenes inside are full browser width with their height capped so figure + caption fit the visible area
+ * (`--cap-h` is measured by src/lib/scroll.ts). With a steps scene inside, the caption is moved under the pinned stage.
+ */
 import Scene from './Scene.astro';
 import { getLangFromUrl, useT } from '../../i18n';
 interface Props {
@@ -35,7 +40,7 @@ const t = useT(getLangFromUrl(Astro.url));
     counter-increment: fig;
   }
   .fig__frame .scene {
-    margin: 0;
+    margin-block: 0;
   }
   .fig__num {
     font-weight: 600;
@@ -48,7 +53,7 @@ const t = useT(getLangFromUrl(Astro.url));
     color: var(--fg-muted);
     font-size: var(--fs-sm);
     line-height: 1.5;
-    margin-top: var(--space-2);
+    margin: var(--space-2) auto 0;
     max-width: var(--measure);
   }
   .fig__kind {

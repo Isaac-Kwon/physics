@@ -19,5 +19,10 @@
   "scrolly.hero.draft": "초안",
   "scrolly.figure.label": "그림",
   "scrolly.figure.schematic": "개념도이며 실제 데이터가 아닙니다.",
-  "scrolly.figure.simulated": "시뮬레이션 예시입니다."
+  "scrolly.figure.simulated": "시뮬레이션 예시입니다.",
+  "scrolly.slides.toggle": "슬라이드 번호",
+  "scrolly.slides.show": "슬라이드 번호 보기 (N)",
+  "scrolly.slides.hide": "슬라이드 번호 숨기기 (N)",
+  "scrolly.slides.copy": "슬라이드 {id} 링크 복사",
+  "scrolly.slides.copied": "링크를 복사했습니다"
 }

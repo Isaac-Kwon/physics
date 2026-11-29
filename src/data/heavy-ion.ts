@@ -211,6 +211,59 @@ export const HI = {
     source: 'ALICE and STAR public pages',
   },
 
+  /** ALICE central barrel (wave-7 3D walkthrough hi.walkthrough-collider) */
+  ALICE_DNCH_DETA_CENTRAL: {
+    value: 1943,
+    unit: '',
+    note: 'Charged-particle density dNch/deta at midrapidity, 0–5 % central Pb–Pb at 5.02 TeV (≈3500 charged tracks in |eta| < 0.9).',
+    source: 'ALICE, Phys. Rev. Lett. 116 (2016) 222302',
+  },
+  ALICE_ITS2_RADII_MM: {
+    value: [22.4, 391.8],
+    unit: 'mm',
+    note: 'ITS2: 7 layers of ALPIDE staves at r = 22.4, 30.1, 37.8, 194.4, 243.9, 342.3, 391.8 mm; 12/16/20/24/30/42/48 staves; stave length 271 mm (inner), 843 mm (middle), 1475 mm (outer).',
+    source: 'ALICE ITS upgrade TDR, J. Phys. G 41 (2014) 087002',
+  },
+  ALICE_TPC_R_M: {
+    value: [0.85, 2.5],
+    unit: 'm',
+    note: 'TPC field cages; 5 m long with the central HV electrode at z = 0; 18 trapezoidal readout sectors per end plate (inner 84.8–132 cm, outer 134.6–246.6 cm), 159 pad rows.',
+    source: 'ALICE, JINST 3 (2008) S08002; ALICE upgrades, JINST 19 (2024) P05062',
+  },
+  ALICE_TPC_VDRIFT_CM_US: {
+    value: 2.7,
+    unit: 'cm/µs',
+    note: 'Electron drift velocity used in the figure (Ne–CO2–N2 at 400 V/cm gives about 2.6–2.7 cm/µs): ≈ 92 µs over 2.5 m.',
+    source: 'ALICE, JINST 3 (2008) S08002',
+  },
+  ALICE_TRD_R_M: { value: [2.9, 3.68], unit: 'm', note: 'TRD: 18 supermodules, 6 layers.', source: 'ALICE, JINST 3 (2008) S08002' },
+  ALICE_TOF_R_M: {
+    value: [3.7, 3.99],
+    unit: 'm',
+    note: 'TOF: 18 supermodules of MRPC strips, 7.4 m long; time resolution of order 60–80 ps.',
+    source: 'ALICE, JINST 3 (2008) S08002',
+  },
+  ALICE_L3: {
+    value: [5.75, 12.1],
+    unit: 'm',
+    note: 'L3 solenoid: octagonal, internal radius 5.75 m and internal length 12.1 m; B = 0.5 T along the beam.',
+    source: 'ALICE, JINST 3 (2008) S08002, ch. 2',
+  },
+  ALICE_DEDX_RES: { value: 0.065, unit: '', note: 'TPC dE/dx resolution in central Pb–Pb (≈ 5 % in pp).', source: 'ALICE, Int. J. Mod. Phys. A 29 (2014) 1430044' },
+
+  /** CBM at SIS100 (wave-7 3D walkthrough hi.walkthrough-fixed-target); positions downstream of the target */
+  CBM_MVD_Z_CM: { value: [5, 20], unit: 'cm', note: 'MVD: 4 MAPS stations at z = 5, 10, 15, 20 cm.', source: 'CBM MVD TDR (2022)' },
+  CBM_STS_Z_CM: {
+    value: [30, 100],
+    unit: 'cm',
+    note: 'STS: 8 stations of double-sided silicon strip sensors (58 µm pitch) at z = 30–100 cm, in the dipole field.',
+    source: 'CBM STS TDR (2013)',
+  },
+  CBM_DIPOLE_T: { value: 1, unit: 'T', note: 'Superconducting dipole, field integral ≈ 1 T m, vertical field: tracks bend in the horizontal plane.', source: 'CBM magnet TDR (2013)' },
+  CBM_ACCEPTANCE_DEG: { value: [2.5, 25], unit: '°', note: 'Polar-angle acceptance.', source: 'CBM Collaboration, Eur. Phys. J. A 53 (2017) 60' },
+  CBM_TOF_Z_M: { value: 7, unit: 'm', note: 'MRPC time-of-flight wall about 7 m downstream, about 100–120 m².', source: 'CBM status, arXiv:2004.11762; CBM TOF TDR (2014)' },
+  CBM_PSD_Z_M: { value: 10, unit: 'm', note: 'Projectile spectator detector (hadron calorimeter) about 10 m downstream.', source: 'CBM status, arXiv:2004.11762' },
+
   /** Plasma properties */
   ETA_OVER_S_BOUND: {
     value: 1 / (4 * Math.PI),

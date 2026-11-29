@@ -52,6 +52,7 @@ for (const st of STATES) {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
     const { accent, accent2 } = ctx.theme;

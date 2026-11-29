@@ -7,6 +7,7 @@
    * Region of interest (ROI) = Q +- FWHM; S/B = 0nu counts / 2nu counts inside it. Schematic: no real half-lives.
    */
   import './_widget.css';
+  import { rich } from './_tex';
   import './_widget3.css';
   import { useT, type Lang } from '../../i18n';
   import { formatNumber, formatSci } from '../../lib/format';
@@ -81,7 +82,7 @@
         <input id="dbd-r" type="range" min="0" max="1" step="0.005" bind:value={tr} aria-valuetext={formatSci(lang, ratio, { digits: 1, force: true })} />
       </div>
       <dl class="w-read" aria-live="polite">
-        <dt>{t('widget.DbdSpectrum.sigmaE')}</dt><dd>{sig((fwhm * Q_XE136_MEV * 1000) / 2.3548)}<span class="w-unit">keV</span></dd>
+        <dt>{@html rich(t('widget.DbdSpectrum.sigmaE'))}</dt><dd>{sig((fwhm * Q_XE136_MEV * 1000) / 2.3548)}<span class="w-unit">keV</span></dd>
         <dt>{t('widget.DbdSpectrum.nSig')}</dt><dd>{formatSci(lang, m.nSig, { digits: 1, force: true })}</dd>
         <dt>{t('widget.DbdSpectrum.nBg')}</dt><dd>{formatSci(lang, m.nBg, { digits: 1, force: true })}</dd>
         <dt>S / B</dt><dd>{formatSci(lang, m.sOverB, { digits: 1 })}</dd>
@@ -89,5 +90,5 @@
       <p class="w-note" style="color:var(--fg)" aria-live="polite">{visible ? t('widget.DbdSpectrum.visible') : t('widget.DbdSpectrum.swamped')}</p>
     </div>
   </div>
-  <p class="w-note">{t('widget.DbdSpectrum.note')}</p>
+  <p class="w-note">{@html rich(t('widget.DbdSpectrum.note'))}</p>
 </div>

@@ -64,6 +64,7 @@ const qOf = (k: 0 | 1 | 2, rho: number) => {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);
@@ -92,7 +93,7 @@ const mod: SceneModule = {
     return createStage<P>(ctx, {
       states: STATES,
       targets: TARGETS,
-      anim: { ionize: 1.5, drift: 4.6, wires: 3.2, event: 2.2, purity: 5.5 },
+      anim: { ionize: 4.0, drift: 4.6, wires: 3.2, event: 2.2, purity: 5.5 },
       draw(g, s, lv, env) {
         const { w, h } = s;
         const narrow = w < 520;
@@ -132,13 +133,28 @@ const mod: SceneModule = {
           g.globalAlpha = 0.06 * a;
           g.fillStyle = th.fg;
           g.fillRect(14, ty - 14, w - 28, h - ty);
-          g.globalAlpha = 0.16 * a;
-          g.fillStyle = th.accent2;
-          g.fillRect(tx, ty + th0 * 0.25, tw0, th0 * 0.75);
           g.restore();
-          [[tx, ty + th0 * 0.25, tx + tw0, ty + th0 * 0.25], [tx, ty + th0, tx + tw0, ty + th0], [tx, ty + th0 * 0.25, tx, ty + th0], [tx + tw0, ty + th0 * 0.25, tx + tw0, ty + th0]].forEach(([x0, y0, x1, y1]) => line(g, x0, y0, x1, y1, th.accent2, 1.2, a));
-          txt(g, L('liquidArgon'), tx + tw0 / 2, ty + th0 * 0.62, { color: th.fg, align: 'center', alpha: 0.9 * a });
-          dim(g, tx - 20, ty - 14, tx - 20, ty + th0 * 0.25, `${f1(NU.DUNE_DEPTH_KM.value as number)} km`, th.fg, 0.8 * a);
+          // the far detector: four separate cryostats side by side (schematic, depth and sizes not to the same scale)
+          const cy0 = ty + th0 * 0.3;
+          const cH = th0 * 0.7;
+          const gap = tw0 * 0.04;
+          const cW = (tw0 - 3 * gap) / 4;
+          for (let m = 0; m < 4; m++) {
+            const cx0 = tx + m * (cW + gap);
+            g.save();
+            g.globalAlpha = 0.16 * a;
+            g.fillStyle = th.accent2;
+            g.fillRect(cx0, cy0, cW, cH);
+            g.restore();
+            [[cx0, cy0, cx0 + cW, cy0], [cx0, cy0 + cH, cx0 + cW, cy0 + cH], [cx0, cy0, cx0, cy0 + cH], [cx0 + cW, cy0, cx0 + cW, cy0 + cH]].forEach(([x0, y0, x1, y1]) => line(g, x0, y0, x1, y1, th.accent2, 1.2, a));
+            // inside: a central cathode between two anode planes, with the drift fields pointing at the anodes
+            line(g, cx0 + 3, cy0 + cH / 2, cx0 + cW - 3, cy0 + cH / 2, th.fg, 1.4, 0.7 * a);
+            line(g, cx0 + 3, cy0 + 4, cx0 + cW - 3, cy0 + 4, th.accent, 1.8, a);
+            line(g, cx0 + 3, cy0 + cH - 4, cx0 + cW - 3, cy0 + cH - 4, th.accent, 1.8, a);
+          }
+          txt(g, L('liquidArgon'), tx + tw0 / 2, cy0 + cH + 14, { color: th.fg, align: 'center', alpha: 0.9 * a });
+          txt(g, L('modules'), tx + tw0 / 2, cy0 - 10, { color: th.fg, align: 'center', alpha: 0.9 * a });
+          dim(g, tx - 20, ty - 14, tx - 20, ty + th0 * 0.3, `${f1(NU.DUNE_DEPTH_KM.value as number)} km`, th.fg, 0.8 * a);
         }
 
         // ------------- drift volume (ionize, drift) -------------
@@ -163,12 +179,12 @@ const mod: SceneModule = {
           txt(g, L('anode'), vx1, vy0 - 1.75 * kx - 12, { color: th.accent, align: 'center', alpha: a });
           // field arrow
           arrow(g, vx1 - 40, vy0 + 1.75 * kx + 24, vx0 + 40, vy0 + 1.75 * kx + 24, th.fg, 1, 0.7 * a, 6);
-          if (!narrow) txt(g, 'E ≈ 500 V/cm', (vx0 + vx1) / 2, vy0 + 1.75 * kx + 40, { mono: true, color: th.fg, align: 'center', alpha: 0.85 * a });
+          if (!narrow) txt(g, '$E \\approx 500$ V/cm', (vx0 + vx1) / 2, vy0 + 1.75 * kx + 40, { mono: true, color: th.fg, align: 'center', alpha: 0.85 * a });
           // 1 m scale bar
           line(g, vx0 + 8, vy0 + 1.75 * kx - 12, vx0 + 8 + kx, vy0 + 1.75 * kx - 12, th.fg, 1.5, 0.8 * a);
           txt(g, '1 m', vx0 + 8, vy0 + 1.75 * kx - 24, { mono: true, color: th.fg, alpha: 0.85 * a });
           // particle tracks (thin) appear at c, then electrons
-          const tr = env.state === 'ionize' ? (fin ? 1 : smooth(0, 0.7, ts)) : 1;
+          const tr = env.state === 'ionize' ? (fin ? 1 : smooth(0, 2.0, ts)) : 1;
           const vxs = SX(D0);
           const vys = SY(0);
           TRKS.forEach((t) => {
@@ -177,7 +193,7 @@ const mod: SceneModule = {
           // drift clock: 55 % of the full drift when frozen
           const T_DISP = 4.5;
           const clk = env.state === 'drift' ? (fin ? T_MAX * 0.55 : Math.min(T_MAX, (Math.max(0, ts - 0.4) / T_DISP) * T_MAX)) : 0;
-          const reveal = env.state === 'ionize' ? (fin ? 1 : smooth(0.3, 1.4, ts)) : 1;
+          const reveal = env.state === 'ionize' ? (fin ? 1 : smooth(0.6, 3.0, ts)) : 1;
           const maxSel = Math.floor(reveal * hits.length);
           let arrived = 0;
           hits.forEach((q, i) => {
@@ -191,10 +207,10 @@ const mod: SceneModule = {
           });
           void arrived;
           if (env.state === 'drift') {
-            txt(g, `t = ${f1(clk)} ms`, vx1, vy0 + 1.75 * kx + 40, { mono: true, color: th.fg, align: 'right', alpha: 0.95 * a });
-            txt(g, `x = x_plane − v_d · t`, vx0, vy0 + 1.75 * kx + 40, { mono: true, color: th.fg, alpha: narrow ? 0 : 0.85 * a });
+            txt(g, `$t$ = ${f1(clk)} ms`, vx1, vy0 + 1.75 * kx + 40, { mono: true, color: th.fg, align: 'right', alpha: 0.95 * a });
+            txt(g, '$x = x_{plane} - v_d\\,t$', vx0, vy0 + 1.75 * kx + 40, { mono: true, color: th.fg, alpha: narrow ? 0 : 0.85 * a });
             arrow(g, vxs, vys + 1.2 * kx, vx1 - 8, vys + 1.2 * kx, th.accent, 1.2, 0.8 * a, 6);
-            txt(g, narrow ? `${f1(VD)} m/ms` : `v_d = ${f1(VD)} m/ms`, (vxs + vx1) / 2, vys + 1.2 * kx + 14, { mono: true, color: th.accent, align: 'center', alpha: a });
+            txt(g, narrow ? `${f1(VD)} m/ms` : `$v_d$ = ${f1(VD)} m/ms`, (vxs + vx1) / 2, vys + 1.2 * kx + 14, { mono: true, color: th.accent, align: 'center', alpha: a });
           }
           if (env.state === 'ionize') {
             const [mex, mey] = [SX(D0 + TRKS[0].dir[0] * TRKS[0].len), SY(TRKS[0].dir[1] * TRKS[0].len)];
@@ -324,7 +340,7 @@ const mod: SceneModule = {
             }
           });
           txt(g, `${ok} / ${lanes.length}`, XM(DRIFT) + 4, ly0 + lh + 22, { mono: true, color: th.accent, align: 'right', alpha: a * (VD * clk >= DRIFT ? 1 : 0) });
-          txt(g, `t = ${f1(clk)} ms`, XM(0), ly0 + lh + 22, { mono: true, color: th.fg, alpha: 0.9 * a });
+          txt(g, `$t$ = ${f1(clk)} ms`, XM(0), ly0 + lh + 22, { mono: true, color: th.fg, alpha: 0.9 * a });
           const R = { x: xa0, y: ly0 + lh + 60, w: xa1 - xa0, h: Math.max(60, h - (ly0 + lh + 60) - 58) };
           const p = plot(g, ctx, R, { min: 0, max: 4, label: L('driftAxis'), ticks: [0, 1, 2, 3, 4].map((v) => ({ v, label: String(v) })) }, { min: 0, max: 1, label: L('survive'), ticks: [0, 0.5, 1].map((v) => ({ v, label: f1(v) })) });
           g.save();
@@ -334,11 +350,11 @@ const mod: SceneModule = {
           p.curve((x) => Math.exp(-x / VD / 10), { color: th.accent, width: 1.8 });
           p.vline(DRIFT, { color: th.fg, dash: [3, 3] });
           if (narrow) {
-            p.text(2.4, 0.3, 'τ = 3 ms', { align: 'left' });
-            p.text(2.4, 0.66, 'τ = 10 ms', { align: 'left', color: th.accent });
+            p.text(2.4, 0.3, '$\\tau$ = 3 ms', { align: 'left' });
+            p.text(2.4, 0.66, '$\\tau$ = 10 ms', { align: 'left', color: th.accent });
           } else {
-            p.text(0.12, 0.26, `${L('dirty')}  τ = 3 ms`, { align: 'left' });
-            p.text(0.12, 0.12, `${L('clean')}  τ = 10 ms`, { align: 'left', color: th.accent });
+            p.text(0.12, 0.26, `${L('dirty')}  $\\tau$ = 3 ms`, { align: 'left' });
+            p.text(0.12, 0.12, `${L('clean')}  $\\tau$ = 10 ms`, { align: 'left', color: th.accent });
           }
           g.restore();
           void poly;

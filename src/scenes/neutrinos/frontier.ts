@@ -19,6 +19,8 @@ import { plot } from '../shared/plot';
 import { NU } from '../../data/neutrinos';
 import { createStage, arrow, dim, dot, flavourColor, line, poly, ring, txt } from './_n2-common';
 
+/** Cosmological bound on the sum of masses, eV (DESI DR2 BAO + CMB, 2025; 0.064 to 0.072 depending on the dataset combination). */
+const COSMO_SUM = [0.064, 0.072] as const;
 const STATES = ['mass-ordering', 'cp', 'absolute-mass', 'majorana', 'cosmic', 'snews'] as const;
 type P = { mo: number; cp: number; am: number; mj: number; co: number; sn: number };
 const one = (k: keyof P): P => ({ mo: 0, cp: 0, am: 0, mj: 0, co: 0, sn: 0, [k]: 1 });
@@ -73,6 +75,7 @@ const galPlane = Array.from({ length: 181 }, (_, i) => {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);
@@ -110,7 +113,7 @@ const mod: SceneModule = {
             g.fillStyle = flavourColor(i as 0 | 1 | 2);
             g.fillRect(lx, 16, 10, 10);
             g.restore();
-            txt(g, ['νₑ', 'ν_μ', 'ν_τ'][i], lx + 15, 21, { color: th.fg, alpha: 0.9 * a });
+            txt(g, ['$\\nu_e$', '$\\nu_\\mu$', '$\\nu_\\tau$'][i], lx + 15, 21, { color: th.fg, alpha: 0.9 * a });
             void nm;
           });
           panels.forEach((pn, pi) => {
@@ -135,7 +138,7 @@ const mod: SceneModule = {
             g.globalAlpha = a;
             const hi = pi === 0 ? DM31 : DM31;
             const lo = 0;
-            dim(g, x0 - 38, Y(hi), x0 - 38, Y(lo), narrow ? '' : 'Δm²₃₁', th.fg, 0.55, true, 4);
+            dim(g, x0 - 38, Y(hi), x0 - 38, Y(lo), narrow ? '' : '$\\Delta m^2_{31}$', th.fg, 0.55, true, 4);
             g.restore();
           });
           txt(g, L('gap31'), w / 2, base + 22, { mono: false, color: th.fg, align: 'center', alpha: 0.85 * a });
@@ -170,10 +173,17 @@ const mod: SceneModule = {
           const X = (v: number) => x0 + ((Math.log10(v) - Math.log10(0.01)) / (Math.log10(10) - Math.log10(0.01))) * (x1 - x0);
           const kat = NU.M_NU_KATRIN_EV.value as number;
           const sumMin = (NU.M_SUM_MIN_EV.value as readonly number[])[0];
+          const sumMax = (NU.M_SUM_MIN_EV.value as readonly number[])[1];
           g.save();
           g.globalAlpha = 0.16 * a;
           g.fillStyle = th.accent2;
           g.fillRect(X(sumMin), yA - h * 0.3, X(kat) - X(sumMin), h * 0.3);
+          g.restore();
+          // cosmological bound on the sum (DESI DR2 + CMB, 2025): 0.064 to 0.072 eV depending on the dataset combination, model dependent
+          g.save();
+          g.globalAlpha = 0.28 * a;
+          g.fillStyle = th.fg;
+          g.fillRect(X(COSMO_SUM[0]), yA - h * 0.58, X(COSMO_SUM[1]) - X(COSMO_SUM[0]), h * 0.58);
           g.restore();
           line(g, x0, yA, x1, yA, th.fg, 1, 0.6 * a);
           [0.01, 0.1, 1, 10].forEach((v) => {
@@ -183,8 +193,10 @@ const mod: SceneModule = {
           line(g, X(sumMin), yA, X(sumMin), yA - h * 0.46, th.accent2, 1.4, a);
           txt(g, tight ? L('oscS') : L('osc'), X(sumMin) - 8, yA - h * 0.46, { color: th.accent2, align: 'right', alpha: a });
           txt(g, `${ctx.formatNumber(sumMin)} eV`, X(sumMin) - 8, yA - h * 0.46 + 16, { mono: true, color: th.accent2, align: 'right', alpha: a });
-          line(g, X(0.1), yA, X(0.1), yA - h * 0.58, th.fg, 1, 0.7 * a, [4, 4]);
-          txt(g, tight ? L('cosmoS') : L('cosmo'), X(0.1) + 8, yA - h * 0.58, { color: th.fg, alpha: 0.9 * a });
+          line(g, X(COSMO_SUM[1]), yA, X(COSMO_SUM[1]), yA - h * 0.58, th.fg, 1.2, 0.85 * a, [4, 4]);
+          txt(g, tight ? L('cosmoS') : L('cosmo'), X(COSMO_SUM[1]) + 8, yA - h * 0.58, { color: th.fg, alpha: 0.9 * a });
+          line(g, X(sumMax), yA, X(sumMax), yA - h * 0.22, th.accent2, 1, 0.6 * a, [2, 3]);
+          if (!tight) txt(g, L('inverted'), X(sumMax) + 6, yA - h * 0.22, { color: th.accent2, alpha: 0.85 * a });
           line(g, X(kat), yA, X(kat), yA - h * 0.34, th.accent, 1.6, a);
           txt(g, tight ? L('katrinS') : L('katrin'), X(kat) + 8, yA - h * 0.34, { color: th.accent, alpha: a });
           txt(g, `${ctx.formatNumber(kat)} eV`, X(kat) + 8, yA - h * 0.34 + 16, { mono: true, color: th.accent, alpha: a });

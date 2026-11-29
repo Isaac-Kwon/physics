@@ -14,13 +14,14 @@ type P = { nt: number };
 const TARGETS: Record<string, P> = { three: { nt: 0 }, neutral: { nt: 1 } };
 
 const FL = [
-  { key: 'e', nu: 'ν_e', l: 'e⁻', m: 0.511, ml: '0.511' },
-  { key: 'mu', nu: 'ν_μ', l: 'μ⁻', m: 105.66, ml: '105.7' },
-  { key: 'tau', nu: 'ν_τ', l: 'τ⁻', m: 1776.9, ml: '1777' },
+  { key: 'e', nu: '$\\nu_e$', l: 'e⁻', m: 0.511, ml: '0.511' },
+  { key: 'mu', nu: '$\\nu_\\mu$', l: 'μ⁻', m: 105.66, ml: '105.7' },
+  { key: 'tau', nu: '$\\nu_\\tau$', l: 'τ⁻', m: 1776.9, ml: '1777' },
 ] as const;
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
     const { accent, accent2, fg } = ctx.theme;

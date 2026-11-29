@@ -9,6 +9,7 @@
    * Simulated, not real data.
    */
   import './_widget.css';
+  import { rich } from './_tex';
   import './_widget3.css';
   import { useT, type Lang } from '../../i18n';
   import { formatNumber, formatSci } from '../../lib/format';
@@ -136,7 +137,7 @@
   <div class="w-body">
     <div style="display:grid;gap:var(--space-4)">
       <div class="w-ctl">
-        <label for="ibd-w"><span>{t('widget.IbdCoincidence.dt')}</span><span class="w-val">{fmtDt(dt)}</span></label>
+        <label for="ibd-w"><span>{@html rich(t('widget.IbdCoincidence.dt'))}</span><span class="w-val">{fmtDt(dt)}</span></label>
         <input id="ibd-w" type="range" min="0" max="1" step="0.005" bind:value={tw} aria-valuetext={fmtDt(dt)} />
       </div>
       <label class="w3-check"><input type="checkbox" bind:checked={cut} /> {t('widget.IbdCoincidence.cut')}</label>
@@ -147,9 +148,9 @@
       <dt>{t('widget.IbdCoincidence.eff')}</dt><dd>{pct(eff)}</dd>
       <dt>{t('widget.IbdCoincidence.acc')}</dt><dd>{cnt.acc}</dd>
       <dt>{t('widget.IbdCoincidence.accRate')}</dt><dd>{sig(accHz)}<span class="w-unit">Hz</span></dd>
-      <dt>R<sub>p</sub> R<sub>d</sub> Δt</dt><dd>{sig(accTheory)}<span class="w-unit">Hz</span></dd>
+      <dt>{@html rich('$R_p R_d \\Delta t$')}</dt><dd>{sig(accTheory)}<span class="w-unit">Hz</span></dd>
       <dt>{t('widget.IbdCoincidence.sb')}</dt><dd>{sig(sb, 2)}</dd>
     </dl>
   </div>
-  <p class="w-note">{t('widget.IbdCoincidence.note')}</p>
+  <p class="w-note">{@html rich(t('widget.IbdCoincidence.note'))}</p>
 </div>

@@ -64,6 +64,7 @@ const eff = (Tk: number) => smooth(3, 8, Tk);
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);
@@ -87,7 +88,7 @@ const mod: SceneModule = {
     return createStage<P>(ctx, {
       states: STATES,
       targets: TARGETS,
-      anim: { goal: 2, target: 4, coherent: 1e9, recoil: 5, rate: 2, fog: 2 },
+      anim: { goal: 4, target: 4, coherent: 1e9, recoil: 6, rate: 4, fog: 4 },
       draw(g, s, lv, env) {
         const { w, h } = s;
         const narrow = w < 520;
@@ -101,14 +102,14 @@ const mod: SceneModule = {
           const x1 = w - 40;
           const y = h * 0.5;
           const TX = (yr: number) => x0 + ((x1 - x0) * (yr - 1970)) / 50;
-          const grow = fin ? 1 : smooth(0, 1.5, ts);
+          const grow = fin ? 1 : smooth(0, 3, ts);
           line(g, x0, y, x0 + (x1 - x0) * grow, y, th.fg, 1, 0.6 * a);
           [1970, 1980, 1990, 2000, 2010, 2020].forEach((yr) => {
             line(g, TX(yr), y, TX(yr), y + 5, th.fg, 1, 0.6 * a);
             txt(g, String(yr), TX(yr), y + 18, { mono: true, color: th.fg, align: 'center', alpha: 0.7 * a });
           });
-          const k1 = smooth(0.2, 0.6, fin ? 9 : ts / 1.5 * 1);
-          const k2 = fin ? 1 : smooth(1.1, 1.5, ts);
+          const k1 = smooth(0.2, 0.6, fin ? 9 : ts / 3);
+          const k2 = fin ? 1 : smooth(1.1, 2.5, ts);
           line(g, TX(1974), y, TX(1974), y - 60, th.accent2, 1.2, a * k1);
           dot(g, TX(1974), y, 4, th.accent2, a * k1);
           txt(g, '1974', TX(1974), y - 74, { mono: true, color: th.accent2, align: 'left', alpha: a * k1 });
@@ -200,7 +201,7 @@ const mod: SceneModule = {
           // wavelength bracket: one full wave from the nucleus centre
           g.save();
           g.globalAlpha = a;
-          dim(g, cx - lam / 2, wy + 34, cx + lam / 2, wy + 34, `λ ≈ 41 fm`, th.fg, 0.9, true, 6);
+          dim(g, cx - lam / 2, wy + 34, cx + lam / 2, wy + 34, `$\\lambda \\approx 41$ fm`, th.fg, 0.9, true, 6);
           dim(g, cx - D / 2, cy + D / 2 + 20, cx + D / 2, cy + D / 2 + 20, narrow ? '12 fm' : 'nucleus ≈ 12 fm', th.fg, 0.9, true, 4);
           g.restore();
           txt(g, L('wave'), 24, wy - 28, { color: th.fg, alpha: 0.9 * a });
@@ -211,7 +212,7 @@ const mod: SceneModule = {
           txt(g, `${NN} ${L('neutrons')}`, lx + 10, ly, { color: th.fg, alpha: 0.9 * a });
           ring(g, lx, ly + 18, 3.2, th.fg, 1, 0.7 * a);
           txt(g, `${NP} ${L('protons')}`, lx + 10, ly + 18, { color: th.fg, alpha: 0.9 * a });
-          txt(g, 'σ ∝ N²', narrow ? w - 14 : lx, narrow ? ly : ly + 44, { mono: true, color: th.accent, align: narrow ? 'right' : 'left', alpha: a });
+          txt(g, '$\\sigma \\propto N^2$', narrow ? w - 14 : lx, narrow ? ly : ly + 44, { mono: true, color: th.accent, align: narrow ? 'right' : 'left', alpha: a });
         }
 
         // ------------------------------------------------ recoil
@@ -237,7 +238,7 @@ const mod: SceneModule = {
           g.strokeRect(bx - bw2 / 2, by - bh2 / 2, bw2, bh2);
           g.restore();
           txt(g, L('crystalLabel'), bx, by - bh2 / 2 - 12, { color: th.fg, align: 'center', alpha: 0.9 * a });
-          const u = fin ? 1 : smooth(0.3, 1.2, ts);
+          const u = fin ? 1 : smooth(0.5, 2.5, ts);
           line(g, ax, by, bx - 6, by, th.fg, 1, 0.7 * a, [5, 4]);
           txt(g, 'ν', ax + 2, by - 12, { color: th.fg, alpha: 0.9 * a });
           dot(g, bx + 8 * u, by - 3 * u, 4, th.accent, a);
@@ -253,14 +254,14 @@ const mod: SceneModule = {
           g.restore();
           txt(g, 'PMT', px + 11, by + 38, { mono: true, color: th.fg, align: 'center', alpha: 0.9 * a });
           photons.forEach(([dx, dy, d], i) => {
-            const t = fin ? 1 : clamp((ts - 1.0 - i * 0.15) / 1.2);
+            const t = fin ? 1 : clamp((ts - 2.0 - i * 0.2) / 2.0);
             if (t <= 0) return;
             const x = bx + 10 + (px - bx - 10) * t + dx * 6;
             const y = by + (dy * 20) * (1 - t) + dy * 20 * t;
             glow(g, x, y, 5, th.accent2, 0.9 * a);
             void d;
           });
-          txt(g, L('photons'), bx - bw2 / 2, by + bh2 / 2 + 36, { color: th.accent2, alpha: a * (fin ? 1 : smooth(1.4, 2.2, ts)) });
+          txt(g, L('photons'), bx - bw2 / 2, by + bh2 / 2 + 36, { color: th.accent2, alpha: a * (fin ? 1 : smooth(2.6, 3.6, ts)) });
           // log energy bars
           const cxs = wide ? ax + aw + 24 : ax + 8;
           const cys = wide ? by - 50 : ay + ah + (narrow ? 14 : 24);
@@ -270,7 +271,7 @@ const mod: SceneModule = {
           const EX = (e: number) => cxs + ((Math.log10(e) - Math.log10(E0)) / (Math.log10(E1) - Math.log10(E0))) * cw;
           const rowH = narrow ? 20 : 26;
           const gy = cys + (narrow ? 12 : 20);
-          const k = fin ? 1 : smooth(1.5, 3, ts);
+          const k = fin ? 1 : smooth(2, 4, ts);
           [1e-3, 1e-2, 1e-1, 1, 10, 100].forEach((e, i) => {
             if (narrow && i % 2 === 1) return;
             line(g, EX(e), gy + 3 * rowH - 6, EX(e), gy + 3 * rowH - 2, th.fg, 1, 0.6 * a);
@@ -302,7 +303,7 @@ const mod: SceneModule = {
           p.axes();
           p.curve((x) => sns(Math.max(0.3, x)) / sNorm, { color: th.fg, dash: [4, 4], width: 1, alpha: 0.55 }, 160);
           const bw = 2;
-          const grow = fin ? 1 : smooth(0, 1.5, ts);
+          const grow = fin ? 1 : smooth(0, 3, ts);
           for (let e = 0; e < 40; e += bw) {
             const v = ((sns(e + bw / 2) * eff(e + bw / 2)) / sNorm) * grow;
             const x0 = p.X(e) + 1;

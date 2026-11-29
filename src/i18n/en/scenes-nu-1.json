@@ -12,7 +12,7 @@
   "scene.nu.hook.view": "view width",
 
   "scene.nu.beta-decay.decay": "nucleus → nucleus′ + e⁻",
-  "scene.nu.beta-decay.decayNu": "nucleus → nucleus′ + e⁻ + ν̄_e",
+  "scene.nu.beta-decay.decayNu": "nucleus → nucleus′ + e⁻ + $\\bar{\\nu}_e$",
   "scene.nu.beta-decay.nucleus": "nucleus",
   "scene.nu.beta-decay.barTitle": "Energy released, Q",
   "scene.nu.beta-decay.electron": "electron",
@@ -63,8 +63,8 @@
   "scene.nu.sources.acc": "Accelerator",
   "scene.nu.sources.astro": "Cosmic accelerators",
 
-  "scene.nu.interactions.mapCC": "ν_e → e⁻     ν_μ → μ⁻     ν_τ → τ⁻",
-  "scene.nu.interactions.mapNC": "ν_e → ν_e     ν_μ → ν_μ     ν_τ → ν_τ",
+  "scene.nu.interactions.mapCC": "$\\nu_e$ → e⁻     $\\nu_\\mu$ → μ⁻     $\\nu_\\tau$ → τ⁻",
+  "scene.nu.interactions.mapNC": "$\\nu_e$ → $\\nu_e$     $\\nu_\\mu$ → $\\nu_\\mu$     $\\nu_\\tau$ → $\\nu_\\tau$",
   "scene.nu.interactions.nuIn": "ν",
   "scene.nu.interactions.nucleus": "nucleus",
   "scene.nu.interactions.W": "W",

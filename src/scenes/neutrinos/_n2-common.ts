@@ -6,6 +6,7 @@ import { interpolateInferno, interpolateViridis } from 'd3-scale-chromatic';
 import type { SceneContext, SceneInstance, SetStateOptions } from '../shared/types';
 import { approach, createCanvas2D, type Canvas2D, type FrameState } from '../shared/canvas2d';
 import { FONT_MONO, FONT_SANS } from '../shared/plot';
+import { fillTextMath } from '../shared/math-label';
 
 export { interpolateInferno, interpolateViridis };
 export { arrow, dot, line, ring, txt, rect } from '../common/_draw';
@@ -42,7 +43,7 @@ export function createStage<P extends Record<string, number>>(ctx: SceneContext,
     fresh = false;
     let settled = true;
     for (const k of Object.keys(tgt) as (keyof P)[]) {
-      cur[k] = approach(cur[k], tgt[k], dt, cfg.tau ?? 0.45) as P[keyof P];
+      cur[k] = approach(cur[k], tgt[k], dt, cfg.tau ?? 0.6) as P[keyof P];
       if (Math.abs(cur[k] - tgt[k]) > 1e-3) settled = false;
       else cur[k] = tgt[k];
     }
@@ -149,10 +150,10 @@ export function dim(g: G, x0: number, y0: number, x1: number, y1: number, label:
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   const horizontal = Math.abs(y1 - y0) < Math.abs(x1 - x0);
-  if (horizontal) g.fillText(label, (x0 + x1) / 2, (y0 + y1) / 2 - off - 2);
+  if (horizontal) fillTextMath(g, label, (x0 + x1) / 2, (y0 + y1) / 2 - off - 2);
   else {
     g.textAlign = 'right';
-    g.fillText(label, (x0 + x1) / 2 - off, (y0 + y1) / 2);
+    fillTextMath(g, label, (x0 + x1) / 2 - off, (y0 + y1) / 2);
   }
   g.restore();
 }

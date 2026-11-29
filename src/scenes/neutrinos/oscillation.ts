@@ -32,12 +32,13 @@ const LOOP = 10; // s per flight
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
     const { accent, fg } = ctx.theme;
     const lyA = makeLayer();
     const lyB = makeLayer();
-    const NAMES = ['ν_e', 'ν_μ', 'ν_τ'];
+    const NAMES = ['$\\nu_e$', '$\\nu_\\mu$', '$\\nu_\\tau$'];
 
     return createStage<P>(ctx, {
       states: STATES,
@@ -127,8 +128,8 @@ const mod: SceneModule = {
           }
           txt(g2, `Δm² = ${sci(DM2_SOL)} eV²,  sin²2θ = ${S22_SOL}`, PR.x, PR.y + PR.h + 44, { alpha: 0.7 });
           // direct labels at the right end of the curves (final values at the detector are in the bar)
-          txt(g2, 'ν_e', pl.X(XMAX * 0.03), pl.Y(0.8), { color: FLAVOUR_COLORS[0], alpha: 1 });
-          txt(g2, 'ν_μ, ν_τ', pl.X(XMAX * 0.03), pl.Y(0.13), { color: FLAVOUR_COLORS[1], alpha: 1 });
+          txt(g2, '$\\nu_e$', pl.X(XMAX * 0.03), pl.Y(0.8), { color: FLAVOUR_COLORS[0], alpha: 1 });
+          txt(g2, '$\\nu_\\mu$, $\\nu_\\tau$', pl.X(XMAX * 0.03), pl.Y(0.13), { color: FLAVOUR_COLORS[1], alpha: 1 });
         });
 
         // ---- atmospheric survival probability
@@ -190,11 +191,11 @@ const mod: SceneModule = {
           // SNO: all three flavours add up to the prediction
           bar(L('sno'), [0.33, 0.335, 0.335], [FLAVOUR_COLORS[0], FLAVOUR_COLORS[1], FLAVOUR_COLORS[2]]);
           const segs = [
-            ['ν_e', 0, 0.33],
-            ['ν_μ', 0.33, 0.335],
-            ['ν_τ', 0.665, 0.335],
+            ['$\\nu_e$', 0, 0.33],
+            ['$\\nu_\\mu$', 0.33, 0.335],
+            ['$\\nu_\\tau$', 0.665, 0.335],
           ] as const;
-          segs.forEach(([n, f0, fw]) => txt(g, n, bx + bw * (f0 + fw / 2), y - 14 - 9, { align: 'center', alpha: 0.95, color: n === 'ν_τ' ? '#0b0e14' : '#ffffff' }));
+          segs.forEach(([n, f0, fw]) => txt(g, n, bx + bw * (f0 + fw / 2), y - 14 - 9, { align: 'center', alpha: 0.95, color: n === '$\\nu_\\tau$' ? '#0b0e14' : '#ffffff' }));
           txt(g, L('snoNote'), bx, y + 2, { alpha: 0.85 });
           txt(g, L('tick0'), bx, y + 28, { mono: true, alpha: 0.6 * a });
           txt(g, L('tick1'), bx + bw, y + 28, { align: 'right', alpha: 0.7 * a });

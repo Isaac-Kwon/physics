@@ -32,6 +32,7 @@ const TARGETS: Record<string, P> = {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);
@@ -48,7 +49,7 @@ const mod: SceneModule = {
     const stage = createStage<P>(ctx, {
       states: STATES,
       targets: TARGETS,
-      anim: { capture: 4, extract: 12, count: 9, rate: 2, needle: 3 },
+      anim: { capture: 6, extract: 12, count: 9, rate: 3, needle: 4 },
       draw(g, s, lv, env) {
         const { w, h } = s;
         const A = { x: 16, y: 30, w: w - 32, h: h - 46 };
@@ -101,7 +102,7 @@ const mod: SceneModule = {
           const gy = A.y + 56;
           const tc = Math.floor(cols / 2);
           const tr = Math.floor(rows / 2);
-          const T_ARR = 1.3;
+          const T_ARR = 2.6;
           const t = env.ts;
           const hit = t >= T_ARR;
           for (let r = 0; r < rows; r++)
@@ -121,9 +122,9 @@ const mod: SceneModule = {
           // the neutrino: a dashed line arriving from above; the electron leaves to the lower right
           const uN = hit ? 1 : Math.min(1, t / T_ARR);
           line(g, tx - 14, gy - 26, tx - 14 + 14 * uN, gy - 26 + (ty - gy + 26) * uN, th.fg, 1, 0.75 * a, [5, 4]);
-          txt(g, 'νₑ', tx - 24, gy - 28, { color: th.fg, align: 'right', alpha: 0.9 * a, base: 'middle' });
+          txt(g, '$\\nu_e$', tx - 24, gy - 28, { color: th.fg, align: 'right', alpha: 0.9 * a, base: 'middle' });
           if (hit) {
-            const u = clamp((t - T_ARR) / 0.7);
+            const u = clamp((t - T_ARR) / 1.8);
             const ex = tx + 10 + 70 * u;
             const ey = ty + 6 + 36 * u;
             line(g, tx + 6, ty + 4, ex, ey, th.accent, 1, 0.7 * a);
@@ -135,7 +136,7 @@ const mod: SceneModule = {
           txt(g, L('chlorine'), A.x + 16, A.y + 8, { color: th.fg, alpha: 0.85 * a });
           dot(g, A.x + 6, A.y + 26, 5, th.accent, a);
           txt(g, L('argon'), A.x + 16, A.y + 26, { color: th.fg, alpha: 0.85 * a });
-          txt(g, 'νₑ + ³⁷Cl → ³⁷Ar + e⁻', A.x + A.w / 2, gy + rows * sp + 20, { mono: true, color: th.fg, align: 'center', alpha: a });
+          txt(g, '$\\nu_e$ + $^{37}$Cl → $^{37}$Ar + e⁻', A.x + A.w / 2, gy + rows * sp + 20, { mono: true, color: th.fg, align: 'center', alpha: a });
           txt(g, L('rateNote'), A.x + A.w / 2, gy + rows * sp + 42, { color: th.fg, align: 'center', alpha: 0.85 * a });
         }
 
@@ -245,7 +246,7 @@ const mod: SceneModule = {
         // ------------------------------------------------ rate: measured vs predicted
         if (lv.rate > 0.01) {
           const a = lv.rate;
-          const grow = env.ts >= 1e3 ? 1 : smooth(0, 1.2, env.ts);
+          const grow = env.ts >= 1e3 ? 1 : smooth(0, 2.5, env.ts);
           const rw = Math.min(A.w - 60, 360);
           const R = { x: A.x + (A.w - rw) / 2, y: A.y + 18, w: rw, h: A.h * 0.7 };
           const p = plot(g, ctx, R, { min: 0, max: 2, ticks: [] }, { min: 0, max: 1.15, label: L('captures'), ticks: [0, 1].map((v) => ({ v, label: String(v) })) });
@@ -265,7 +266,7 @@ const mod: SceneModule = {
             line(g, x0, top, x0, p.Y(0), c, 1, 0.8 * a);
             line(g, x0 + bw, top, x0 + bw, p.Y(0), c, 1, 0.8 * a);
             txt(g, label, p.X(cx), p.Y(0) + 16, { color: th.fg, align: 'center', alpha: a });
-            txt(g, sub, p.X(cx), p.Y(v) - 12, { color: th.fg, align: 'center', alpha: a * smooth(0.8, 1.2, env.ts >= 1e3 ? 9 : env.ts) });
+            txt(g, sub, p.X(cx), p.Y(v) - 12, { color: th.fg, align: 'center', alpha: a * smooth(1.5, 2.5, env.ts >= 1e3 ? 9 : env.ts) });
           };
           bar(0.55, 1, th.accent2, 0.3, L('predicted'), L('standardModel'));
           bar(1.45, 0.33, th.accent, 0.55, L('measured'), L('aThird'));
@@ -281,7 +282,7 @@ const mod: SceneModule = {
           const gx = A.x + (A.w - cols * sp) / 2 + sp / 2;
           const gy = A.y + 26;
           txt(g, L('needleTitle'), A.x, A.y + 4, { color: th.fg, alpha: 0.95 * a });
-          const reveal = env.ts >= 1e3 ? 1 : smooth(0.4, 1.4, env.ts);
+          const reveal = env.ts >= 1e3 ? 1 : smooth(0.8, 3.0, env.ts);
           for (let i = 0; i < cols * rowsN; i++) {
             const x = gx + (i % cols) * sp;
             const y = gy + Math.floor(i / cols) * sp;

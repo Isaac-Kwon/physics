@@ -36,6 +36,7 @@ const BKG = 0.06;
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);
@@ -122,16 +123,16 @@ const mod: SceneModule = {
             txt(g, L('neutrinoless'), 16 + pw + gap, 22, { color: th.accent, alpha: a });
             panel(16, 30, pw, h - 100, false);
             panel(16 + pw + gap, 30, pw, h - 100, true);
-            txt(g, '⁷⁶Ge → ⁷⁶Se + 2e⁻ + 2ν̄', 16, h - 40, { mono: true, color: th.fg, alpha: 0.95 * a });
-            txt(g, '⁷⁶Ge → ⁷⁶Se + 2e⁻', 16 + pw + gap, h - 40, { mono: true, color: th.accent, alpha: a });
+            txt(g, '$^{76}$Ge → $^{76}$Se + 2e⁻ + 2$\\bar{\\nu}$', 16, h - 40, { mono: true, color: th.fg, alpha: 0.95 * a });
+            txt(g, '$^{76}$Ge → $^{76}$Se + 2e⁻', 16 + pw + gap, h - 40, { mono: true, color: th.accent, alpha: a });
           } else {
             const ph = (h - 30) / 2 - 22;
             txt(g, L('ordinary'), 16, 18, { color: th.fg, alpha: a });
             panel(10, 24, w - 20, ph - 16, false);
-            txt(g, '⁷⁶Ge → ⁷⁶Se + 2e⁻ + 2ν̄', 16, 24 + ph + 2, { mono: true, color: th.fg, alpha: 0.95 * a });
+            txt(g, '$^{76}$Ge → $^{76}$Se + 2e⁻ + 2$\\bar{\\nu}$', 16, 24 + ph + 2, { mono: true, color: th.fg, alpha: 0.95 * a });
             txt(g, L('neutrinoless'), 16, ph + 46, { color: th.accent, alpha: a });
             panel(10, ph + 52, w - 20, ph - 16, true);
-            txt(g, '⁷⁶Ge → ⁷⁶Se + 2e⁻', 16, h - 14, { mono: true, color: th.accent, alpha: a });
+            txt(g, '$^{76}$Ge → $^{76}$Se + 2e⁻', 16, h - 14, { mono: true, color: th.accent, alpha: a });
           }
         }
 
@@ -207,7 +208,7 @@ const mod: SceneModule = {
           [0.3, 0.55, 0.8].forEach((sp, i) => rows.push({ label: i === 0 ? L('rowNl') : '', sum: Q, split: sp, nl: true }));
           const top = narrow ? 56 : 52;
           const rh = Math.min(34, (h - top - (narrow ? 104 : 90)) / rows.length);
-          const k = fin ? 1 : smooth(0, 1.6, ts);
+          const k = fin ? 1 : smooth(0, 3, ts);
           rows.forEach((r, i) => {
             const y = top + i * rh + (i >= 4 ? 18 : 0);
             if (r.label) txt(g, r.label, narrow ? 14 : 16, narrow ? y - 14 : y + 4, { color: r.nl ? th.accent : th.fg, alpha: a });
@@ -338,7 +339,7 @@ const mod: SceneModule = {
           const p = pl(1, sig, lv.res, 'res');
           g.save();
           g.globalAlpha = lv.res;
-          p.text(0.04, 2.4, `σ = ${f1(sig * 100)} %`, { align: 'left', mono: true });
+          p.text(0.04, 2.4, `$\\sigma$ =${f1(sig * 100)} %`, { align: 'left', mono: true });
           p.text(0.04, 2.2, `${L('sigmaNote')} ${f2d(sig * Q * 1000 / 1000)} MeV`, { align: 'left', alpha: 0.8, mono: false });
           p.text(narrow ? 0.92 : 0.58, narrow ? 1.3 : 1.85, narrow ? L('twoNuS') : L('twoNu'), { align: narrow ? 'right' : 'left' });
           p.text(1.0, 0.5, L('lost'), { align: 'right', color: th.accent, alpha: smooth(0.6, 1, u) });

@@ -22,16 +22,17 @@ export const muonRate = (km: number) => {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
     const { accent, fg } = ctx.theme;
     return createStage<P>(ctx, {
       states: STATES,
       targets: { 'surface-background': { a: 1 } },
-      anim: { 'surface-background': 2.4 },
+      anim: { 'surface-background': 4.4 },
       draw(g: G, s, _p, env) {
         const { w, h } = s;
-        const rv = smooth(0, 1, clamp(env.ts / 2.0));
+        const rv = smooth(0, 1, clamp(env.ts / 4.0));
         const R = { x: 52, y: 40, w: w - 52 - 40, h: h - 40 - 62 };
         const pl = plot(
           g,

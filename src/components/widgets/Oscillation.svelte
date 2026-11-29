@@ -6,6 +6,7 @@
    * Round numbers; no matter effects, no CP violation, no third flavour.
    */
   import './_widget.css';
+  import { rich } from './_tex';
   import './_widget3.css';
   import { useT, type Lang } from '../../i18n';
   import { formatNumber, formatSci } from '../../lib/format';
@@ -130,10 +131,10 @@
         </div>
         <dl class="w-read">
           <dt>L/E</dt><dd>{sig(LE)}<span class="w-unit">km/GeV</span></dd>
-          <dt>1.27 Δm² L/E</dt><dd>{sig(phase)}<span class="w-unit">rad</span></dd>
+          <dt>{@html rich('$1.27\\,\\Delta m^2 L/E$')}</dt><dd>{sig(phase)}<span class="w-unit">rad</span></dd>
         </dl>
       </div>
     </div>
   </div>
-  <p class="w-note">{t('widget.Oscillation.note')}</p>
+  <p class="w-note">{@html rich(t('widget.Oscillation.note'))}</p>
 </div>

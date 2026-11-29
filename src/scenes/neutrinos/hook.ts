@@ -34,6 +34,7 @@ const tz = (n: number) => {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const L = (k: string) => ctx.label(k);
     const { accent, fg, bg } = ctx.theme;

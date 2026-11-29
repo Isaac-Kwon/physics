@@ -26,6 +26,7 @@ const LY = 9.461e15;
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
     const { accent, accent2, fg } = ctx.theme;
@@ -34,10 +35,10 @@ const mod: SceneModule = {
     return createStage<P>(ctx, {
       states: STATES,
       targets: TARGETS,
-      anim: { cc: 2.2, nc: 2.2, targets: 2.2, 'cross-section': 2.2 },
+      anim: { cc: 4, nc: 4, targets: 4, 'cross-section': 4 },
       draw(g: G, s, p, env) {
         const { w, h } = s;
-        const rv = Math.min(1, env.ts / 1.8);
+        const rv = Math.min(1, env.ts / 3.6);
         const ease = (a: number, b: number) => clamp((rv - a) / (b - a));
         const T = (x: number) => x * x * (3 - 2 * x);
         const nc = p.nc;
@@ -141,7 +142,7 @@ const mod: SceneModule = {
           const tW = w - tx - 14;
           const rows = [
             { key: 'tEl', eq: 'ν + e⁻ → ν + e⁻', det: 'Super-Kamiokande' },
-            { key: 'tP', eq: 'ν̄_e + p → e⁺ + n', det: 'JUNO' },
+            { key: 'tP', eq: '$\\bar{\\nu}_e$ + p → e⁺ + n', det: 'JUNO' },
             { key: 'tN', eq: 'ν + N → ν + N', det: 'COHERENT' },
           ];
           rows.forEach((r, i) => {

@@ -252,7 +252,7 @@ const mod: SceneModule = {
             txt(g, '10 cm', bx, by - 11, { mono: true, color: th.fg, alpha: a });
             if (!narrow) txt(g, L('zoomNote'), bx + 0.1 * sc + 12, by, { color: th.fg, alpha: 0.7 * a });
           }
-          const eq = st === 'inverse-beta' ? 'ν̄ₑ + p → e⁺ + n' : st === 'prompt' ? 'e⁺ + e⁻ → γ + γ' : st === 'delayed' ? 'n + p → d + γ (2.2 MeV)' : '';
+          const eq = st === 'inverse-beta' ? '$\\bar{\\nu}_e$ + p → e⁺ + n' : st === 'prompt' ? 'e⁺ + e⁻ → γ + γ' : st === 'delayed' ? 'n + p → d + γ (2.2 MeV)' : '';
           if (eq) txt(g, eq, w - 16, 18, { mono: true, color: th.fg, align: 'right', alpha: 0.95 * a });
         }
 
@@ -315,7 +315,7 @@ const mod: SceneModule = {
           const ax = narrow ? p.X(4.6) : p.X(6.2);
           const ay = R.y + 22;
           arrow(g, ax, ay + 20, ax + 70, ay + 20, th.fg, 1.2, 0.9, 6);
-          txt(g, narrow ? 'E_ν ≈ E_p + 0.8 MeV' : 'E_ν ≈ E_prompt + 0.8 MeV', ax, ay + 4, { mono: true, color: th.fg, alpha: 0.95 });
+          txt(g, narrow ? '$E_\\nu \\approx E_p + 0.8$ MeV' : '$E_\\nu \\approx E_{prompt} + 0.8$ MeV', ax, ay + 4, { mono: true, color: th.fg, alpha: 0.95 });
           g.restore();
         }
 

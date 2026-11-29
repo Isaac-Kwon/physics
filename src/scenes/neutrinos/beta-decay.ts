@@ -29,6 +29,7 @@ const PERIOD = 2.8;
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const rnd = mulberry32(1930);
     const NEV = 120;
@@ -96,7 +97,7 @@ const mod: SceneModule = {
           const nxp = nx + Math.cos(ev.thn) * r;
           const nyp = ny + Math.sin(ev.thn) * r;
           nuLine(g, nx + Math.cos(ev.thn) * 20, ny + Math.sin(ev.thn) * 20, nxp, nyp, 0.8 * fade * nu, -s.t * 30);
-          txt(g, 'ν̄_e', nxp + Math.cos(ev.thn) * 14 - 6, nyp + Math.sin(ev.thn) * 14, { align: 'right', alpha: 0.9 * fade * nu });
+          txt(g, '$\\bar{\\nu}_e$', nxp + Math.cos(ev.thn) * 14 - 6, nyp + Math.sin(ev.thn) * 14, { align: 'right', alpha: 0.9 * fade * nu });
         }
 
         // energy bar: Q = T_e + (missing or neutrino)

@@ -7,6 +7,7 @@ import type { SceneContext, SceneInstance, SetStateOptions } from '../shared/typ
 import { approach, createCanvas2D, type Canvas2D, type FrameState } from '../shared/canvas2d';
 import { FONT_MONO, FONT_SANS } from '../shared/plot';
 import { dprCap } from '../../lib/device';
+import { fillTextMath, measureRich, splitWords } from '../shared/math-label';
 import { NU } from '../../data/neutrinos';
 
 export type G = CanvasRenderingContext2D;
@@ -72,11 +73,12 @@ export function createStage<P extends Record<string, number>>(ctx: SceneContext,
     fresh = false;
     let settled = true;
     for (const k of Object.keys(tgt) as (keyof P)[]) {
-      cur[k] = approach(cur[k], tgt[k], dt, cfg.tau ?? 0.45) as P[keyof P];
+      cur[k] = approach(cur[k], tgt[k], dt, cfg.tau ?? 0.6) as P[keyof P];
       if (Math.abs(cur[k] - tgt[k]) > 1e-3) settled = false;
       else cur[k] = tgt[k];
     }
-    ts = dt === 0 ? 1e3 : ts + dt;
+    // dt = 0 frames (resize, off-screen repaint) must not fast-forward a timed animation; reduced motion always shows the final frame.
+    ts = ctx.reducedMotion ? 1e3 : ts + dt;
     cfg.draw(g, s, cur, { state, ts, t: s.t, reduced: ctx.reducedMotion });
     c.animate = !settled || !!cfg.loop?.includes(state) || ts < (cfg.anim?.[state] ?? 0);
   });
@@ -136,70 +138,29 @@ export interface TxtOpts {
   alpha?: number;
   color?: string;
 }
-const FONT_SUB = FONT_SANS.replace('12px', '9px');
-/** Split "ν_μ" style text into runs: base text and one-character subscripts. */
-function runs(s: string): { t: string; sub: boolean }[] {
-  const out: { t: string; sub: boolean }[] = [];
-  let i = 0;
-  let cur = '';
-  while (i < s.length) {
-    if (s[i] === '_' && i + 1 < s.length) {
-      if (cur) out.push({ t: cur, sub: false });
-      cur = '';
-      out.push({ t: s[i + 1], sub: true });
-      i += 2;
-    } else cur += s[i++];
-  }
-  if (cur) out.push({ t: cur, sub: false });
-  return out;
-}
 export function txt(g: G, s: string, x: number, y: number, o: TxtOpts = {}) {
   if ((o.alpha ?? 0.85) <= 0.01) return;
   g.save();
   g.textBaseline = o.base ?? 'middle';
   g.globalAlpha = o.alpha ?? 0.85;
   g.fillStyle = o.color ?? fgColor;
-  if (!o.mono && s.includes('_')) {
-    const rs = runs(s);
-    const wd = (r: { t: string; sub: boolean }) => {
-      g.font = r.sub ? FONT_SUB : FONT_SANS;
-      return g.measureText(r.t).width;
-    };
-    const total = rs.reduce((acc, r) => acc + wd(r), 0);
-    let cx = o.align === 'center' ? x - total / 2 : o.align === 'right' ? x - total : x;
-    g.textAlign = 'left';
-    for (const r of rs) {
-      g.font = r.sub ? FONT_SUB : FONT_SANS;
-      g.fillText(r.t, cx, y + (r.sub ? 3 : 0));
-      cx += g.measureText(r.t).width;
-    }
-  } else {
-    g.font = o.mono ? FONT_MONO : FONT_SANS;
-    g.textAlign = o.align ?? 'left';
-    g.fillText(s, x, y);
-  }
+  g.font = o.mono ? FONT_MONO : FONT_SANS;
+  g.textAlign = o.align ?? 'left';
+  fillTextMath(g, s, x, y); // $…$ segments are TeX (KaTeX fonts); plain strings go straight to fillText
   g.restore();
 }
 
 export function textWidth(g: G, s: string, mono = false): number {
   g.save();
-  let w = 0;
-  if (!mono && s.includes('_')) {
-    for (const r of runs(s)) {
-      g.font = r.sub ? FONT_SUB : FONT_SANS;
-      w += g.measureText(r.t).width;
-    }
-  } else {
-    g.font = mono ? FONT_MONO : FONT_SANS;
-    w = g.measureText(s).width;
-  }
+  g.font = mono ? FONT_MONO : FONT_SANS;
+  const w = measureRich(g, s);
   g.restore();
   return w;
 }
 
 /** Greedy word wrap to maxW pixels. */
 export function wrap(g: G, s: string, maxW: number, mono = false): string[] {
-  const words = s.split(' ');
+  const words = splitWords(s);
   const out: string[] = [];
   let line = '';
   for (const w of words) {

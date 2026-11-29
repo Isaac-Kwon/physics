@@ -5,7 +5,8 @@
  *   orbit.goTo(presetPose, immediate);   // a step change: animates the camera, unless the reader has already dragged
  *   // each frame:  const moving = orbit.update(dt);  orbit.apply(camera);
  *
- *  - pointer drag (mouse / pen: both axes; touch: `touch-action: pan-y`, so a vertical swipe scrolls the page and only
+ *  - pointer drag (mouse / pen: both axes; touch: both axes when the figure sits beside the text, else `touch-action: pan-y`
+ *    so a vertical swipe scrolls the page and only
  *    horizontal-dominant drags rotate), arrow keys when the canvas has focus (it is focusable), NO wheel handling;
  *  - exponential damping; a gentle auto-rotate that stops for good on the first drag and is off under reduced motion;
  *  - a small hint label that fades out on the first interaction;
@@ -67,7 +68,20 @@ export function createOrbit(o: OrbitOptions): Orbit {
   let preset = false; // camera is travelling to a preset (slower damping)
   let down: { id: number; x: number; y: number; moved: boolean; touch: boolean } | null = null;
 
-  el.style.touchAction = 'pan-y';
+  // Touch: when the figure sits beside the text (tablet / desktop layout), the page can be scrolled on the text column,
+  // so the figure takes both axes (touch-action: none). When it fills the width (phone overlay), a vertical swipe must
+  // scroll the page, so only horizontal-dominant drags rotate (pan-y). Re-evaluated on resize; touch-action has to be
+  // set before the gesture starts, so it can't be decided in pointerdown.
+  let touchBoth = false;
+  const setTouchMode = () => {
+    const w = el.getBoundingClientRect().width;
+    touchBoth = w > 0 && w < window.innerWidth * 0.75;
+    el.style.touchAction = touchBoth ? 'none' : 'pan-y';
+  };
+  setTouchMode();
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(setTouchMode) : null;
+  ro?.observe(el);
+  window.addEventListener('resize', setTouchMode);
   el.style.cursor = 'grab';
   el.style.outlineOffset = '-2px';
   el.tabIndex = 0;
@@ -108,11 +122,11 @@ export function createOrbit(o: OrbitOptions): Orbit {
     down.y = e.clientY;
     if (!down.moved && Math.abs(dx) + Math.abs(dy) < 1) return;
     // touch: only horizontal-dominant drags rotate; vertical ones belong to the page scroll
-    if (down.touch && Math.abs(dy) > Math.abs(dx) * 1.2 && !down.moved) return;
+    if (down.touch && !touchBoth && Math.abs(dy) > Math.abs(dx) * 1.2 && !down.moved) return;
     down.moved = true;
     touched();
     goal.az -= dx * 0.0065;
-    if (!down.touch) goal.polar = clampPolar(goal.polar - dy * 0.0065);
+    if (!down.touch || touchBoth) goal.polar = clampPolar(goal.polar - dy * 0.0065);
   };
   const onUp = (e: PointerEvent) => {
     if (down && e.pointerId === down.id) {
@@ -188,6 +202,8 @@ export function createOrbit(o: OrbitOptions): Orbit {
       el.removeEventListener('pointerup', onUp);
       el.removeEventListener('pointercancel', onUp);
       el.removeEventListener('keydown', onKey);
+      ro?.disconnect();
+      window.removeEventListener('resize', setTouchMode);
       hintEl?.remove();
     },
   };

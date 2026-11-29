@@ -12,7 +12,7 @@
  */
 import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
 import { createCanvas2D, approach, mulberry32 } from '../shared/canvas2d';
-import { plot, plotRect } from '../shared/plot';
+import { plot, plotRect, FONT_SANS } from '../shared/plot';
 import { HI } from '../../data/heavy-ion';
 import { Tch } from '../../components/widgets/_physics';
 import { arrow, dot, line, ring, txt } from '../common/_draw';
@@ -105,6 +105,7 @@ const mod: SceneModule = {
     // ---------- the phase-diagram map ----------
     const drawMap = (g: CanvasRenderingContext2D, w: number, h: number, hiBes: number, hiAstro: number, a: number) => {
       const r = plotRect(w, h, { l: 56, r: 26, t: 30, b: 50 });
+      const narrowMap = w < 520;
       const pl = plot(
         g,
         ctx,
@@ -157,7 +158,12 @@ const mod: SceneModule = {
       ring(g, pl.X(MU_CP), pl.Y(T_CP), 6, th.accent, 1.3, a);
       txt(g, L('cp'), pl.X(MU_CP) + 10, pl.Y(T_CP) - 10, { color: th.accent, alpha: a });
       dot(g, pl.X(MU_NUC), pl.Y(0), 3, th.fg, 0.9 * a);
-      txt(g, L('nuclear'), pl.X(MU_NUC), pl.Y(0) - 14, { color: th.fg, align: 'center', alpha: 0.8 * a });
+      // narrow: the dashed line arrives from the upper left, so the label sits to the right of the dot (clamped inside the canvas)
+      if (narrowMap) {
+        g.font = FONT_SANS;
+        const tw = g.measureText(L('nuclear')).width;
+        txt(g, L('nuclear'), Math.min(pl.X(MU_NUC) + 8, w - 6 - tw), pl.Y(0) - 14, { color: th.fg, alpha: 0.8 * a });
+      } else txt(g, L('nuclear'), pl.X(MU_NUC), pl.Y(0) - 14, { color: th.fg, align: 'center', alpha: 0.8 * a });
       // collision energies along the freeze-out curve
       const mus: [number, string][] = [
         [HI.MU_B_LHC_MEV.value as number, 'LHC'],
@@ -169,8 +175,10 @@ const mod: SceneModule = {
         const x = pl.X(mu);
         const y = pl.Y(Tfo(mu));
         dot(g, x, y, 3, th.accent, a);
-        if (i === 0) txt(g, 'LHC · 5 TeV', x + 8, y + 17, { mono: true, color: th.accent, alpha: a });
-        else if (i === 1) txt(g, '200 GeV', x + 12, y - 12, { mono: true, color: th.accent, alpha: a });
+        // narrow canvases: unit dropped (the corner note says these are sqrt(s_NN)), labels staggered clear of the curve and the scan arrow
+        if (i === 0) txt(g, 'LHC · 5 TeV', x + 8, y + (narrowMap ? 34 : 17), { mono: true, color: th.accent, alpha: a });
+        else if (i === 1) txt(g, narrowMap ? '200' : '200 GeV', x + 12, y - 12, { mono: true, color: th.accent, alpha: a });
+        else if (narrowMap) txt(g, name, i === 2 ? x - 8 : x + 8, i === 2 ? y + 22 : y - 8, { mono: true, color: th.accent, align: i === 2 ? 'right' : 'left', alpha: a });
         else txt(g, `${name} GeV`, x, y + 16, { mono: true, color: th.accent, align: 'center', alpha: a });
       });
       txt(g, L('sqrts'), pl.X(MU_MAX), pl.Y(T_MAX) - 14, { color: th.fg, align: 'right', alpha: 0.75 * a });
@@ -191,11 +199,12 @@ const mod: SceneModule = {
         g.stroke();
         g.restore();
         arrow(g, pl.X(m1 - 25), pl.Y(Tfo(m1 - 25)) + 8, pl.X(m1), pl.Y(Tfo(m1)) + 8, th.accent, 1.4, hiBes * a, 7);
-        txt(g, L('lowerE'), pl.X(400), pl.Y(Tfo(400) - 30), { color: th.accent, alpha: hiBes * a });
+        // narrow: below-left of the scan arrow (to the right it runs through the arrow and the 7.7 point)
+        txt(g, L('lowerE'), narrowMap ? pl.X(110) : pl.X(400), narrowMap ? pl.Y(78) : pl.Y(Tfo(400) - 30), { color: th.accent, alpha: hiBes * a });
         txt(g, L('densest'), pl.X(MU_CP) + 8, pl.Y(T_MAX) + 14, { color: th.accent2, alpha: hiBes * a });
       }
       if (hiAstro > 0.02) {
-        txt(g, L('ns'), pl.X(850) + 8, pl.Y(80) + 14, { color: th.accent2, alpha: hiAstro * a });
+        txt(g, L('ns'), Math.min(pl.X(850) + 6, w - 6 - (g.font = FONT_SANS, g.measureText(L('ns')).width)), pl.Y(80) - 10, { color: th.accent2, alpha: hiAstro * a });
         // merger icon: two discs spiralling in
         const cx = pl.X(1060);
         const cy = pl.Y(45);
@@ -210,9 +219,9 @@ const mod: SceneModule = {
         g.beginPath();
         for (let i = 0; i <= 30; i++) {
           const ang = i * 0.25;
-          const rr = 8 + i * 0.9;
+          const rr = 6 + i * 0.6;
           const x = cx + rr * Math.cos(ang) * 0.9;
-          const y = cy + rr * Math.sin(ang) * 0.9 - 26;
+          const y = cy + rr * Math.sin(ang) * 0.9 - 14;
           i ? g.lineTo(x, y) : g.moveTo(x, y);
         }
         g.stroke();
@@ -300,7 +309,7 @@ const mod: SceneModule = {
         row.ev.a.pts.forEach(([x, y]) => dot(g, cx1 + x * ksf, row.cy - y * ksf, 2.4, th.fg, 0.75 * a));
         txt(g, L(row.name), cx1, row.cy + (sb + 0.9) * ksf + 6, { color: th.fg, align: 'center', alpha: 0.9 * a });
         arrow(g, cx1 + (sa + 0.6) * ksf, row.cy, cx2 - 4.2 * ksf, row.cy, th.fg, 1, 0.5 * a, 6);
-        txt(g, L('collide'), (cx1 + cx2) / 2 - 0.9 * ksf, row.cy - 10, { color: th.fg, align: 'center', alpha: 0.6 * a });
+        txt(g, L('collide'), (cx1 + (sa + 0.6) * ksf + cx2 - 4.2 * ksf) / 2, row.cy - 10, { color: th.fg, align: 'center', alpha: 0.6 * a });
         // participant zone
         const r = row.ev.r;
         g.save();

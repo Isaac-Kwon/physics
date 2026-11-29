@@ -106,7 +106,7 @@ const mod: SceneModule = {
           const [lp, dx, dy] = LABEL_AT[sp.id];
           txt(g, sp.sym, pl.X(lp) + dx, pl.Y(dEdx(lp, sp.m)) + dy, { color: col, alpha: clamp((lv.bands - 0.5) * 2) });
         });
-        txt(g, L('mass'), r.x + r.w, r.y + r.h - 12, { color: th.fg, align: 'right', alpha: 0.75 * lv.bands });
+        txt(g, L('mass'), r.x + r.w, r.y - 20, { color: th.fg, align: 'right', alpha: 0.75 * lv.bands }); // above the plot, level with the axis title: inside, it ran through the curves
       }
       if (lv.ov > 0.02) {
         intervals

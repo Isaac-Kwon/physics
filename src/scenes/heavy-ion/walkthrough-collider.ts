@@ -255,7 +255,9 @@ const mod: SceneModule = {
         const tag = (t: Trk, color: string) => {
           const q = at(t, sEnd(t) * lv.head);
           const [x, y] = P(q.x, q.y);
-          txt(g, `${t.q > 0 ? '+' : '−'} ${f1(t.pT, 1)}`, x + (x > cx ? 6 : -6), y + (y > cy ? 10 : -10), { mono: true, color, align: x > cx ? 'left' : 'right', alpha: lv.curv });
+          // label goes outward of the track end; flip inward if it would run off the canvas edge (~44 px wide)
+          const right = x > cx && x + 6 + 44 < mx + S - 2; // the end view is clipped to its square
+          txt(g, `${t.q > 0 ? '+' : '−'} ${f1(t.pT, 1)}`, x + (right ? 6 : -6), y + (y > cy ? 10 : -10), { mono: true, color, align: right ? 'left' : 'right', alpha: lv.curv });
         };
         tag(A, th.accent);
         tag(STIFF, th.fg);
@@ -278,7 +280,7 @@ const mod: SceneModule = {
         ring(g, x, y, 9, th.accent, 1, lv.tofv * 0.7);
         const qm = at(A, lenA * 0.5);
         const [mx2, my2] = P(qm.x, qm.y);
-        txt(g, `L = ${f1(lenA, 1)} m`, mx2 + 12, my2 + 14, { mono: true, color: th.accent, alpha: lv.tofv });
+        if (!narrow) txt(g, `L = ${f1(lenA, 1)} m`, mx2 + 12, my2 + 14, { mono: true, color: th.accent, alpha: lv.tofv }); // phones: shown in the stopwatch panel instead
       }
       g.restore();
 
@@ -364,8 +366,10 @@ const mod: SceneModule = {
         }
         const clock = Math.min(tdr * physPerDisp, (L_TPC - zIn) / V_DRIFT);
         txt(g, `$t = ${f1(clock, 0)}\\,\\mu\\mathrm{s}$`, px0 + pw, py0 + 2, { mono: true, color: th.fg, align: 'right', alpha: 0.8 * a });
-        arrow(g, zx(0.2), ry(R_TPC0) + 16, zx(1.2), ry(R_TPC0) + 16, th.accent, 1.2, 0.8 * a, 6);
-        txt(g, L('drift'), zx(1.3), ry(R_TPC0) + 16, { color: th.accent, alpha: a });
+        // narrow: the arrival-time labels crowd the chamber, so the drift arrow goes below the beam line (the formula/charge labels are hidden there)
+        const dyArrow = narrow ? ry(0) + 12 : ry(R_TPC0) + 16;
+        arrow(g, zx(0.2), dyArrow, zx(1.2), dyArrow, th.accent, 1.2, 0.8 * a, 6);
+        txt(g, L('drift'), zx(1.3), dyArrow, { color: th.accent, alpha: a });
         if (!narrow) txt(g, '$z = L - v_d\\,t$', px0, ry(0) + 14, { mono: true, color: th.fg, alpha: 0.85 * a });
         if (!narrow) txt(g, L('charge'), px0 + pw, ry(0) + 14, { color: th.fg, align: 'right', alpha: 0.85 * a });
       }
@@ -391,6 +395,7 @@ const mod: SceneModule = {
         txt(g, L('tofhit'), TX(dtP), y0 - 30, { color: th.accent, align: 'center', alpha: a });
         txt(g, `$\\Delta t = ${f1(dtP, 1)}\\,\\mathrm{ns}$`, TX(dtP / 2), y0 - 44, { mono: true, color: th.accent, align: 'center', alpha: a });
         txt(g, '$\\beta = L/(c\\,\\Delta t)$', panel.x + 4, y0 + 56, { mono: true, color: th.fg, alpha: 0.9 * a });
+        if (narrow) txt(g, `L = ${f1(lenA, 1)} m`, panel.x + 4, y0 + 78, { mono: true, color: th.accent, alpha: a });
         if (!narrow) txt(g, `= ${f1(lenA, 1)} m / (0.30 m/ns × ${f1(dtP, 1)} ns) = ${f1(lenA / (C * dtP), 2)}`, panel.x + 4, y0 + 74, { mono: true, color: th.accent, alpha: a });
       }
 

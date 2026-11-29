@@ -236,8 +236,10 @@ const mod: SceneModule = {
           const [qx, qy] = P(0.1 + i * 0.16, xx);
           fieldSymbol(g, qx, qy, true, th.fg, 0.28 * lv.mag, 3.6);
         }
-        txt(g, L('magnet'), m0x, m0y - 10, { color: th.fg, alpha: 0.85 * lv.mag });
-        txt(g, `B = ${f0(B)} T`, m1x, m0y - 10, { mono: true, color: th.fg, align: 'right', alpha: 0.85 * lv.mag });
+        // narrow canvases: magnet name and B on two lines instead of side by side
+        const twoLine = wm < 200;
+        txt(g, L('magnet'), m0x, m0y - (twoLine ? 24 : 10), { color: th.fg, alpha: 0.85 * lv.mag });
+        txt(g, `B = ${f0(B)} T`, twoLine ? m0x : m1x, m0y - 10, { mono: true, color: th.fg, align: twoLine ? 'left' : 'right', alpha: 0.85 * lv.mag });
       }
 
       // station planes
@@ -249,9 +251,10 @@ const mod: SceneModule = {
           line(g, x0, y0, x0, y1, th.accent2, maps ? 3 : 1.6, lv.sta * (maps ? 0.9 : 0.75));
         });
         const [lx0, ly0] = P(ST_Z[0], apert(ST_Z[0]));
-        txt(g, L('pixels'), lx0 - 4, ly0 - 26, { color: th.accent2, alpha: lv.sta, align: 'left' });
+        // pixel label below the target label, strip label above the stations: the two used to sit on top of each other on phones
+        txt(g, L('pixels'), lx0 - 4, ty + 40, { color: th.accent2, alpha: lv.sta, align: 'left' });
         const [lx1, ly1] = P(ST_Z[4], apert(ST_Z[4]));
-        txt(g, L('strips'), lx1, ly1 - 12, { color: th.accent2, alpha: lv.sta, align: 'center' });
+        txt(g, L('strips'), lx1, ly1 - 14, { color: th.accent2, alpha: lv.sta, align: 'center' });
       }
 
       // RICH and TOF
@@ -310,8 +313,9 @@ const mod: SceneModule = {
         g.stroke();
         g.restore();
         txt(g, `θ ≈ ${f0((theta90 * 180) / Math.PI)}°`, gx0 + 0.58 * ks, gy0 - 0.58 * ks * Math.tan(theta90) / 2 - 8, { mono: true, color: th.fg, alpha: 0.9 * lv.guide });
-        txt(g, L('cone'), gx1 + 8, gy1 + 2, { color: th.fg, alpha: 0.9 * lv.guide });
-        txt(g, L('boost'), gx1 + 8, gy1 + 18, { color: th.fg, alpha: 0.6 * lv.guide });
+        // above the upper dashed edge, where no tracks run
+        txt(g, L('cone'), gx1, gy1 - 26, { color: th.fg, align: 'right', alpha: 0.9 * lv.guide });
+        txt(g, L('boost'), gx1, gy1 - 10, { color: th.fg, align: 'right', alpha: 0.6 * lv.guide });
       }
 
       // hits
@@ -406,7 +410,7 @@ const mod: SceneModule = {
           line(g, e0x, e0y, e1x, e1y, th.fg, 1, 0.5 * lv.rec, [2, 3]);
         });
         ring(g, tx, ty, 6, th.fg, 1.2, lv.rec);
-        txt(g, L('vertex'), tx + 10, ty + 24, { color: th.fg, alpha: lv.rec, align: 'left' });
+        txt(g, L('vertex'), tx + 10, ty - 26, { color: th.fg, alpha: lv.rec, align: 'left' });
         txt(g, L('reco'), ox, h - 14, { color: th.fg, alpha: 0.8 * lv.rec });
       }
       g.restore();

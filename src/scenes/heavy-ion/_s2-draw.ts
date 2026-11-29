@@ -34,10 +34,20 @@ export function label(
   x: number,
   y: number,
   color: string,
-  o: { mono?: boolean; align?: CanvasTextAlign; alpha?: number; size?: number; base?: CanvasTextBaseline } = {},
+  o: { mono?: boolean; align?: CanvasTextAlign; alpha?: number; size?: number; base?: CanvasTextBaseline; plate?: string } = {},
 ) {
   g.save();
   g.font = (o.mono ? FONT_MONO : FONT_SANS).replace(/\d+px/, `${o.size ?? (o.mono ? 11 : 12)}px`);
+  if (o.plate && !s.includes('$') && (o.base ?? 'alphabetic') === 'alphabetic') {
+    // label over busy track bundles: a translucent plate in the stage colour keeps it readable (plain text only)
+    const tw = g.measureText(s).width;
+    const al = o.align ?? 'left';
+    const x0 = al === 'center' ? x - tw / 2 : al === 'right' ? x - tw : x;
+    const sz = o.size ?? (o.mono ? 11 : 12);
+    g.globalAlpha = 0.72 * (o.alpha ?? 0.85) / 0.85;
+    g.fillStyle = o.plate;
+    g.fillRect(x0 - 3, y - sz + 1, tw + 6, sz + 4);
+  }
   g.fillStyle = color;
   g.globalAlpha = o.alpha ?? 0.85;
   g.textAlign = o.align ?? 'left';

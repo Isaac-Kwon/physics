@@ -305,7 +305,7 @@ const mod: SceneModule = {
           const E = KAPPA * r * (1 - smooth(0, 0.3, snap));
           const bx = W * 0.1;
           const bw = Math.min(W * 0.3, 260);
-          const by = H * 0.86;
+          const by = Math.min(H * 0.86, H - 54); // keeps the third text line (E = kappa r) inside the canvas on short stages
           const full = 1.2; // GeV axis max
           g.save();
           g.globalAlpha = barA * hadA;

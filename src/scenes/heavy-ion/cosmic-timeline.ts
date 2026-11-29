@@ -72,9 +72,18 @@ const mod: SceneModule = {
       draw(g, s.w, s.h, s.dt);
     });
 
-    const txt = (g: CanvasRenderingContext2D, str: string, x: number, y: number, o: { a?: number; align?: CanvasTextAlign; mono?: boolean; base?: CanvasTextBaseline } = {}) => {
+    const txt = (g: CanvasRenderingContext2D, str: string, x: number, y: number, o: { a?: number; align?: CanvasTextAlign; mono?: boolean; base?: CanvasTextBaseline; plate?: boolean } = {}) => {
       g.save();
       g.font = o.mono ? FONT_MONO : FONT_SANS;
+      if (o.plate && !str.includes('$')) {
+        // translucent plate in the stage colour: the labels sit on top of the particle field
+        const tw = g.measureText(str).width;
+        const al = o.align ?? 'left';
+        const px0 = al === 'right' ? x - tw : al === 'center' ? x - tw / 2 : x;
+        g.globalAlpha = 0.8;
+        g.fillStyle = ctx.theme.bg;
+        g.fillRect(px0 - 3, y - 14, tw + 6, 17);
+      }
       g.fillStyle = ctx.theme.fg;
       g.globalAlpha = o.a ?? 0.85;
       g.textAlign = o.align ?? 'left';
@@ -200,10 +209,10 @@ const mod: SceneModule = {
       }
       // labels
       const lab = ['contentsQgp', 'contentsHadrons', 'contentsNuclei', 'contentsAtoms'];
-      txt(g, L(lab[idx]), x0 + 4, y0 - 6, { a: 0.9, base: 'bottom' });
+      txt(g, L(lab[idx]), x0 + 4, y0 - 6, { a: 0.9, base: 'bottom', plate: true });
       if (idx >= 2 && labelAnchors.he) txt(g, L('he'), labelAnchors.he.x + 18, labelAnchors.he.y - 16, { a: 0.85 * bindN, mono: true });
       if (idx >= 2 && labelAnchors.h) txt(g, L('h'), labelAnchors.h.x + 16, labelAnchors.h.y - 14, { a: 0.85 * bindN, mono: true });
-      if (idx >= 3) txt(g, L('light'), x0 + W - 4, y0 - 6, { a: 0.85 * bindA, align: 'right', base: 'bottom' });
+      if (idx >= 3) txt(g, L('light'), x0 + W - 4, y0 - 6, { a: 0.85 * bindA, align: 'right', base: 'bottom', plate: true });
     }
 
     function draw(g: CanvasRenderingContext2D, W: number, H: number, dt: number) {

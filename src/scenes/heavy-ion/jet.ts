@@ -167,7 +167,7 @@ const mod: SceneModule = {
         pl.curve(() => 1, { color: accent2, width: 1.75 });
         pl.text(5.6, 1.1, L('photons'), { color: accent2, alpha: 1 });
         pl.curve(raaHadron, { color: accent, width: 1.75 });
-        pl.text(6, 0.4, L('hadrons'), { color: accent, alpha: 1 });
+        pl.text(6, 0.62, L('hadrons'), { color: accent, alpha: 1 });
         pl.text(200, 1.1, L('noMedium'), { align: 'right', alpha: 0.65 });
       });
     };

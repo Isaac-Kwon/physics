@@ -88,9 +88,10 @@ const mod: SceneModule = {
     const drawPhotons = (g: G, w: number, h: number, t: number, final: boolean) => {
       const lay = splitLayout(w, h, 1);
       const R = lay.panel;
-      const cx = R.x + R.w / 2;
-      const cy = R.y + R.h / 2;
       const rad = Math.min(R.w, R.h) * 0.32;
+      // stacked (phone) layout: the long legend lines run across the top, so the fireball sits in the right-hand corner below them
+      const cx = !lay.wide && R.w < 520 ? R.x + R.w - rad - 26 : R.x + R.w / 2;
+      const cy = R.y + R.h / 2;
       g.save();
       g.beginPath();
       g.rect(R.x, R.y, R.w, R.h);
@@ -169,8 +170,8 @@ const mod: SceneModule = {
       pl.curve(early, { color: fg, dash: [4, 4], alpha: 0.6, width: 1.25 });
       pl.curve(late, { color: fg, dash: [4, 4], alpha: 0.6, width: 1.25 });
       pl.curve((x) => early(x) + late(x), { color: accent2, width: 1.75 });
-      pl.text(2.9, early(2.9) * 2.2, L('early'), { align: 'right', alpha: 0.75 });
-      pl.text(1.0, late(1.0) * 3, L('late'), { alpha: 0.75 });
+      pl.text(2.9, early(2.9) * 9, L('early'), { align: 'right', alpha: 0.75 });
+      pl.text(1.0, late(1.0) * 10, L('late'), { alpha: 0.75 });
       pl.text(0.95, 0.35, L('slope'), { color: accent2, alpha: 1 });
     };
 

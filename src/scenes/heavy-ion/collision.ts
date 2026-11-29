@@ -305,7 +305,7 @@ const mod: SceneModule = {
         g.lineTo(xd, y1);
         g.stroke();
         g.globalAlpha = 1;
-        text(g, '14 fm', xd + 8, (y0 + y1) / 2 + 4, { mono: true, alpha: dims * 0.9 });
+        text(g, '14 fm', xd, y1 + 14, { mono: true, align: 'center', alpha: dims * 0.9 }); // below the bracket: mid-height collides with the velocity arrow
         if (squeeze > 0.02) {
           const gt = squeeze > 0.985 ? `γ ≈ ${fmt(GAMMA, { useGrouping: false })}` : `γ = ${fmt(gammaNow, { maximumFractionDigits: gammaNow < 10 ? 1 : 0, useGrouping: false })}`;
           text(g, gt, w - 16, 46, { mono: true, align: 'right', alpha: dims * 0.95, size: 13 });
@@ -687,7 +687,9 @@ const mod: SceneModule = {
         const mid = (X(t0) + X(t1)) / 2;
         g.font = FONT_SANS;
         const tw = g.measureText(nm).width;
-        if (tw < X(t1) - X(t0) - 6) text(g, nm, mid, y - 10, { align: 'center', alpha: a * 0.7 });
+        // the cursor triangle sits just above the bar: a name it would run into fades out instead
+        const nearCursor = Math.abs(X(clamp(t, 0.1, T_END)) - mid) < tw / 2 + 8;
+        if (tw < X(t1) - X(t0) - 6) text(g, nm, mid, y - 10, { align: 'center', alpha: a * (nearCursor ? 0.12 : 0.7) });
       }
       // cursor
       const xc = X(clamp(t, 0.1, T_END));

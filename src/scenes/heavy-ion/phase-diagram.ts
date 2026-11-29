@@ -179,8 +179,8 @@ const mod: SceneModule = {
         g.globalAlpha = 0.3 * aUnk;
         g.strokeRect(X(400), Y(188), X(980) - X(400), Y(22) - Y(188));
         g.restore();
-        txt('?', 690, 112, { a: 0.55 * aUnk, align: 'center', size: 44 });
-        txt(L('unexplored'), 690, 78, { a: 0.8 * aUnk, align: 'center', italic: true });
+        txt('?', narrow ? 760 : 690, narrow ? 125 : 112, { a: 0.55 * aUnk, align: 'center', size: narrow ? 32 : 44 });
+        txt(L('unexplored'), narrow ? 590 : 690, narrow ? 62 : 78, { a: 0.8 * aUnk, align: 'center', italic: true });
       }
       // ---- dense regions (deep red family)
       const aNS = a[IX['neutron-star']];
@@ -237,7 +237,8 @@ const mod: SceneModule = {
         // phones: the plasma label moves right, clear of the early-universe caption; the crossover label clears the T_c readout
         txt(L('plasma'), narrow ? 880 : 330, narrow ? 192 : 182, { align: 'center', a: hi * aCross });
         txt(L('hadronGas'), 200, 70, { align: 'center', a: hi * aCross });
-        txt(L('crossover'), narrow ? 520 : 235, tcOf(narrow ? 520 : 235) - 22, { align: 'center', a: hi * aCross });
+        // phones: once the freeze-out curve / scan arrow are drawn, this label sits under them, so it is dropped
+        if (!(narrow && idx >= IX['energy-scan'])) txt(L('crossover'), narrow ? 520 : 235, tcOf(narrow ? 520 : 235) - 22, { align: 'center', a: hi * aCross });
         txt(L('tcRange'), 14, tcOf(14) - 24, { mono: true, a: 0.85 * aCross });
       }
       // ---- early universe / LHC marker
@@ -276,8 +277,8 @@ const mod: SceneModule = {
         g.arc(X(905), Y(16), 3.2, 0, Math.PI * 2);
         g.fill();
         g.restore();
-        txt(L('liquidGas'), 893, 40, { align: 'right', a: 0.9 * aLG });
-        txt(L('liquidGasT'), 893, 28, { align: 'right', mono: true, a: 0.8 * aLG });
+        txt(L('liquidGas'), 893, 46, { align: 'right', a: 0.9 * aLG });
+        txt(L('liquidGasT'), 893, 34, { align: 'right', mono: true, a: 0.8 * aLG });
       }
       // ---- nuclear matter
       if (aNM > 0.01) {
@@ -288,8 +289,8 @@ const mod: SceneModule = {
         g.arc(X(923), Y(0), 4.5, 0, Math.PI * 2);
         g.fill();
         g.restore();
-        txt(L('nuclei'), 896, 12, { align: 'right', a: 0.92 * aNM });
-        txt(L('n0'), 896, 3.5, { align: 'right', mono: true, a: 0.8 * aNM });
+        txt(L('nuclei'), 896, 21, { align: 'right', a: 0.92 * aNM });
+        txt(L('n0'), 896, 9, { align: 'right', mono: true, a: 0.8 * aNM });
       }
       // ---- hypothetical: first-order line, critical point
       const aF = a[IX['first-order']];
@@ -307,7 +308,7 @@ const mod: SceneModule = {
         g.stroke();
         g.restore();
         txt(L('firstOrder'), 800, 98, { a: 0.9 * aF });
-        txt(L('hypothesis'), 800, 86, { a: 0.7 * aF, italic: true });
+        if (!narrow) txt(L('hypothesis'), 800, 86, { a: 0.7 * aF, italic: true }); // phones: the '?' in the label already says it
       }
       const aC = a[IX['critical-point']];
       if (aC > 0.01) {
@@ -329,7 +330,7 @@ const mod: SceneModule = {
         g.stroke();
         g.restore();
         txt(L('criticalPoint'), CP.mu, CP.T + 34, { align: 'center', a: 0.95 * aC });
-        txt(L('somewhere'), CP.mu, CP.T - 34, { align: 'center', a: 0.7 * aC, italic: true });
+        if (!narrow) txt(L('somewhere'), CP.mu, CP.T - 34, { align: 'center', a: 0.7 * aC, italic: true }); // phones: collides with the crossover label
       }
       // ---- freeze-out curve, beam-energy scan
       const iScan = IX['energy-scan'];
@@ -437,15 +438,20 @@ const mod: SceneModule = {
           g.fill();
           g.stroke();
           g.restore();
-          if (idx <= iCurve && q.s < 1000 && q.s !== 62.4) txt(q.s >= 1000 ? `${fmt(q.s / 1000, 2)} TeV` : `${fmt(q.s, q.s < 10 ? 1 : 1)} GeV`, q.mu, q.T + 13, { mono: true, a: 0.75 * vis * aCurve, align: q.s >= 1000 ? 'left' : 'center' });
+          if (idx <= iCurve && q.s < 1000 && Math.abs(q.s - 62.4) > 0.5) {
+            // phones: the 200 GeV label goes below the curve (above it the 'early universe' note sits)
+            const lab = `${fmt(q.s, 1)} GeV`;
+            const lowLeft = narrow && Math.abs(q.s - 200) < 1; // keep clear of the y-axis tick labels
+            txt(lab, lowLeft ? q.mu + 12 : q.mu, q.T + (lowLeft ? -13 : 13), { mono: true, a: 0.75 * vis * aCurve, align: lowLeft ? 'left' : 'center' });
+          }
         }
-        txt(L('freezeout'), 250, tChem(250) - 36, { a: 0.9 * aCurve * (idx >= IX.experiments ? 0.5 : 1), align: 'center' });
+        txt(L('freezeout'), narrow ? 14 : 250, tChem(narrow ? 14 : 250) - (narrow ? 48 : 36), { a: 0.9 * aCurve * (idx >= IX.experiments ? 0.5 : 1), align: narrow ? 'left' : 'center' });
       }
       // ---- experiments: lanes below the freeze-out curve
       if (aExp > 0.01) {
         g.save();
         g.fillStyle = ctx.theme.bg;
-        g.globalAlpha = 0.82 * aExp;
+        g.globalAlpha = 0.93 * aExp;
         g.fillRect(r.x + 1, r.y - 20, r.w, r.h + 19);
         g.restore();
         // One lane per experiment (staircase, highest energy on top), each with its own bar spanning that experiment's μ_B range.
@@ -513,6 +519,10 @@ const mod: SceneModule = {
           const total = wName + (tail ? g.measureText(tail).width : 0);
           const onLeft = x1 + 8 + total > W - 6 && x0 - 8 - total > r.x;
           const lx = onLeft ? x0 - 8 - total : x1 + 8;
+          // plate in the stage colour: the lane labels cross the thick curve segments and the faded diagram below
+          g.globalAlpha = 0.85 * aExp;
+          g.fillStyle = ctx.theme.bg;
+          g.fillRect(lx - 3, yL - 8, total + 6, 16);
           g.globalAlpha = 0.92 * aExp;
           g.fillStyle = fg;
           g.textAlign = 'left';

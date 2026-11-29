@@ -151,7 +151,7 @@ const mod: SceneModule = {
       g.globalAlpha = 1;
       txt(g, '$\\lambda_D$', xa - lam * px * 0.707 - 4, cy - lam * px * 0.707 - 4, { mono: true, color: accent, align: 'right', alpha: 1 });
       txt(g, `T = ${ctx.formatNumber(T, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} Tc`, R.x + 18, R.y + 24, { mono: true });
-      txt(g, lam < R_JPSI ? L('unbound') : L('bound'), R.x + 18, R.y + 44, { alpha: 0.75 });
+      txt(g, lam < R_JPSI ? L('unbound') : L('bound'), R.x + 18, lay.wide ? R.y + 44 : R.y + R.h - 10, { alpha: 0.75 }); // stacked layout: bottom of the panel, clear of the pair and its cloud
       // λ_D(T) plot with the pair size
       const pl = plot(g, ctx, lay.plotR, { min: 1, max: 3.5, label: 'T / Tc', ticks: [1, 2, 3].map((v) => ({ v, label: String(v) })) }, { min: 0, max: 0.8, label: L('lambdaAxis'), ticks: [0, 0.2, 0.4, 0.6].map((v) => ({ v, label: ctx.formatNumber(v) })) });
       pl.axes();

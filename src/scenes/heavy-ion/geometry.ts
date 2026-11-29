@@ -134,7 +134,7 @@ const mod: SceneModule = {
       }
       // field arrow along z
       arrow(g, ox + 0.7 * sc, oy + 1.28 * sc, ox + 1.9 * sc, oy + 1.28 * sc, th.fg, 1.2, a * 0.9);
-      label(g, `B = ${fmt(B_BARREL)} T`, ox + 1.0 * sc, oy + 1.28 * sc - 6, th.fg, { mono: true, alpha: a * 0.85 });
+      label(g, `B = ${fmt(B_BARREL)} T`, ox + 1.0 * sc, oy + 1.28 * sc - 6, th.fg, { mono: true, alpha: a * 0.85, plate: th.bg });
       // notes
       if (!compact) label(g, lab('colNote1'), ox, oy + 1.78 * sc + 24, th.fg, { align: 'center', alpha: a * 0.85 });
       if (!compact) label(g, lab('colNote2'), ox, oy + 1.78 * sc + 40, th.fg, { align: 'center', alpha: a * 0.6 });
@@ -217,10 +217,10 @@ const mod: SceneModule = {
         g.fill();
       }
       g.globalAlpha = 1;
-      if (!compact) label(g, 'B = 1 T', ox + 1.4 * sc, oy + 0.8 * sc + 14, th.fg, { mono: true, align: 'center', alpha: a * 0.8 });
+      if (!compact) label(g, 'B = 1 T', ox + 1.4 * sc, oy + 0.8 * sc + 14, th.fg, { mono: true, align: 'center', alpha: a * 0.8, plate: th.bg });
       // cone label
       const deg = Math.round((theta90 * 180) / Math.PI);
-      label(g, `${lab('cone')} ${fmt(deg)}°`, ox + 2.35 * sc, oy - Math.min(1.7, tw * 2.35 + 0.12) * sc - 4 - 0.0 * sc, th.fg, { mono: true, align: 'center', alpha: a * 0.8 * gr });
+      label(g, `${lab('cone')} ${fmt(deg)}°`, ox + 2.35 * sc, oy - Math.min(1.7, tw * 2.35 + 0.12) * sc - 4 - 0.0 * sc, th.fg, { mono: true, align: 'center', alpha: a * 0.8 * gr, plate: th.bg });
       // notes
       if (!compact) label(g, `${lab('ftNote1')} $\\gamma \\approx ${fmt(GAMMA_CM)}$),`, w / 2, oy + 1.9 * sc + 22, th.fg, { align: 'center', alpha: a * 0.85 });
       if (!compact) label(g, lab('ftNote2'), w / 2, oy + 1.9 * sc + 38, th.fg, { align: 'center', alpha: a * 0.6 });

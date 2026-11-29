@@ -172,8 +172,8 @@ const mod: SceneModule = {
       g.arc(bx, by, 1.2, 0, Math.PI * 2);
       g.fill();
       g.globalAlpha = 1;
-      label(g, 'B = 1 T', bx + 10, by + 4, th.fg, { mono: true, alpha: a * 0.8 });
-      label(g, lab('dipole'), ox + 1.4 * s, oy - 0.8 * s - 7, th.fg, { align: 'center', alpha: a * 0.75 });
+      label(g, 'B = 1 T', bx + 10, by + 4, th.fg, { mono: true, alpha: a * 0.8, plate: th.bg });
+      label(g, lab('dipole'), ox + 1.4 * s, oy - 0.8 * s - 7, th.fg, { align: 'center', alpha: a * 0.75, plate: th.bg });
       label(g, lab('tof'), ox + 4.0 * s, oy - 1.7 * s - 7, th.fg, { align: 'right', alpha: a * 0.75 });
       label(g, lab('target'), ox, oy + 0.3 * s + 14, th.fg, { align: 'center', alpha: a * 0.75 });
       g.restore();
@@ -215,7 +215,7 @@ const mod: SceneModule = {
       }
       // simulated label and colour key
       label(g, lab('sim'), w - 14, 22, th.fg, { align: 'right', alpha: 0.6 });
-      const kx = single ? w - 100 : 16;
+      const kx = 16; // bottom-left corner: the end-view "B = ..." label sits bottom-right of the circle
       const ky = h - 30;
       for (let i = 0; i < 80; i++) {
         g.fillStyle = interpolateInferno(0.3 + 0.7 * (i / 79));

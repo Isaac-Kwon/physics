@@ -180,12 +180,12 @@ const mod: SceneModule = {
       txt(g, L('tilt'), cx, cy + ay * 1.9, { align: 'center', alpha: 0.7 });
       txt(g, `$\\sqrt{s_{NN}} = ${fmt1(e)}\\,\\mathrm{GeV}$`, R.x + 16, R.y + 22, { mono: true });
       void arrow;
-      const pl = plot(g, ctx, lay.plotR, { min: E_MIN, max: E_MAX, log: true, label: '$\\sqrt{s_{NN}}$ (GeV)', ticks: ENERGY_TICKS }, { min: -0.6, max: 1.1, label: '$dv_1/dy$', ticks: [{ v: 0, label: '0' }] });
+      const pl = plot(g, ctx, lay.plotR, { min: E_MIN, max: E_MAX, log: true, label: '$\\sqrt{s_{NN}}$ (GeV)', ticks: ENERGY_TICKS }, { min: -0.85, max: 1.1, label: '$dv_1/dy$', ticks: [{ v: 0, label: '0' }] });
       pl.axes();
       pl.hline(0, { color: fg, dash: [4, 4], alpha: 0.55 });
       pl.curve(dv1, { color: accent, width: 1.75 });
       pl.dot(e, dv1(e), 4.5, accent2);
-      pl.text(120, -0.5, L('softening'), { align: 'right', alpha: 0.75 });
+      pl.text(120, -0.72, L('softening'), { align: 'right', alpha: 0.75 });
       pl.text(17, 0.14, L('signChange'), { align: 'left', alpha: 0.75 });
       txt(g, L('hypotheticalShort'), lay.plotR.x + lay.plotR.w, lay.plotR.y - 18, { align: 'right', color: accent2, alpha: 1 });
     };
@@ -294,8 +294,10 @@ const mod: SceneModule = {
       pl.text(0.78, 1.4, '$\\omega$', { align: 'center', alpha: 0.85 });
       pl.text(1.019, 0.6, '$\\varphi$', { align: 'center', alpha: 0.85 });
       pl.text(0.04, 0.012, L('continuum'), { alpha: 0.75 });
-      pl.text(1.2, 2.2, L('vacuum'), { align: 'right', alpha: 0.7 });
-      pl.text(1.2, 1.2, L('inMedium'), { align: 'right', color: accent, alpha: 1 });
+      // curve labels stacked above the plot's right edge (inside the plot they collide with the omega/phi marks)
+      const rx = lay.plotR.x + lay.plotR.w;
+      txt(g, L('inMedium'), rx, lay.plotR.y - 34, { align: 'right', color: accent, alpha: 1 });
+      txt(g, L('vacuum'), rx, lay.plotR.y - 14, { align: 'right', alpha: 0.7 });
     };
 
     return createStage<P>(ctx, {

@@ -195,7 +195,7 @@ const mod: SceneModule = {
           ctx,
           lay.plotR,
           { min: 0, max: 3, label: L('pT'), ticks: [0, 1, 2, 3].map((v) => ({ v, label: String(v) })) },
-          { min: 0, max: 0.25, label: '$v_2$', ticks: [{ v: 0, label: '0' }, { v: 0.25, label: L('larger') }] },
+          { min: 0, max: 0.25, label: '$v_2$', ticks: [{ v: 0, label: '0' }, { v: 0.25, label: w < 520 ? '' : L('larger') }] },
         );
         pl.axes();
         pl.hline(0, { color: fg, dash: [4, 4], alpha: 0.5 });

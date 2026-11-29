@@ -210,7 +210,8 @@ const mod: SceneModule = {
           const a = lv.mj;
           const pw = (w - 20) / 2;
           const kk = Math.max(0.55, Math.min(1.8, pw / 260));
-          const particle = (cx: number, cy: number, right: boolean, c: string, label: string, sub: string) => {
+          const particle = (cx0: number, cy: number, right: boolean, c: string, label: string, sub: string) => {
+            const cx = cx0 - 19 * kk; // centre the ring + momentum arrow group on the slot
             ring(g, cx, cy, 24 * kk, c, 1.5, a);
             g.save();
             g.globalAlpha = 0.18 * a;
@@ -220,7 +221,7 @@ const mod: SceneModule = {
             g.fill();
             g.restore();
             arrow(g, cx + 28 * kk, cy, cx + 62 * kk, cy, th.fg, 1.2, 0.9 * a, 6); // momentum
-            txt(g, 'p', cx + 66 * kk, cy - 10, { mono: true, color: th.fg, alpha: 0.8 * a });
+            txt(g, 'p', cx + 45 * kk, cy - 12, { mono: true, color: th.fg, align: 'center', alpha: 0.8 * a });
             if (right) arrow(g, cx - 12 * kk, cy, cx + 12 * kk, cy, th.fg, 2.2, a, 8);
             else arrow(g, cx + 12 * kk, cy, cx - 12 * kk, cy, th.fg, 2.2, a, 8);
             txt(g, label, cx + 8, cy + 42 * kk, { color: c, align: 'center', alpha: a });

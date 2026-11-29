@@ -123,16 +123,16 @@ const mod: SceneModule = {
             txt(g, L('neutrinoless'), 16 + pw + gap, 22, { color: th.accent, alpha: a });
             panel(16, 30, pw, h - 100, false);
             panel(16 + pw + gap, 30, pw, h - 100, true);
-            txt(g, '$^{76}$Ge → $^{76}$Se + 2e⁻ + 2$\\bar{\\nu}$', 16, h - 40, { mono: true, color: th.fg, alpha: 0.95 * a });
-            txt(g, '$^{76}$Ge → $^{76}$Se + 2e⁻', 16 + pw + gap, h - 40, { mono: true, color: th.accent, alpha: a });
+            txt(g, '${}^{76}$Ge → ${}^{76}$Se + 2e⁻ + 2$\\bar{\\nu}$', 16, h - 40, { mono: true, color: th.fg, alpha: 0.95 * a });
+            txt(g, '${}^{76}$Ge → ${}^{76}$Se + 2e⁻', 16 + pw + gap, h - 40, { mono: true, color: th.accent, alpha: a });
           } else {
             const ph = (h - 30) / 2 - 22;
             txt(g, L('ordinary'), 16, 18, { color: th.fg, alpha: a });
             panel(10, 24, w - 20, ph - 16, false);
-            txt(g, '$^{76}$Ge → $^{76}$Se + 2e⁻ + 2$\\bar{\\nu}$', 16, 24 + ph + 2, { mono: true, color: th.fg, alpha: 0.95 * a });
+            txt(g, '${}^{76}$Ge → ${}^{76}$Se + 2e⁻ + 2$\\bar{\\nu}$', 16, 24 + ph + 2, { mono: true, color: th.fg, alpha: 0.95 * a });
             txt(g, L('neutrinoless'), 16, ph + 46, { color: th.accent, alpha: a });
             panel(10, ph + 52, w - 20, ph - 16, true);
-            txt(g, '$^{76}$Ge → $^{76}$Se + 2e⁻', 16, h - 14, { mono: true, color: th.accent, alpha: a });
+            txt(g, '${}^{76}$Ge → ${}^{76}$Se + 2e⁻', 16, h - 14, { mono: true, color: th.accent, alpha: a });
           }
         }
 

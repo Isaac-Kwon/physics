@@ -14,7 +14,7 @@ import type { SceneModule } from '../shared/types';
 import { mulberry32, clamp, smooth } from '../shared/canvas2d';
 import { plot } from '../shared/plot';
 import { NU } from '../../data/neutrinos';
-import { createStage, arrow, dim, dot, interpolateInferno, line, poly, ring, txt } from './_n2-common';
+import { createStage, arrow, dim, dot, interpolateInferno, line, poly, ring, tw, txt } from './_n2-common';
 
 const STATES = ['argon', 'ionize', 'drift', 'wires', 'event', 'purity'] as const;
 const VD = 1.6; // m/ms
@@ -116,7 +116,17 @@ const mod: SceneModule = {
           dot(g, bx, by, 4, th.fg, a);
           txt(g, L('sanford'), ax - 8, ay - 14, { color: th.accent, alpha: a });
           txt(g, L('fermilab'), bx + 8, by + 14, { color: th.fg, align: 'right', alpha: a });
-          if (!narrow) txt(g, L('beamNote'), (ax + bx) / 2, (ay + by) / 2 - 22, { color: th.fg, align: 'center', alpha: 0.85 * a });
+          if (!narrow) {
+            // beam label sits beside the dashed line (perpendicular offset, anchored away from it), never across it
+            const dl = Math.hypot(bx - ax, by - ay) || 1;
+            let nx = -(by - ay) / dl;
+            let ny = (bx - ax) / dl;
+            if (ny > 0) {
+              nx = -nx;
+              ny = -ny;
+            }
+            txt(g, L('beamNote'), (ax + bx) / 2 + nx * 14, (ay + by) / 2 + ny * 14, { color: th.fg, align: nx >= 0 ? 'left' : 'right', alpha: 0.85 * a });
+          }
           g.save();
           g.globalAlpha = a;
           dim(g, ax, by + 40, bx, by + 40, `${f0(NU.DUNE_BASELINE_KM.value as number)} km`, th.fg, 0.8 * a);
@@ -152,8 +162,15 @@ const mod: SceneModule = {
             line(g, cx0 + 3, cy0 + 4, cx0 + cW - 3, cy0 + 4, th.accent, 1.8, a);
             line(g, cx0 + 3, cy0 + cH - 4, cx0 + cW - 3, cy0 + cH - 4, th.accent, 1.8, a);
           }
-          txt(g, L('liquidArgon'), tx + tw0 / 2, cy0 + cH + 14, { color: th.fg, align: 'center', alpha: 0.9 * a });
-          txt(g, L('modules'), tx + tw0 / 2, cy0 - 10, { color: th.fg, align: 'center', alpha: 0.9 * a });
+          // captions: centred on the cryostats but kept inside the panel and clear of the depth label on the left
+          const capX = (label: string, minX: number) => {
+            const hw = tw(g, label) / 2;
+            return Math.max(minX + hw, Math.min(tx + tw0 / 2, w - 14 - hw), Math.min(w - 14 - hw, tx + tw0 / 2));
+          };
+          const lArg = L('liquidArgon');
+          const lMod = L('modules');
+          txt(g, lArg, Math.max(14 + tw(g, lArg) / 2, Math.min(tx + tw0 / 2, w - 14 - tw(g, lArg) / 2)), cy0 + cH + 14, { color: th.fg, align: 'center', alpha: 0.9 * a });
+          txt(g, lMod, capX(lMod, 14), cy0 - 10, { color: th.fg, align: 'center', alpha: 0.9 * a });
           dim(g, tx - 20, ty - 14, tx - 20, ty + th0 * 0.3, `${f1(NU.DUNE_DEPTH_KM.value as number)} km`, th.fg, 0.8 * a);
         }
 

@@ -83,7 +83,7 @@ const mod: SceneModule = {
         g.lineWidth = 1.25;
         g.stroke();
         g.restore();
-        txt(g, L('nucleus'), nx, ny + 36, { align: 'center', alpha: 0.7 });
+        txt(g, L('nucleus'), nx, ny + 29, { align: 'center', alpha: 0.7 });
         // electron
         const r = rMax * Math.min(1, f / 0.7);
         const fade = 1 - smooth(0.72, 1, f);
@@ -105,7 +105,7 @@ const mod: SceneModule = {
         const bx = D.x + (D.w - bw) / 2;
         const by = D.y + D.h * 0.8;
         const bh = 16;
-        txt(g, L('barTitle'), bx, by - 20, { alpha: 0.8 });
+        txt(g, L('barTitle'), bx, by - 14, { alpha: 0.8 });
         g.save();
         g.strokeStyle = fg;
         g.globalAlpha = 0.5;
@@ -149,7 +149,7 @@ const mod: SceneModule = {
         para(g, L('twoBody'), pl.X(1) - 6 - twoW, pl.Y(1.1), twoW, { align: 'left', alpha: 0.75, lh: 15 });
         // continuous spectrum
         pl.curve(spec, { color: accent, width: 1.75 });
-        txt(g, L('observed'), pl.X(0.5), pl.Y(0.9), { align: 'left', color: accent, alpha: 0.95 });
+        txt(g, L('observed'), pl.X(0.13), pl.Y(0.55), { align: 'left', color: accent, alpha: 0.95 });
         // last events as ticks above the axis
         g.save();
         g.strokeStyle = accent;

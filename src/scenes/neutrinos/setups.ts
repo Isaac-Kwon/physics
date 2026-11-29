@@ -367,8 +367,8 @@ const mod: SceneModule = {
       g.globalAlpha = a2;
       p.text(5.4, 0.14, L('slowDip'), { align: 'left' });
       p.text(8, 1.0, L('ripples'), { align: 'right' });
-      p.text(2.7, 0.9, L('normal'), { color: th.accent, align: 'left' });
-      p.text(2.7, 0.78, L('inverted'), { color: th.accent2, align: 'left' });
+      p.text(2.7, S.narrow ? 0.84 : 0.9, L('normal'), { color: th.accent, align: 'left' });
+      p.text(2.7, S.narrow ? 0.68 : 0.78, L('inverted'), { color: th.accent2, align: 'left' });
       if (!S.narrow) p.text(1.95, 0.09, L('fluxShape'), { align: 'left', alpha: 0.6 });
       g.restore();
     };
@@ -517,8 +517,8 @@ const mod: SceneModule = {
       p.text(qU + 0.15, 1.0, L('counted'), { color: th.accent, align: 'left' });
       p.text(qU - 0.15, 1.0, '$qU$', { align: 'right' });
       p.text(-0.05, 0.15, '$E_0 = 18.6$ keV', { align: 'right', alpha: 0.8 });
-      p.text(-3.9, 0.82, L('massZero'), { align: 'left', alpha: 0.75 });
-      p.text(-3.9, 0.7, L('massOne'), { align: 'left', color: th.accent });
+      p.text(-3.9, S.narrow ? 0.98 : 0.82, L('massZero'), { align: 'left', alpha: 0.75 });
+      p.text(S.narrow ? -3.2 : -3.9, S.narrow ? 0.8 : 0.7, L('massOne'), { align: 'left', color: th.accent });
       g.restore();
     };
 
@@ -581,8 +581,8 @@ const mod: SceneModule = {
       ring(g, px, py, rs * u, th.accent, 1.6, 0.95);
       dot(g, px + 0.2 * rs, py + 0.1 * rs, 2.4 * u, th.fg, 0.9);
       line(g, px + rs, py, px + rs + 28, py - 18, th.accent, 1, 0.7 * u);
-      T(g, L('errCircle'), px + rs + 32, py - 20, { c: th.accent, a: 0.95 * u });
-      T(g, L('srcDot'), px + rs + 32, py - 6, { a: 0.8 * u });
+      T(g, L('errCircle'), px + rs + 32, py - 24, { c: th.accent, a: 0.95 * u });
+      T(g, L('srcDot'), px + rs + 32, py - 8, { a: 0.8 * u });
       // energy axis
       const ex0 = cx + r + (S.narrow ? 24 : 48);
       const ex1 = S.w - S.m - 10;
@@ -664,7 +664,7 @@ const mod: SceneModule = {
         const cw = S.narrow ? 28 : 34;
         cylinder(g, S.dx, S.gy, cw, S.narrow ? 38 : 46, th.accent, 1);
         pathLine(g, S, o, ex + er + 8, S.dx - cw / 2 - 4);
-        srcLabel(g, S, L('atmSrc'));
+        if (!S.narrow) srcLabel(g, S, L('atmSrc')); // the tag line already says it; on phones it collided with the baseline bracket
         detLabel(g, S, L('atmDet'));
         // the two baselines
         const xa = xOfLog(S, Math.log10(15e3));
@@ -673,7 +673,7 @@ const mod: SceneModule = {
         line(g, xa, S.axY - 24, xb, S.axY - 24, th.accent, 1, 0.8);
         line(g, xa, S.axY - 28, xa, S.axY - 20, th.accent, 1, 0.8);
         line(g, xb, S.axY - 28, xb, S.axY - 20, th.accent, 1, 0.8);
-        Tm(g, L('everyDistance'), (xa + xb) / 2, S.axY - 36, { al: 'center', a: 0.95, c: th.accent });
+        Tm(g, L('everyDistance'), (xa + xb) / 2, S.axY - (S.narrow ? 46 : 36), { al: 'center', a: 0.95, c: th.accent });
         Tm(g, '12 700 km', xb + 5, S.axY - 12, { al: 'left', a: 0.95, c: th.accent });
         Tm(g, '15 km', xa - 5, S.axY - 12, { al: 'right', a: 0.95, c: th.accent });
         drawAtmInset(g, S, o);
@@ -713,7 +713,14 @@ const mod: SceneModule = {
           line(g, lerp(cx + cs, cx, f), lerp(cyy + cs / 2, cyy + cs, f), lerp(cx + cs, cx, f), lerp(cyy - cs / 2, cyy, f), th.accent, 1, 0.45);
         }
         pathLine(g, S, o, gx + 22, S.dx - cs - 8);
-        srcLabel(g, S, L('telSrc'));
+        {
+          const ts0 = L('telSrc');
+          const ci = ts0.indexOf(', ');
+          if (S.narrow && ci > 0) {
+            srcLabel(g, S, ts0.slice(0, ci));
+            srcLabel(g, S, ts0.slice(ci + 2), 14);
+          } else srcLabel(g, S, ts0);
+        }
         detLabel(g, S, L('telDet'));
         Tm(g, '4 × 10²⁵ m', o.mkx + 6, S.axY - 22, { al: 'right', a: 0.95, c: th.accent });
         drawTelescopeInset(g, S, o);
@@ -763,7 +770,7 @@ const mod: SceneModule = {
         line(g, exE, S.gy, scx - sl / 2, S.gy, th.accent, 1.5, 0.9);
         line(g, scx + sl / 2, S.gy, S.dx - 2, S.gy, th.accent, 1.5, 0.9);
         dashed(g, tx + tl * 0.45, S.gy - 3, tx + tl * 0.45 + 18, S.gy - 34, th.fg, 0.85);
-        T(g, L('notDetected'), tx + tl * 0.45 + 22, S.gy - 36, { a: 0.85 });
+        T(g, L('notDetected'), tx + tl * 0.45 + 22, Math.max(S.gy - 36, 32), { a: 0.85 });
         // moving electron dash
         const t = (o.ts - 0.35) / 0.9;
         if (t > 0 && t < 1) arrow(g, lerp(exE, S.dx - 6, t) - 24, S.gy, lerp(exE, S.dx - 6, t), S.gy, th.accent, 2, 0.95, 7);
@@ -943,7 +950,7 @@ const mod: SceneModule = {
         if (inner !== undefined && state === 'atmospheric') {
           const yi = yOfMass(S, inner);
           line(g, S.mx - 12, yi, S.mx - 1, yi, th.fg, 1.5, 0.95 * ka);
-          T(g, L('fiducial'), S.mx - 14, yi + 1, { al: 'right', a: 0.8 * ka });
+          if (!S.narrow) T(g, L('fiducial'), S.mx - 14, yi + 1, { al: 'right', a: 0.8 * ka });
         }
       } else if (state === 'tritium') {
         T(g, L('noNuTarget'), S.mx - 4, S.axY * 0.55, { al: 'right', a: 0.0 });

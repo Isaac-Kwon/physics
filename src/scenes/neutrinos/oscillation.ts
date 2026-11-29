@@ -35,7 +35,24 @@ const mod: SceneModule = {
   lightReady: true,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
-    const { accent, fg } = ctx.theme;
+    const { accent, fg, bg } = ctx.theme;
+    // text on a flavour-coloured segment: whichever of the theme's fg / bg contrasts more with that segment
+    const lum = (c: string) => {
+      const hex = c.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+      const hx = hex ? (hex[1].length === 3 ? hex[1].replace(/./g, '$&$&') : hex[1]) : '';
+      const m = hex ? [0, 2, 4].map((k) => String(parseInt(hx.slice(k, k + 2), 16))) : c.match(/\d+(\.\d+)?/g);
+      if (!m) return 0.5;
+      const [r, g2, b] = m.slice(0, 3).map((v) => {
+        const x = Number(v) / 255;
+        return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * g2 + 0.0722 * b;
+    };
+    const onColour = (seg: string) => {
+      const ls = lum(seg);
+      const cr = (l: number) => (Math.max(ls, l) + 0.05) / (Math.min(ls, l) + 0.05);
+      return cr(lum(fg)) >= cr(lum(bg)) ? fg : bg;
+    };
     const lyA = makeLayer();
     const lyB = makeLayer();
     const NAMES = ['$\\nu_e$', '$\\nu_\\mu$', '$\\nu_\\tau$'];
@@ -195,7 +212,7 @@ const mod: SceneModule = {
             ['$\\nu_\\mu$', 0.33, 0.335],
             ['$\\nu_\\tau$', 0.665, 0.335],
           ] as const;
-          segs.forEach(([n, f0, fw]) => txt(g, n, bx + bw * (f0 + fw / 2), y - 14 - 9, { align: 'center', alpha: 0.95, color: n === '$\\nu_\\tau$' ? '#0b0e14' : '#ffffff' }));
+          segs.forEach(([n, f0, fw], idx) => txt(g, n, bx + bw * (f0 + fw / 2), y - 14 - 9, { align: 'center', alpha: 0.95, color: onColour(FLAVOUR_COLORS[idx]) }));
           txt(g, L('snoNote'), bx, y + 2, { alpha: 0.85 });
           txt(g, L('tick0'), bx, y + 28, { mono: true, alpha: 0.6 * a });
           txt(g, L('tick1'), bx + bw, y + 28, { align: 'right', alpha: 0.7 * a });

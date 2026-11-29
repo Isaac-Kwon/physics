@@ -143,11 +143,11 @@ const mod: SceneModule = {
           g.lineWidth = 1.25;
           g.globalAlpha = Math.min(1, sn);
           g.beginPath();
-          g.moveTo(x, y - bh / 2 - 2);
-          g.lineTo(x, y - bh / 2 - 12);
+          g.moveTo(x, y + bh / 2 + 2);
+          g.lineTo(x, y + bh / 2 + 10);
           g.stroke();
           g.restore();
-          txt(g, 'SN 1987A', x, y - bh / 2 - 22, { align: 'center', color: accent2, alpha: sn });
+          txt(g, 'SN 1987A', x + 8, y + bh / 2 + 20, { align: 'right', color: accent2, alpha: sn });
         }
         const as = p.astro;
         if (as > 0.5) {
@@ -164,7 +164,7 @@ const mod: SceneModule = {
           g.lineTo(x, y - bh / 2 - 12);
           g.stroke();
           g.restore();
-          txt(g, `KM3-230213A · ${pev} PeV`, Math.min(x, R.x + R.w - 4), y - bh / 2 - 22, { align: x > R.x + R.w - 90 ? 'right' : 'center', color: accent2, alpha: as });
+          txt(g, `${R.w < 480 ? 'KM3' : 'KM3-230213A'} · ${pev} PeV`, Math.min(x + 56, w - 4), y - bh / 2 - 22, { align: 'right', color: accent2, alpha: as });
         }
       },
     });

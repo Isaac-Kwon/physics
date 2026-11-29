@@ -430,6 +430,10 @@ const mod: SceneModule = {
       },
       resize(w, h) {
         st.resize(w, h);
+        // phones: lift the two ring-width labels clear of the caption below and stagger them so they do not touch
+        const nrw = w < 520;
+        aSigM.dy = nrw ? -12 : 0;
+        aSigE.dy = nrw ? -34 : 0;
         update();
         st.render();
       },

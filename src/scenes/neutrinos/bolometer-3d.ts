@@ -397,15 +397,19 @@ const mod: SceneModule = {
       spectrum: '',
       'light-heat': '',
     };
+    // the note sits above the (possibly two-line) caption, whatever the width
+    const layoutNote = () => {
+      hNote.style.bottom = `${(hBot.offsetHeight || 20) + 16}px`;
+    };
     const noteText: Record<St, string> = { tower: '', crystal: L('heatCap'), event: '', spectrum: '', 'light-heat': '' };
     const stageLab = STAGES.map((s, i) => {
       const y = 4.9 - i * 1.55;
-      const a = hud.anchor(s.name, [s.r, y, 0], { dx: 8, mono: true });
+      const a = hud.anchor(s.name, [s.r, y, 0], { dx: 8, dy: [0, 0, 0, -6, 4, 9][i] ?? 0, mono: true }); // staggered so the three coldest labels do not overlap
       return a;
     });
     const stageDots = new THREE.Points(new THREE.BufferGeometry().setFromPoints(STAGES.map((s, i) => new THREE.Vector3(s.r, 4.9 - i * 1.55, 0))), new THREE.PointsMaterial({ color: c.fg, size: 5, sizeAttenuation: false, transparent: true, opacity: 0.8 }));
     shellGroup.add(stageDots);
-    const aLead = hud.anchor(L('lead'), [LEAD.r1 - 0.6, -LEAD.h / 2 + 0.2, 0], { dx: 8, dy: 10, align: 'left' });
+    const aLead = hud.anchor(L('lead'), [LEAD.r1 - 0.6, -LEAD.h / 2 + 0.2, 0], { dx: -6, dy: 2, align: 'right' });
     const aT1x = hud.anchor(L('towerLabel'), [HX + 0.3, yFloor(NFLOOR - 1) + 0.5, HZ], { dx: 10, dy: -6, color: th.accent });
     const aChip = hud.anchor(L('cupidSensor'), [chipPos.x + 0.02, chipPos.y, chipPos.z + 0.01], { dx: 12, dy: 22, color: th.accent });
     const aWafer = hud.anchor(L('geWafer'), [AX - 0.22, Y7 + CS / 2 + 0.085, HZ + 0.22], { dx: -10, dy: -6, align: 'right' });
@@ -512,7 +516,7 @@ const mod: SceneModule = {
         og.restore();
       }
       p.text(500, 0.95, L('heatTrace'), { color: th.accent, align: 'right' });
-      p.text(500, 0.72, L('lightTrace'), { color: th.accent2, align: 'right' });
+      p.text(500, 0.6, L('lightTrace'), { color: th.accent2, align: 'right' });
       void sw;
     };
 
@@ -650,17 +654,23 @@ const mod: SceneModule = {
     const drawAmore = (a: number) => {
       if (a <= 0.01) return;
       const w = st.size.w;
-      const bw = narrow() ? 62 : 74;
-      const gap = narrow() ? 16 : 20;
+      const bw = narrow() ? 54 : 74;
+      const gap = narrow() ? 10 : 20;
       const x0 = w - 14 - 3 * bw - 2 * gap;
-      const y0 = narrow() ? 84 : 92;
+      const y0 = narrow() ? 96 : 92;
       og.save();
       og.globalAlpha = a;
       og.fillStyle = th.bg;
       og.globalAlpha = 0.8 * a;
-      og.fillRect(x0 - 8, y0 - 26, 3 * bw + 2 * gap + 16, 78);
+      const ttl = L('amoreTitle');
+      const ci = ttl.indexOf(': ');
+      const two = narrow() && ci > 0;
+      og.fillRect(x0 - 8, y0 - (two ? 40 : 26), 3 * bw + 2 * gap + 16, two ? 92 : 78);
       og.globalAlpha = a;
-      text(L('amoreTitle'), x0, y0 - 14, { al: 'left', a: 0.95 });
+      if (two) {
+        text(ttl.slice(0, ci + 1), x0, y0 - 28, { al: 'left', a: 0.95 });
+        text(ttl.slice(ci + 2), x0, y0 - 13, { al: 'left', a: 0.95 });
+      } else text(ttl, x0, y0 - 14, { al: 'left', a: 0.95 });
       const names = [L('goldFilm'), 'MMC', 'SQUID'];
       names.forEach((n, i) => {
         const x = x0 + i * (bw + gap);
@@ -824,6 +834,7 @@ const mod: SceneModule = {
       hBot.textContent = botText[s];
       hNote.textContent = noteText[s];
       if (s === 'tower') hNote.textContent = '';
+      layoutNote();
       update();
       overlay();
       st.render();
@@ -837,6 +848,7 @@ const mod: SceneModule = {
       },
       resize(w, hh) {
         st.resize(w, hh);
+        layoutNote();
         overlay();
       },
       setActive: (a) => st.setActive(a),

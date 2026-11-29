@@ -1,370 +1,788 @@
 /**
- * det.walkthrough-muon — P9 Detection Walkthrough: a drift-tube muon spectrometer (ATLAS-MDT-like).
- * Top strip: the (r, z) bending plane, r horizontal (0 to 11 m), calorimeters at 1.5-4.3 m, three chamber stations at 5, 7.5, 10 m inside a toroidal
- * field (azimuthal, so perpendicular to this plane, drawn as crosses). The track is the exact parabola y = tan(phi) x - kappa x^2 with
- * kappa = 0.3 B / (2 p), B = 0.5 T (average over the path), p = 20 GeV/c; the sagitta s = 0.3 B L^2 / (8 p) = 23 mm for L = 5 m is computed.
- * Tube close-up: radius 15 mm, drift velocity DET.DRIFT_VELOCITY_MDT_CM_US (~2 cm/us, Ar/CO2 MDT gas), drift time t = r / v_d from the geometry.
- * Chamber: four staggered layers of 30 mm tubes; drift circles have radius d_i = distance of the true track to wire i (no smearing drawn).
- * Simplifications: constant drift velocity (real: nonlinear, ATLAS MDT max drift time ~700 ns), straight chamber segment, no delta rays.
+ * det.walkthrough-muon — P9 Detection Walkthrough: the ATLAS barrel muon spectrometer as a rotatable, operable 3D figure.
+ * (Drag or arrow keys to rotate. Controls: momentum slider, charge, New muon.)
+ *
+ * Geometry (DET.ATLAS_*, see _d7b-atlas.ts): barrel toroid of 8 coils, 25.3 m long, 9.4-20.1 m diameter; three MDT stations at
+ * r = 5, 7.5, 10 m around faint inner detector / EM / hadron calorimeter shells. Beam axis = x, the muon travels up (y).
+ * Muon: z(r) = tan(dip) r - q kappa (r - 4.5 m)^2 for r > 4.5 m (exact parabola in the field region), kappa = 0.3 B / (2 p),
+ * B = 0.5 T average, p from the slider (default 20 GeV/c); sagitta of the 5 m chord s = kappa (L/2)^2 = 0.3 B L^2 / (8 p) = 23 mm
+ * at 20 GeV/c, computed. The bend is DRAWN magnified (x30 overview, x50 sagitta view; the HUD says so): the true bend of a
+ * 25 m detector is millimetres. In the chamber close-ups the track is drawn at its true slope.
+ * MDT chamber: 4 layers x 6 aluminium tubes, diameter 30 mm (radius 15 mm), staggered pitch 26 mm, wire along the axis (tube
+ * axis = azimuthal, parallel to the field; tubes drawn 5 cm long, real ones are 1-6 m). Drift: electrons move radially to the
+ * wire at constant v_d = DET.DRIFT_VELOCITY_MDT_CM_US (2 cm/us, real: nonlinear, max ~700 ns); drift time t = r/v_d, circle radius
+ * = the true distance of the track to the wire (no smearing drawn). 9 ionization clusters per tube crossing (schematic count;
+ * a real tube has about 90 per cm of path... fewer drawn). Wire drawn thicker than 50 um.
+ * Simplifications: no delta rays, straight chamber segment, no end-cap toroids, the chamber time is sped up (200 ns per second).
  */
-import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
-import { createCanvas2D, mulberry32 } from '../shared/canvas2d';
+import * as THREE from 'three';
+import type { SceneModule } from '../shared/types';
+import { mulberry32, clamp, smooth } from '../shared/canvas2d';
 import { DET } from '../../data/detectors';
-import { arrow, dot, line, rect, ring, txt, fieldSymbol } from '../common/_draw';
-import { makeClock, stepLevels, type Lv } from './_d2-common';
+import { createStage3D, type OrbitPose, type V3 } from '../shared/orbit';
+import { createFigureControls } from '../shared/figure-controls';
+import { buildAtlas, STATIONS, R0, B_T, TOR_L, TOR_RIN, TOR_ROUT, ECAL_STOP, HCAL_STOP, kappaOf, trackZ } from './_d7b-atlas';
 
 const STATES = ['goal', 'drift-tube', 'circles', 'fit', 'muon-trick'] as const;
 type St = (typeof STATES)[number];
-const VD = (DET.DRIFT_VELOCITY_MDT_CM_US.value as number) * 10; // cm/µs → mm/µs (2 cm/µs = 20 mm/µs)
-const VD_MM_NS = VD / 1000;
-const SIGMA_TUBE_UM = DET.SPATIAL_RES_DRIFT_TUBE_UM.value as number;
-const B_T = 0.5;
-const P_GEV = 20;
-const KAPPA = (0.3 * B_T) / (2 * P_GEV); // 1/m
-const STATIONS = [5, 7.5, 10];
-const R_TUBE = 15; // mm
-const PITCH_Y = R_TUBE * 2 * Math.sqrt(3) / 2; // staggered layers
+
+const VD = (DET.DRIFT_VELOCITY_MDT_CM_US.value as number) * 10; // mm/us = um/ns
+const VD_M_NS = VD / 1e6; // m per ns
+const SIGMA_UM = DET.SPATIAL_RES_DRIFT_TUBE_UM.value as number;
+const R_TUBE = 0.015; // m
+const PITCH_Y = R_TUBE * Math.sqrt(3); // staggered layers
 const NL = 4;
 const NT = 6;
-const SAG = KAPPA * 2.5 * 2.5 * 1000; // mm, middle station relative to the chord
-const L_CH = 5;
-
-const TARGET: Record<St, Lv> = {
-  goal: { zoom: 0, fit: 0, tube: 0, cham: 0, trick: 0, line: 0 },
-  'drift-tube': { zoom: 1, fit: 0, tube: 1, cham: 0, trick: 0, line: 0 },
-  circles: { zoom: 1, fit: 0, tube: 0, cham: 1, trick: 0, line: 0 },
-  fit: { zoom: 1, fit: 1, tube: 0, cham: 1, trick: 0, line: 1 },
-  'muon-trick': { zoom: 0, fit: 0, tube: 0, cham: 0, trick: 1, line: 0 },
-};
+const LT = 0.05; // drawn tube length, m
+const L_CH = 5; // m, inner to outer station
+const EX_OVER = 30;
+const EX_SAG = 50;
+const NS_PER_S = 200; // sped-up drift clock
+const T_DRIFT0 = 0.8; // s before the electrons start to move
+const T_FIT2 = 3.2; // s: the sagitta view of the fit step starts
+const END: Record<St, number> = { goal: 2.2, 'drift-tube': T_DRIFT0 + 800 / NS_PER_S + 0.4, circles: 1.6, fit: T_FIT2 + 2.4, 'muon-trick': 2.6 };
+const V3C = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+const NCL = 9;
+const NTRK = 90;
 
 const mod: SceneModule = {
   states: STATES,
   lightReady: true,
-  mount(ctx): SceneInstance {
+  async mount(ctx) {
     const th = ctx.theme;
+    const dark = th.mode === 'dark';
     const L = (k: string) => ctx.label(k);
-    const f1 = (v: number, d = 1) => ctx.formatNumber(v, { minimumFractionDigits: d, maximumFractionDigits: d });
     const f0 = (v: number) => ctx.formatNumber(v, { maximumFractionDigits: 0 });
-    const clk = makeClock(ctx);
-    const rnd = mulberry32(5);
-    const lv: Lv = { ...TARGET.goal };
-    let tgt: Lv = { ...TARGET.goal };
-    let state: St = 'goal';
+    const f1 = (v: number) => ctx.formatNumber(v, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-    // --- tube close-up: track chord at impact parameter b, ionization clusters along it
-    const B_IMP = 9; // mm
-    const TILT = 0.2; // rad
-    const clusters = (() => {
-      const out: { x: number; y: number; r: number }[] = [];
-      // chord: points P(s) = b * n + s * u, u = direction, n = normal; keep inside the tube
-      const ux = Math.cos(TILT);
-      const uy = Math.sin(TILT);
-      const nx = -uy;
-      const ny = ux;
-      const half = Math.sqrt(R_TUBE * R_TUBE - B_IMP * B_IMP);
-      const n = 9;
-      for (let i = 0; i < n; i++) {
-        const s = -half + ((i + 0.5 + 0.3 * (rnd() - 0.5)) * 2 * half) / n;
-        const x = B_IMP * nx + s * ux;
-        const y = B_IMP * ny + s * uy;
-        out.push({ x, y, r: Math.hypot(x, y) });
-      }
-      return { pts: out, u: [ux, uy], n: [nx, ny], half };
+    // ------------------------------------------------------------------ physics of the current muon
+    let seed = 7;
+    let pGeV = 20;
+    let q = 1; // +1: mu+, -1: mu-
+    let dip = 0.05;
+    let delta = 0.004; // m: lateral offset of the track in the chamber
+    let uCl: number[] = [];
+    const wires = (() => {
+      const w: { x: number; y: number; l: number }[] = [];
+      const bx = (NT * 2 * R_TUBE + R_TUBE) / 2;
+      const by = ((NL - 1) * PITCH_Y + 2 * R_TUBE) / 2;
+      for (let l = 0; l < NL; l++) for (let k = 0; k < NT; k++) w.push({ x: (k + (l % 2 ? 1 : 0.5)) * 2 * R_TUBE - bx, y: l * PITCH_Y + R_TUBE - by, l });
+      return w;
     })();
+    interface Hit {
+      i: number;
+      l: number;
+      d: number;
+      b: number;
+      s0: number;
+    }
+    let hits: Hit[] = [];
+    let sel: Hit = { i: 0, l: 0, d: 0.009, b: 0.009, s0: 0 };
+    let sinA = 0;
+    let cosA = 1;
+    const kap = () => kappaOf(pGeV);
+    const sagM = () => kap() * (L_CH / 2) * (L_CH / 2); // m
+    const trkAt = (r: number, ex: number) => trackZ(r, dip, kap(), q, ex);
+    const reseed = () => {
+      const rnd = mulberry32(seed * 7919 + 13);
+      dip = (rnd() * 2 - 1) * 0.14;
+      delta = (rnd() * 2 - 1) * 0.02;
+      uCl = Array.from({ length: NCL }, () => rnd());
+    };
+    const solve = () => {
+      const sLoc = dip - 2 * q * kap() * (STATIONS[1] - R0); // dz/dr at the middle station
+      const a = Math.atan(sLoc);
+      sinA = Math.sin(a);
+      cosA = Math.cos(a);
+      hits = [];
+      wires.forEach((w, i) => {
+        const sd = (w.x - delta) * cosA - w.y * sinA;
+        const d = Math.abs(sd);
+        if (d < R_TUBE - 0.0005) hits.push({ i, l: w.l, d, b: -sd, s0: -((delta - w.x) * sinA - w.y * cosA) });
+      });
+      sel = hits.reduce((best, h) => (Math.abs(h.d - 0.009) < Math.abs(best.d - 0.009) ? h : best), hits[0] ?? sel);
+    };
+    reseed();
+    solve();
+    const tFirst = () => sel.d / VD_M_NS; // ns
 
-    // --- chamber: wires, true track, hit tubes
-    const wires: { x: number; y: number; layer: number }[] = [];
-    for (let l = 0; l < NL; l++) for (let k = 0; k < NT; k++) wires.push({ x: (k + (l % 2 ? 1 : 0.5)) * 2 * R_TUBE, y: l * PITCH_Y + R_TUBE, layer: l });
-    // track: line through (x0, 0) with direction angle ang from the layer normal (x = x0 + tan(ang) * y)
-    const ANG = 0.14;
-    const X0 = 3.1 * R_TUBE * 2 - 4;
-    const distTo = (w: { x: number; y: number }) => Math.abs((w.x - X0) * Math.cos(ANG) - w.y * Math.sin(ANG)); // distance of wire to the track line
-    const hits = wires.map((w) => ({ ...w, d: distTo(w) })).filter((w) => w.d < R_TUBE - 0.5);
+    // ------------------------------------------------------------------ stage
+    let state: St = 'goal';
+    let ts = ctx.reducedMotion ? 1e3 : 0;
+    let phase2 = ctx.reducedMotion;
+    let exCur = EX_OVER;
+    let dirty = true;
+    let lastKey = '';
+    const poseOver = (): OrbitPose => ({ az: 0.5, polar: 1.2, radius: 50, target: [0, 1.5, 0] });
+    const poseTrick = (): OrbitPose => ({ az: 0.5, polar: 1.25, radius: 17, target: [0, 4.8, 0] });
+    const chamC = (): V3 => [trkAt(STATIONS[1], 1), STATIONS[1], 0];
+    const wireWorld = (w: { x: number; y: number }): V3 => {
+      const c = chamC();
+      return [c[0] + w.x, c[1] + w.y, 0];
+    };
+    const poseSag = (): OrbitPose => ({ az: 0.3, polar: 1.36, radius: 17, target: [(trkAt(STATIONS[0], EX_SAG) + trkAt(STATIONS[2], EX_SAG)) / 2, STATIONS[1], 0] });
+    const poseFor = (s: St): OrbitPose => {
+      if (s === 'goal') return poseOver();
+      if (s === 'muon-trick') return poseTrick();
+      if (s === 'drift-tube') return { az: 0.5, polar: 1.3, radius: 0.11, target: wireWorld(wires[sel.i]) };
+      if (s === 'circles') return { az: 0.45, polar: 1.3, radius: 0.4, target: chamC() };
+      return phase2 ? poseSag() : poseFor('circles');
+    };
 
-    const c = createCanvas2D(ctx, (g, s) => {
-      const { w, h } = s;
-      clk.tick(s.dt);
-      stepLevels(lv, tgt, s.dt, 0.45);
-      const wide = w >= 640 && w > h * 1.15;
-      const narrow = w < 560;
-      // strip
-      const sx = narrow ? 14 : 30;
-      const sw = w - sx - (narrow ? 14 : 30);
-      const sbs = wide || h < w * 0.9;
-      const stripH = Math.max(narrow ? 84 : 120, h * (0.62 - (narrow && sbs ? 0.3 : 0.32) * lv.zoom + 0.1 * lv.fit));
-      const sy = 10 + (1 - lv.zoom) * Math.max(0, (h - stripH - 20) / 2 - 10);
-      const yc = sy + stripH / 2;
-      const kx = sw / 11.2;
-      const X = (m: number) => sx + m * kx;
-      const cmp = narrow || kx < 62;
-      const modeA = 1 - lv.fit;
-      const modeB = lv.fit;
-
-      // ---- mode A: true-aspect strip ----
-      if (modeA > 0.02) {
-        const Y = (m: number) => yc - m * kx;
-        const hh = Math.min(1.25, (stripH / 2 - 26) / kx);
-        g.save();
-        g.globalAlpha = modeA;
-        // calorimeters
-        [
-          [1.5, 2.0, 'ecal'],
-          [2.3, 4.3, 'hcal'],
-        ].forEach(([a, b, key]) => {
-          rect(g, X(a as number), Y(hh), ((b as number) - (a as number)) * kx, 2 * hh * kx, th.fg, 1, 0.5, 0.08);
-          txt(g, L((cmp ? key + 'S' : key) as string), X(((a as number) + (b as number)) / 2), Y(hh) - 10, { color: th.fg, align: 'center', alpha: 0.75 });
-        });
-        // toroid field region
-        for (let m = 4.7; m < 10.8; m += 0.75)
-          for (let y = -hh + 0.35; y < hh; y += 0.7) fieldSymbol(g, X(m), Y(y), false, th.fg, 0.28, 3.2);
-        if (!cmp) txt(g, L('field'), X(7.6), Y(hh) - 10, { color: th.fg, align: 'center', alpha: 0.6 });
-        // stations
-        STATIONS.forEach((m, i) => {
-          rect(g, X(m) - 0.12 * kx, Y(hh), 0.24 * kx, 2 * hh * kx, th.accent2, 1.2, 0.9, 0.12);
-          txt(g, L((cmp ? 'st' : 'station') + i), X(m), Y(-hh) + 14, { color: th.accent2, align: 'center', alpha: 0.85 });
-        });
-        // IP and beam axis
-        dot(g, X(0), Y(0), 2.5, th.fg, 0.9);
-        txt(g, L('ip'), X(0) + 4, Y(0) - 14, { color: th.fg, alpha: 0.7 });
-        if (!cmp) txt(g, L('radius'), X(11.1), Y(-hh) + 14, { color: th.fg, align: 'right', alpha: 0.6 });
-        // scale ticks (metres)
-        for (let m = 0; m <= 10; m += 2) txt(g, String(m), X(m), Y(-hh) + 30, { mono: true, color: th.fg, align: 'center', alpha: 0.5 });
-        // muon track (parabola in the field region, straight elsewhere), phi = 0.05
-        const prog = state === 'goal' ? clk.p(0.1, 1.4) : 1;
-        const trk = (m: number) => 0.05 * m - (m > 4.5 ? KAPPA * (m - 4.5) * (m - 4.5) : 0);
-        g.save();
-        g.beginPath();
-        g.strokeStyle = th.accent;
-        g.lineWidth = 1.6;
-        const mEnd = 10.6 * prog;
-        for (let m = 0; m <= mEnd; m += 0.05) (m === 0 ? g.moveTo(X(m), Y(trk(m))) : g.lineTo(X(m), Y(trk(m))));
-        g.stroke();
-        g.restore();
-        if (state === 'goal') arrow(g, X(0.05) - 22, Y(0.0), X(0.05) - 2, Y(0), th.accent, 1.6, 1, 6);
-        if (state === 'goal') txt(g, L('muon'), X(0.05), Y(0.45), { color: th.accent, alpha: 1 });
-        // other particles stopping in the absorber
-        if (lv.trick > 0.02) {
-          const others: [string, number, number, boolean][] = [
-            ['e', 0.35, 1.8, false],
-            ['γ', -0.35, 1.8, true],
-            [L('hadron'), 0.14, 3.4, false],
-          ];
-          others.forEach(([nm, ph, rs, dash]) => {
-            const q = clk.p(0.2, 1.0);
-            const x1 = rs * q;
-            g.save();
-            g.strokeStyle = th.accent2;
-            g.globalAlpha = 0.95 * lv.trick;
-            g.lineWidth = 1.3;
-            g.setLineDash(dash ? [4, 3] : []);
-            g.beginPath();
-            g.moveTo(X(0), Y(0));
-            g.lineTo(X(x1), Y(ph * x1));
-            g.stroke();
-            g.restore();
-            if (q > 0.98) {
-              const ex = X(rs);
-              const ey = Y(ph * rs);
-              line(g, ex - 4, ey - 4, ex + 4, ey + 4, th.accent2, 1.5, lv.trick);
-              line(g, ex - 4, ey + 4, ex + 4, ey - 4, th.accent2, 1.5, lv.trick);
-              txt(g, nm, ex + 8, ey + (ph < 0 ? 12 : -10), { color: th.accent2, alpha: lv.trick });
-            }
-          });
-          // hits of the muon in the stations
-          STATIONS.forEach((m) => dot(g, X(m), Y(trk(m)), 3, th.accent, lv.trick * clk.p(1.0, 0.5)));
-          txt(g, L('only'), X(10.8), Y(-hh) + (cmp ? 62 : 50), { color: th.accent, align: 'right', alpha: lv.trick });
-          txt(g, L('stopped'), X(0), Y(-hh) + (narrow ? 44 : 50), { color: th.accent2, alpha: 0.9 * lv.trick });
+    const st = await createStage3D(ctx, THREE, {
+      pose: poseOver(),
+      autoRotate: 0.04,
+      tick(dt) {
+        ts += dt;
+        if (state === 'fit' && !phase2 && ts > T_FIT2) {
+          phase2 = true;
+          st.orbit.goTo(poseSag());
+          lastKey = '';
         }
-        g.restore();
-      }
-
-      // ---- mode B: sagitta view (x 4.5 to 10.5 m, y' in mm relative to the chord inner-outer) ----
-      if (modeB > 0.02) {
-        g.save();
-        g.globalAlpha = modeB;
-        const x0 = 4.4;
-        const x1 = 10.6;
-        const XB = (m: number) => sx + ((m - x0) / (x1 - x0)) * sw;
-        const ymm = Math.max(36, SAG * 1.5);
-        const kyB = stripH / 2 / ymm; // px per mm
-        const YB = (mm: number) => yc - mm * kyB;
-        const yp = (m: number) => KAPPA * (m - 5) * (10 - m) * 1000; // mm above the chord
-        STATIONS.forEach((m, i) => {
-          rect(g, XB(m) - 0.12 * (sw / (x1 - x0)), sy, 0.24 * (sw / (x1 - x0)), stripH, th.accent2, 1.2, 0.8, 0.1);
-          txt(g, L((cmp ? 'st' : 'station') + i), XB(m), sy + stripH + 14, { color: th.accent2, align: 'center', alpha: 0.85 });
-        });
-        line(g, XB(5), YB(0), XB(10), YB(0), th.fg, 1, 0.6, [4, 4]);
-        txt(g, L('chord'), XB(6.2), YB(0) + 14, { color: th.fg, align: 'center', alpha: 0.7 });
-        // track
-        g.strokeStyle = th.accent;
-        g.lineWidth = 1.5;
-        g.beginPath();
-        const grow = clk.p(0.1, 1.2);
-        for (let m = 4.7; m <= 4.7 + 5.6 * grow; m += 0.04) (m <= 4.71 ? g.moveTo(XB(m), YB(yp(m))) : g.lineTo(XB(m), YB(yp(m))));
-        g.stroke();
-        // station segments: tangent lines (slope from the track), station points
-        STATIONS.forEach((m) => {
-          const sl = KAPPA * (15 - 2 * m) * 1000 * 0.001 * 1000 / 1000; // d y'/dx in mm per m
-          const half = 0.3;
-          line(g, XB(m - half), YB(yp(m) - (KAPPA * (15 - 2 * m) * 1000) * half), XB(m + half), YB(yp(m) + (KAPPA * (15 - 2 * m) * 1000) * half), th.fg, 2, 0.95);
-          dot(g, XB(m), YB(yp(m)), 3.5, th.accent, 1);
-          void sl;
-        });
-        // sagitta
-        const xs = XB(7.5);
-        arrow(g, xs + 16, YB(0), xs + 16, YB(SAG) + 2, th.accent2, 1.2, clk.p(1.2, 0.5), 6);
-        arrow(g, xs + 16, YB(SAG), xs + 16, YB(0) - 2, th.accent2, 1.2, clk.p(1.2, 0.5), 6);
-        txt(g, `s = ${f1(SAG, 0)} mm`, xs + 26, YB(SAG / 2), { mono: true, color: th.accent2, alpha: clk.p(1.2, 0.5) });
-        // y ticks
-        [0, 20].forEach((v) => {
-          line(g, sx - 4, YB(v), sx, YB(v), th.fg, 1, 0.5);
-          txt(g, `${v}`, sx - 8, YB(v), { mono: true, color: th.fg, align: 'right', alpha: 0.6 });
-        });
-        txt(g, 'mm', sx - 8, YB(34), { mono: true, color: th.fg, align: 'right', alpha: 0.6 });
-        const exag = (kyB * 1000) / kx;
-        txt(g, `${L('vscale')} ×${f0(exag)}`, sx + 34, sy + 12, { mono: true, color: th.fg, alpha: 0.6 });
-        g.restore();
-      }
-
-      // ---- zoom row ----
-      const zy = sy + stripH + (narrow ? 40 : 48);
-      const zh = h - zy - 8;
-      if (lv.zoom > 0.02 && zh > 60) {
-        const a = lv.zoom;
-        const colA = sbs ? { x: 14, y: zy, w: w * 0.5 - 24, h: zh } : { x: 14, y: zy, w: w - 28, h: zh * 0.58 };
-        const colB = sbs ? { x: w * 0.5 + 8, y: zy, w: w * 0.5 - 20, h: zh } : { x: 14, y: zy + zh * 0.6, w: w - 28, h: zh * 0.4 };
-        // zoom marker line from the strip to the panel
-        txt(g, L((state === 'drift-tube' ? 'oneTube' : 'chamber') + (narrow ? 'S' : '')), colA.x, zy - 10, { color: th.fg, alpha: 0.7 * a });
-
-        // tube close-up
-        if (lv.tube > 0.02) {
-          const kt = Math.min(colA.h - 20, colA.w) / (2 * R_TUBE + 4);
-          const tcx = colA.x + colA.w / 2;
-          const tcy = colA.y + colA.h / 2;
-          const T = (x: number, y: number): [number, number] => [tcx + x * kt, tcy - y * kt];
-          ring(g, tcx, tcy, R_TUBE * kt, th.fg, 1.4, 0.9 * lv.tube);
-          dot(g, tcx, tcy, 2.5, th.accent2, lv.tube);
-          txt(g, L('wire'), tcx + 8, tcy - 6, { color: th.accent2, alpha: lv.tube });
-          if (!narrow) txt(g, L('gasTube'), tcx - R_TUBE * kt + 6, tcy - R_TUBE * kt + 14, { color: th.fg, alpha: 0.6 * lv.tube });
-          // muon chord
-          const [ux, uy] = clusters.u;
-          const hlf = clusters.half;
-          const nx = clusters.n[0];
-          const ny = clusters.n[1];
-          const [p0x, p0y] = T(B_IMP * nx - (hlf + 4) * ux, B_IMP * ny - (hlf + 4) * uy);
-          const [p1x, p1y] = T(B_IMP * nx + (hlf + 4) * ux, B_IMP * ny + (hlf + 4) * uy);
-          arrow(g, p0x, p0y, p1x, p1y, th.accent, 1.6, lv.tube, 7);
-          txt(g, L('muon'), p0x - 4, p0y - 12, { color: th.accent, align: 'left', alpha: lv.tube });
-          // drift time axis: display 100 ns per second
-          const tn = state === 'drift-tube' ? Math.min(1.1 * (B_IMP / VD_MM_NS) , clk.t * 100 - 0) : 0;
-          const tFirst = B_IMP / VD_MM_NS;
-          const tNow = ctx.reducedMotion ? tFirst * 1.1 : Math.max(0, clk.t * 100 - 20);
-          void tn;
-          clusters.pts.forEach((cl, i) => {
-            const first = Math.abs(cl.r - B_IMP) < 1e-6 || cl.r === Math.min(...clusters.pts.map((q) => q.r));
-            // electron drifts radially toward the wire, speed VD
-            const rNow = Math.max(0.5, cl.r - VD_MM_NS * tNow);
-            const f = rNow / cl.r;
-            const [ex, ey] = T(cl.x * f, cl.y * f);
-            const [cx0, cy0] = T(cl.x, cl.y);
-            if (rNow > 0.5) line(g, cx0, cy0, tcx, tcy, th.fg, 1, 0.12 * lv.tube);
-            dot(g, cx0, cy0, 1.6, th.fg, 0.35 * lv.tube);
-            const arrived = rNow <= 0.5;
-            dot(g, ex, ey, first ? 3.2 : 2.2, first ? th.accent : th.fg, (arrived ? (first ? 1 : 0.15) : 0.95) * lv.tube);
-            void i;
-          });
-          // distance of closest approach
-          const [bx, by] = T(B_IMP * nx, B_IMP * ny);
-          line(g, tcx, tcy, bx, by, th.accent, 1, 0.8 * lv.tube, [3, 3]);
-          txt(g, narrow ? `$r$ = ${f1(B_IMP, 1)} mm` : `$r = v_d\\,t$ = ${f1(B_IMP, 1)} mm`, narrow ? tcx : (tcx + bx) / 2 + 12, narrow ? tcy + R_TUBE * kt * 0.55 : (tcy + by) / 2 + 8, { mono: true, color: th.accent, align: narrow ? 'center' : 'left', alpha: lv.tube });
-          // stopwatch (colB)
-          const tmax = 800; // ≥ R_TUBE / v_d (15 mm at 2 cm/µs = 750 ns)
-          const bx0 = colB.x + 4;
-          const bx1 = colB.x + colB.w - 8;
-          const by0 = colB.y + colB.h * 0.4;
-          const TX = (t: number) => bx0 + ((bx1 - bx0) * t) / tmax;
-          line(g, bx0, by0, bx1, by0, th.fg, 1, 0.5 * lv.tube);
-          for (let t = 0; t <= tmax; t += 200) {
-            line(g, TX(t), by0, TX(t), by0 + 4, th.fg, 1, 0.5 * lv.tube);
-            txt(g, String(t), TX(t), by0 + 16, { mono: true, color: th.fg, align: 'center', alpha: 0.6 * lv.tube });
-          }
-          txt(g, 'ns', bx1, by0 + 32, { mono: true, color: th.fg, align: 'right', alpha: 0.7 * lv.tube });
-          line(g, TX(0), by0 - 22, TX(0), by0, th.fg, 1.5, lv.tube);
-          txt(g, L(narrow ? 'crossS' : 'cross'), TX(0), by0 - 32, { color: th.fg, alpha: lv.tube });
-          const arr = tNow >= tFirst;
-          if (arr) {
-            line(g, TX(tFirst), by0 - 22, TX(tFirst), by0, th.accent, 2, lv.tube);
-            arrow(g, TX(0) + 2, by0 - 11, TX(tFirst) - 2, by0 - 11, th.accent, 1.2, lv.tube, 6);
-            txt(g, L(narrow ? 'arriveS' : 'arrive'), TX(tFirst) + 4, by0 - 32, { color: th.accent, align: narrow ? 'left' : 'center', alpha: lv.tube });
-            txt(g, `t = ${f0(tFirst)} ns`, TX(tFirst / 2), by0 - 46, { mono: true, color: th.accent, align: 'center', alpha: lv.tube });
-          }
-          txt(g, `$v_d$ = ${f1(VD_MM_NS * 1000, 0)} μm/ns`, bx0, by0 + 58, { mono: true, color: th.fg, alpha: 0.85 * lv.tube });
-          if (!narrow) txt(g, L('nearest'), bx0, by0 + 78, { color: th.fg, alpha: 0.8 * lv.tube });
+        const exT = state === 'fit' && phase2 ? EX_SAG : EX_OVER;
+        if (Math.abs(exCur - exT) > 0.05) {
+          exCur += (exT - exCur) * (1 - Math.exp(-dt / 0.3));
+          dirty = true;
+        } else if (exCur !== exT) {
+          exCur = exT;
+          dirty = true;
         }
-
-        // chamber with drift circles
-        if (lv.cham > 0.02) {
-          const wmm = NT * 2 * R_TUBE + R_TUBE;
-          const hmm = NL * PITCH_Y + R_TUBE;
-          const kc = Math.min((colA.w - 10) / wmm, (colA.h - 8) / hmm);
-          const ox0 = colA.x + (colA.w - wmm * kc) / 2;
-          const oyb = colA.y + (colA.h + hmm * kc) / 2; // bottom
-          const C = (x: number, y: number): [number, number] => [ox0 + x * kc, oyb - y * kc];
-          wires.forEach((wr) => {
-            const hit = hits.find((q) => q.x === wr.x && q.y === wr.y);
-            const [px, py] = C(wr.x, wr.y);
-            ring(g, px, py, R_TUBE * kc, hit ? th.fg : th.fg, 1, (hit ? 0.55 : 0.2) * lv.cham);
-            dot(g, px, py, 1.6, th.fg, 0.7 * lv.cham);
-          });
-          const grow = clk.p(0.2, 0.9);
-          hits.forEach((q) => {
-            const [px, py] = C(q.x, q.y);
-            ring(g, px, py, q.d * kc * grow, th.accent, 1.4, lv.cham);
-          });
-          if (lv.line > 0.02) {
-            const y0 = -4;
-            const y1 = NL * PITCH_Y + R_TUBE;
-            const [ax, ay] = C(X0 + Math.tan(ANG) * y0, y0);
-            const [bx, by] = C(X0 + Math.tan(ANG) * y1, y1);
-            line(g, ax, ay, bx, by, th.accent2, 1.5, lv.line * clk.p(0.3, 0.8));
-            txt(g, L('tangent'), bx + 8, by + 4, { color: th.accent2, alpha: lv.line });
-          }
-          // readout table (colB)
-          const tx = colB.x + 6;
-          let ty = colB.y + 16;
-          if (state === 'circles') {
-            txt(g, L('tcols'), tx, ty, { color: th.fg, alpha: 0.65 });
-            ty += 22;
-            hits.slice(0, Math.min(hits.length, Math.max(3, Math.floor((colB.h - 40) / 20)))).forEach((q) => {
-              txt(g, narrow ? `${q.layer + 1}:  ${f0(q.d / VD_MM_NS)} ns → ${f1(q.d, 1)} mm` : `${L('layer')} ${q.layer + 1}:  t = ${f0(q.d / VD_MM_NS)} ns   →   r = ${f1(q.d, 1)} mm`, tx, ty, { mono: true, color: th.fg, alpha: 0.9 });
-              ty += 20;
-            });
-            if (!narrow) txt(g, L('ambig'), tx, ty + 8, { color: th.fg, alpha: 0.75 });
-          } else {
-            txt(g, '$s = 0.3\\,B L^2/(8p)$', tx, ty, { mono: true, color: th.fg, alpha: 0.9 });
-            txt(g, narrow ? `$s = ${f0(SAG)}\\,\\mathrm{mm}$  (${f1(B_T, 1)} T, ${f0(L_CH)} m, ${f0(P_GEV)} GeV/$c$)` : `$B = ${f1(B_T, 1)}\\,\\mathrm{T},\\ L = ${f0(L_CH)}\\,\\mathrm{m},\\ p = ${f0(P_GEV)}\\,\\mathrm{GeV}/c \\to s = ${f0(SAG)}\\,\\mathrm{mm}$`, tx, ty + 22, { mono: true, color: th.accent2, alpha: 0.95 });
-            txt(g, narrow ? `$\\sigma \\approx$ ${f0(SIGMA_TUBE_UM)} μm ≈ ${f1(((SIGMA_TUBE_UM / 1000) / SAG) * 100, 1)} % ${L('ofs')}` : `${L('tube')} ≈ ${f0(SIGMA_TUBE_UM)} μm ≈ ${f1(((SIGMA_TUBE_UM / 1000) / SAG) * 100, 1)} % ${L('ofs')}`, tx, ty + 44, { mono: true, color: th.fg, alpha: 0.85 });
-          }
-        }
-      }
+        update();
+        return ts < END[state] + 0.3 || Math.abs(exCur - exT) > 0.05;
+      },
     });
-    c.animate = true;
-    void ring;
+    const { scene, c } = st;
+    const mix = (k: number) => c.mix(k);
+
+    // static overview
+    const atlas = buildAtlas(THREE, c, dark);
+    scene.add(atlas.g);
+
+    // --- muon track tube (plane curve, frame (T, +z))
+    const trkGeo = new THREE.BufferGeometry();
+    const trkPos = new Float32Array((NTRK + 1) * 6 * 3);
+    trkGeo.setAttribute('position', new THREE.BufferAttribute(trkPos, 3));
+    {
+      const idx: number[] = [];
+      for (let j = 0; j < NTRK; j++)
+        for (let k = 0; k < 6; k++) {
+          const a = j * 6 + k;
+          const b = j * 6 + ((k + 1) % 6);
+          idx.push(a, b, a + 6, b, b + 6, a + 6);
+        }
+      trkGeo.setIndex(idx);
+    }
+    const trk = new THREE.Mesh(trkGeo, new THREE.MeshBasicMaterial({ color: c.accent }));
+    trk.frustumCulled = false;
+    scene.add(trk);
+    const R_END = 10.6;
+    const writeTrack = (rEnd: number, rad: number, ex: number) => {
+      let o = 0;
+      const pt = (r: number): [number, number] => [trkAt(r, ex), r];
+      for (let j = 0; j <= NTRK; j++) {
+        const r = (rEnd * j) / NTRK;
+        const [x, y] = pt(r);
+        const [x2, y2] = pt(r + 0.01);
+        const [x1, y1] = pt(Math.max(0, r - 0.01));
+        const tx = x2 - x1;
+        const ty = y2 - y1;
+        const tl = Math.hypot(tx, ty) || 1;
+        const n2x = ty / tl; // T x z = (ty, -tx)
+        const n2y = -tx / tl;
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          trkPos[o++] = x + rad * Math.sin(a) * n2x;
+          trkPos[o++] = y + rad * Math.sin(a) * n2y;
+          trkPos[o++] = rad * Math.cos(a);
+        }
+      }
+      trkGeo.getAttribute('position').needsUpdate = true;
+    };
+
+    // sagitta view: three station slabs at the chord points (the big chamber tiling is hidden there)
+    const slabs = STATIONS.map((r) => {
+      const w = 0.55 * r;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.35, w), new THREE.MeshBasicMaterial({ color: c.accent2, transparent: true, opacity: dark ? 0.16 : 0.2, depthWrite: false }));
+      m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: c.accent2 })));
+      scene.add(m);
+      return m;
+    });
+    // station points, local segments, chord, sagitta dimension
+    const ptMat = new THREE.MeshBasicMaterial({ color: c.accent });
+    const segMat = new THREE.MeshBasicMaterial({ color: c.accent2 });
+    const stDots = STATIONS.map(() => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), ptMat);
+      scene.add(m);
+      return m;
+    });
+    const stSegs = STATIONS.map(() => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 6), segMat);
+      scene.add(m);
+      return m;
+    });
+    const chordGeo = new THREE.BufferGeometry().setFromPoints([V3C(0, 0, 0), V3C(0, 1, 0)]);
+    const chordLine = new THREE.Line(chordGeo, new THREE.LineDashedMaterial({ color: c.fg, dashSize: 0.35, gapSize: 0.3 }));
+    scene.add(chordLine);
+    const dimGeo = new THREE.BufferGeometry().setFromPoints([V3C(0, 0, 0), V3C(0, 1, 0)]);
+    const dimLine = new THREE.Line(dimGeo, new THREE.LineBasicMaterial({ color: c.accent2 }));
+    scene.add(dimLine);
+
+    // other particles (trick): lines + shower blobs
+    const others: { name: string; dir: V3; stop: number; dash: boolean }[] = [
+      { name: 'e', dir: [0.4, 1, 0.55], stop: ECAL_STOP, dash: false },
+      { name: 'γ', dir: [-0.4, 1, -0.5], stop: ECAL_STOP, dash: true },
+      { name: 'hadron', dir: [0.12, 1, 0.75], stop: HCAL_STOP, dash: false },
+    ];
+    const othStop: V3[] = others.map((o) => {
+      const rho = Math.hypot(o.dir[1], o.dir[2]);
+      const k = o.stop / rho;
+      return [o.dir[0] * k, o.dir[1] * k, o.dir[2] * k];
+    });
+    // each other particle: a thick coloured track from the collision point to where it stops (gamma: dashed, no track in the
+    // tracker), ending in a shower sphere with a few scattered shower particles
+    const othCol = [c.accent2.clone(), c.fg.clone().lerp(c.accent2, 0.25), c.fg.clone().lerp(c.accent2, 0.7).lerp(c.bg, 0.15)];
+    const othGroup = new THREE.Group();
+    scene.add(othGroup);
+    const unitCyl = new THREE.CylinderGeometry(1, 1, 1, 8);
+    const othLines = others.map((o, i) => {
+      const grp = new THREE.Group();
+      const mat = new THREE.MeshBasicMaterial({ color: othCol[i] });
+      const a = V3C(0, 0, 0);
+      const b = V3C(...othStop[i]);
+      const dirv = b.clone().sub(a);
+      const len = dirv.length();
+      const q4 = new THREE.Quaternion().setFromUnitVectors(V3C(0, 1, 0), dirv.clone().normalize());
+      const pieces = o.dash ? 9 : 1;
+      for (let k = 0; k < pieces; k++) {
+        const f0p = o.dash ? (k + 0.1) / pieces : 0;
+        const f1p = o.dash ? (k + 0.65) / pieces : 1;
+        const m = new THREE.Mesh(unitCyl, mat);
+        m.position.copy(a).addScaledVector(dirv, (f0p + f1p) / 2);
+        m.quaternion.copy(q4);
+        m.scale.set(0.05, len * (f1p - f0p), 0.05);
+        grp.add(m);
+      }
+      const end = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), new THREE.MeshBasicMaterial({ color: othCol[i], transparent: true, opacity: 0.55 }));
+      end.position.copy(b);
+      end.userData.end = true;
+      grp.add(end);
+      grp.userData.target = b;
+      othGroup.add(grp);
+      return grp;
+    });
+    const NSH = 14;
+    const showers = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), others.length * NSH);
+    showers.frustumCulled = false;
+    {
+      const r = mulberry32(99);
+      const m = new THREE.Matrix4();
+      const sc = new THREE.Matrix4();
+      const col = new THREE.Color();
+      let n = 0;
+      others.forEach((_o, i) => {
+        for (let k = 0; k < NSH; k++) {
+          const s = 0.03 + 0.04 * r();
+          m.makeTranslation(othStop[i][0] + (r() - 0.5) * 0.55, othStop[i][1] + (r() - 0.5) * 0.55, othStop[i][2] + (r() - 0.5) * 0.55);
+          sc.makeScale(s, s, s);
+          m.multiply(sc);
+          showers.setMatrixAt(n, m);
+          showers.setColorAt(n, col.copy(othCol[i]));
+          n++;
+        }
+      });
+    }
+    scene.add(showers);
+
+    // ------------------------------------------------------------------ MDT chamber (local frame: x = z beam, y = r, z = tube axis)
+    const cham = new THREE.Group();
+    scene.add(cham);
+    const tubeGeo = new THREE.CylinderGeometry(R_TUBE, R_TUBE, LT, 36, 1, true);
+    tubeGeo.rotateX(Math.PI / 2);
+    const tubes = new THREE.InstancedMesh(tubeGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: dark ? 0.1 : 0.12, side: THREE.DoubleSide, depthWrite: false }), wires.length);
+    const wireGeo = new THREE.CylinderGeometry(0.0003, 0.0003, LT * 1.25, 6);
+    wireGeo.rotateX(Math.PI / 2);
+    const wireMesh = new THREE.InstancedMesh(wireGeo, new THREE.MeshBasicMaterial({ color: c.fg }), wires.length);
+    const mm4 = new THREE.Matrix4();
+    wires.forEach((w, i) => {
+      mm4.makeTranslation(w.x, w.y, 0);
+      tubes.setMatrixAt(i, mm4);
+      wireMesh.setMatrixAt(i, mm4);
+    });
+    tubes.frustumCulled = false;
+    wireMesh.frustumCulled = false;
+    cham.add(tubes, wireMesh);
+    // tube rims (vertex-coloured so hit tubes can be tinted)
+    const rimCol = new Float32Array(wires.length * 2 * 32 * 2 * 3);
+    let rimGeo!: THREE.BufferGeometry;
+    let rimLines!: THREE.LineSegments;
+    {
+      const pos: number[] = [];
+      wires.forEach((w) => {
+        for (const zz of [-LT / 2, LT / 2])
+          for (let k = 0; k < 32; k++) {
+            const a0 = (k / 32) * Math.PI * 2;
+            const a1 = ((k + 1) / 32) * Math.PI * 2;
+            pos.push(w.x + R_TUBE * Math.cos(a0), w.y + R_TUBE * Math.sin(a0), zz, w.x + R_TUBE * Math.cos(a1), w.y + R_TUBE * Math.sin(a1), zz);
+          }
+      });
+      const rg = new THREE.BufferGeometry();
+      rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      rg.setAttribute('color', new THREE.BufferAttribute(rimCol, 3));
+      rimLines = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ vertexColors: true }));
+      cham.add(rimLines);
+      rimGeo = rg;
+    }
+    const tint = (hit: boolean[]) => {
+      const faint = mix(0.3);
+      const bright = c.fg.clone().lerp(c.accent2, 0.6);
+      let o = 0;
+      wires.forEach((_w, i) => {
+        const col = hit[i] ? bright : faint;
+        for (let k = 0; k < 2 * 32 * 2; k++) {
+          rimCol[o++] = col.r;
+          rimCol[o++] = col.g;
+          rimCol[o++] = col.b;
+        }
+      });
+      rimGeo.getAttribute('color').needsUpdate = true;
+      const ic = new THREE.Color();
+      wires.forEach((_w, i) => tubes.setColorAt(i, ic.copy(hit[i] ? c.accent2 : c.fg)));
+      if (tubes.instanceColor) tubes.instanceColor.needsUpdate = true;
+    };
+    // the one hit tube of the drift-tube step: own tube, wire and rims (the other 23 are hidden there)
+    const selG = new THREE.Group();
+    cham.add(selG);
+    selG.add(new THREE.Mesh(tubeGeo, new THREE.MeshBasicMaterial({ color: c.fg, transparent: true, opacity: dark ? 0.12 : 0.1, side: THREE.DoubleSide, depthWrite: false })));
+    {
+      const sw = new THREE.CylinderGeometry(0.00014, 0.00014, LT * 1.25, 6);
+      sw.rotateX(Math.PI / 2);
+      selG.add(new THREE.Mesh(sw, new THREE.MeshBasicMaterial({ color: c.accent2 })));
+      const pts: number[] = [];
+      for (const zz of [-LT / 2, LT / 2])
+        for (let k = 0; k < 48; k++) {
+          const a0 = (k / 48) * Math.PI * 2;
+          const a1 = ((k + 1) / 48) * Math.PI * 2;
+          pts.push(R_TUBE * Math.cos(a0), R_TUBE * Math.sin(a0), zz, R_TUBE * Math.cos(a1), R_TUBE * Math.sin(a1), zz);
+        }
+      const rg = new THREE.BufferGeometry();
+      rg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      selG.add(new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: c.mix(0.6) })));
+    }
+    // drift circles (torus ring + translucent cylinder), pooled one per tube
+    const ringGeo = new THREE.TorusGeometry(1, 0.045, 6, 56);
+    const cylGeo = new THREE.CylinderGeometry(1, 1, LT * 0.95, 48, 1, true);
+    cylGeo.rotateX(Math.PI / 2);
+    const ringMat = new THREE.MeshBasicMaterial({ color: c.accent });
+    const cylMat = new THREE.MeshBasicMaterial({ color: c.accent, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false });
+    const circles = wires.map((w) => {
+      const gr = new THREE.Group();
+      gr.position.set(w.x, w.y, 0);
+      gr.add(new THREE.Mesh(ringGeo, ringMat), new THREE.Mesh(cylGeo, cylMat));
+      gr.visible = false;
+      cham.add(gr);
+      return gr;
+    });
+    // chord / tangent line inside the chamber, and the radius line in the selected tube
+    const lineMesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 8), new THREE.MeshBasicMaterial({ color: c.accent }));
+    cham.add(lineMesh);
+    const radGeo = new THREE.BufferGeometry().setFromPoints([V3C(0, 0, 0), V3C(1, 0, 0)]);
+    const radLine = new THREE.Line(radGeo, new THREE.LineDashedMaterial({ color: c.accent, dashSize: 0.0012, gapSize: 0.001 }));
+    cham.add(radLine);
+    // ionization clusters (instanced) and their drift lines
+    const clMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }), NCL);
+    clMesh.frustumCulled = false;
+    cham.add(clMesh);
+    const driftGeo = new THREE.BufferGeometry();
+    driftGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(NCL * 6), 3));
+    const driftLines = new THREE.LineSegments(driftGeo, new THREE.LineBasicMaterial({ color: c.fg, transparent: true, opacity: 0.22 }));
+    cham.add(driftLines);
+    const dMark = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ color: c.accent2 }));
+    dMark.visible = false;
+    cham.add(dMark);
+    const clGeoRef = driftGeo;
+
+    // chamber geometry for the current muon
+    const cl = Array.from({ length: NCL }, () => ({ x: 0, y: 0, r: 0 }));
+    const half = () => Math.sqrt(Math.max(0, R_TUBE * R_TUBE - sel.d * sel.d));
+    const buildChamber = () => {
+      const w = wires[sel.i];
+      const hitFlags = wires.map((_w, i) => hits.some((h) => h.i === i));
+      tint(hitFlags);
+      const hf = half();
+      for (let i = 0; i < NCL; i++) {
+        const sg = i === (NCL - 1) / 2 ? 0 : -hf + ((i + 0.5 + 0.3 * (uCl[i] - 0.5)) * 2 * hf) / NCL;
+        const s = sel.s0 + sg;
+        const x = delta + sinA * s;
+        const y = cosA * s;
+        cl[i] = { x, y, r: Math.hypot(x - w.x, y - w.y) };
+      }
+      const ic = new THREE.Color();
+      let o = 0;
+      const dp = clGeoRef.getAttribute('position') as THREE.BufferAttribute;
+      for (let i = 0; i < NCL; i++) {
+        clMesh.setColorAt(i, ic.copy(i === (NCL - 1) / 2 ? c.accent : c.mix(dark ? 0.85 : 0.7)));
+        dp.setXYZ(o++, cl[i].x, cl[i].y, 0);
+        dp.setXYZ(o++, w.x, w.y, 0);
+      }
+      if (clMesh.instanceColor) clMesh.instanceColor.needsUpdate = true;
+      dp.needsUpdate = true;
+      circles.forEach((g, i) => {
+        const h = hits.find((q2) => q2.i === i);
+        g.userData.d = h ? h.d : 0;
+      });
+      // radius line from the wire to the closest approach
+      const cx = delta + sinA * sel.s0;
+      const cy = cosA * sel.s0;
+      const rp = radGeo.getAttribute('position') as THREE.BufferAttribute;
+      rp.setXYZ(0, w.x, w.y, 0);
+      rp.setXYZ(1, cx, cy, 0);
+      rp.needsUpdate = true;
+      radLine.computeLineDistances();
+      dMark.position.set(w.x, w.y, 0);
+    };
+    const setLine = (sa: number, sb: number) => {
+      // segment of the true track line from path coordinate sa to sb (m, from the chamber centre line crossing)
+      const mx = delta + (sinA * (sa + sb)) / 2;
+      const my = (cosA * (sa + sb)) / 2;
+      lineMesh.position.set(mx, my, 0);
+      lineMesh.quaternion.setFromUnitVectors(V3C(0, 1, 0), V3C(sinA, cosA, 0));
+      lineMesh.userData.len = Math.max(1e-6, sb - sa);
+    };
+
+    // ------------------------------------------------------------------ labels
+    const hud = st.hud;
+    const aIp = hud.anchor(L('ip'), [0, 0, 0], { dx: 8, dy: 14 });
+    const aEcal = hud.anchor(L('ecalS'), [-3.2, -ECAL_STOP, 0], { dx: -6, dy: 6, align: 'right' });
+    const aHcal = hud.anchor(L('hcalS'), [-6.1, -3.4, 0], { dx: -6, dy: 8, align: 'right' });
+    const aCoil = hud.anchor(L('coils'), [TOR_L / 2 - 4, -TOR_ROUT, 0], { dx: 0, dy: 12, align: 'center' });
+    const aMu = hud.anchor(L('muon'), [trkAt(2.2, 1), 2.2, 0], { color: th.accent, dx: 8, dy: -2 });
+    const aSt = STATIONS.map((r, i) => hud.anchor(L('st' + i), [trkAt(r, EX_OVER), r, 0], { color: th.accent2, dx: 62, dy: 0 }));
+    const aOth = others.map((o, i) => hud.anchor(o.name === 'hadron' ? L('hadron') : o.name, othStop[i], { color: th.accent2, dx: 8, dy: -6 }));
+    const aOnly = hud.anchor(L('only'), [0, STATIONS[2] + 1.4, 0], { color: th.accent, align: 'center' });
+    const aWire = hud.anchor(L('wire'), [0, 0, LT / 2], { color: th.accent2, dx: 6, dy: -8 });
+    const aGas = hud.anchor(L('gasTube'), [0, 0, 0], { dx: 0, dy: 0, align: 'center' });
+    const aClus = hud.anchor(L('clusters'), [0, 0, 0], { dx: 8, dy: -8 });
+    const aCirc = hud.anchor(L('driftCircle'), [0, 0, 0], { color: th.accent, dx: 8, dy: 10 });
+    const aTan = hud.anchor(L('tangent'), [0, 0, 0], { color: th.accent2, dx: 8, dy: 0 });
+    const aSag = hud.anchor('', [0, 0, 0], { mono: true, color: th.accent2, dx: 10, dy: 0 });
+    const aChord = hud.anchor(L('chord'), [0, 0, 0], { dx: 8, dy: 8 });
+    const hTL = hud.fixed('left:14px;top:10px;line-height:1.55;white-space:normal;max-width:calc(100% - 28px)');
+    const hTR = hud.fixed('right:14px;top:10px;text-align:right', true);
+
+    // ------------------------------------------------------------------ controls
+    const ui = createFigureControls(ctx, { onChange: () => st.wake() });
+    const newMuon = ui.button(L('ctlNew'), () => {
+      seed++;
+      reseed();
+      solve();
+      buildChamber();
+      dirty = true;
+      restartState();
+    });
+    const pSlider = ui.slider(L('ctlMomentum'), { min: 10, max: 100, step: 5, value: pGeV, format: (v) => f0(v) }, (v) => {
+      pGeV = v;
+      physicsChanged();
+    });
+    const chargeCtl = ui.choice(L('ctlCharge'), [{ value: 'p', label: 'μ⁺' }, { value: 'm', label: 'μ⁻' }], 'p', (v) => {
+      q = v === 'p' ? 1 : -1;
+      physicsChanged();
+    });
+    const physicsChanged = () => {
+      solve();
+      buildChamber();
+      dirty = true;
+      lastKey = '';
+      update();
+      st.render();
+    };
+    const restartState = () => {
+      ts = ctx.reducedMotion ? 1e3 : 0;
+      phase2 = ctx.reducedMotion && state === 'fit';
+      lastKey = '';
+      st.orbit.goTo(poseFor(state), false);
+      update();
+      st.render();
+      st.wake();
+    };
+
+    // ------------------------------------------------------------------ per frame
+    const tmpV = new THREE.Vector3();
+    const stationPoint = (i: number, ex: number): V3 => [trkAt(STATIONS[i], ex), STATIONS[i], 0];
+    const layoutText = () => {
+      const w = st.size.w;
+      const bar = (pSlider.el.parentElement as HTMLElement | null) ?? null;
+      const narrow = w < 600;
+      const barH = bar && bar.style.display !== 'none' ? bar.offsetHeight : 0;
+      hTL.style.top = narrow ? `${34 + barH + 6}px` : '10px';
+      hTL.style.maxWidth = narrow ? 'calc(100% - 28px)' : '62%';
+      hTL.style.fontSize = narrow ? '11px' : '12px';
+    };
+    const hudText = () => {
+      const s = state;
+      const sag = sagM() * 1000;
+      const mono = (t: string) => `<span style="font:11px var(--font-mono,monospace)">${t}</span>`;
+      const qs = q > 0 ? 'μ⁺' : 'μ⁻';
+      const narrow = st.size.w < 520;
+      let html = '';
+      let tr: string[] = [];
+      const ln = (lines: [string, boolean][]) => lines.filter(([, e]) => e || !narrow).map(([t]) => t).join('<br>');
+      if (s === 'goal') {
+        html = ln([[`<b>${L('title')}</b>`, false], [`${L('toroid')}: ${f1(TOR_L)} m, Ø ${f1(2 * TOR_RIN)}–${f1(2 * TOR_ROUT)} m`, true], [mono(`${qs}, p = ${f0(pGeV)} GeV/c, B ≈ ${f1(B_T)} T`), false], [`<span style="opacity:.8">${L('bendDrawn')} ×${f0(EX_OVER)} · ${L('trueSag')} ${f0(sag)} mm</span>`, true]]);
+      } else if (s === 'drift-tube') {
+        html = ln([[L('oneTube'), true], [mono(`v<sub>d</sub> = ${f0(VD)} μm/ns, Ar/CO₂`), true], [`<span style="opacity:.8">${L('tubeNote')}</span>`, false]]);
+      } else if (s === 'circles') {
+        tr = hits
+          .slice()
+          .sort((a, b) => a.l - b.l)
+          .map((h) => `${L('layer')} ${h.l + 1}: t = ${f0(h.d / VD_M_NS)} ns → r = ${f1(h.d * 1000)} mm`);
+        html = ln([[L('tcols'), true], [tr.map(mono).join('<br>'), true], [`<span style="opacity:.8">${L('ambig')}</span>`, false]]);
+      } else if (s === 'fit' && !phase2) {
+        html = `${L('fitLine')}<br>${mono(`${L('tube')} ≈ ${f0(SIGMA_UM)} μm`)}`;
+      } else if (s === 'fit') {
+        const pRec = (0.3 * B_T * L_CH * L_CH) / (8 * sagM());
+        html = ln([[mono(`s = 0.3 B L²/(8p) = ${f0(sag)} mm`), true], [mono(`B = ${f1(B_T)} T, L = ${f0(L_CH)} m, p = ${f0(pGeV)} GeV/c`), false], [`${L('fromS')}: ${mono(`p = ${f0(pRec)} GeV/c`)}`, true], [mono(`${L('tube')} ≈ ${f0(SIGMA_UM)} μm ≈ ${f1(((SIGMA_UM / 1e6) / sagM()) * 100)} % ${L('ofs')}`), false], [`<span style="opacity:.8">${L('bendDrawn')} ×${f0(EX_SAG)}</span>`, true]]);
+      } else {
+        html = ln([[L('stopped'), true], [`<span style="opacity:.8">${L('trickNote')}</span>`, false]]);
+      }
+      hTL.innerHTML = html;
+      layoutText();
+    };
+
+    function update() {
+      const s = state;
+      const reduced = ctx.reducedMotion;
+      const rad = st.orbit.pose.radius;
+      const over = rad > 4;
+      const near = rad < 6;
+      const ph2 = s === 'fit' && phase2;
+      atlas.g.visible = over;
+      atlas.clutter.forEach((o, i) => (o.visible = !ph2 && s !== 'muon-trick'));
+      slabs.forEach((m, i) => {
+        m.visible = over && (ph2 || s === 'muon-trick');
+        if (m.visible && !ph2) m.position.set(trkAt(STATIONS[i], 1), STATIONS[i], 0);
+        else if (m.visible) m.position.set(trkAt(STATIONS[0], EX_SAG) + ((trkAt(STATIONS[2], EX_SAG) - trkAt(STATIONS[0], EX_SAG)) * (STATIONS[i] - STATIONS[0])) / (STATIONS[2] - STATIONS[0]), STATIONS[i], 0);
+      });
+      // key for the HUD text
+      const key = `${s}|${ph2 ? 2 : 1}|${pGeV}|${q}|${seed}`;
+      if (key !== lastKey) {
+        lastKey = key;
+        hudText();
+        ui.only(s === 'drift-tube' || s === 'circles' ? [newMuon] : [pSlider, chargeCtl, newMuon]);
+        layoutText();
+      }
+
+      // ---- track tube
+      const prog = s === 'goal' ? (reduced ? 1 : smooth(0.1, 1.6, ts)) : 1;
+      const trkR = Math.max(0.004, rad * 0.0035);
+      trk.visible = over;
+      if (over) writeTrack(R_END * prog, trkR, exCur);
+      dirty = false;
+      // station points + local segments (sagitta view and trick)
+      const showSt = over && (ph2 || s === 'muon-trick');
+      stDots.forEach((m, i) => {
+        m.visible = showSt;
+        stSegs[i].visible = false;
+        if (!showSt) return;
+        const p = stationPoint(i, ph2 ? EX_SAG : EX_OVER);
+        m.position.set(...p);
+        const k = Math.max(0.05, rad * 0.006) * (ph2 ? 1 : 0.9) * (s === 'muon-trick' ? clamp((ts - 1.2) / 0.5) : 1);
+        m.scale.setScalar(Math.max(1e-4, k));
+        const sg = stSegs[i];
+        sg.visible = ph2;
+        if (ph2) {
+          const exx = EX_SAG;
+          const r = STATIONS[i];
+          const dz = (trkAt(r + 0.01, exx) - trkAt(r - 0.01, exx)) / 0.02;
+          const tl = Math.hypot(dz, 1);
+          sg.position.set(...p);
+          sg.quaternion.setFromUnitVectors(V3C(0, 1, 0), tmpV.set(dz / tl, 1 / tl, 0));
+          sg.scale.set(trkR * 0.9, 1.3, trkR * 0.9);
+        }
+      });
+      // chord and sagitta dimension
+      chordLine.visible = over && ph2;
+      dimLine.visible = over && ph2;
+      if (over && ph2) {
+        const a = stationPoint(0, EX_SAG);
+        const b = stationPoint(2, EX_SAG);
+        const cp = chordGeo.getAttribute('position') as THREE.BufferAttribute;
+        cp.setXYZ(0, ...a);
+        cp.setXYZ(1, ...b);
+        cp.needsUpdate = true;
+        chordLine.computeLineDistances();
+        const t = (STATIONS[1] - STATIONS[0]) / (STATIONS[2] - STATIONS[0]);
+        const mid: V3 = [a[0] + (b[0] - a[0]) * t, STATIONS[1], 0];
+        const tp = stationPoint(1, EX_SAG);
+        const dp = dimGeo.getAttribute('position') as THREE.BufferAttribute;
+        dp.setXYZ(0, ...mid);
+        dp.setXYZ(1, ...tp);
+        dp.needsUpdate = true;
+        aSag.pos = [(mid[0] + tp[0]) / 2, STATIONS[1], 0];
+        aSag.el.textContent = `s = ${f0(sagM() * 1000)} mm`;
+        aChord.pos = [(a[0] + b[0]) / 2, (STATIONS[0] + STATIONS[2]) / 2 + 1.2, 0];
+        aChord.dx = -8;
+      }
+      // other particles
+      const trick = s === 'muon-trick';
+      const oq = trick ? (reduced ? 1 : smooth(0.2, 1.2, ts)) : 0;
+      othLines.forEach((ln) => {
+        ln.visible = over && trick;
+        // the track grows out of the collision point
+        ln.scale.setScalar(Math.max(1e-3, oq));
+      });
+      showers.visible = over && trick && oq > 0.98;
+
+      // ---- chamber
+      cham.visible = near && (s === 'drift-tube' || s === 'circles' || (s === 'fit' && !ph2));
+      const ownC = chamC();
+      cham.position.set(...ownC);
+      const wsel = wires[sel.i];
+      selG.visible = s === 'drift-tube';
+      selG.position.set(wsel.x, wsel.y, 0);
+      tubes.visible = s !== 'drift-tube';
+      wireMesh.visible = s !== 'drift-tube';
+      rimLines.visible = s !== 'drift-tube';
+      let tNs = 0;
+      const tf = tFirst();
+      if (s === 'drift-tube') tNs = reduced ? 800 : clamp((ts - T_DRIFT0) * NS_PER_S, 0, 800);
+      const cross = s === 'drift-tube' ? (reduced ? 1 : clamp(ts / T_DRIFT0)) : 1;
+      // clusters
+      clMesh.visible = cham.visible && s === 'drift-tube';
+      driftLines.visible = clMesh.visible;
+      if (clMesh.visible) {
+        const m4 = new THREE.Matrix4();
+        for (let i = 0; i < NCL; i++) {
+          const arrived = cl[i].r - VD_M_NS * tNs <= 0.0004;
+          const f = Math.max(0.0001, cl[i].r - VD_M_NS * tNs) / cl[i].r;
+          const x = wsel.x + (cl[i].x - wsel.x) * f;
+          const y = wsel.y + (cl[i].y - wsel.y) * f;
+          const first = i === (NCL - 1) / 2;
+          // clusters appear along the chord as the muon passes
+          const appear = reduced ? 1 : clamp((cross - (i + 0.5) / NCL) * NCL * 2);
+          const sz = arrived && !first ? 0 : (first ? 0.00062 : 0.00042) * appear;
+          m4.makeTranslation(x, y, 0);
+          m4.scale(V3C(sz, sz, sz));
+          clMesh.setMatrixAt(i, m4);
+        }
+        clMesh.instanceMatrix.needsUpdate = true;
+      }
+      // chord / tangent line
+      let lineOn = false;
+      let la = 0;
+      let lb = 0;
+      if (s === 'drift-tube') {
+        lineOn = true;
+        const hf = half() + 0.006;
+        la = sel.s0 - hf;
+        lb = sel.s0 - hf + 2 * hf * (reduced ? 1 : clamp(ts / T_DRIFT0));
+      } else if (s === 'fit' && !ph2) {
+        lineOn = true;
+        const y0 = -0.07;
+        const y1 = 0.07;
+        const g = reduced ? 1 : smooth(0.3, 1.5, ts);
+        la = y0 / cosA;
+        lb = (y0 + (y1 - y0) * g) / cosA;
+      }
+      lineMesh.visible = cham.visible && lineOn;
+      if (lineOn) {
+        setLine(la, lb);
+        const rr = Math.max(0.00012, rad * 0.004);
+        lineMesh.scale.set(rr, lineMesh.userData.len, rr);
+      }
+      // drift circles
+      const tFirstDone = s === 'drift-tube' ? smooth(tf, tf + 70, tNs) : 0;
+      const cg = s === 'circles' || s === 'fit' ? (reduced ? 1 : smooth(0.2, 1.3, ts)) : 0;
+      circles.forEach((g, i) => {
+        const d = g.userData.d as number;
+        const isSel = i === sel.i;
+        const lvl = s === 'drift-tube' ? (isSel ? tFirstDone : 0) : cg;
+        g.visible = cham.visible && d > 0 && lvl > 0.01;
+        if (g.visible) {
+          const sc = d * lvl;
+          g.children[0].scale.set(sc, sc, sc);
+          g.children[1].scale.set(sc, sc, 1);
+        }
+      });
+      radLine.visible = cham.visible && s === 'drift-tube' && tNs >= tf;
+      dMark.visible = cham.visible && s === 'drift-tube' && tNs >= tf;
+      dMark.scale.setScalar(0.0007);
+
+      // ---- anchors
+      const nrw = st.size.w < 520;
+      const ov = over && (s === 'goal') && !nrw;
+      aIp.alpha = ov ? 1 : 0;
+      aEcal.alpha = ov ? 1 : 0;
+      aHcal.alpha = ov ? 1 : 0;
+      aCoil.alpha = ov ? 1 : 0;
+      aMu.alpha = over && s === 'goal' && prog > 0.3 ? 1 : 0;
+      aMu.pos = [trkAt(2.2, exCur), 2.2, 0];
+      aSt.forEach((a, i) => {
+        a.alpha = over && (s === 'goal' || ((ph2 || trick) && !nrw)) ? 1 : 0;
+        a.pos = [trkAt(STATIONS[i], exCur), STATIONS[i], 0];
+        a.dx = ph2 ? 16 : 60;
+      });
+      aOth.forEach((a) => (a.alpha = over && trick && oq > 0.98 && !nrw ? 1 : 0));
+      aOnly.alpha = over && trick ? clamp((ts - 1.4) / 0.5) : 0;
+      aOnly.pos = [trkAt(STATIONS[2], exCur), STATIONS[2] + 1.5, 0];
+      const wp: V3 = [ownC[0] + wsel.x, ownC[1] + wsel.y, 0];
+      aWire.alpha = cham.visible && s === 'drift-tube' ? 1 : 0;
+      aWire.pos = [wp[0], wp[1], LT / 2 + 0.002];
+      aGas.alpha = cham.visible && s === 'drift-tube' && !nrw ? 0.8 : 0;
+      aGas.pos = [wp[0], wp[1] - R_TUBE - 0.002, LT / 2];
+      aClus.alpha = cham.visible && s === 'drift-tube' && ts < T_DRIFT0 + 1.5 ? clamp(ts / 0.6) : 0;
+      aClus.pos = [ownC[0] + cl[2].x, ownC[1] + cl[2].y, 0];
+      aCirc.alpha = cham.visible && ((s === 'drift-tube' && tFirstDone > 0.8) || s === 'circles' || (s === 'fit' && !ph2)) ? 1 : 0;
+      {
+        const hh = s === 'drift-tube' ? sel : (hits.find((h) => h.l === 0) ?? sel);
+        const w2 = wires[hh.i];
+        aCirc.pos = [ownC[0] + w2.x, ownC[1] + w2.y - hh.d, 0];
+        aCirc.dx = s === 'drift-tube' ? 10 : -8;
+      }
+      aTan.alpha = cham.visible && s === 'fit' && !ph2 ? clamp((ts - 1.2) / 0.5) : 0;
+      aTan.pos = [ownC[0] + delta + sinA * 0.07 / cosA, ownC[1] + 0.07, 0];
+      aSag.alpha = ph2 && !nrw ? clamp((ts - T_FIT2 - 1.0) / 0.6) : 0;
+      aChord.alpha = ph2 && !nrw ? clamp((ts - T_FIT2 - 0.5) / 0.6) : 0;
+      if (s !== 'drift-tube') aGas.alpha = 0;
+
+      // ---- clock
+      let clock = '';
+      if (s === 'drift-tube') clock = tNs >= tf ? `${L('arrive')}: t = ${f0(tf)} ns` : `t = ${f0(tNs)} ns`;
+      if (hTR.textContent !== clock) hTR.textContent = clock;
+    }
+
+    const apply = (s: St, immediate: boolean) => {
+      state = s;
+      ts = immediate || ctx.reducedMotion ? 1e3 : 0;
+      phase2 = s === 'fit' && (immediate || ctx.reducedMotion);
+      exCur = s === 'fit' && phase2 ? EX_SAG : EX_OVER;
+      dirty = true;
+      lastKey = '';
+      st.orbit.goTo(poseFor(s), immediate);
+      update();
+      st.render();
+      st.wake();
+    };
+    buildChamber();
+    apply('goal', true);
 
     return {
-      setState(st: string, o: SetStateOptions) {
-        state = (STATES as readonly string[]).includes(st) ? (st as St) : 'goal';
-        tgt = { ...TARGET[state] };
-        clk.reset();
-        if (o.immediate || ctx.reducedMotion) {
-          Object.assign(lv, TARGET[state]);
-          clk.finish();
-        }
-        c.invalidate();
+      setState(s, opts) {
+        if ((STATES as readonly string[]).includes(s)) apply(s as St, opts.immediate);
       },
-      resize: c.resize,
-      setActive: c.setActive,
-      dispose: c.dispose,
+      resize(w, h) {
+        st.resize(w, h);
+        ui.resize(w, h);
+        const nrw = w < 520;
+        aSt.forEach((a) => (a.dy = nrw ? 0 : 0));
+        lastKey = '';
+        update();
+        st.render();
+      },
+      setActive: (a) => st.setActive(a),
+      dispose() {
+        ui.dispose();
+        st.dispose();
+      },
     };
   },
 };

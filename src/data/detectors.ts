@@ -15,6 +15,9 @@ const PDG = 'Particle Data Group, Review of Particle Physics: "Passage of partic
 const GS = 'Grupen & Shwartz, Particle Detectors (2nd ed., 2008)';
 const KW = 'Kolanoski & Wermes, Particle Detectors: Fundamentals and Applications (2020)';
 const LHC = 'ATLAS and CMS detector and trigger papers (JINST 3 S08003, S08004; Run 3 trigger papers)';
+// W7-det-a (det.walkthrough-calorimeter, det.walkthrough-rich)
+const CMS_ECAL = 'CMS ECAL TDR (CERN/LHCC 97-33) and The CMS experiment at the CERN LHC, JINST 3 S08004 (2008), ch. 4';
+const LHCB_RICH = 'LHCb RICH TDR (CERN/LHCC 2000-037); The LHCb detector at the LHC, JINST 3 S08005 (2008), sec. 6.1; LHCb RICH performance, EPJ C 73 (2013) 2431';
 
 export const DET = {
   /** Energy loss and ionization */
@@ -125,5 +128,34 @@ export const DET = {
     source: LHC,
   },
   DETECTOR_SIZE_M: { value: [15, 45], unit: 'm', note: 'Linear size of the large general-purpose detectors (CMS about 21 m long, ATLAS 44 m long).', source: LHC },
+  /** ATLAS muon spectrometer (W7-det-b) */
+  ATLAS_TOROID_LENGTH_M: { value: 25.3, unit: 'm', note: 'Length of the ATLAS barrel toroid (8 air-core coils).', source: 'ATLAS Magnet System TDR (CERN/LHCC 97-18); JINST 3 S08003' },
+  ATLAS_TOROID_DIAMETER_M: { value: [9.4, 20.1], unit: 'm', note: 'Inner and outer diameter of the ATLAS barrel toroid.', source: 'JINST 3 S08003 (2008)' },
+  ATLAS_MDT_INNER_OUTER_RADIUS_M: { value: [5, 10], unit: 'm', note: 'Radii of the inner and outer barrel MDT stations (rounded; the middle station is at 7.5 m).', source: 'JINST 3 S08003 (2008); ATLAS Muon Spectrometer TDR (1997)' },
+  MDT_TUBE_DIAMETER_MM: { value: 30, unit: 'mm', note: 'Outer diameter of an ATLAS MDT aluminium drift tube (wire: 50 µm tungsten-rhenium, along the axis).', source: 'ATLAS Muon Spectrometer TDR (1997)' },
+  ATLAS_ECAL_RADIUS_M: { value: [1.5, 2.0], unit: 'm', note: 'Radial extent of the barrel EM calorimeter, rounded.', source: 'JINST 3 S08003 (2008)' },
+  ATLAS_HCAL_RADIUS_M: { value: [2.3, 4.3], unit: 'm', note: 'Radial extent of the barrel hadron (tile) calorimeter, rounded.', source: 'JINST 3 S08003 (2008)' },
   GEANT4_FIRST_RELEASE: { value: 1998, unit: 'year', note: 'First public Geant4 release.', source: 'Agostinelli et al., NIM A 506 (2003) 250' },
+
+  /** CMS electromagnetic calorimeter (W7-det-a) */
+  CMS_EB_CRYSTALS: { value: 61200, unit: 'crystals', note: 'Barrel: 360 in phi x 170 in eta, |eta| < 1.479.', source: CMS_ECAL },
+  CMS_EB_SUPERMODULES: { value: 36, unit: '', note: 'Barrel supermodules of 1700 crystals (20 in phi x 85 in eta), 18 per half.', source: CMS_ECAL },
+  CMS_EB_R_IN_M: { value: 1.29, unit: 'm', note: 'Inner radius of the barrel (crystal front faces).', source: CMS_ECAL },
+  CMS_EB_ETA_MAX: { value: 1.479, unit: '', note: 'Pseudorapidity coverage of the barrel; crystal size 0.0174 x 0.0174 in eta x phi (1 degree).', source: CMS_ECAL },
+  CMS_EB_FRONT_MM: { value: 22, unit: 'mm', note: 'Barrel crystal front face 22 x 22 mm, rear 26 x 26 mm (tapered, quasi-projective, 3 degrees off-pointing).', source: CMS_ECAL },
+  CMS_EB_REAR_MM: { value: 26, unit: 'mm', note: 'Barrel crystal rear face.', source: CMS_ECAL },
+  CMS_EB_LENGTH_MM: { value: 230, unit: 'mm', note: 'Barrel crystal length, 25.8 radiation lengths of PbWO4.', source: CMS_ECAL },
+  CMS_EE_CRYSTALS: { value: 14648, unit: 'crystals', note: 'Both end caps (7324 each), 28.6 x 28.6 mm front, 220 mm long, front faces at |z| = 3.154 m, 1.479 < |eta| < 3.0.', source: CMS_ECAL },
+  CMS_EE_Z_M: { value: 3.154, unit: 'm', note: 'Distance of the end-cap crystal front faces from the interaction point.', source: CMS_ECAL },
+  CMS_EB_APD: { value: 2, unit: 'APDs per crystal', note: 'Two avalanche photodiodes of 5 x 5 mm glued to the rear face of each barrel crystal (end caps: vacuum phototriodes).', source: CMS_ECAL },
+  CMS_ECAL_PE_PER_MEV: { value: 4.5, unit: 'photoelectrons/MeV', note: 'Light seen by the two APDs of a barrel crystal (at 18 degrees C); 80 % of the light is emitted within 25 ns.', source: CMS_ECAL },
+  CMS_ECAL_RES_A: { value: 0.028, unit: 'fraction x sqrt(GeV)', note: 'Stochastic term measured in the test beam (3 x 3 crystals); noise 0.12 GeV, constant 0.3 %.', source: CMS_ECAL },
+
+  /** LHCb RICH1 as built for Runs 1 and 2 (W7-det-a) */
+  RICH1_N_GAS: { value: 1.0014, unit: '', note: 'C4F10 gas radiator (about 85 cm along the beam); Cherenkov angle at beta = 1 about 53 mrad.', source: LHCB_RICH },
+  RICH1_N_AEROGEL: { value: 1.03, unit: '', note: 'Silica aerogel tiles, 5 cm thick, at the entrance of RICH1 (removed for Run 3); about 240 mrad at beta = 1.', source: LHCB_RICH },
+  RICH1_MIRROR_R_M: { value: 2.71, unit: 'm', note: 'Radius of curvature of the tilted spherical mirrors (focal length 1.36 m); flat secondary mirrors fold the image out of the acceptance.', source: LHCB_RICH },
+  RICH1_HPDS: { value: 196, unit: 'HPDs', note: 'Hybrid photon detectors in two planes above and below the beam; 1024 pixels each, 2.5 x 2.5 mm at the photocathode.', source: LHCB_RICH },
+  RICH1_PE_GAS: { value: 20, unit: 'photoelectrons', note: 'Detected photons per saturated track in C4F10 (Run 1 data; aerogel about 5).', source: LHCB_RICH },
+  RICH1_SIGMA_GAS_MRAD: { value: 1.6, unit: 'mrad', note: 'Cherenkov-angle resolution per photon, C4F10 (Run 1 data; aerogel about 5.6 mrad).', source: LHCB_RICH },
 } as const satisfies Record<string, DetConst>;

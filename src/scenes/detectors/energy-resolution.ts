@@ -70,14 +70,14 @@ const mod: SceneModule = {
       const lab = (name: string, formula: string, E: number, f: (E: number) => number, a: number, dy = 0, color?: string) => {
         if (a < 0.02) return;
         const y = pl.Y(Math.max(f(E), 3.2e-5)) + dy;
-        txt(g, name, lx, y - 7, { alpha: a * 0.9, color });
-        txt(g, formula, lx, y + 8, { mono: true, alpha: a * 0.8, color });
+        txt(g, name, lx, formula ? y - 7 : y, { alpha: a * 0.9, color });
+        if (formula) txt(g, formula, lx, y + 8, { mono: true, alpha: a * 0.8, color });
       };
       const base = p.t > 0.5 ? 0.6 : 1;
       lab(L('stochastic'), '$a/\\sqrt{E}$', 1000, stoch, p.s * base, 0);
       lab(L('noise'), 'c/E', 1000, noise, p.n * base, 0);
-      lab(L('constant'), 'b', 1000, cons, p.c * base, 20);
-      lab(L('total'), '$a/\\sqrt{E} \\oplus b \\oplus c/E$', 1000, total, p.t, -22, accent);
+      lab(L('constant'), small ? '' : 'b', 1000, cons, p.c * base, small ? 16 : 20);
+      lab(L('total'), small ? '' : '$a/\\sqrt{E} \\oplus b \\oplus c/E$', 1000, total, p.t, small ? -14 : -22, accent);
       // dominance bands (sum state)
       if (p.t > 0.02) {
         g.save();

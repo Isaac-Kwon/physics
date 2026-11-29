@@ -16,7 +16,7 @@ import { dot, line, rgba, setTheme, txt, viridisLit, type G } from './_d1-common
 const STATES = ['dark', 'burst', 'detector'] as const;
 const B_T = 3.8;
 const R_TRK = 1.1;
-const R_OUT = 7.4;
+const R_OUT = 7.3;
 
 interface Trk {
   phi0: number;
@@ -71,11 +71,11 @@ const mod: SceneModule = {
       // on a wide stage the text card sits over the left part: keep the drawing in the right 60 %
       const bx = W > 900 ? W * 0.4 : 0;
       const bw = W - bx;
-      const lamp = { x: bx + bw * (narrow ? 0.14 : 0.1), y: H * 0.3 };
+      const lamp = { x: bx + bw * (narrow ? 0.14 : 0.1), y: H * (narrow ? 0.2 : 0.3) };
       const cw = Math.max(40, Math.min(bw * 0.16, 92));
-      const cup = { x: bx + bw * 0.44, y: H * 0.64 };
+      const cup = { x: bx + bw * 0.44, y: H * (narrow ? 0.46 : 0.64) };
       const ew = Math.max(40, Math.min(bw * 0.15, 76));
-      const eye = { x: bx + bw * (narrow ? 0.84 : 0.84), y: H * 0.38 };
+      const eye = { x: bx + bw * 0.84, y: H * (narrow ? 0.28 : 0.38) };
       g.save();
       g.globalAlpha = alpha;
       // lamp
@@ -142,55 +142,95 @@ const mod: SceneModule = {
     }
 
     function draw(g: G, W: number, H: number, uu: number) {
-      const cx = W / 2;
-      const cy = H / 2;
+      const wide = W > 900;
+      // on a tall phone stage the text card covers the lower ~35 %: compose everything in the upper part
+      const Hn = !wide && H > 560 ? H * 0.56 : H;
+      // final (whole-detector) layout: wide = drawing in the right 60 % with a label column at its right; narrow = circle above a legend
+      const rows = 6;
+      const legH = rows * 17 + 12;
+      const R1 = wide ? Math.min(H / 2 - 62, W * 0.6 * 0.3) : Math.min(W * 0.44, (Hn - legH) / 2 - 6);
+      const cx1 = wide ? W * 0.4 + W * 0.6 * 0.34 : W / 2;
+      const cy1 = wide ? H / 2 - 16 : (Hn - legH) / 2;
+      const S1 = R1 / R_OUT;
       const m = Math.min(W, H);
       const S0 = (m * 0.5) / 1.25;
-      const S1 = (m * 0.44) / R_OUT;
-      const S = uu <= 2 ? S0 : S0 * Math.pow(S1 / S0, smooth(2, 3, uu));
+      const kc = smooth(2, 3, uu);
+      const cx0 = wide ? W * 0.7 : W / 2;
+      const cx = cx0 + (cx1 - cx0) * kc;
+      const cy0 = wide ? H / 2 : Hn / 2;
+      const cy = cy0 + (cy1 - cy0) * kc;
+      const S = uu <= 2 ? S0 : S0 * Math.pow(S1 / S0, kc);
       const X = (x: number) => cx + x * S;
       const Y = (y: number) => cy - y * S;
 
       observing(g, W, H, clamp(uu), 1 - smooth(0.98, 1.2, uu));
 
-      // detector layers (end view), fade in while the camera pulls out
+      // detector layers (end view): a CMS-like barrel, radii in metres. Fade in while the camera pulls out.
       const la = smooth(2.1, 2.75, uu);
       if (la > 0.01) {
         g.save();
-        g.globalAlpha = la;
-        const ring = (r0: number, r1: number, cells: number, a: number) => {
-          g.strokeStyle = fg;
-          g.lineWidth = 1;
+        const TAU = Math.PI * 2;
+        const ringR = (r: number, col: string, a: number, w = 1, dash: number[] = []) => {
+          g.setLineDash(dash);
+          g.strokeStyle = col;
+          g.lineWidth = w;
           g.globalAlpha = la * a;
-          for (const r of [r0, r1]) {
-            g.beginPath();
-            g.arc(cx, cy, r * S, 0, Math.PI * 2);
-            g.stroke();
-          }
-          g.globalAlpha = la * a * 0.5;
           g.beginPath();
-          for (let k = 0; k < cells; k++) {
-            const a0 = (k / cells) * Math.PI * 2;
+          g.arc(cx, cy, r * S, 0, TAU);
+          g.stroke();
+          g.setLineDash([]);
+        };
+        const band = (r0: number, r1: number, col: string, a: number) => {
+          g.fillStyle = col;
+          g.globalAlpha = la * a;
+          g.beginPath();
+          g.moveTo(cx + r1 * S, cy);
+          g.arc(cx, cy, r1 * S, 0, TAU);
+          g.moveTo(cx + r0 * S, cy);
+          g.arc(cx, cy, r0 * S, 0, TAU, true);
+          g.fill();
+        };
+        const spokes = (r0: number, r1: number, n: number, a: number, off = 0) => {
+          g.strokeStyle = fg;
+          g.lineWidth = 0.8;
+          g.globalAlpha = la * a;
+          g.beginPath();
+          for (let k = 0; k < n; k++) {
+            const a0 = off + (k / n) * TAU;
             g.moveTo(cx + Math.cos(a0) * r0 * S, cy + Math.sin(a0) * r0 * S);
             g.lineTo(cx + Math.cos(a0) * r1 * S, cy + Math.sin(a0) * r1 * S);
           }
           g.stroke();
         };
-        ring(0.04, R_TRK, 0, 0.6); // tracker
-        ring(1.29, 1.75, 90, 0.55); // ECAL
-        ring(1.8, 2.9, 40, 0.5); // HCAL
-        // magnet coil: two heavier lines
-        g.strokeStyle = accent;
-        g.lineWidth = 1.5;
-        g.globalAlpha = la * 0.7;
-        for (const r of [3.0, 3.5]) {
-          g.beginPath();
-          g.arc(cx, cy, r * S, 0, Math.PI * 2);
-          g.stroke();
-        }
-        ring(4.0, 4.5, 24, 0.45); // muon stations
-        ring(5.2, 5.8, 32, 0.45);
-        ring(6.8, R_OUT, 40, 0.45);
+        // tracker: 4 pixel layers (accent), 10 silicon strip layers
+        [0.029, 0.068, 0.109, 0.16].forEach((r) => ringR(r, accent, 0.9, 1.2));
+        [0.255, 0.34, 0.43, 0.52, 0.61, 0.7, 0.78, 0.87, 0.96, 1.08].forEach((r) => ringR(r, fg, 0.45));
+        // ECAL: PbWO4 crystals, accent tint
+        band(1.29, 1.75, accent, 0.16);
+        ringR(1.29, fg, 0.6);
+        ringR(1.75, fg, 0.6);
+        spokes(1.29, 1.75, 120, 0.3);
+        // HCAL: alternating brass absorber (grey band) and scintillator (gap), 36 wedges
+        for (let i = 0; i < 9; i++) band(1.84 + i * 0.118, 1.84 + i * 0.118 + 0.07, fg, 0.2);
+        ringR(1.8, fg, 0.6);
+        ringR(2.9, fg, 0.6);
+        spokes(1.8, 2.9, 36, 0.3, 0.04);
+        // solenoid coil, 3.8 T inside
+        band(3.0, 3.5, accent, 0.24);
+        ringR(3.0, accent, 0.9, 1.5);
+        ringR(3.5, accent, 0.9, 1.5);
+        // iron return yoke (three layers) with four muon-chamber stations between and around them
+        [[3.65, 3.9], [4.2, 4.75], [5.1, 5.8], [6.15, 6.85]].forEach(([a, b], i) => {
+          band(a, b, fg, 0.15);
+          ringR(a, fg, 0.5);
+          ringR(b, fg, 0.5);
+          if (i > 0) spokes(a, b, 12, 0.25);
+        });
+        [4.0, 4.95, 5.95, 7.1].forEach((r, i) => {
+          const n = 24 + 4 * i;
+          const len = (TAU * r * S) / n;
+          ringR(r, accent, 0.75, Math.max(2, 0.11 * S), [len * 0.86, len * 0.14]);
+        });
         g.restore();
       }
 
@@ -252,17 +292,68 @@ const mod: SceneModule = {
         txt(g, L('track'), 34, 48, { alpha: 0.85 * la2 });
       }
 
-      // scale bar (10 m) once the whole detector is in view
+      // scale: person next to the detector, size line, layer labels (wide) or legend (narrow)
       const sa = smooth(2.5, 2.95, uu);
       if (sa > 0.01) {
-        const bw = 10 * S;
-        const bx = 16;
-        const by = H - 22;
-        line(g, bx, by, bx + bw, by, fg, 0.8 * sa, 1);
-        line(g, bx, by - 4, bx, by + 4, fg, 0.8 * sa, 1);
-        line(g, bx + bw, by - 4, bx + bw, by + 4, fg, 0.8 * sa, 1);
-        txt(g, '10 m', bx + bw / 2, by - 11, { mono: true, align: 'center', alpha: 0.85 * sa });
-        txt(g, L('notToScale'), bx + bw / 2, by + 11, { align: 'center', alpha: 0.6 * sa });
+        const names: [string, string, number, number][] = [
+          ['yoke', 'yokeD', 6.5, 35],
+          ['sol', 'solD', 3.25, 20],
+          ['hcal', 'hcalD', 2.35, 5],
+          ['ecal', 'ecalD', 1.52, -10],
+          ['trk', 'trkD', 0.7, -25],
+        ];
+        // a person, 1.8 m tall, standing on the floor line beside the detector
+        const ph = 1.8 * S;
+        const px = wide ? cx + R1 + 46 : W - 52;
+        const py = wide ? cy + R1 : Hn - 24;
+        const pc = rgba(fg, 0.8 * sa);
+        g.save();
+        g.strokeStyle = pc;
+        g.fillStyle = pc;
+        g.lineWidth = 1.3;
+        g.beginPath();
+        g.arc(px, py - ph + ph * 0.07, ph * 0.07, 0, Math.PI * 2);
+        g.fill();
+        g.moveTo(px, py - ph * 0.84);
+        g.lineTo(px, py - ph * 0.45);
+        g.moveTo(px - ph * 0.16, py - ph * 0.5);
+        g.lineTo(px, py - ph * 0.74);
+        g.lineTo(px + ph * 0.16, py - ph * 0.5);
+        g.moveTo(px, py - ph * 0.45);
+        g.lineTo(px - ph * 0.1, py);
+        g.moveTo(px, py - ph * 0.45);
+        g.lineTo(px + ph * 0.1, py);
+        g.stroke();
+        g.restore();
+        txt(g, L('person'), px, py + 13, { align: 'center', alpha: 0.7 * sa });
+        if (wide) {
+          names.forEach(([k, kd, r, deg], i) => {
+            const a = (deg * Math.PI) / 180;
+            const sx = cx + Math.cos(a) * r * S;
+            const sy = cy - Math.sin(a) * r * S;
+            const ly = cy + R1 * (-0.72 + 0.32 * i);
+            const lx = cx + R1 + 18;
+            line(g, sx, sy, lx - 6, ly, fg, 0.45 * sa, 1);
+            dot(g, sx, sy, 2, fg, 0.8 * sa);
+            txt(g, L(k), lx, ly - 8, { bold: true, alpha: 0.9 * sa });
+            txt(g, L(kd), lx, ly + 8, { alpha: 0.65 * sa });
+          });
+          // dimension line across the barrel
+          const dy = cy + R1 + 14;
+          const x0 = cx - R1;
+          const x1 = cx + R1;
+          line(g, x0, dy, x1, dy, fg, 0.7 * sa, 1);
+          line(g, x0, dy - 4, x0, dy + 4, fg, 0.7 * sa, 1);
+          line(g, x1, dy - 4, x1, dy + 4, fg, 0.7 * sa, 1);
+          txt(g, L('size'), cx, dy + 14, { align: 'center', alpha: 0.85 * sa });
+          txt(g, L('notToScale'), cx, dy + 31, { align: 'center', alpha: 0.55 * sa });
+        } else {
+          const y0 = Hn - legH + 12;
+          names.forEach(([k, kd], i) => {
+            txt(g, L(k) + ': ' + L(kd), 16, y0 + i * 17, { alpha: 0.85 * sa });
+          });
+          txt(g, L('size'), 16, y0 + 5 * 17, { alpha: 0.85 * sa });
+        }
       }
     }
 

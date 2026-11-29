@@ -12,7 +12,7 @@ import type { SceneModule } from '../shared/types';
 import { clamp, mulberry32, smooth } from '../shared/canvas2d';
 import { plot } from '../shared/plot';
 import { betaOf, dEdx } from '../../components/widgets/_physics';
-import { arcPoints, createStage, dot, fieldMark, glow, hash01, line, makeLayer, poly, rgba, txt, viridisLit, type Env, type G, type Rect } from './_d1-common';
+import { arcPoints, createStage, dot, fieldMark, glow, hash01, line, makeLayer, para, poly, rgba, txt, viridisLit, type Env, type G, type Rect } from './_d1-common';
 
 const STATES = ['scintillation-screen', 'cloud-chamber', 'emulsion', 'bubble-chamber', 'wire-chamber', 'electronic'] as const;
 type P = Record<(typeof STATES)[number], number>;
@@ -118,7 +118,7 @@ const mod: SceneModule = {
       }
       txt(g, '$e^+$', start[0] + 12, by + bh - 12, { alpha: 0.9 });
       const mid = above[Math.min(above.length - 1, Math.floor(above.length * 0.55))];
-      txt(g, L('cloudTighter'), Math.min(mid[0] + 12, bx + bw - 4), mid[1], { align: mid[0] + 12 > bx + bw * 0.55 ? 'right' : 'left', alpha: 0.7 });
+      para(g, L('cloudTighter'), bx + 10, Math.max(by + 40, mid[1] - 34), bw - 20, { alpha: 0.7, lh: 14 });
     };
 
     // ---------------------------------------------------------------- 1947 emulsion

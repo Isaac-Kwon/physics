@@ -42,7 +42,7 @@ const mod: SceneModule = {
     const N_SI = Math.round((PAIRS_UM * SI_UM) / Math.cos(TILT) / 100) * 100;
     const charge = (g: G, A: Rect, e: Env) => {
       const wide = A.w >= 560 && A.w > A.h * 1.1;
-      const cell = (i: number): Rect => (wide ? { x: A.x + (A.w * [0, 0.34, 0.7][i]), y: A.y, w: A.w * [0.34, 0.36, 0.3][i], h: A.h } : { x: A.x, y: A.y + A.h * [0, 0.36, 0.7][i], w: A.w, h: A.h * [0.36, 0.34, 0.3][i] });
+      const cell = (i: number): Rect => (wide ? { x: A.x + (A.w * [0, 0.34, 0.7][i]), y: A.y, w: A.w * [0.34, 0.36, 0.3][i], h: A.h } : { x: A.x, y: A.y + A.h * [0, 0.34, 0.6][i], w: A.w, h: A.h * [0.34, 0.26, 0.4][i] });
       const ph = e.reduced ? 0.55 : (e.t % 4) / 4;
       // ---- gas tube (end view)
       {
@@ -109,8 +109,8 @@ const mod: SceneModule = {
           g.restore();
           txt(g, `${L('avalanche')} ×${sci(GAIN).replace(' × 10', '·10')}`, cx + R * 0.2, cy - R * 0.38, { alpha: 0.8, color: accent2 });
         }
-        txt(g, `${L('trackNote')}  ·  1 ${L('dot')} = 10 $e^-$`, c.x + 12, c.y + c.h - 8, { alpha: 0.7 });
-        txt(g, `${L('drift')} ≈ ${ctx.formatNumber(DET.DRIFT_VELOCITY_GAS_CM_US.value as number)} cm/µs`, c.x + 12, cy + R + 16, { mono: true, alpha: 0.7 });
+        if (wide) txt(g, `${L('trackNote')}  ·  1 ${L('dot')} = 10 $e^-$`, c.x + 12, c.y + c.h - 8, { alpha: 0.7 });
+        if (wide) txt(g, `${L('drift')} ≈ ${ctx.formatNumber(DET.DRIFT_VELOCITY_GAS_CM_US.value as number)} cm/µs`, c.x + 12, cy + R + 16, { mono: true, alpha: 0.7 });
       }
       // ---- silicon wafer (side view)
       {
@@ -131,7 +131,7 @@ const mod: SceneModule = {
         txt(g, '−', wx + ww + 8, wy + wh + 3, { mono: true, alpha: 0.85 });
         // 50 µm dimension
         line(g, wx - 12, wy, wx - 12, wy + wh, fg, 0.7, 1);
-        txt(g, `${SI_UM} µm`, wx - 6, wy + wh + 18, { mono: true, align: 'right', alpha: 0.75 });
+        if (wide) txt(g, `${SI_UM} µm`, wx - 6, wy + wh + 18, { mono: true, align: 'right', alpha: 0.75 });
         const k0 = clamp(ph / 0.1);
         const x0 = wx + ww * 0.3;
         const dxT = Math.tan(TILT) * wh;
@@ -156,8 +156,8 @@ const mod: SceneModule = {
         txt(g, '$e^-$', wx + ww * 0.82 + 8, wy + wh * 0.3, { alpha: 0.85, color: accent });
         arrow(g, wx + ww * 0.92, wy + wh * 0.25, wx + ww * 0.92, wy + wh * 0.8, { color: fg, alpha: 0.7, head: 6 });
         txt(g, '$h^+$', wx + ww * 0.92 + 8, wy + wh * 0.72, { alpha: 0.8 });
-        para(g, `${PAIRS_UM} ${L('pairsPerUm')}, ${ctx.formatNumber(W_SI, { minimumFractionDigits: 1 })} eV ${L('perPair')}`, c.x + 12, c.y + c.h - 24, c.w - 20, { alpha: 0.7, lh: 14 });
-        txt(g, `1 ${L('dot')} = 100 ${L('pairs')}`, c.x + 12, c.y + c.h - 8, { alpha: 0.7 });
+        if (wide) para(g, `${PAIRS_UM} ${L('pairsPerUm')}, ${ctx.formatNumber(W_SI, { minimumFractionDigits: 1 })} eV ${L('perPair')}`, c.x + 12, c.y + c.h - 24, c.w - 20, { alpha: 0.7, lh: 14 });
+        if (wide) txt(g, `1 ${L('dot')} = 100 ${L('pairs')}`, c.x + 12, c.y + c.h - 8, { alpha: 0.7 });
       }
       // ---- collected charge on a log axis
       {
@@ -173,15 +173,15 @@ const mod: SceneModule = {
           { n: N_SI, key: 'barSilicon', col: rgba(accent, 0.75) },
           { n: N_GAS * GAIN, key: 'barGasAmp', col: rgba(accent2, 0.75) },
         ];
-        const y0 = c.y + 44;
-        const rh = Math.min(52, (c.h - 86) / 3);
+        const y0 = c.y + (wide ? 44 : 34);
+        const rh = wide ? Math.min(52, (c.h - 86) / 3) : Math.max(20, Math.min(52, (c.h - 56) / 3));
         const grow = smooth(0.0, 0.6, ph * 2);
         rows.forEach((r, i) => {
           const y = y0 + i * rh;
           txt(g, L(r.key), bx, y, { alpha: 0.85 });
           g.fillStyle = r.col;
           const wBar = (X(r.n) - bx) * (e.reduced ? 1 : Math.min(1, grow + 0.0));
-          g.fillRect(bx, y + 8, wBar, 9);
+          g.fillRect(bx, y + (wide ? 8 : 7), wBar, wide ? 9 : 7);
           txt(g, '≈ ' + (r.n >= 1e5 ? sci(r.n) : ctx.formatNumber(r.n, { maximumSignificantDigits: 2 })), bx + bw, y, { mono: true, alpha: 0.9, align: 'right' });
         });
         const ya = y0 + 3 * rh - 6;
@@ -298,7 +298,7 @@ const mod: SceneModule = {
         }
       }
       T('PMT', 310, 54, { align: 'center', alpha: 0.85, bold: true });
-      T(`${L('dynodes')}: $4^{10} \\approx 10^6$`, 440, 154, { align: 'right', alpha: 0.75 });
+      T(`${L('dynodes')}: $4^{10} \\approx 10^6$`, 440, small ? 176 : 154, { align: 'right', alpha: 0.75 });
       // SiPM: grid of cells, each fires on one photon
       const cell = 12;
       const gx = 22;
@@ -326,6 +326,7 @@ const mod: SceneModule = {
     // ------------------------------------------------------------------ timing
     const timing = (g: G, A: Rect, e: Env) => {
       const compact = A.h < 420;
+      const narrow = A.w < 520;
       const p = 2.0; // GeV/c
       const D = 100; // cm
       const bPi = betaOf(p, 0.13957);
@@ -334,8 +335,8 @@ const mod: SceneModule = {
       const tK = D / (bK * 30);
       const dtPs = (tK - tPi) * 1000;
       const sigma = 30;
-      const xa = A.x + 150;
-      const xb = A.x + A.w - 70;
+      const xa = A.x + (narrow ? 40 : 150);
+      const xb = A.x + A.w - (narrow ? 40 : 70);
       const yTop = A.y + A.h * (compact ? 0.2 : 0.2);
       for (const [x, lab] of [[xa, 'A'], [xb, 'B']] as [number, string][]) {
         line(g, x, yTop - 40, x, yTop + 40, fg, 0.85, 3);
@@ -352,8 +353,8 @@ const mod: SceneModule = {
       dot(g, xPi, yTop - 9, 3, accent, 1);
       line(g, xa, yTop + 9, xK, yTop + 9, accent2, 0.9, 1.25);
       dot(g, xK, yTop + 9, 3, accent2, 1);
-      txt(g, `$\\pi$  $p = ${ctx.formatNumber(p, { minimumFractionDigits: 1 })}\\,\\mathrm{GeV}/c$`, xa - 8, yTop - 9, { align: 'right', alpha: 0.9, color: accent, base: 'middle' });
-      txt(g, 'K', xa - 8, yTop + 9, { align: 'right', alpha: 0.9, color: accent2 });
+      txt(g, `$\\pi$  $p = ${ctx.formatNumber(p, { minimumFractionDigits: 1 })}\\,\\mathrm{GeV}/c$`, narrow ? xa : xa - 8, narrow ? yTop - 22 : yTop - 9, { align: narrow ? 'left' : 'right', alpha: 0.9, color: accent, base: 'middle' });
+      txt(g, 'K', narrow ? xa : xa - 8, narrow ? yTop + 24 : yTop + 9, { align: narrow ? 'left' : 'right', alpha: 0.9, color: accent2 });
       // time axis: t − t(π), Gaussians of width σ at 0 and Δt
       const ya = A.y + A.h * (compact ? 0.78 : 0.8);
       const hh = A.h * (compact ? 0.26 : 0.3);
@@ -390,8 +391,14 @@ const mod: SceneModule = {
       const ry = yd + 40;
       const mm = Math.min(5, (xb - xa) / 160);
       line(g, xa, ry, xa + 9 * mm * 1, ry, fg, 0.9, 2);
-      txt(g, `${L('lightRuler')}: ${sigma} ps = ${ctx.formatNumber((sigma * (DET.LIGHT_CM_PER_NS.value as number)) / 100)} cm = 9 mm of light travel (10 ps = 3 mm)`, xa + 9 * mm + 10, ry, { alpha: 0.8 });
-      txt(g, L('timingNote'), xa, ry + 20, { alpha: 0.65 });
+      const ruler = `${L('lightRuler')}: ${sigma} ps = ${ctx.formatNumber((sigma * (DET.LIGHT_CM_PER_NS.value as number)) / 10, { maximumFractionDigits: 0 })} mm (10 ps = 3 mm)`;
+      if (narrow) {
+        para(g, ruler, A.x + 12, ry + 16, A.w - 24, { alpha: 0.8, lh: 15 });
+        para(g, L('timingNote'), A.x + 12, ry + 50, A.w - 24, { alpha: 0.65, lh: 15 });
+      } else {
+        txt(g, ruler, xa + 9 * mm + 10, ry, { alpha: 0.8 });
+        txt(g, L('timingNote'), xa, ry + 20, { alpha: 0.65 });
+      }
     };
 
     return createStage<P>(ctx, {

@@ -138,9 +138,13 @@ const mod: SceneModule = {
       const gut = wide ? 96 : 34;
       const sx = gut + 6;
       const sy = wide ? 62 : 64;
-      const TH = wide ? 0 : 7 * 15 + 12; // height of the table when it sits below the stack
+      // on a tall phone stage the text card covers the lower ~35 %: compose everything in the upper part
+      const Hn = !wide && h > 560 ? h * 0.56 : h;
+      const rowH = wide ? 30 : Hn >= 440 ? 22 : 18;
+      const showKnow = wide || Hn >= 440; // the column heads say it; on a short phone stage the title line is dropped
+      const TB = (showKnow ? 22 : 8) + 7 * rowH; // height of the table when it sits below the stack
       const sw = wide ? w * 0.6 - gut - 6 : w - sx - 12;
-      const sh = wide ? h - sy - 66 : Math.max(96, h - sy - 182);
+      const sh = wide ? h - sy - 66 : Math.max(96, Hn - sy - TB - 72);
       const X = (x: number) => sx + x * sw;
       const Y = (y: number) => sy + y * sh;
       const shift = 0.06 * lv.sh;
@@ -401,7 +405,14 @@ const mod: SceneModule = {
       const unseen = [false, k < 3, false, false, k < 4, k < 6];
       unseen.forEach((u, i) => {
         if (!u || hm > 0.02) return;
-        txt(g, L('notSeen'), X(k >= 5 && i === 5 ? 0.745 : 0.97), Y(LY[i]) - 8, { color: th.fg, align: 'right', alpha: 0.6 * (1 - hm) });
+        const nx = X(k >= 5 && i === 5 ? 0.97 : 0.97);
+        const nw = wide ? 56 : 54;
+        g.save();
+        g.globalAlpha = 0.85 * (1 - hm);
+        g.fillStyle = th.bg;
+        g.fillRect(nx - nw - 2, Y(LY[i]) - 16, nw + 4, 15);
+        g.restore();
+        txt(g, L('notSeen'), nx, Y(LY[i]) - 8, { color: th.fg, align: 'right', alpha: 0.75 * (1 - hm) });
       });
       if (state === 'hermetic' && hm < 0.3) txt(g, '?', X(0.97), Y(LY[5]) - 10, { color: th.accent2, align: 'right', alpha: 1 - hm * 3 });
 
@@ -438,12 +449,11 @@ const mod: SceneModule = {
       // ---- what we know ----
       const tx = wide ? w * 0.64 : 8;
       const tw = wide ? w - tx - 10 : w - 16;
-      const ty = wide ? sy + 6 : sy + sh + 76;
-      const rowH = wide ? 30 : 15;
+      const ty = wide ? sy + 6 : Hn - 8 - 6.5 * rowH - 8;
       const c0 = tx + (wide ? 44 : 34);
       const cw = (tx + tw - c0) / 4;
       const heads = ['direction', wide ? 'momentum' : 'momentumS', 'energy', 'identity'];
-      txt(g, L('know'), tx, ty - (wide ? 14 : 6), { color: th.fg, alpha: 0.6 });
+      if (showKnow) txt(g, L('know'), tx, ty - (wide ? 14 : 6), { color: th.fg, alpha: 0.6 });
       const hy = ty + (wide ? 14 : 8);
       heads.forEach((hd, j) => txt(g, L(hd), c0 + cw * (j + 0.5), hy, { color: th.fg, align: 'center', alpha: 0.75 }));
       line(g, tx, hy + rowH * 0.5, tx + tw, hy + rowH * 0.5, th.fg, 1, 0.3);

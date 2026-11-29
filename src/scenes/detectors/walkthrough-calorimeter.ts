@@ -210,7 +210,7 @@ const mod: SceneModule = {
         const pts: [number, number][] = [];
         for (let i = 0; i < 25; i++) if (i + 0.5 <= reveal) pts.push([i + 0.5, prof[i] / E0]);
         if (pts.length > 1) pl.path(pts, { color: th.accent, width: 1.5 });
-        if (reveal > tMax) pl.text(tMax + 0.8, (profMax / E0) * 1.02, `${L('max')} ${f1(tMax, 0)} $X_0$`, { mono: true, color: th.fg });
+        if (reveal > tMax && P.w >= 300) pl.text(tMax + 0.8, (profMax / E0) * 1.02, `${L('max')} ${f1(tMax, 0)} $X_0$`, { mono: true, color: th.fg });
         g.restore();
         // coverage text
         txt(g, `${f1((100 * inside) / total, 1)} % ${L('inCrystal')}`, P.x + P.w, P.y + 8, { mono: true, color: th.fg, align: 'right', alpha: 0.85 * lv.prof });

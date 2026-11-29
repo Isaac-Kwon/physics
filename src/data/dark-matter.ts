@@ -14,6 +14,8 @@ export interface DmConst {
 const PLANCK = 'Planck Collaboration, Astron. Astrophys. 641 (2020) A6';
 const PDG = 'Particle Data Group, Review of Particle Physics (Dark Matter; Astrophysical constants)';
 const BERTONE = 'Bertone & Hooper, Rev. Mod. Phys. 90 (2018) 045002';
+const XNT = 'XENON Collaboration, The XENONnT dark matter experiment, Eur. Phys. J. C 84 (2024) 784, arXiv:2402.10446';
+const ADMX = 'ADMX Collaboration, Axion Dark Matter eXperiment: run 1A/1B detailed design and operations, Rev. Sci. Instrum. 92 (2021) 124502, arXiv:2010.00169';
 
 export const DM = {
   /** Cosmic composition (fractions of the total energy density) */
@@ -62,4 +64,34 @@ export const DM = {
   /** Axion haloscope */
   AXION_FREQ_MHZ_PER_UEV: { value: 242, unit: 'MHz per ueV', note: 'f = m c^2 / h: 1 ueV corresponds to about 242 MHz.', source: 'Unit conversion' },
   AXION_SIGNAL_POWER_W: { value: 1e-23, unit: 'W', note: 'Order of the expected cavity signal power for benchmark couplings.', source: 'Haloscope reviews, order of magnitude' },
+
+  /** XENONnT TPC (wave 7 3D figure dm.xenon-tpc) */
+  XNT_TPC_DIAMETER_M: { value: 1.327, unit: 'm', note: 'Inner diameter of the PTFE TPC at -98 C.', source: XNT },
+  XNT_DRIFT_LENGTH_M: { value: 1.486, unit: 'm', note: 'Gate to cathode.', source: XNT },
+  XNT_ACTIVE_MASS_T: { value: 5.9, unit: 't', note: 'Active liquid xenon (8.5 t in the cryostat).', source: XNT },
+  XNT_FIDUCIAL_MASS_T: { value: 4, unit: 't', note: 'Central fiducial mass (SR0: 4.18 t).', source: XNT },
+  XNT_PMT_TOP: { value: 253, unit: '', note: 'Hamamatsu R11410-21, 3 inch, top array (hexagonal).', source: XNT },
+  XNT_PMT_BOTTOM: { value: 241, unit: '', note: 'Same type, bottom array.', source: XNT },
+  XNT_GATE_ANODE_MM: { value: 8, unit: 'mm', note: 'Nominal gate-anode distance.', source: XNT },
+  XNT_LIQUID_ABOVE_GATE_MM: { value: 5.1, unit: 'mm', note: 'Liquid level above the gate.', source: XNT },
+  XNT_GUARD_RINGS: { value: 64, unit: '', note: 'Outer field-cage guard rings (plus 71 inner wire field electrodes).', source: XNT },
+  XNT_DRIFT_FIELD_V_CM: { value: 23, unit: 'V/cm', note: 'SR0 drift field (design was 191 V/cm; the cathode could not hold the design voltage).', source: XNT },
+  XNT_DRIFT_V_MM_US: { value: 0.675, unit: 'mm/us', note: 'Electron drift speed at 23 V/cm.', source: XNT },
+  XNT_DRIFT_TIME_MAX_MS: { value: 2.2, unit: 'ms', note: 'Longest drift (cathode to gate) at 23 V/cm.', source: XNT },
+  XNT_G2_PE_PER_E: { value: 16.5, unit: 'PE per electron', note: 'S2 detected photoelectrons per extracted electron (SR0).', source: XNT },
+  XNT_CRYO_INNER_M: { value: [1.46, 2.666], unit: 'm', note: 'Inner cryostat vessel: diameter, height.', source: XNT },
+  XNT_CRYO_OUTER_M: { value: [1.62, 3.001], unit: 'm', note: 'Outer cryostat vessel: diameter, height.', source: XNT },
+  XNT_WATER_TANK_M: { value: [9.6, 10.2], unit: 'm', note: 'Water tank: diameter, height (~700 t of water).', source: XNT },
+  XNT_MUON_VETO_PMTS: { value: 84, unit: '', note: '8-inch PMTs on the water-tank walls (Cherenkov muon veto).', source: XNT },
+  XNT_NEUTRON_VETO_PMTS: { value: 120, unit: '', note: '8-inch PMTs of the neutron veto around the cryostat (~33 m^3 optically separated region).', source: XNT },
+
+  /** ADMX haloscope (wave 7 3D figure dm.axion-cavity) */
+  ADMX_B_T: { value: 7.6, unit: 'T', note: 'Solenoid field in Run 1B (6.8 T in Run 1A).', source: ADMX },
+  ADMX_INSERT_DIAMETER_M: { value: 0.59, unit: 'm', note: 'Diameter of the insert that slides into the magnet bore (3 m tall).', source: ADMX },
+  ADMX_CAVITY_M: { value: [0.4, 1.0], unit: 'm', note: 'Copper-plated stainless-steel cavity: diameter, length (136 L).', source: ADMX },
+  ADMX_ROD_DIAMETER_M: { value: 0.05, unit: 'm', note: 'Two copper tuning rods, moved from the wall toward the axis to raise the TM010 frequency.', source: ADMX },
+  ADMX_TUNE_MHZ: { value: [580, 890], unit: 'MHz', note: 'Tuning range of the TM010-like mode (Runs 1A + 1B scanned 645-790 MHz).', source: ADMX },
+  ADMX_Q_LOADED: { value: [40000, 80000], unit: '', note: 'Loaded quality factor.', source: ADMX },
+  ADMX_CAVITY_T_MK: { value: 130, unit: 'mK', note: 'Cavity temperature (Run 1B).', source: ADMX },
+  ADMX_T_SYS_K: { value: [0.35, 0.5], unit: 'K', note: 'System noise temperature with the JPA first stage (Run 1B).', source: ADMX },
 } as const satisfies Record<string, DmConst>;

@@ -3,35 +3,42 @@ topic: neutrinos
 lang: it
 title: Neutrini
 subtitle: Come i rivelatori catturano le particelle fantasma
-description: "I neutrini attraversano i pianeti quasi indisturbati. Scopriamo come sei diversi rivelatori, dalla chimica al ghiaccio antartico, riescono comunque a catturarli."
+description: "I neutrini attraversano i pianeti quasi indisturbati. Sei diversi rivelatori, dalla chimica al ghiaccio antartico, riescono a catturarli: ciascuno risponde a una propria domanda."
 tagline: Catturare la particella che attraversa tutto.
 layers:
   - { id: hook, title: Le particelle fantasma }
   - { id: ghost, title: Che cos'è un neutrino? }
   - { id: sources, title: Da dove vengono, come interagiscono }
   - { id: detection, title: Come se ne cattura uno? }
-  - { id: frontier, title: La frontiera }
+  - { id: frontier, title: Domande aperte e gli esperimenti costruiti per esse }
 references:
   - title: "Review of Particle Physics: Neutrino Masses, Mixing, and Oscillations"
     author: "Particle Data Group — pdg.lbl.gov"
     url: "https://pdg.lbl.gov/"
-    note: "The standard reference for the oscillation parameters. The reviews are technical."
+    note: "Il riferimento standard per i parametri di oscillazione. Le rassegne sono tecniche."
   - title: "Fundamentals of Neutrino Physics and Astrophysics"
     author: "Carlo Giunti and Chung W. Kim — Oxford University Press (2007)"
-    note: "Graduate textbook. The first chapters on oscillations are readable for advanced undergraduates."
+    note: "Manuale per laureandi. I primi capitoli sulle oscillazioni sono leggibili per studenti avanzati."
   - title: "Neutrino Physics"
     author: "Kai Zuber — CRC Press (2nd edition, 2011)"
-    note: "Textbook with a good chapter on detection methods."
+    note: "Manuale con un buon capitolo sui metodi di rivelazione."
   - title: "Modern Particle Physics"
     author: "Mark Thomson — Cambridge University Press (2013)"
-    note: "Undergraduate textbook. See the chapters on the weak interaction and on neutrino oscillations."
+    note: "Manuale universitario. Vedere i capitoli sull'interazione debole e sulle oscillazioni dei neutrini."
   - title: "The Nobel Prize in Physics 2015: popular information"
     author: "The Nobel Committee for Physics"
     url: "https://www.nobelprize.org/prizes/physics/2015/popular-information/"
-    note: "Plain-language account of the discovery of neutrino oscillations."
+    note: "Resoconto divulgativo della scoperta delle oscillazioni dei neutrini."
   - title: "Observation of an ultra-high-energy cosmic neutrino with KM3NeT"
     author: "KM3NeT Collaboration — Nature 638 (2025) 376"
-    note: "The event KM3-230213A. Technical, but the abstract and introduction are readable."
+    note: "L'evento KM3-230213A. Tecnico, ma l'abstract e l'introduzione sono leggibili."
+  - title: "Direct neutrino-mass measurement based on 259 days of KATRIN data"
+    author: "KATRIN Collaboration — Science 388 (2025) 180"
+    note: "Il limite superiore di 0,45 eV citato in questa pagina."
+  - title: "CUPID pre-CDR: CUORE Upgrade with Particle IDentification"
+    author: "CUPID Interest Group — arXiv:1907.09376 (2019)"
+    url: "https://arxiv.org/abs/1907.09376"
+    note: "Progetto di CUPID: cristalli di molibdato di litio, rivelatori di luce, il criostato di CUORE. Tecnico."
 asOf: "2025"
 draft: true
 ---
@@ -94,9 +101,9 @@ draft: true
   <Deeper title="La formula di oscillazione a due sapori">
     Per due sapori mescolati da un angolo $\theta$, con differenza dei quadrati delle masse $\Delta m^2$, la probabilità che un neutrino di sapore $\alpha$ venga trovato con sapore $\beta$ dopo una distanza $L$ è
 
-    $$P(\nu_\alpha \to \nu_\beta) = \sin^2 2\theta \,\sin^2\!\left(1{,}27\,\frac{\Delta m^2\,L}{E}\right),$$
+    $$P(\nu_\alpha \to \nu_\beta) = \sin^2 2\theta \,\sin^2\!\left(1.27\,\frac{\Delta m^2\,L}{E}\right),$$
 
-    con $\Delta m^2$ in eV², $L$ in km ed $E$ in GeV. Per i neutrini atmosferici, $\Delta m^2 \approx 2{,}5\times10^{-3}$ eV² e il mescolamento è quasi massimo, quindi la prima conversione completa avviene a $L/E \approx 500$ km/GeV. Per esempio, neutrini da 1 GeV richiedono circa 500 km. I neutrini reali hanno tre sapori e tre masse, il che aggiunge un terzo angolo di mescolamento e una fase. L'immagine a due sapori è una buona approssimazione vicino a ciascun massimo di oscillazione.
+    con $\Delta m^2$ in eV², $L$ in km ed $E$ in GeV. Per i neutrini atmosferici, $\Delta m^2 \approx 2.5\times10^{-3}$ eV² e il mescolamento è quasi massimo, quindi la prima conversione completa avviene a $L/E \approx 500$ km/GeV. Per esempio, neutrini da 1 GeV richiedono circa 500 km. I neutrini reali hanno tre sapori e tre masse, il che aggiunge un terzo angolo di mescolamento e una fase. L'immagine a due sapori è una buona approssimazione vicino a ciascun massimo di oscillazione.
   </Deeper>
 
   <Scene id="nu.oscillation">
@@ -191,7 +198,7 @@ draft: true
 
   <Walkthrough scene="nu.water-cherenkov" experiment="Super-Kamiokande" also="Hyper-Kamiokande (in costruzione) e il precedente Kamiokande.">
     <Step state="tank" kind="goal">
-      Obiettivo: catturare singoli neutrini in tempo reale e ricavarne direzione, energia e sapore. Super-Kamiokande è una cisterna di 50.000 tonnellate di acqua ultrapura, 1 km sotto il monte Ikeno in Giappone, rivestita da circa 11.000 grandi sensori di luce.
+      Obiettivo: catturare singoli neutrini in tempo reale e ricavarne direzione, energia e sapore. Super-Kamiokande è una cisterna di 50.000 tonnellate di acqua ultrapura, 1 km sotto il monte Ikeno in Giappone, rivestita da circa 11.000 grandi sensori di luce. Trascina la figura per ruotare la cisterna.
     </Step>
     <Step state="interaction" kind="signal">
       Raramente un neutrino colpisce un atomo dell'acqua. Un neutrino muonico produce un muone, un neutrino elettronico un elettrone. Questa particella carica porta con sé la maggior parte dell'energia e si muove quasi alla velocità della luce.
@@ -215,7 +222,7 @@ draft: true
   <Deeper title="L'angolo Čerenkov e la soglia">
     $$\cos\theta_c = \frac{1}{n\beta}.$$
 
-    Per l'acqua, $n \approx 1{,}33$, e una particella con $\beta \to 1$ dà $\theta_c = \arccos(0{,}75) \approx 41^\circ$. La luce compare solo sopra la soglia $\beta > 1/n \approx 0{,}75$. Ciò corrisponde a un'energia cinetica di circa 0,26 MeV per un elettrone e di circa 54 MeV per un muone. Sotto questi valori la particella è invisibile al rivelatore.
+    Per l'acqua, $n \approx 1.33$, e una particella con $\beta \to 1$ dà $\theta_c = \arccos(0.75) \approx 41^\circ$. La luce compare solo sopra la soglia $\beta > 1/n \approx 0.75$. Ciò corrisponde a un'energia cinetica di circa 0,26 MeV per un elettrone e di circa 54 MeV per un muone. Sotto questi valori la particella è invisibile al rivelatore.
   </Deeper>
 
   <Primer id="scintillation" />
@@ -270,7 +277,7 @@ draft: true
 
   <Walkthrough scene="nu.neutrino-telescope" experiment="IceCube" also="KM3NeT (mar Mediterraneo) e Baikal-GVD (lago Bajkal), che usano acqua invece del ghiaccio.">
     <Step state="lattice" kind="goal">
-      Obiettivo: catturare i neutrini rari e di altissima energia, quindi il rivelatore deve essere enorme. IceCube è un chilometro cubo di ghiaccio limpido al Polo Sud, con 86 cavi che portano ciascuno 60 sensori di luce, appesi tra 1,5 e 2,5 km di profondità.
+      Obiettivo: catturare i neutrini rari e di altissima energia, quindi il rivelatore deve essere enorme. IceCube è un chilometro cubo di ghiaccio limpido al Polo Sud, con 86 cavi che portano ciascuno 60 sensori di luce, appesi tra 1,5 e 2,5 km di profondità. Trascina la figura per ruotare il rivelatore.
     </Step>
     <Step state="muon" kind="signal">
       Un neutrino muonico colpisce un nucleo nel ghiaccio o nella roccia sottostante e produce un muone. Ad alta energia il muone prosegue per chilometri, emettendo luce Čerenkov lungo tutto il suo percorso.
@@ -315,31 +322,70 @@ draft: true
 <Layer id="frontier">
   <Scene id="nu.frontier">
     <Step state="mass-ordering">
-      **Ordinamento delle masse.** Le oscillazioni ci dicono le differenze tra i quadrati delle masse, non quale neutrino sia il più pesante. Due possibilità: tre masse con ordinamento «normale» (la terza è la più pesante) oppure «invertito» (la terza è la più leggera). Al 2025 i fit globali propendono per il normale, ma senza certezza. JUNO, che sfrutta l'interferenza di due oscillazioni a 50 km, punta a una prima risposta forte nel giro di pochi anni. DUNE, Hyper-Kamiokande e i telescopi atmosferici aggiungono evidenze indipendenti.
+      **Ordinamento delle masse.** Le oscillazioni ci dicono le differenze tra i quadrati delle masse, non quale neutrino sia il più pesante. Ci sono due possibilità. Nell'ordinamento «normale» la terza massa è la più pesante. In quello «invertito» è la più leggera. Al 2025 i fit globali propendono per il normale, ma senza certezza.
     </Step>
     <Step state="cp">
-      **Violazione di CP.** Neutrini e antineutrini oscillano esattamente allo stesso modo? In caso contrario, la differenza potrebbe essere un ingrediente del motivo per cui l'universo contiene materia e quasi niente antimateria. T2K e NOvA, al 2025, vedono indizi di una differenza ma nessuna scoperta. DUNE e Hyper-Kamiokande, che dovrebbero iniziare la fisica nei prossimi anni, sono progettati per risolvere la questione. Il legame con l'eccesso di materia è un'ipotesi, non un risultato.
+      **Violazione di CP.** Neutrini e antineutrini oscillano esattamente allo stesso modo? Se no, la differenza potrebbe essere un ingrediente del motivo per cui l'universo contiene materia e quasi nessuna antimateria. Quel legame è un'ipotesi, non un risultato.
     </Step>
     <Step state="absolute-mass">
-      **Massa assoluta.** L'esperimento KATRIN misura lo spettro di energia degli elettroni nel decadimento beta del trizio vicino al suo estremo, dove una massa del neutrino ne toglierebbe un poco. Il suo risultato del 2025: la massa del neutrino elettronico è inferiore a circa 0,45 eV (al 90% di livello di confidenza). Le oscillazioni richiedono una somma delle masse di almeno circa 0,06 eV. La cosmologia dà limiti dipendenti dal modello intorno a 0,1 eV. Il valore vero si trova in una finestra di un ordine di grandezza.
+      **Massa assoluta.** Le oscillazioni mostrano che le tre masse sommate valgono almeno circa 0,06 eV. Una misura diretta (KATRIN, 2025) mostra che la massa del neutrino elettronico è inferiore a circa 0,45 eV. La cosmologia, se il modello standard dell'universo regge, limita la somma a meno di circa 0,07 eV (DESI con il fondo cosmico a microonde, 2025), vicino al minimo delle oscillazioni. I tre metodi testano combinazioni diverse delle masse, quindi tutti vengono perseguiti.
     </Step>
     <Step state="majorana">
       **Il neutrino è la propria antiparticella?** Ogni altro fermione che conosciamo ha un'antiparticella distinta. Un neutrino, privo di carica, potrebbe non averla. Una particella di questo tipo si chiama particella di Majorana. Il test è un decadimento molto raro: il doppio decadimento beta senza neutrini.
     </Step>
   </Scene>
 
-  <Walkthrough scene="nu.dbd-spectrum" experiment="LEGEND" also="CUORE e CUPID (cristalli di tellurio letti come minuscoli termometri), AMoRE (molibdeno, a Yemilab in Corea), KamLAND-Zen (xeno in scintillatore liquido).">
+  Ciascuna di queste domande richiede un esperimento proprio. Ciò che un esperimento vuole imparare fissa tre scelte: da dove vengono i suoi neutrini, quanto percorrono, e che cosa li cattura. La figura successiva disegna otto impostazioni sulla stessa striscia: la sorgente a sinistra, il rivelatore a destra, e la distanza tra i due su una scala logaritmica.
+
+  <Scene id="nu.setups">
+    <Step state="reactor">
+      **Reattore, distanza media: l'ordinamento delle masse.** Un reattore nucleare è una sorgente gratuita e intensa di antineutrini elettronici da alcuni MeV. JUNO si trova a 52,5 km da due centrali nucleari nella Cina meridionale. Le sue 20.000 tonnellate di scintillatore liquido catturano gli antineutrini per decadimento beta inverso. JUNO conta quelli che sono *mancati*. Il loro spettro di energia mostra una lenta depressione con oscillazioni rapide sovrapposte, e le oscillazioni si spostano leggermente con l'ordinamento delle masse. Per vedere quello spostamento serve una risoluzione in energia di circa il 3% a 1 MeV.
+    </Step>
+    <Step state="beam">
+      **Fascio da acceleratore, distanza grande: violazione di CP.** Un acceleratore produce un fascio di neutrini muonici da circa 1 GeV e lo dirige attraverso la Terra. Un rivelatore vicino, a poche centinaia di metri dalla sorgente, misura il fascio prima che cambi. Un rivelatore lontano, a centinaia di chilometri, conta quanti neutrini elettronici sono *comparsi*. Poi il fascio viene commutato in antineutrini e i due risultati vengono confrontati. T2K (295 km, Giappone) e NOvA (810 km, USA) vedono indizi di una differenza, ma nessuna scoperta, al 2025. Hyper-Kamiokande e DUNE (1.300 km) sono costruiti per risolvere la questione. Il percorso più lungo di DUNE attraverso la roccia rivela anche l'ordinamento delle masse.
+    </Step>
+    <Step state="atmospheric">
+      **Fasci naturali, ogni distanza: Super-Kamiokande.** I neutrini prodotti nell'atmosfera arrivano da tutte le direzioni. Quelli dall'alto hanno percorso circa 15 km. Quelli dal basso hanno attraversato fino a 13.000 km di Terra. Quindi una grande cisterna d'acqua campiona tutte le distanze in una volta sola. Nel 1998 Super-Kamiokande trovò che circa metà dei neutrini muonici dal basso mancava: la scoperta dell'oscillazione. La stessa cisterna vede i neutrini elettronici dal Sole, li rimanda indietro verso di sé, e sorveglia una supernova.
+    </Step>
+    <Step state="l-over-e">
+      **Perché queste distanze?** Un'oscillazione si vede più facilmente al suo primo massimo, dove il rapporto tra distanza ed energia, $L/E$, ha un valore fisso (si veda sopra «La formula di oscillazione a due sapori»). Se si rappresenta ogni esperimento per distanza ed energia, gli esperimenti di oscillazione si allineano su due diagonali. Una appartiene alla differenza di massa grande: fasci, neutrini atmosferici ed esperimenti con reattori a circa 1,5 km, che nel 2012 misurarono il terzo angolo di mescolamento (Daya Bay, RENO). L'altra appartiene alla differenza di massa piccola: JUNO. La distanza è scelta dalla domanda, non dalla comodità. Una terza diagonale, alle brevi distanze, è dove potrebbe comparire un quarto neutrino, *sterile*. Diversi esperimenti hanno cercato lì.
+    </Step>
+    <Step state="telescope">
+      **Il cosmo, la distanza più lunga: IceCube.** I neutrini più energetici arrivano da fuori della nostra Galassia, alcuni da miliardi di anni luce. Sono così rari che serve un bersaglio di un chilometro cubo, e la natura ne fornisce uno: il ghiaccio antartico. Qui la domanda non è come cambiano i neutrini lungo il cammino, ma da dove vengono. Quindi la direzione conta più di tutto. IceCube la ricava dai tempi di arrivo della luce sui suoi sensori.
+    </Step>
+    <Step state="cevns">
+      **Una sorgente a impulsi, 20 metri: verifica del Modello Standard.** COHERENT si trova a circa 20 m dalla Spallation Neutron Source nel Tennessee. I suoi neutrini arrivano in lampi lunghi circa un microsecondo, 60 volte al secondo. Tra un lampo e l'altro il rivelatore misura il proprio fondo. Poiché la diffusione coerente è abbastanza probabile, per la prima osservazione è bastato un rivelatore da circa 15 kg. La domanda: i neutrini spingono i nuclei esattamente come prevede il Modello Standard? Una deviazione indicherebbe una nuova forza, o un nuovo tipo di neutrino.
+    </Step>
+    <Step state="tritium">
+      **Nessun rivelatore di neutrini: KATRIN.** Per pesare il neutrino direttamente, KATRIN, a Karlsruhe in Germania, non cattura neutrini. Misura gli elettroni del decadimento beta del trizio. Il gas di trizio decade a un'estremità di una linea di fascio lunga 70 m. All'altra estremità, uno spettrometro largo 10 m e lungo 23 m lascia passare solo gli elettroni sopra una energia stabilita. Vicino alla fine dello spettro, a 18,6 keV, la massa di un neutrino toglierebbe alcuni degli elettroni più energetici. Il neutrino stesso sfugge non visto.
+    </Step>
+    <Step state="double-beta">
+      **Nessuna distanza: doppio decadimento beta senza neutrini.** L'ultimo esperimento non ha sorgente né fascio. I nuclei che potrebbero decadere stanno dentro il rivelatore: il rivelatore *è* la sorgente. La domanda è se il neutrino sia la propria antiparticella. Gli esperimenti differiscono per il nucleo che usano. KamLAND-Zen scioglie lo xeno-136 in scintillatore liquido. LEGEND usa cristalli di germanio-76. CUPID e AMoRE usano molibdeno-100 in cristalli che funzionano da termometri. Le due prossime passeggiate seguono il germanio e il molibdeno.
+    </Step>
+  </Scene>
+
+  <Deeper title="Un quarto neutrino, sterile?">
+    Un neutrino *sterile* sarebbe un quarto tipo di neutrino che non sente nemmeno la forza debole. Non potrebbe essere catturato direttamente. Si manifesterebbe solo attraverso il mescolamento: un neutrino ordinario potrebbe oscillare in esso e semplicemente sparire dal conteggio, o tornare con un sapore diverso. Con una massa vicina a 1 eV, ciò avverrebbe a $L/E$ vicino a 1 km/GeV, cioè decine di metri per gli antineutrini di reattore o centinaia di metri per un fascio da GeV.
+
+    Quattro anomalie hanno motivato l'idea. LSND (Los Alamos, anni Novanta) e MiniBooNE (Fermilab, 2002–2019) videro più eventi di tipo elettronico in un fascio di neutrini muonici del previsto. Gli esperimenti con reattori, confrontati con le previsioni di flusso riviste nel 2011, contarono circa il 6% di antineutrini in meno del previsto, la «anomalia dei reattori». Gli esperimenti al gallio, calibrati con forti sorgenti radioattive, contarono meno neutrini del previsto, più di recente BEST (2022), con un deficit di circa un quinto.
+
+    Lo stato al 2025 è soprattutto contro la spiegazione più semplice, a scala di eV. Gli esperimenti con reattori a corta distanza (STEREO, PROSPECT, DANSS) cercarono il pattern di oscillazione che dovrebbe cambiare con la distanza, e non lo trovarono. Misure più recenti del combustibile dei reattori suggeriscono che il deficit dei reattori derivi soprattutto dalla previsione del flusso. MicroBooNE, un rivelatore ad argon liquido nel fascio di MiniBooNE, non trovò eccessi di neutrini elettronici ed esclude gran parte della regione che spiegherebbe LSND e MiniBooNE. KATRIN, cercando una discontinuità nello spettro del trizio, esclude parte della regione favorita dal gallio. Il deficit del gallio resta spiegato. Il programma a corta base di Fermilab (SBND, MicroBooNE, ICARUS) è progettato per chiudere la questione del fascio.
+
+    I neutrini sterili molto più pesanti, con masse di alcuni keV, sono un'altra idea: sono un candidato per la materia oscura. Si veda la pagina sulla materia oscura.
+  </Deeper>
+
+  <Walkthrough scene="nu.dbd-spectrum" experiment="LEGEND" also="GERDA (Gran Sasso) e il MAJORANA DEMONSTRATOR (Sud Dakota), i suoi predecessori; KamLAND-Zen (xeno-136 sciolto in scintillatore liquido).">
     <Step state="decay" kind="goal">
-      Obiettivo: trovare un decadimento di un nucleo in un altro in cui vengono emessi due elettroni e nessun neutrino. Nel doppio decadimento beta ordinario sfuggono anche due neutrini. Se il neutrino è la propria antiparticella, il decadimento senza neutrini può avvenire, molto raramente.
+      Obiettivo: trovare un decadimento di un nucleo in un altro in cui vengono emessi due elettroni e nessun neutrino. Nel doppio decadimento beta ordinario sfuggono anche due antineutrini. Se il neutrino è la propria antiparticella, il decadimento senza neutrini può avvenire, con una probabilità estremamente bassa.
     </Step>
     <Step state="source-detector" kind="signal">
-      Il progetto insolito: il nucleo che decade <em>è</em> il rivelatore. LEGEND usa cristalli di germanio arricchiti in germanio-76. Gli elettroni si fermano dentro il cristallo e liberano lì la carica. Niente va perso.
+      Il progetto insolito: il nucleo che decade <em>è</em> il rivelatore. LEGEND, al Gran Sasso in Italia, usa cristalli di germanio arricchito in germanio-76. Gli elettroni si fermano dentro il cristallo e liberano lì la loro carica. Nulla va perso.
     </Step>
     <Step state="sum-energy" kind="signal">
-      Il rivelatore misura l'energia totale dei due elettroni. Il decadimento ordinario condivide l'energia con due neutrini, quindi il totale è distribuito su un continuo. Il decadimento senza neutrini non ha nient'altro che porti via energia, quindi il totale è sempre lo stesso: l'energia del decadimento.
+      Il rivelatore misura l'energia totale dei due elettroni. Il decadimento ordinario condivide l'energia con due antineutrini, quindi il totale è distribuito su un continuo. Il decadimento senza neutrini non ha nient'altro che porti via energia, quindi il totale è sempre lo stesso: l'energia del decadimento, $Q$.
     </Step>
     <Step state="spectrum" kind="readout">
-      Lettura: un istogramma di energia di molti decadimenti. Una gobba continua dal decadimento ordinario e, se il processo esiste, un picco stretto proprio al suo estremo.
+      Lettura: un istogramma di energia di molti decadimenti. Una gobba continua dal decadimento ordinario e, se il processo esiste, un picco stretto proprio alla sua fine.
     </Step>
     <Step state="resolution" kind="trick">
       Il trucco: risoluzione e silenzio. Il picco è visibile solo se la risoluzione in energia del rivelatore è molto più stretta del bordo della gobba, e se la radioattività di fondo è quasi nulla. Per questo questi esperimenti stanno in profondità sottoterra, nei materiali più puliti. Prova a peggiorare la risoluzione.
@@ -348,15 +394,52 @@ draft: true
 
   <Widget name="DbdSpectrum" />
 
+  <Bridge id="nu-0vbb-to-sc-zoo" />
+
+  <Walkthrough scene="nu.bolometer-3d" experiment="AMoRE e CUPID" also="CUORE (cristalli di biossido di tellurio, dal 2017, nel criostato che CUPID riutilizzerà) e CUPID-Mo (un dimostratore da 20 cristalli a Modane, in Francia).">
+    <Step state="tower" kind="goal">
+      Obiettivo: la stessa ricerca del doppio decadimento beta senza neutrini, con molibdeno-100 e un termometro al posto di un rivelatore di carica. AMoRE, gestito dall'IBS Center for Underground Physics in Corea, e CUPID, un esperimento internazionale al Gran Sasso in Italia, impilano cristalli di molibdato di litio in torri. Le torri sono sospese all'interno di un criostato raffreddato a circa 10 mK, un centesimo di grado sopra lo zero assoluto. Trascina la figura per ruotare la torre.
+    </Step>
+    <Step state="crystal" kind="signal">
+      Ogni cristallo è largo alcuni centimetri e pesa alcune centinaia di grammi. Il suo molibdeno è arricchito oltre il 95% nell'isotopo 100. Gli è attaccato un sensore di temperatura. Accanto c'è un sottile wafer di germanio che funziona da rivelatore di luce. A 10 mK il cristallo contiene pochissimo calore: la sua capacità termica scende come il cubo della temperatura. Quindi anche pochi MeV lo riscaldano in modo misurabile, di circa un decimilionesimo di grado. CUPID legge il riscaldamento con un termistore di germanio, la cui resistenza cambia. AMoRE usa un calorimetro magnetico metallico (MMC), la cui magnetizzazione cambia, letta da un SQUID.
+    </Step>
+    <Step state="event" kind="signal">
+      Un nucleo di molibdeno-100 nel cristallo decade in rutenio-100 ed emette due elettroni. Si fermano entro pochi millimetri. Quasi tutta la loro energia diventa calore: il cristallo si scalda, poi si raffredda di nuovo in una frazione di secondo. Una piccola parte diventa un lampo di luce di scintillazione. Il wafer di germanio la assorbe e si scalda anche lui, di molto meno. Un evento, due segnali: calore e luce.
+    </Step>
+    <Step state="spectrum" kind="readout">
+      Lettura: il calore dà l'energia totale dei due elettroni, con una precisione di 5–10 keV a 3 MeV, pari a qualche decimo di percento. Il decadimento senza neutrini aggiungerebbe un picco stretto a $Q = 3034$ keV. Questo numero è il motivo per cui è stato scelto il molibdeno-100. Il raggio gamma naturale più intenso, dal tallio-208, porta 2615 keV, e sopra quella soglia il fondo gamma cala bruscamente. Il germanio-76, con $Q = 2039$ keV, sta al di sotto di quella linea. Ciò che resta vicino a 3 MeV sono soprattutto particelle alfa da contaminazione superficiale, che possono lasciare una parte qualsiasi della loro energia.
+    </Step>
+    <Step state="light-heat" kind="trick">
+      Il trucco: il rapporto tra luce e calore. A parità di calore, elettroni e raggi gamma producono circa cinque volte più luce delle particelle alfa. Riportando la luce in funzione del calore per ogni evento, i due tipi cadono su bande separate. Gli eventi sulla banda alfa vengono scartati: più del 99,9% delle alfa, come mostrò CUPID-Mo. I cristalli di tellurio di CUORE brillano appena, quindi non avrebbero potuto farlo. È questa la «identificazione delle particelle» nel nome di CUPID.
+    </Step>
+  </Walkthrough>
+
+  | | AMoRE-II | CUPID |
+  |---|---|---|
+  | Dove | Yemilab, Jeongseon, Corea, circa 1.000 m sottoterra | Gran Sasso, Italia, circa 1.400 m di roccia sopra |
+  | Cristalli | molibdato di litio, circa 100 kg di molibdeno-100 | 1.596 cristalli di molibdato di litio in 57 torri, circa 240 kg di molibdeno-100 |
+  | Sensore di calore | calorimetro magnetico metallico, letto da un SQUID | termistore di germanio (NTD-Ge) |
+  | Rivelatore di luce | wafer di germanio con un proprio MMC | wafer di germanio con un proprio termistore |
+  | Stadi precedenti | AMoRE-Pilot e AMoRE-I a Yangyang (700 m), con cristalli di calcio e di molibdato di litio | CUORE (742 kg di biossido di tellurio) e CUPID-Mo |
+  | Stato, al 2025 | in installazione a Yemilab per stadi successivi | in preparazione, per riutilizzare il criostato di CUORE |
+
+  <Deeper title="Perché un cristallo a 10 mK è un termometro sensibile">
+    Un deposito di energia $E$ alza la temperatura di un corpo con capacità termica $C$ di $\Delta T = E/C$. Per un cristallo isolante ben al di sotto della sua temperatura di Debye $\Theta_D$ (circa 300 K in questo caso), il modello di Debye dà
+
+    $$C = \frac{12\pi^4}{5}\, N k_B \left(\frac{T}{\Theta_D}\right)^3,$$
+
+    con $N$ il numero di atomi. Per un cristallo di alcune centinaia di grammi a 10 mK, questo è dell'ordine di $10^{-9}$ J/K, quindi 1 MeV ($1.6\times10^{-13}$ J) dà un $\Delta T$ dell'ordine di 0,1 mK. I sensori reali aggiungono anch'essi capacità termica, quindi questa è una stima per eccesso. La risoluzione in energia è buona perché il segnale di calore raccoglie quasi tutta l'energia, non solo una frazione che diventa carica o luce.
+
+    Il rovescio è la velocità. Un impulso dura una frazione di secondo. Il molibdeno-100 ha anche il doppio decadimento beta ordinario più rapido, con un tempo di dimezzamento di circa $7\times10^{18}$ anni. Due decadimenti ordinari nello stesso cristallo entro pochi millisecondi possono sommarsi a energie vicine a $Q$. Sensori più veloci e l'analisi della forma dell'impulso mantengono piccolo questo fondo di «accumulo».
+  </Deeper>
+
   <Deeper title="Che cosa significa un limite sul tempo di dimezzamento">
     Se il processo è mediato dallo scambio di un neutrino di Majorana leggero, il tasso di decadimento è
 
     $$\frac{1}{T_{1/2}^{0\nu}} = G^{0\nu}\,\left|M^{0\nu}\right|^2\,\frac{\langle m_{\beta\beta}\rangle^2}{m_e^2},$$
 
-    dove $G^{0\nu}$ è un fattore di spazio delle fasi, $M^{0\nu}$ un elemento di matrice nucleare e $\langle m_{\beta\beta}\rangle$ la massa efficace di Majorana. I limiti attuali sul tempo di dimezzamento superano i $10^{26}$ anni per il germanio-76 e lo xeno-136, milioni di miliardi di volte l'età dell'universo. Si traducono in limiti da diverse decine a un centinaio circa di meV, con un'incertezza dovuta soprattutto agli elementi di matrice nucleare. È un limite specifico a una data ipotesi: altri meccanismi darebbero numeri diversi.
+    dove $G^{0\nu}$ è un fattore di spazio delle fasi, $M^{0\nu}$ un elemento di matrice nucleare e $\langle m_{\beta\beta}\rangle$ la massa efficace di Majorana. I limiti attuali sul tempo di dimezzamento superano $10^{26}$ anni per il germanio-76 e lo xeno-136, milioni di miliardi di volte l'età dell'universo. Si traducono in limiti da diverse decine a un centinaio circa di meV, con un'incertezza dovuta soprattutto agli elementi di matrice nucleare. Per il molibdeno-100, i limiti migliori finora, ottenuti con rivelatori molto più piccoli (CUPID-Mo, AMoRE-I), sono di alcuni $10^{24}$ anni. Il suo $Q$ più grande dà un $G^{0\nu}$ più grande, quindi un dato tempo di dimezzamento sonda una massa più piccola che per il germanio. È un limite specifico a una data ipotesi: altri meccanismi darebbero numeri diversi.
   </Deeper>
-
-  <Bridge id="nu-0vbb-to-sc-zoo" />
 
   <Scene id="nu.frontier">
     <Step state="cosmic">
@@ -367,13 +450,15 @@ draft: true
     </Step>
   </Scene>
 
-  | Domanda aperta | Esperimenti (al 2025) | Principio usato |
+  | Domanda | Impostazione | Esperimenti (al 2025) |
   |---|---|---|
-  | Ordinamento delle masse | JUNO, DUNE, Hyper-Kamiokande, KM3NeT/ORCA | scintillatore liquido, argon liquido, Čerenkov ad acqua |
-  | Violazione di CP | T2K, NOvA, DUNE, Hyper-Kamiokande | fasci e rivelatori lontani |
-  | Massa assoluta | KATRIN, survey cosmologiche | decadimento beta del trizio, struttura su grande scala |
-  | Natura di Majorana | LEGEND, CUORE/CUPID, KamLAND-Zen, AMoRE | germanio, bolometri, scintillatore a xeno |
-  | Sorgenti ad alta energia | IceCube, KM3NeT, Baikal-GVD | telescopi a ghiaccio e ad acqua |
+  | Ordinamento delle masse | reattore a distanza media; fasci e neutrini atmosferici attraverso la Terra | JUNO; DUNE, Hyper-Kamiokande; Super-Kamiokande, IceCube, KM3NeT/ORCA |
+  | Violazione di CP | fascio da acceleratore con rivelatori vicino e lontano | T2K, NOvA; DUNE, Hyper-Kamiokande |
+  | Massa assoluta | spettro del decadimento beta del trizio; la struttura su grande scala dell'universo | KATRIN; DESI e altre survey cosmologiche |
+  | Natura di Majorana | il nucleo che decade è il rivelatore | LEGEND, KamLAND-Zen, CUPID, AMoRE |
+  | Un neutrino sterile? | fasci e sorgenti a corta distanza | SBND, MicroBooNE, ICARUS; esperimenti con reattori; KATRIN |
+  | Verifiche del Modello Standard | diffusione coerente vicino a una sorgente a impulsi | COHERENT ed esperimenti con reattori |
+  | Sorgenti ad alta energia | un chilometro cubo di ghiaccio o acqua | IceCube, KM3NeT, Baikal-GVD |
 
   Questa pagina usa immagini semplificate e nessun dato reale. Per approfondire, si parta dalla rassegna del PDG e dai manuali elencati nei riferimenti qui sotto.
 </Layer>

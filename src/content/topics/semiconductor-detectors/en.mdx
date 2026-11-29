@@ -221,7 +221,7 @@ draft: true
 
   <Walkthrough scene="sc.walkthrough-hybrid" experiment="ATLAS pixel detector" also="Same principle: CMS pixels, LHCb VELO, and Timepix chips used in medicine and in space.">
     <Step state="goal" kind="goal">
-      Goal: mark exactly where one particle passed, in two dimensions, even when millions of other particles arrive each second.
+      Mark exactly where one particle passed, in two dimensions, even when millions of other particles arrive each second.
     </Step>
     <Step state="drift" kind="signal">
       The particle frees pairs in a sensor of high-resistivity silicon, fully depleted. The charge drifts to a grid of small pixel electrodes, each about 50 micrometres wide.
@@ -236,13 +236,13 @@ draft: true
       The chip records which pixels fired, often with the pulse height too. A cluster of fired pixels is one particle crossing, and its centre of gravity is the position.
     </Step>
     <Step state="trick" kind="trick">
-      The trick: sensor and electronics are made separately, each in the process that suits it best. The sensor is optimised for radiation hardness and the chip for speed. The bumps are what connect them, pixel by pixel.
+      Sensor and electronics are made separately, each in the process that suits it best. The sensor is optimised for radiation hardness and the chip for speed. The bumps are what connect them, pixel by pixel.
     </Step>
   </Walkthrough>
 
   <Walkthrough scene="sc.walkthrough-maps" experiment="ALICE ITS2 (ALPIDE chip)" also="Same principle: STAR's MAPS vertex detector, the CBM micro-vertex detector, and ALICE's next-generation ITS3.">
     <Step state="goal" kind="goal">
-      Goal: make a very thin, very light tracker, so that particles are barely disturbed on their way out, for a low price over many square metres.
+      Make a very thin, very light tracker, so that particles are barely disturbed on their way out, for a low price over many square metres.
     </Step>
     <Step state="epi-layer" kind="signal">
       The sensor is a thin, lightly doped layer grown on top of a silicon chip, about 25 micrometres thick. Particles make pairs inside that layer.
@@ -257,13 +257,13 @@ draft: true
       Only the addresses of the pixels that fired leave the chip. Nothing else is sent, so the power per area stays low enough to cool with air or a little water.
     </Step>
     <Step state="trick" kind="trick">
-      The trick: sensor and electronics are the same piece of silicon, made in a standard chip factory. No bump bonds, so the chip can be thinned to about 50 micrometres, and a whole detector costs far less.
+      Sensor and electronics are the same piece of silicon, made in a standard chip factory. No bump bonds, so the chip can be thinned to about 50 micrometres, and a whole detector costs far less.
     </Step>
   </Walkthrough>
 
   <Walkthrough scene="sc.walkthrough-lgad" experiment="ATLAS High-Granularity Timing Detector (HGTD)" also="Same principle: CMS endcap timing layer (ETL). Timing layers add a clock to tracking.">
     <Step state="goal" kind="goal">
-      Goal: stamp the time of a particle's arrival to a few tens of picoseconds, so we can tell apart particles from collisions that overlap in space but not in time.
+      Stamp the time of a particle's arrival to a few tens of picoseconds, so we can tell apart particles from collisions that overlap in space but not in time.
     </Step>
     <Step state="drift" kind="signal">
       A thin silicon sensor, only about 50 micrometres thick, makes pairs as usual. Thin means a short drift and a short pulse.
@@ -278,7 +278,7 @@ draft: true
       The electronics note the moment the edge crosses a threshold. The time of arrival, good to roughly 30 to 50 picoseconds, is saved with the hit.
     </Step>
     <Step state="trick" kind="trick">
-      The trick: the gain is kept low, about 20, not the thousands of a Geiger counter. It is just enough to lift the edge above the noise, and the pulse stays proportional to the original charge.
+      The gain is kept low, about 20, not the thousands of a Geiger counter. It is just enough to lift the edge above the noise, and the pulse stays proportional to the original charge.
     </Step>
   </Walkthrough>
 
@@ -328,32 +328,32 @@ draft: true
 
   <Scene id="sc.lab-pipeline">
     <Step state="tcad">
-      **1. Design and simulate.** Before anything is built, a device simulation (TCAD) solves the electric field, depletion and charge collection inside the silicon, with models for radiation damage. A particle simulation (Geant4, together with the Allpix² framework) follows a particle through the sensor and electronics, and predicts what the readout would see.
+      **1. Simulate.** Before anything is built, a device simulation (TCAD) solves the electric field, depletion and charge collection inside the silicon, with models for radiation damage. A particle simulation (Geant4, together with the Allpix² framework) follows a particle through the sensor and electronics, and predicts what the readout would see.
     </Step>
     <Step state="asic">
-      **1b. Design the readout.** A small signal has to be amplified, shaped, and compared with a threshold. Amplify more and you get noise; lower the threshold and noise starts to fire pixels by itself; spend more power and the detector heats. Choosing the compromise is the circuit designer's job.
+      **2. Design the readout.** A small signal has to be amplified, shaped, and compared with a threshold. Amplify more and you get noise; lower the threshold and noise starts to fire pixels by itself; spend more power and the detector heats. Choosing the compromise is the circuit designer's job.
     </Step>
     <Step state="probe">
-      **2. Make and check the wafers.** After fabrication, a probe station touches pads on each sensor. Two measurements are standard: current versus voltage (I–V) and capacitance versus voltage (C–V). Together they find the breakdown voltage and the voltage that fully depletes the sensor.
+      **3. Probe the wafers.** After fabrication, a probe station touches pads on each sensor. Two measurements are standard: current versus voltage (I–V) and capacitance versus voltage (C–V). Together they find the breakdown voltage and the voltage that fully depletes the sensor.
     </Step>
     <Step state="source">
-      **3. Radioactive sources.** A ⁹⁰Sr source emits electrons that behave almost like MIPs. A ⁵⁵Fe source emits 5.9 keV X-rays that each free about 1,600 pairs, which is a convenient, known charge for calibrating a chip's gain.
+      **4. Radioactive sources.** A ⁹⁰Sr source emits electrons that behave almost like MIPs. A ⁵⁵Fe source emits 5.9 keV X-rays that each free about 1,600 pairs, which is a convenient, known charge for calibrating a chip's gain.
     </Step>
     <Step state="tct">
-      **3b. Laser scans.** A focused infrared laser makes charge at a chosen point. Scanning it across the sensor, or focusing it at different depths with two-photon absorption (TPA-TCT), gives a map of how well charge is collected, in depth and in position.
+      **5. Laser scans.** A focused infrared laser makes charge at a chosen point. Scanning it across the sensor, or focusing it at different depths with two-photon absorption (TPA-TCT), gives a map of how well charge is collected, in depth and in position.
     </Step>
     <Step state="testbeam">
-      **4. Test beam.** The sensor is taken to an accelerator (DESY or CERN's SPS, for example) and placed in a beam of real, fast particles, between reference planes. This is the real test, and the next section is about it.
+      **6. Test beam.** The sensor is taken to an accelerator (DESY or CERN's SPS, for example) and placed in a beam of real, fast particles, between reference planes. This is the real test, and the next section is about it.
     </Step>
     <Step state="irradiation">
-      **5. Irradiation.** The sensor is bombarded with neutrons or protons to age it, as years of running would. Then it is tested again.
+      **7. Irradiation.** The sensor is bombarded with neutrons or protons to age it, as years of running would. Then it is tested again.
     </Step>
     <Step state="integration">
-      **6. Build the detector.** Many sensors are mounted on lightweight supports, wire-bonded, cooled, and connected to a readout system. It is as much mechanical and thermal engineering as physics.
+      **8. Build the detector.** Many sensors are mounted on lightweight supports, wire-bonded, cooled, and connected to a readout system. It is as much mechanical and thermal engineering as physics.
     </Step>
   </Scene>
 
-  <Figure kind="schematic" caption="Schematic: sensor current versus bias voltage. A gentle leakage current, then a sharp rise at breakdown. Not real data.">
+  <Figure kind="schematic" caption="Schematic: current (I–V) and capacitance (C–V) of a reverse-biased sensor versus bias voltage.">
     <Scene id="sc.iv-curve">
       <Step state="iv">
         The I–V curve of a good sensor is flat and small, tens of nanoamperes per square centimetre, until breakdown. Then the current shoots up. The sensor must work well below this voltage.
@@ -454,7 +454,7 @@ draft: true
 
   <Walkthrough scene="sc.walkthrough-its3-heavyflavour" experiment="ALICE ITS3" also="Same principle: any vertex detector. The closer and thinner the first layer, the better the vertex resolution.">
     <Step state="goal" kind="goal">
-      Goal: tell apart a charm particle that decays after a fraction of a millimetre from the many particles produced at the collision point itself.
+      Tell apart a charm particle that decays after a fraction of a millimetre from the many particles produced at the collision point itself.
     </Step>
     <Step state="vertex" kind="signal">
       The first layer measures a point very close to the collision, and the second layer a second one. The two define a line back to the vertex.
@@ -466,7 +466,7 @@ draft: true
       A track that misses the primary vertex by tens of micrometres comes from a decay downstream. Charm and beauty hadrons, which live about a picosecond, make exactly such tracks.
     </Step>
     <Step state="trick" kind="trick">
-      The trick: the resolution of the miss distance combines, in quadrature, the sensor error and the scattering error, both scaled by how close the first layer is. Less material and a smaller radius improve both.
+      The resolution of the miss distance combines, in quadrature, the sensor error and the scattering error, both scaled by how close the first layer is. Less material and a smaller radius improve both.
     </Step>
   </Walkthrough>
 

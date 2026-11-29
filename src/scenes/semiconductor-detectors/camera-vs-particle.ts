@@ -23,6 +23,7 @@ const T_CAM = 5; // seconds of screen time for the whole exposure
 const T_PART = 3; // seconds of screen time for 20 ns of drift
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
@@ -101,7 +102,7 @@ const mod: SceneModule = {
         if (!tiny) txt(g, L('arrowKey'), pcx, py0 - 72, { align: 'center', alpha: 0.6 });
       } else {
         // one track crossing the pixel (thin line, straight), drawn at the start
-        const a = env.ts >= 1e3 ? 1 : clamp(env.ts / 0.8);
+        const a = env.ts >= 1e3 ? 1 : clamp(env.ts / (cam ? 0.8 : T_PART));
         const x0 = px0 - 20;
         const x1 = px0 + pix + 20;
         const y0 = py0 - 50;

@@ -7,6 +7,7 @@
    * The RMS values come from 300 seeded random hits with 2 % noise (of the total charge) per pixel. Five pixels are read out.
    */
   import './_widget.css';
+  import { rich } from './_tex';
   import { scaleLinear } from 'd3';
   import { useT, type Lang } from '../../i18n';
   import { formatNumber } from '../../lib/format';
@@ -101,10 +102,10 @@
         <dt>{t('widget.ChargeSharing.est')}</dt><dd>{n1(est)}<span class="w-unit">µm</span></dd>
         <dt>{t('widget.ChargeSharing.err')}</dt><dd>{n1(err)}<span class="w-unit">µm</span></dd>
         <dt>{t('widget.ChargeSharing.rms')}</dt><dd>{n1(rms)}<span class="w-unit">µm</span></dd>
-        <dt>p/√12</dt><dd>{n1(binExp)}<span class="w-unit">µm</span></dd>
+        <dt>{@html rich(t('widget.ChargeSharing.binLabel'))}</dt><dd>{n1(binExp)}<span class="w-unit">µm</span></dd>
         <dt>{t('widget.ChargeSharing.gain')}</dt><dd>{n1(binExp / rms)}×</dd>
       </dl>
     </div>
   </div>
-  <p class="w-note">{t('widget.ChargeSharing.note')}</p>
+  <p class="w-note">{@html rich(t('widget.ChargeSharing.note'))}</p>
 </div>

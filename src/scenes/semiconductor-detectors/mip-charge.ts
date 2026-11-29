@@ -17,6 +17,7 @@ const PAPER_UM = 100;
 const PER_MARKER = 400;
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
@@ -37,7 +38,7 @@ const mod: SceneModule = {
       const xc = sx0 + sw / 2;
 
       // timeline: particle position (µm below the top surface); −1 … 1 = before / after the sensor
-      const run = 1.6;
+      const run = 4.5; // s: whole crossing readable (audit: was 1.6 s)
       const f = env.ts >= 1e3 ? 1 : clamp(env.ts / run);
       const pad = 36 / S; // µm of track drawn above / below the sensor
       const zP = lerp(-pad, D + pad, f);
@@ -125,7 +126,7 @@ const mod: SceneModule = {
       }
     };
 
-    return createStage<P>(ctx, { states: STATES, targets: TARGETS, anim: { crossing: 1.8, pairs: 1.8 }, draw });
+    return createStage<P>(ctx, { states: STATES, targets: TARGETS, anim: { crossing: 5, pairs: 5 }, draw });
   },
 };
 export default mod;

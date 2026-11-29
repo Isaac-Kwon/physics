@@ -11,6 +11,7 @@ import { ITS3 } from './_sc3-common';
 const STATES = ['wafer', 'half-cylinder'] as const;
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);

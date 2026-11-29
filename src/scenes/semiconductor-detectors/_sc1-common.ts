@@ -127,7 +127,8 @@ export function createStage<P extends Record<string, number>>(ctx: SceneContext,
       if (Math.abs(cur[k] - tgt[k]) > 1e-3) settled = false;
       else cur[k] = tgt[k];
     }
-    ts = dt === 0 ? 1e3 : ts + dt;
+    // dt = 0 frames (resize, repaint while off-screen) must not fast-forward a timed animation (as in neutrinos/_n2-common).
+    ts = ctx.reducedMotion ? 1e3 : ts + dt;
     cfg.draw(g, s, cur, { state, ts, t: s.t, reduced: ctx.reducedMotion });
     c.animate = !settled || !!cfg.loop?.includes(state) || ts < (cfg.anim?.[state] ?? 0);
   });

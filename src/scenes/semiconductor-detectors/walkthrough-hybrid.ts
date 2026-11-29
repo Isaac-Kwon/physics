@@ -35,6 +35,7 @@ const A_PEAK = (SC.PAIRS_PER_UM_MPV.value as number) * T_S; // electrons
 const THR = 2000; // electrons (schematic)
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
@@ -62,15 +63,17 @@ const mod: SceneModule = {
     })();
 
     const keyframes = (main: { w: number; h: number }) => {
-      const sGoal = (main.w - 110) / (XMAX - XMIN);
+      const narrow = main.w < 520;
+      const sGoal = (main.w - (narrow ? 160 : 110)) / (XMAX - XMIN);
+      const fxG = (XMIN + XMAX) / 2 + (narrow ? 70 / sGoal : 0); // narrow: shift left so the right-hand labels fit
       const sDrift = (main.h - 60) / 200;
       const sZoom = Math.min(3.6, (main.h - 50) / 100);
       return [
-        { S: sGoal, fy: (T_S + BUMP_D + T_C) / 2, fx: (XMIN + XMAX) / 2 },
+        { S: sGoal, fy: (T_S + BUMP_D + T_C) / 2, fx: fxG },
         { S: sDrift, fy: 92, fx: 0 },
         { S: sZoom, fy: Y_BUMP + 14, fx: 0 },
         { S: sZoom, fy: Y_CHIP + 6, fx: 0 },
-        { S: (main.h - 100) / (T_S + BUMP_D + T_C + 70), fy: (T_S + BUMP_D + T_C) / 2, fx: (XMIN + XMAX) / 2 },
+        { S: Math.min(sGoal, (main.h - 100) / (T_S + BUMP_D + T_C + 70)), fy: (T_S + BUMP_D + T_C) / 2, fx: fxG },
       ];
     };
 

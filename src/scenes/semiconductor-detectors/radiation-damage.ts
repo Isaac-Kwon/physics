@@ -30,6 +30,7 @@ const neff = (phi: number) => N0 * Math.exp(-C_REM * phi) - G_C * (phi / 1e12);
 const PAIR_PHI = 1e15 / 12;
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);

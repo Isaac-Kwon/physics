@@ -28,6 +28,7 @@ const NY = Math.round(GEO.d / GEO.dx);
 const Z_START = 270;
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
@@ -144,7 +145,7 @@ const mod: SceneModule = {
       g.imageSmoothingEnabled = true;
       g.drawImage(field(), sx0, sy0, sw, sh);
       g.restore();
-      g.strokeStyle = '#ffffff';
+      g.strokeStyle = fg;
       g.lineWidth = 0.9;
       g.globalAlpha = 0.55 * p.field;
       for (const ln of fieldLines()) {
@@ -204,7 +205,7 @@ const mod: SceneModule = {
         const ph = phiAt(0, z);
         const cur = tOne >= one.arrival ? 0 : iOne(tOne);
         electronDot(g, cx, Z(z), accent, 4.2, a);
-        g.strokeStyle = '#ffffff';
+        g.strokeStyle = fg;
         g.globalAlpha = 0.5 * a;
         g.lineWidth = 1;
         g.setLineDash([2, 3]);
@@ -223,7 +224,7 @@ const mod: SceneModule = {
         g.fillRect(cx + 10, Z(z) - 3, Math.max(0, bl), 6);
         g.globalAlpha = 1;
         txt(g, 'i', cx + 14 + Math.max(0, bl), Z(z), { mono: true, color: accent, alpha: a });
-        txt(g, `$\\varphi_w$ = ${ctx.formatNumber(ph, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, cx - 10, Z(z), { align: 'right', mono: true, color: '#ffffff', alpha: 0.9 * a });
+        txt(g, `$\\varphi_w$ = ${ctx.formatNumber(ph, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, cx - 10, Z(z), { align: 'right', mono: true, color: fg, alpha: 0.9 * a });
 
         // i(t) trace of this electron
         const tl = Math.ceil(one.arrival);

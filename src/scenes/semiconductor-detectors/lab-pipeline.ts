@@ -14,11 +14,13 @@ const STATES = ['tcad', 'asic', 'probe', 'source', 'tct', 'testbeam', 'irradiati
 const KEYS = ['s_tcad', 's_asic', 's_probe', 's_source', 's_tct', 's_beam', 's_irr', 's_build'];
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
     const { accent, accent2, fg } = ctx.theme;
     const fmt = (v: number) => ctx.formatNumber(v);
+    const viri = (v: number) => interpolateViridis(0.05 + 0.9 * v);
 
     /** Pipeline strip across the top; returns the pictogram area below it. */
     const strip = (g: G, f: Fr, idx: number): Rect => {
@@ -34,7 +36,7 @@ const mod: SceneModule = {
         if (on) dot(g, x, y, 5, accent, 1);
         else if (i < idx) dot(g, x, y, 3, fg, 0.6);
         else ring(g, x, y, 3, fg, 0.5);
-        if (!narrow || on) txt(g, narrow ? `${i + 1}. ${L(KEYS[i])}` : L(KEYS[i]), narrow ? Math.min(Math.max(x, 70), f.w - 70) : x, y + 20, { align: 'center', color: on ? accent : fg, alpha: on ? 1 : 0.6 });
+        if (!narrow || on) txt(g, narrow ? `${i + 1}. ${L(KEYS[i])}` : `${i + 1}  ${L(KEYS[i])}`, narrow ? Math.min(Math.max(x, 70), f.w - 70) : x, y + 20, { align: 'center', color: on ? accent : fg, alpha: on ? 1 : 0.6 });
       }
       return { x: 0, y: 64, w: f.w, h: f.h - 64 };
     };
@@ -47,7 +49,7 @@ const mod: SceneModule = {
           const x = (i + 0.5) / nx;
           const y = (j + 0.5) / ny; // 0 = electrode side
           const e = (0.3 + 0.55 * (1 - y)) * (1 + 1.1 * Math.exp(-((x - 0.5) ** 2 / 0.012 + y * y / 0.015)));
-          g.fillStyle = interpolateViridis(clamp(e, 0, 1));
+          g.fillStyle = viri(clamp(e, 0, 1));
           g.globalAlpha = 0.9;
           g.fillRect(r.x + i * cw, r.y + j * ch, cw + 0.6, ch + 0.6);
         }
@@ -66,7 +68,7 @@ const mod: SceneModule = {
       txt(g, L('tcadField'), fr.x, fr.y - 14, { alpha: 0.85 });
       // colour bar
       for (let i = 0; i < 40; i++) {
-        g.fillStyle = interpolateViridis(i / 39);
+        g.fillStyle = viri(i / 39);
         g.fillRect(fr.x + (fr.w * i) / 40, fr.y + fr.h + 8, fr.w / 40 + 0.5, 6);
       }
       txt(g, L('low'), fr.x, fr.y + fr.h + 26, { alpha: 0.7 });
@@ -135,7 +137,7 @@ const mod: SceneModule = {
       const px = V.reduce((s, v, i) => s + v[0] * w[i], 0);
       const py = V.reduce((s, v, i) => s + v[1] * w[i], 0);
       dot(g, px, py, 4.5, accent, 1);
-      txt(g, L('designPoint'), px + 10, py, { color: accent, alpha: k });
+      txt(g, L('designPoint'), px, py + 18, { color: accent, alpha: k, align: 'center' });
     };
 
     // 3 — probe station
@@ -164,16 +166,31 @@ const mod: SceneModule = {
       const u = ease(clamp(f.ts / 1.2));
       ln(g, tx + 80 - 60 * u, ty - 90 + 60 * u, tx, ty, { color: accent2, alpha: 1, width: 1.5 });
       dot(g, tx, ty, 2.5, accent2, u);
-      txt(g, L('probeNeedle'), tx + 24, ty - 70, { alpha: 0.85 * u, color: accent2 });
+      if (wide || tall) txt(g, L('probeNeedle'), tx + 24, ty - 70, { alpha: 0.85 * u, color: accent2 });
       rect(g, tx - s / 2 + 1, ty - s / 2 + 1, s - 2, s - 2, { stroke: accent2, alpha: 0.9 * u });
       txt(g, L('waferDies'), cx, cy + D / 2 + 16, { align: 'center', alpha: 0.7 });
       // I–V inset
       const pr: Rect = tall ? { x: 56, y: cy + D / 2 + 70, w: f.w - 56 - 40, h: Math.max(80, P.h - (D + 24 + 70 + 50)) } : wide ? { x: f.w * 0.58, y: P.y + 36, w: f.w * 0.34, h: P.h - 110 } : { x: f.w * 0.58, y: P.y + 34, w: f.w * 0.34, h: P.h - 100 };
-      const pl = plot(g, ctx, pr, { min: 0, max: 300, label: 'V', ticks: [] }, { min: 0.1, max: 300, log: true, label: 'I', ticks: [] });
-      pl.axes();
-      const I = (V: number) => 0.12 + 0.88 * Math.sqrt(Math.min(V, 70) / 70) + 0.5 * Math.exp((V - 230) / 9);
-      pl.curve(I, { color: accent, width: 1.75, progress: ease(clamp((f.ts - 0.8) / 1.6)) }, 200);
+      const hh = (pr.h - 30) / 2;
+      const prI: Rect = { x: pr.x, y: pr.y, w: pr.w, h: hh };
+      const prC: Rect = { x: pr.x, y: pr.y + hh + 30, w: pr.w, h: hh };
+      const VFD = SC.VFD_REF_V.value as number;
+      const VBD = 230;
+      const plI = plot(g, ctx, prI, { min: 0, max: 300, label: '', ticks: [] }, { min: 0.1, max: 300, log: true, label: 'I', ticks: [] });
+      const plC = plot(g, ctx, prC, { min: 0, max: 300, label: L('bias'), ticks: [{ v: VFD, label: L('vfd') }, { v: VBD, label: L('vbd') }] }, { min: 0, max: 3.4, label: 'C', ticks: [] });
+      plI.axes();
+      plC.axes();
+      for (const pp of [plI, plC]) {
+        pp.vline(VFD, { dash: [3, 4], color: fg });
+        pp.vline(VBD, { dash: [3, 4], color: fg });
+      }
+      const I = (V: number) => 0.12 + 0.88 * Math.sqrt(Math.min(V, VFD) / VFD) + 0.5 * Math.exp((V - VBD) / 9);
+      const C = (V: number) => (V >= VFD ? 1 : Math.min(3, Math.sqrt(VFD / Math.max(V, 1e-3))));
+      plI.curve(I, { color: accent, width: 1.75, progress: ease(clamp((f.ts - 0.8) / 2.2)) }, 200);
+      plC.curve(C, { color: accent2, width: 1.75, progress: ease(clamp((f.ts - 3.0) / 2.2)) }, 200);
       txt(g, L('ivCv'), pr.x, pr.y - 22, { alpha: 0.85 });
+      if (wide || tall) txt(g, L('ivNote'), prI.x + 8, prI.y + 12, { align: 'left', alpha: 0.7, color: accent });
+      if (wide || tall) txt(g, L('cvNote'), prC.x + prC.w - 6, prC.y + 12, { align: 'right', alpha: 0.7, color: accent2 });
     };
 
     // 4 — radioactive sources
@@ -221,42 +238,50 @@ const mod: SceneModule = {
       const sh = wide ? Math.min(70, P.h * 0.22) : Math.min(60, P.h * 0.16);
       const sy = wide ? P.y + P.h * 0.5 : P.y + 50;
       slab(g, sx, sy, sw, sh, accent, 0.14);
-      const u = f.ts > 1e2 ? 1 : clamp(f.ts / 4);
-      const lx = sx + sw * (0.08 + 0.84 * u);
-      const fy = sy + sh * 0.6;
+      const u = f.ts > 1e2 ? 1 : clamp(f.ts / 7);
+      const dark = ctx.theme.mode === 'dark';
+      const laserCol = dark ? '#ff8a8a' : '#c0392b';
+      // raster: the focus sweeps along the sensor (position) and, in every column, steps down through the depth (TPA-TCT)
+      const nx = 24;
+      const ny = 10;
+      const cell = Math.min(nx * ny - 1, Math.floor(u * nx * ny));
+      const ci = Math.floor(cell / ny);
+      const cj = cell % ny;
+      const lx = sx + sw * (0.04 + 0.92 * (ci + 0.5) / nx);
+      const fy = sy + sh * (0.1 + 0.8 * (cj + 0.5) / ny);
       ln(g, lx - 14, sy - 40, lx, fy, { color: fg, alpha: 0.8, width: 1 });
       ln(g, lx + 14, sy - 40, lx, fy, { color: fg, alpha: 0.8, width: 1 });
       g.save();
-      g.globalCompositeOperation = 'lighter';
-      g.fillStyle = '#ff8a8a';
-      g.globalAlpha = 0.9;
+      g.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+      g.fillStyle = laserCol;
+      g.globalAlpha = 0.95;
       g.beginPath();
       g.arc(lx, fy, 3, 0, Math.PI * 2);
       g.fill();
       g.restore();
       txt(g, L('laser'), sx, wide ? sy - 52 : sy - 14, { alpha: 0.85 });
-      if (wide) txt(g, L('tpa'), lx + 10, fy + 14, { alpha: 0.75, color: '#ff8a8a' });
-      else txt(g, L('tpa'), sx + sw, sy - 14, { alpha: 0.75, color: '#ff8a8a', align: 'right' });
+      if (wide) txt(g, L('tpa'), lx + 10, fy + 14, { alpha: 0.85, color: laserCol });
+      else txt(g, L('tpa'), sx + sw, sy - 14, { alpha: 0.85, color: laserCol, align: 'right' });
       if (wide || f.h > 450) {
         arrow(g, sx, sy + sh + 20, sx + sw, sy + sh + 20, { alpha: 0.5 });
         txt(g, L('scan'), sx + sw / 2, sy + sh + 36, { align: 'center', alpha: 0.7 });
       }
-      // charge map
+      // charge map: position across, depth down; filled as the focus visits each point
       const mr: Rect = wide ? { x: f.w * 0.55, y: P.y + 36, w: f.w * 0.38, h: Math.min(P.h - 100, f.w * 0.26) } : { x: sx, y: f.h > 450 ? P.y + P.h * 0.58 : sy + sh + 40, w: sw, h: f.h > 450 ? P.h * 0.3 : Math.max(60, f.h - (sy + sh + 40) - 16) };
-      const nx = 24;
-      const ny = 10;
       for (let j = 0; j < ny; j++) {
         for (let i = 0; i < nx; i++) {
-          if ((i + 0.5) / nx > u) continue;
+          if (i * ny + j > cell) continue;
           const px = ((i + 0.5) / nx) * 4; // 4 pixels across
-          const py = ((j + 0.5) / ny) * 2;
-          const c = 0.55 + 0.4 * Math.cos(Math.PI * (px % 1 - 0.5)) ** 2 * Math.cos(Math.PI * (py % 1 - 0.5)) ** 2;
-          g.fillStyle = interpolateViridis(clamp(c));
+          const dep = (j + 0.5) / ny; // 0 = electrode side, 1 = back side
+          const c = 0.5 + 0.45 * Math.cos(Math.PI * (px % 1 - 0.5)) ** 2 * (1 - 0.55 * dep) - 0.12 * Math.max(0, dep - 0.8);
+          g.fillStyle = viri(clamp(c));
           g.fillRect(mr.x + (i * mr.w) / nx, mr.y + (j * mr.h) / ny, mr.w / nx + 0.6, mr.h / ny + 0.6);
         }
       }
       rect(g, mr.x, mr.y, mr.w, mr.h, { stroke: fg, alpha: 0.5 });
       txt(g, L('chargeMap'), mr.x, mr.y - 14, { alpha: 0.85 });
+      txt(g, L('mapPos'), mr.x + mr.w, mr.y + mr.h + 14, { align: 'right', alpha: 0.65 });
+      txt(g, L('mapDepth'), mr.x + mr.w, mr.y - 14, { align: 'right', alpha: 0.65 });
     };
 
     // 6 — test beam
@@ -328,7 +353,24 @@ const mod: SceneModule = {
         if (l.k === 'cold') ln(g, lx + 40, y + 7, lx + lw - 10, y + 7, { color: accent, alpha: 0.7, dash: [6, 3] });
         txt(g, L(l.k), lx + lw + 44, y + 6, { alpha: 0.9 });
       });
+      // wire bonds between the sensors and the flex cable (the layers come together in the assembled stave)
+      const yS = top + 12;
+      const yF = top + gap;
+      for (let k = 0; k < 8; k++) {
+        const bx = lx + 44 + k * 7;
+        g.save();
+        g.strokeStyle = accent;
+        g.globalAlpha = 0.9 * u;
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(bx, yS);
+        g.quadraticCurveTo(bx + 3, (yS + yF) / 2 - 7, bx + 6, yF + 1);
+        g.stroke();
+        g.restore();
+      }
+      txt(g, L('bonds'), lx + 44 + 66, (yS + yF) / 2, { alpha: 0.8 * u, color: accent });
       txt(g, L('stave'), lx, P.y + 10, { alpha: 0.75 });
+      txt(g, L('toReadout'), f.w / 2, f.h - 16, { align: 'center', alpha: 0.75 * u });
     };
 
     return fadeStage(ctx, {

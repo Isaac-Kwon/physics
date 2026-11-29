@@ -19,6 +19,7 @@ const Z_B = 25; // cm, start of the field region
 const Z_B_END = 105;
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);

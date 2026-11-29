@@ -21,6 +21,7 @@ const E_TOP = 3.9; // eV above the valence-band top shown at the top of the figu
 const E_BOT = -1.6;
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
@@ -60,9 +61,9 @@ const mod: SceneModule = {
 
       // timeline
       const kickState = env.state === 'kick';
-      const J = kickState ? smooth(0.9, 1.7, env.ts) : env.state === 'hole' ? 1 : 0; // jump 0..1
-      const R = kickState ? smooth(1.7, 3.0, env.ts) : env.state === 'hole' ? 1 : 0; // relaxation 0..1
-      const pa = kickState ? clamp(env.ts / 0.9) : 0; // particle position along its track
+      const J = kickState ? smooth(2.0, 3.6, env.ts) : env.state === 'hole' ? 1 : 0; // jump 0..1
+      const R = kickState ? smooth(3.6, 6.0, env.ts) : env.state === 'hole' ? 1 : 0; // relaxation 0..1
+      const pa = kickState ? clamp(env.ts / 2.0) : 0; // particle position along its track
 
       // particle track (passes just left of the electron that is kicked), thin line + small dot
       if (p.kick > 0.01) {
@@ -134,7 +135,7 @@ const mod: SceneModule = {
       g.font = FONT_MONO;
     };
 
-    return createStage<P>(ctx, { states: STATES, targets: TARGETS, loop: ['hole'], anim: { kick: 3.2 }, draw });
+    return createStage<P>(ctx, { states: STATES, targets: TARGETS, loop: ['hole'], anim: { kick: 6.5 }, draw });
   },
 };
 export default mod;

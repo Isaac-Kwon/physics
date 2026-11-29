@@ -25,6 +25,7 @@ const MATERIALS = [
 ];
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
@@ -90,7 +91,7 @@ const mod: SceneModule = {
         dot(g, ix + Math.cos(a) * (4 + (q % 3) * 2), iy + Math.sin(a) * (4 + (q % 3) * 2), 1.6, q % 2 ? accent : fg, 0.9, q % 2 === 0);
       }
       // holes toward the bore (p⁺), electrons toward the outer surface (n⁺)
-      const ph = reduced ? 0.55 : (t % 2) / 2;
+      const ph = reduced ? 0.55 : (t % 4.5) / 4.5;
       arrow(g, ix, iy, ix - 26 * 0 - 0 + (cx - bw / 2 - ix) * 0.9, iy + 10, { color: fg, alpha: 0.5, head: 5, dash: [3, 3] });
       arrow(g, ix, iy, x0 + 3, iy - 6, { color: accent, alpha: 0.7, head: 5, dash: [3, 3] });
       dot(g, ix + (x0 + 3 - ix) * ph, iy - 6 * ph, 2.4, accent);
@@ -336,7 +337,7 @@ const mod: SceneModule = {
       const w3 = 200 * S;
       const xA = (w - (wp + w3 + gap)) / 2;
       const xB = xA + wp + gap;
-      const ph = reduced ? 0.5 : (t % 2.4) / 2.4;
+      const ph = reduced ? 0.5 : (t % 5) / 5;
       // planar
       box(g, xA, y0, wp, T * S, { fill: accent, fa: 0.1, stroke: fg, alpha: 0.5 });
       box(g, xA, y0 - 3, wp, 3, { fill: accent2 });

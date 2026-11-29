@@ -73,6 +73,7 @@ const std = (v: number[]) => {
 };
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
@@ -149,6 +150,13 @@ const mod: SceneModule = {
         if (zp >= z) dot(g, Z(z), ytr, z === 0 ? 3.5 : 2.5, z === 0 ? accent : accent2);
       });
       dot(g, Z(zp), ytr, 3, accent2);
+      // the straight line through the upstream reference points is extrapolated to the DUT: the predicted hit (step text)
+      const zUp = Math.max(...PLANES.filter((z) => z < 0));
+      if (zp >= zUp) {
+        ln(g, Z(zUp), ytr, Z(0), ytr, { color: accent, alpha: 0.9, width: 1.25, dash: [4, 3] });
+        ring(g, Z(0), ytr, 6.5, accent, 1, 1.4);
+        txt(g, L('predicted'), Z(0) + 10, ytr - 16, { color: accent, alpha: 0.95 });
+      }
       // beam label
       txt(g, L('beam'), Z(-112), ytr - 14, { alpha: 0.75 });
       // labels: reference planes (brackets above), DUT below

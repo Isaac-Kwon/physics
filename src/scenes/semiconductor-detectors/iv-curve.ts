@@ -17,6 +17,7 @@ const VBD = 230;
 const VMAX = 300;
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);

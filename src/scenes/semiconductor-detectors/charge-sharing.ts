@@ -34,6 +34,7 @@ const Q = (i: number, j: number) => Fcol[i] * Frow[j];
 const CENTROID_X = [0, 1, 2].reduce((a, i) => a + Fcol[i] * (i - 1) * PITCH, 0) / Fcol.reduce((a, b) => a + b, 0);
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);

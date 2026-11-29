@@ -38,6 +38,7 @@ function fit(r: number[], y: number[]) {
 }
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);

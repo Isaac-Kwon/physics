@@ -20,6 +20,7 @@ const VA = { z: 0, t: -70 };
 const VB = { z: 0.35, t: 110 };
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
@@ -87,9 +88,10 @@ const mod: SceneModule = {
     // ---- ALICE 3
     const dAlice3 = (g: G, f: Fr) => {
       const wide = wideOf(f);
-      const S = (Math.min(f.h, wide ? f.w * 0.55 : f.w * 0.4) * 0.42) / 40;
+      const stacked = !wide && f.h >= 500; // portrait stage: end view on top, side view of the whole tracker below
+      const S = (Math.min(stacked ? f.h * 0.46 : f.h, wide ? f.w * 0.55 : f.w * 0.4) * 0.42) / 40;
       const cx = wide ? f.w * 0.36 : f.w * 0.27;
-      const cy = f.h / 2 + 6;
+      const cy = stacked ? f.h * 0.26 : f.h / 2 + 6;
       const k = f.reduced || f.ts > 1e2 ? 0 : 0.5 - 0.5 * Math.cos(((f.t % 7) / 7) * Math.PI * 2); // 0 closed … 1 open
       const kk = ease(clamp(k * 1.6));
       const dx = kk * 17 * S;
@@ -102,7 +104,7 @@ const mod: SceneModule = {
       g.setLineDash([4, 4]);
       g.stroke();
       g.restore();
-      txt(g, L('its3ref'), cx, cy + 19 * S + 10, { align: 'center', alpha: 0.7 });
+      txt(g, L('its3ref'), cx, cy + 25 * S + 14, { align: 'center', alpha: 0.7 });
       // vertex layers: two half-barrels
       [5, 12, 25].forEach((r) => {
         for (const side of [-1, 1]) {
@@ -118,13 +120,40 @@ const mod: SceneModule = {
       });
       ln(g, cx - 3, cy, cx + 3, cy, { alpha: 0.9 });
       ln(g, cx, cy - 3, cx, cy + 3, { alpha: 0.9 });
-      const lx = cx + (wide ? 40 : 28) * S + 24;
+      const lx = cx + 44 * S + 24;
       [5, 12, 25].forEach((r) => txt(g, `${r} mm`, cx, cy - r * S - 9, { align: 'center', mono: true, color: accent, alpha: 1 }));
       txt(g, L('inVacuum'), lx, cy - 10, { alpha: 0.85 });
       txt(g, L('retract'), lx, cy + 10, { alpha: 0.85 });
       txt(g, L('tracker'), lx, cy + 36, { alpha: 0.65 });
       if (dx > 1) arrow(g, cx + 25 * S + 2, cy + 30 * S * 0.8, cx + 25 * S + 2 + dx * 0.6, cy + 30 * S * 0.8, { alpha: 0.6 });
       txt(g, L('designStage'), 16, f.h - 14, { alpha: 0.6 });
+      // side view of the whole tracker (concept): vertex layers in the vacuum, barrel layers out to ~80 cm, end-cap discs
+      if (wide || stacked) {
+        const bx = stacked ? 24 : lx;
+        const bw = f.w - 24 - bx;
+        const by = stacked ? f.h * 0.5 : cy + 64;
+        const bh = f.h - 40 - by;
+        if (bw > 160 && bh > 120) {
+          const mx = bx + bw / 2;
+          const my = by + bh / 2 + 6;
+          const R = (bh / 2) * 0.76;
+          rect(g, bx, by, bw, bh, { stroke: fg, alpha: 0.3 });
+          ln(g, bx, my, bx + bw, my, { alpha: 0.4, dash: [4, 4] });
+          for (let i = 1; i <= 8; i++) {
+            const r = R * (0.12 + 0.88 * (i / 8));
+            for (const sg of [-1, 1]) ln(g, mx - bw * 0.36, my + sg * r, mx + bw * 0.36, my + sg * r, { color: accent, alpha: 0.9, width: 1.4 });
+          }
+          for (let j = 1; j <= 6; j++) {
+            const zz = mx + (j <= 3 ? 1 : -1) * (bw * 0.12 + ((j - 1) % 3) * bw * 0.1);
+            ln(g, zz, my - R * 0.62, zz, my + R * 0.62, { color: accent2, alpha: 0.9, width: 1.4 });
+          }
+          rect(g, mx - 7, my - R * 0.1, 14, R * 0.2, { fill: accent, fillAlpha: 0.6, stroke: accent, alpha: 1 });
+          txt(g, L('sideView'), bx + 8, by + 14, { alpha: 0.8 });
+          txt(g, L('sideBarrel'), bx + bw - 8, by + 14, { color: accent, alpha: 0.9, align: 'right' });
+          txt(g, L('sideDiscs'), bx + bw - 8, by + 30, { color: accent2, alpha: 0.9, align: 'right' });
+          txt(g, L('sideVertex'), mx, my + R * 0.1 + 14, { align: 'center', alpha: 0.75 });
+        }
+      }
     };
 
     // ---- FCC

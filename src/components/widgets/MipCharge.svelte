@@ -8,6 +8,7 @@
    * Signal-to-noise: S/N = MPV/ENC; detection efficiency with threshold 5 x ENC = P(N > 5 ENC) from the Moyal CDF.
    */
   import './_widget.css';
+  import { rich } from './_tex';
   import { scaleLinear } from 'd3';
   import { useT, type Lang } from '../../i18n';
   import { formatNumber } from '../../lib/format';
@@ -104,5 +105,5 @@
       </dl>
     </div>
   </div>
-  <p class="w-note">{t('widget.MipCharge.note')}</p>
+  <p class="w-note">{@html rich(t('widget.MipCharge.note'))}</p>
 </div>

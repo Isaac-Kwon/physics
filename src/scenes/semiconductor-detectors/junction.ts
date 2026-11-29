@@ -26,6 +26,7 @@ const XP_UM = 40; // drawn thickness of the p⁺ layer
 const XN_UM = 8; // drawn thickness of the n⁺ backplane layer
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);

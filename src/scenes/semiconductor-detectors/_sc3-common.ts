@@ -56,10 +56,10 @@ export function fadeStage(ctx: SceneContext, cfg: FadeCfg): SceneInstance {
     let settled = true;
     for (let i = 0; i < n; i++) {
       const tgt = i === cur ? 1 : 0;
-      wt[i] = approach(wt[i], tgt, dt, cfg.tau ?? 0.3);
+      wt[i] = approach(wt[i], tgt, dt, cfg.tau ?? 0.7);
       if (Math.abs(wt[i] - tgt) > 1e-3) settled = false;
       else wt[i] = tgt;
-      ts[i] = dt === 0 ? 1e3 : wt[i] > 0.004 ? ts[i] + dt : ts[i];
+      ts[i] = ctx.reducedMotion ? 1e3 : wt[i] > 0.004 ? ts[i] + dt : ts[i];
     }
     const visible = wt.map((x, i) => (x > 0.004 ? i : -1)).filter((i) => i >= 0);
     const frame = (i: number): Fr => ({

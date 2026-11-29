@@ -23,6 +23,7 @@ const TARGETS: Record<string, P> = {
 const EG_DIAMOND = 5.5;
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);

@@ -17,6 +17,7 @@ const A1 = 5;
 const A2 = 6;
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
@@ -27,7 +28,7 @@ const mod: SceneModule = {
     return createStage<P>(ctx, {
       states: STATES,
       targets: TARGETS,
-      anim: { stereo: 3.2 },
+      anim: { stereo: 5.5 },
       draw(g: G, s, p, env) {
         const { w, h } = s;
         const Wr = Math.min(w - 40, 560);
@@ -62,7 +63,7 @@ const mod: SceneModule = {
           { x: xa(A2), y: yAt(A2, b1) },
         ];
         // strips state: one particle, hit placed at the same crossing so the two states line up
-        const second = env.state === 'stereo' ? (env.reduced ? 1 : smooth(1.4, 2.3, env.ts)) : 0;
+        const second = env.state === 'stereo' ? (env.reduced ? 1 : smooth(2.2, 4.0, env.ts)) : 0;
 
         box(g, rx, ry, Wr, Hr, { fill: accent, fa: 0.07, stroke: fg, alpha: 0.45 });
         g.save();
@@ -107,7 +108,7 @@ const mod: SceneModule = {
         txt(g, L('readout'), rx, ry + Hr + 30, { alpha: 0.7 });
 
         // hits
-        const flash = env.reduced ? 1 : smooth(0, 0.5, env.ts);
+        const flash = env.reduced ? 1 : smooth(0, 1.2, env.ts);
         dot(g, hit1.x, hit1.y, 4, accent, flash);
         dot(g, hit1.x, hit1.y, 8, fg, 0.6 * flash, true);
         if (env.state === 'strips' || p.cnt > 0.01) {

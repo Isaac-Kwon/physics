@@ -46,6 +46,7 @@ const knots = (u: number, ks: [number, number][]) => {
 };
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx): SceneInstance {
     const L = (k: string) => ctx.label(k);

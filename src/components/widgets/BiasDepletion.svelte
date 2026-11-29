@@ -8,6 +8,7 @@
    *   MIP charge Q = 80 /um x W (undepleted silicon collects nothing: schematic);  leakage I/I(V_fd) = W/d (generation current).
    */
   import './_widget.css';
+  import { rich } from './_tex';
   import { scaleLinear } from 'd3';
   import { useT, type Lang } from '../../i18n';
   import { formatNumber } from '../../lib/format';
@@ -83,11 +84,11 @@
         {/each}
       </fieldset>
       <dl class="w-read" aria-live="polite">
-        <dt>{t('widget.BiasDepletion.neff')}</dt><dd>{neffLabel} × 10¹²<span class="w-unit">cm⁻³</span></dd>
+        <dt>{@html rich(t('widget.BiasDepletion.neff'))}</dt><dd>{@html rich('$' + neffLabel + '\\times 10^{12}\\,\\mathrm{cm^{-3}}$')}</dd>
         <dt>{t('widget.BiasDepletion.w')}</dt><dd>{n1(W)}<span class="w-unit">µm</span></dd>
-        <dt>{t('widget.BiasDepletion.vfd')}</dt><dd>{n0(Vfd)}<span class="w-unit">V</span></dd>
+        <dt>{@html rich(t('widget.BiasDepletion.vfd'))}</dt><dd>{n0(Vfd)}<span class="w-unit">V</span></dd>
         <dt>{t('widget.BiasDepletion.q')}</dt><dd>{n0(Q)}<span class="w-unit">e⁻ ({sig(frac * 100)} %)</span></dd>
-        <dt>{t('widget.BiasDepletion.leak')}</dt><dd>{sig(frac)}</dd>
+        <dt>{@html rich(t('widget.BiasDepletion.leak'))}</dt><dd>{sig(frac)}</dd>
       </dl>
       <p class="w-note" style="color:var(--fg)" aria-live="polite">{full ? t('widget.BiasDepletion.full') : t('widget.BiasDepletion.partial')}</p>
     </div>
@@ -113,7 +114,7 @@
           <path d={fieldPath} fill="var(--accent)" opacity="0.35" stroke="var(--accent)" stroke-width="1.5" />
           <text x={cx1 + 24} y={top - 8}>E(x)</text>
         </svg>
-        <figcaption>{t('widget.BiasDepletion.xsecCap')}</figcaption>
+        <figcaption>{@html rich(t('widget.BiasDepletion.xsecCap'))}</figcaption>
       </figure>
       <figure class="w-fig">
         <svg class="w-svg" viewBox="0 0 {PW} {PH}" role="img" aria-label={t('widget.BiasDepletion.plot')}>
@@ -132,12 +133,12 @@
           <path d={wcurve} fill="none" stroke="var(--fg)" stroke-width="1.6" />
           {#if Vfd <= 300}
             <line x1={x(Vfd)} x2={x(Vfd)} y1={PH - B} y2={y(d)} stroke="var(--fg)" stroke-dasharray="4 3" />
-            <text class="strong halo" x={x(Vfd) + 4} y={PH - B - 6}>V_fd</text>
+            <text class="strong halo" x={x(Vfd) + 4} y={PH - B - 6}>V<tspan baseline-shift="sub" font-size="72%">fd</tspan></text>
           {/if}
           <circle cx={x(V)} cy={y(W)} r="5" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.5" />
         </svg>
       </figure>
     </div>
   </div>
-  <p class="w-note">{t('widget.BiasDepletion.note')}</p>
+  <p class="w-note">{@html rich(t('widget.BiasDepletion.note'))}</p>
 </div>

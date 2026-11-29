@@ -9,6 +9,7 @@
    * Efficiency: each event is a hit with probability 99 %; the shown efficiency is hits / events. All data are simulated (seeded).
    */
   import './_widget.css';
+  import { rich } from './_tex';
   import { scaleLinear } from 'd3';
   import { useT, type Lang } from '../../i18n';
   import { formatNumber } from '../../lib/format';
@@ -163,15 +164,15 @@
         <button type="button" class="tb-btn" onclick={play} disabled={playing}>{t('widget.TestbeamResiduals.play')}</button>
       </div>
       <dl class="w-read" aria-live="polite">
-        <dt>σ<sub>res</sub> ({t('widget.TestbeamResiduals.fit')})</dt><dd>{n1(sigRes)}<span class="w-unit">µm</span></dd>
-        <dt>σ<sub>pred</sub></dt><dd>{n1(sigPred)}<span class="w-unit">µm</span></dd>
-        <dt>{t('widget.TestbeamResiduals.deduced')}</dt><dd>{n1(sigDeduced)}<span class="w-unit">µm</span></dd>
-        <dt>{t('widget.TestbeamResiduals.expect')}</dt><dd>{n1(expRes)}<span class="w-unit">µm</span></dd>
+        <dt>{@html rich(t('widget.TestbeamResiduals.resLabel'))} ({t('widget.TestbeamResiduals.fit')})</dt><dd>{n1(sigRes)}<span class="w-unit">µm</span></dd>
+        <dt>{@html rich(t('widget.TestbeamResiduals.predLabel'))}</dt><dd>{n1(sigPred)}<span class="w-unit">µm</span></dd>
+        <dt>{@html rich(t('widget.TestbeamResiduals.deduced'))}</dt><dd>{n1(sigDeduced)}<span class="w-unit">µm</span></dd>
+        <dt>{@html rich(t('widget.TestbeamResiduals.expect'))}</dt><dd>{n1(expRes)}<span class="w-unit">µm</span></dd>
         <dt>{t('widget.TestbeamResiduals.eff')}</dt><dd>{formatNumber(lang, eff * 100, { maximumFractionDigits: 1 })}<span class="w-unit">% ({hits.length}/{shown.length})</span></dd>
       </dl>
     </div>
   </div>
-  <p class="w-note">{t('widget.TestbeamResiduals.note')}</p>
+  <p class="w-note">{@html rich(t('widget.TestbeamResiduals.note'))}</p>
 </div>
 
 <style>

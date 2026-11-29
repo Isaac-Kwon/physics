@@ -24,6 +24,7 @@ const SI_PCT = (((SC.ITS3_SENSOR_THICKNESS_UM.value as number) * 1e-3) / X0_SI_M
 const R0 = SC.ITS3_R_INNER_MM.value as number;
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);

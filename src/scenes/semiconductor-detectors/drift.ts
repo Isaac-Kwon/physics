@@ -23,6 +23,7 @@ const M = 60;
 const DT = 0.05;
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);
@@ -68,7 +69,7 @@ const mod: SceneModule = {
       let tPhys = 0;
       if (st === 'drift') tPhys = env.ts >= 1e3 ? 4 : (env.ts * RATE) % (tH + 3);
       else if (st === 'speed') tPhys = env.ts >= 1e3 ? tH + 1 : Math.min(tH + 2.5, env.ts * RATE) % (tH + 4);
-      const cross = st === 'mip-crossing' ? (env.ts >= 1e3 ? 1 : clamp(env.ts / 1.4)) : 1;
+      const cross = st === 'mip-crossing' ? (env.ts >= 1e3 ? 1 : clamp(env.ts / 3.0)) : 1;
       const pad = 34 / S;
       const zP = lerp(-pad, D + pad, cross);
 
@@ -187,7 +188,7 @@ const mod: SceneModule = {
       g.font = FONT_MONO;
     };
 
-    return createStage<P>(ctx, { states: STATES, targets: TARGETS, loop: ['drift'], anim: { 'mip-crossing': 1.6, speed: 6.5 }, draw });
+    return createStage<P>(ctx, { states: STATES, targets: TARGETS, loop: ['drift'], anim: { 'mip-crossing': 3.4, speed: 6.5 }, draw });
   },
 };
 export default mod;

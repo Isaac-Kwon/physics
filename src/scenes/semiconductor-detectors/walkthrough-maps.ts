@@ -31,6 +31,7 @@ const TRK_X = 6; // track position (µm from the diode)
 const HYBRID_UM = 320; // 150 sensor + 20 bumps + 150 chip
 
 const mod: SceneModule = {
+  lightReady: true,
   states: STATES,
   mount(ctx) {
     const L = (k: string) => ctx.label(k);

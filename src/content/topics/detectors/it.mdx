@@ -440,6 +440,50 @@ draft: true
     </Step>
   </Scene>
 
+  Due calorimetri costruiti negli ultimi vent'anni mostrano come un progetto discenda dalla domanda a cui deve rispondere. Entrambi fermano le particelle in materia densa, come il calorimetro a cristalli qui sopra. Ciascuno aggiunge un'idea rivolta a un'unica debolezza, e il resto del progetto ne discende.
+
+  <Walkthrough scene="det.walkthrough-dual-readout" experiment="i calorimetri a fibre a doppia lettura DREAM e RD52" also="HiDRa, un prototipo di 2,5 m per il rivelatore IDEA proposto per FCC-ee, e progetti simili per CEPC.">
+    <Step state="goal" kind="goal">
+      Misurare l'energia di un pione, o di un getto di adroni, quasi con la stessa precisione con cui si misura quella di un elettrone. Un futuro collider elettrone–positrone vuole distinguere un bosone W da uno Z dalla massa dei loro due getti, distanti circa 10 GeV. Serve una risoluzione adronica di circa 30 %/√E, contro il 50 %–100 % circa dei calorimetri adronici attuali.
+    </Step>
+    <Step state="problem" kind="signal">
+      La difficoltà sta dentro lo sciame adronico. Una parte è elettromagnetica: i pioni neutri decadono subito in due fotoni, che sciamano come un elettrone. Il resto spezza i nuclei, e l'energia spesa per separarli non lascia alcun segnale. La frazione elettromagnetica cambia da un evento all'altro, quindi la stessa energia del pione dà segnali molto diversi.
+    </Step>
+    <Step state="fibres" kind="signal">
+      La risposta è misurare quella frazione in ogni evento. Un blocco di rame lungo 2 m, cioè circa dieci lunghezze di interazione nucleare, è attraversato da due tipi di fibra, affiancati in fori distanti 4 mm. Le fibre scintillanti danno luce per ogni particella carica che deposita energia. Le fibre trasparenti danno solo luce Čerenkov, emessa da particelle più veloci della luce nella plastica: nello sciame adronico sono quasi solo gli elettroni e i positroni della parte elettromagnetica.
+    </Step>
+    <Step state="signals" kind="signal">
+      Quindi ogni evento dà due numeri, S dalle fibre scintillanti e C da quelle trasparenti. Per un elettrone coincidono. Per un pione C è inferiore a S, e la differenza indica la frazione elettromagnetica: uno sciame prevalentemente elettromagnetico dà un C vicino a S, uno sciame fatto soprattutto di frammenti nucleari dà un C molto più piccolo.
+    </Step>
+    <Step state="readout" kind="readout">
+      Ogni famiglia di fibre va ai propri fotosensori sul retro del modulo: fotomoltiplicatori in DREAM e RD52, un fotomoltiplicatore al silicio per fibra nei prototipi più recenti. Confrontati tra loro, gli eventi di pioni cadono su una retta tra il punto dell'elettrone, dove C = S, e il punto di uno sciame puramente nucleare.
+    </Step>
+    <Step state="correct" kind="trick">
+      Seguendo la retta fino a C = S si ottiene l'energia, qualunque sia la frazione elettromagnetica: $E = (S-\chi C)/(1-\chi)$, con $\chi \approx 0.3$ per il rame, fissato dalla pendenza della retta. La larghezza dovuta alla frazione fluttuante scompare, e resta soprattutto il numero di fotoni Čerenkov e l'energia che sfugge dai lati.
+    </Step>
+  </Walkthrough>
+
+  <Walkthrough scene="det.walkthrough-bic" experiment="il calorimetro barrel per l'imaging di ePIC all'Electron-Ion Collider" also="il calorimetro barrel di GlueX, costruito con gli stessi strati di piombo e fibre scintillanti, e i calorimetri a immagini al silicio di CALICE e l'upgrade dell'endcap di CMS.">
+    <Step state="goal" kind="goal">
+      Trovare l'elettrone diffuso tra molti pioni in più, e distinguere un singolo fotone dai due fotoni del decadimento di un pione neutro, nello stretto spazio lasciato tra il tracciatore e il magnete.
+    </Step>
+    <Step state="layers" kind="signal">
+      Il barrel è formato da 48 settori attorno al fascio, lungo 4,35 m, a partire da 82 cm dalla linea del fascio. Ogni settore è una pila di 12 strati di piombo con fibre scintillanti, per circa 17 lunghezze di radiazione in totale. Nella prima metà della pila entrano sottili strati di silicio: quattro piani di sensori AstroPix con pixel da 0,5 mm, collocati tra i primi cinque strati di piombo.
+    </Step>
+    <Step state="electron" kind="signal">
+      Un elettrone inizia a sciamare nei primi strati di piombo. I piani di silicio registrano lo sciame mentre cresce: pochi pixel nel primo piano, un nucleo stretto di molti pixel in quello successivo. Le fibre raccolgono la luce di scintillazione dall'energia depositata negli strati di piombo, cioè quasi tutta l'energia dell'elettrone.
+    </Step>
+    <Step state="pion" kind="signal">
+      Negli strati di silicio, un pione dello stesso impulso di solito lascia solo una traccia sottile, un pixel per piano, come un muone. Se interagisce, lo sciame inizia più tardi e si allarga in modo più ampio e irregolare. Un pione neutro decade in due fotoni distanti pochi centimetri al calorimetro, circa la dimensione di una cella di fibra; il silicio mostra due addensamenti dove le celle di fibra vedono un'unica macchia.
+    </Step>
+    <Step state="readout" kind="readout">
+      Ogni strato di fibre è letto ai due estremi da fotomoltiplicatori al silicio, cinque celle in larghezza. La somma delle due estremità dà l'energia, e il loro rapporto e la differenza di tempo danno la posizione lungo il barrel. Ogni pixel riporta la sua posizione, il suo tempo e, attraverso il tempo in cui l'impulso resta sopra soglia, la carica raccolta.
+    </Step>
+    <Step state="image" kind="trick">
+      Energia e immagine insieme prendono la decisione. Per un elettrone l'energia corrisponde all'impulso misurato dal tracciatore, e l'immagine mostra uno sciame che inizia presto e resta stretto. Ciascun test da solo lascia passare qualche pione; insieme ne respingono molti di più. Come nel passo precedente, la stessa immagine separa un fotone da due. La risoluzione in energia, circa 5 %/√E dalle fibre, non è ciò a cui serve il silicio.
+    </Step>
+  </Walkthrough>
+
   <Scene id="det.trigger">
     <Step state="rate">
       **Che cosa conservare.** A LHC i pacchetti di protoni si incrociano 40 milioni di volte al secondo, e solo circa mille eventi al secondo possono essere conservati. Quindi una parte del rivelatore, soprattutto i calorimetri e il sistema dei muoni, è costruita per essere letta rapidamente e in modo grossolano, abbastanza veloce da decidere entro microsecondi quali collisioni tenere. Questa decisione è il <Term id="trigger">trigger</Term>. Come funziona, e come gli impulsi diventano dati memorizzati, è l'argomento di [la pagina successiva](../signal-to-data/).

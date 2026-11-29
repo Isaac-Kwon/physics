@@ -33,7 +33,8 @@ function readTheme(el: HTMLElement): SceneContext['theme'] {
     probe.style.color = `var(${name})`;
     return getComputedStyle(probe).color || fallback;
   };
-  const theme = { accent: v('--accent', '#5fe1ff'), accent2: v('--accent-2', '#fff'), bg: v('--bg', '#05060a'), fg: v('--fg', '#e8e9ee'), grid: v('--grid', '#1a1e29') };
+  const mode: 'light' | 'dark' = getComputedStyle(el).colorScheme.includes('dark') ? 'dark' : 'light';
+  const theme = { mode, accent: v('--accent', '#5fe1ff'), accent2: v('--accent-2', '#fff'), bg: v('--bg', '#05060a'), fg: v('--fg', '#e8e9ee'), grid: v('--grid', '#1a1e29') };
   probe.remove();
   return theme;
 }

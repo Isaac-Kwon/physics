@@ -131,3 +131,62 @@ Read first: [design/DIRECTION.md](design/DIRECTION.md) (especially **Figures**),
    Read the PNGs and iterate. Check `--dark` and `--mobile` once.
 4. `node scripts/check-content.mjs` must report 0 errors.
 5. Kill your server (only the node process whose command line has your port). Delete `.build-<you>`. Don't git commit.
+
+---
+
+# Wave 3 — reader feedback of 2026-11-27 (`docs/FEEDBACK.md`)
+
+Feedback ids used in briefs: **O1–O13** = "Overall" bullets in order, **D1–D6** = 검출기, **N1–N4** = 중성미자, **DM1** = 암흑물질.
+Lead-made contract changes (already in the tree): `SceneTheme.mode` and `SceneModule.lightReady` in `src/scenes/shared/types.ts`.
+
+## Light/dark figures (O12) — contract for every scene author
+- Figure panels follow the page theme. A scene that exports `lightReady: true` gets a light panel on the light page and
+  `ctx.theme.mode === 'light'`; scenes without it keep the old always-dark panel (so nothing breaks while we convert).
+- In a `lightReady` scene: every colour comes from `ctx.theme` (or is derived from it, e.g. `d3.color(theme.fg).copy({opacity})`);
+  additive light ('lighter' / `THREE.AdditiveBlending`) only when `mode === 'dark'`, otherwise 'source-over' with the same hue
+  and stronger alpha; continuous maps (inferno/viridis) must avoid the near-white end on light ground and near-black end on dark;
+  WebGL clear colour = `theme.bg`. The runtime remounts the scene in its current state when the reader toggles the theme.
+- Check both: `shoot.mjs … --full` (light) and `--dark`.
+
+## Wave 3 ownership (parallel; write ONLY inside your paths)
+| Track | Model | Paths |
+|---|---|---|
+| **W3-engine** | Opus | `src/components/scrolly/**`, `src/components/ui/**`, `src/lib/**`, `src/layouts/**`, `src/styles/**`, `src/scenes/shared/**` (except `types.ts`, `orbit.ts`), `src/pages/[lang]/[topic]/**`, `src/i18n/en/{scrolly,chrome}.json` |
+| **W3-det-text** | Opus | `src/content/topics/detectors/en.mdx`, `docs/scenes/detectors.md`, `docs/storyboards/detectors.md`, `TOPICS.detectors` entry in `src/data/topics.ts` |
+| **W3-observe** | Opus | new topic `observation`: `src/content/topics/observation/**`, `docs/scenes/observation.md`, `docs/storyboards/observation.md`, `src/scenes/observation/**`, `src/i18n/en/scenes-obs.json`, its entry in `topics.ts` |
+| **W3-signal** | Opus | new topic `signal-to-data`: `src/content/topics/signal-to-data/**`, `docs/scenes/signal-to-data.md`, `docs/storyboards/signal-to-data.md`, `src/scenes/signal-to-data/**`, `src/i18n/en/scenes-sig.json`, its entry in `topics.ts` |
+| **W3-nu-text** | Opus | `src/content/topics/neutrinos/en.mdx`, `docs/scenes/neutrinos.md`, `docs/storyboards/neutrinos.md` |
+| **W3-det-fix** | Sonnet | `src/scenes/detectors/{signatures,simulation,_d2-common,_d2-onion}.ts` + `src/i18n/en/scenes-det-2.json` |
+| **W3-nu-3d** | Sonnet | `src/scenes/neutrinos/{neutrino-telescope,water-cherenkov,ibd,_n2-common}.ts`, `src/scenes/shared/orbit.ts` (new), `src/i18n/en/scenes-nu-2.json` |
+| **W3-audit** | Haiku | read-only; writes only its report |
+
+Shared files: `src/data/topics.ts` is edited by three tracks — make small targeted Edits to your own entry only and re-read on a
+"file modified" error. `connections.yaml`, hub, glossary, ko/it files: not in this wave (wave 4 = scene implementation from the new
+specs, light/mobile conversion per topic, ko/it translation).
+
+New or reworked figures in the text tracks get **new scene ids** (old modules stay valid until removed from the MDX). An
+unregistered id renders a labelled placeholder, which is fine until wave 4. Spec each new scene in `docs/scenes/<topic>.md`:
+id, states (exactly the `<Step state>` names), what every mark encodes, motion, what changes between states.
+
+Check your work: `node scripts/build.mjs .build-<track>`, `node scripts/check-content.mjs` (0 errors), serve with
+`node scripts/serve-static.mjs .build-<track> <port>` and look with `scripts/dev/shoot.mjs` (desktop, `--dark`, `--mobile`).
+Ports: engine 4401 · det-text 4402 · observe 4403 · signal 4404 · nu-text 4405 · det-fix 4406 · nu-3d 4407.
+Never `astro preview --force`, never port 4321, never git commit/stash/checkout. Kill only your own server; delete your build dir.
+Other tracks edit the tree at the same time: a build failure in a file you don't own is not yours to fix — report it.
+
+## Korean terminology (all ko text: MDX, scene/widget strings, glossary, primers)
+- Reference: Korean Physical Society glossary, `docs/i18n/kps-physics-terms-en-ko.tsv` (English⇥Korean, 12.8k rows, converted
+  from the xlsx files in `docs/`). Look up ambiguous terms: `grep -i "^kaon	" docs/i18n/kps-physics-terms-en-ko.tsv`.
+  When it lists several Korean forms, pick the one physicists actually say (often the second, Sino-Korean form).
+- Fixed by the reader: 카온→**케이온**, 가미오칸데→**카미오칸데**, 플라스마→**플라즈마**, 데바이→**디바이**.
+- If a Korean term is your own rendering (not in the glossary, or not established usage), add the English at first use
+  on the page: "비활성 중성미자(sterile neutrino)".
+- Math in figures (√s_NN, E_T, p_T, χ², ¹⁰⁰Mo …): never as plain ASCII like "sqrt(s_NN)". Use `drawMath(g, tex, x, y, opts)` from
+  `src/scenes/shared/math-label.ts` (Canvas2D TeX subset in KaTeX fonts, being added in wave 3).
+
+## Feedback added later (2026-11-29 re-read) — ids
+O14 terms above · O15 English for coined terms · O16 math labels · O17 arrow-key scroll slower than wheel · O18 previous
+animation ghosting into the next · O19 big things over-simplified · N5 sterile neutrinos · DM2 Feynman-diagram time axis ·
+DM3 "detect with a thermometer" not obvious · SC1 sensor-making step text ≠ figure (check everywhere) · SC2 (bias/depletion,
+comment unfinished) · HI1 transparency/stopping should start from the collision · HI2 LHC in TeV · HI3 BES ranges per
+experiment indistinguishable.

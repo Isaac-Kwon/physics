@@ -12,7 +12,17 @@
  */
 
 export interface SceneTheme {
-  /** CSS colour strings from src/data/topics.ts */
+  /**
+   * Ground of the figure panel. Panels follow the page theme (feedback 2026-11-27): 'light' on the default light
+   * page, 'dark' when the reader picks dark. Scenes must look right on both:
+   *  - take every colour from this object (or derive from it); no hard-coded light-on-dark colours;
+   *  - additive light ('lighter' / AdditiveBlending) only when mode === 'dark'; on light use 'source-over'
+   *    (or 'multiply') with the same hue, slightly stronger alpha;
+   *  - WebGL: clear colour = bg.
+   * When the reader toggles the theme the runtime disposes and remounts the scene in its current state.
+   */
+  mode: 'light' | 'dark';
+  /** CSS colour strings from src/data/topics.ts (accent resolved for `mode`). */
   accent: string;
   accent2: string;
   /** Neutral palette, read from CSS custom properties at mount time. */
@@ -62,6 +72,11 @@ export interface SceneInstance {
 export interface SceneModule {
   /** Ordered list of state names this scene understands. MDX may only reference these. */
   readonly states: readonly string[];
+  /**
+   * true = the scene has been checked on both grounds (see SceneTheme.mode). Until a scene sets this, the runtime
+   * keeps its panel dark (`.theme-dark`) on every page theme, as before. New scenes must set it.
+   */
+  readonly lightReady?: boolean;
   mount(ctx: SceneContext): SceneInstance | Promise<SceneInstance>;
 }
 

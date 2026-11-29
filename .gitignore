@@ -10,3 +10,7 @@ Thumbs.db
 .claude/settings.local.json
 .build-*/
 shots*/
+
+# Korean Physical Society glossary (user-provided, do not commit) and its TSV conversion
+docs/*물리학용어집*.xlsx
+docs/i18n/kps-physics-terms-*.tsv

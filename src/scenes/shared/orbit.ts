@@ -15,6 +15,9 @@
  * nothing moves), cssColor (any CSS colour string -> '#rrggbb' that three.js can parse).
  */
 
+import type { SceneContext } from './types';
+import { createThreeView, type ThreeView } from './three-view';
+
 export type V3 = [number, number, number];
 
 export interface OrbitPose {
@@ -322,9 +325,6 @@ export function cssColor(css: string): string {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-
-import type { SceneContext } from './types';
-import { createThreeView, type ThreeView } from './three-view';
 
 type ThreeNS = typeof import('three');
 

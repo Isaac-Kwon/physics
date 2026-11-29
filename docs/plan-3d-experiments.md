@@ -1,0 +1,87 @@
+# Wave 7 — real experiments as interactive 3D figures
+
+Goal (reader, 2026-11-29): every experiment that really exists — built, running, under construction, or with published
+results — shows its **observation process** as a 3D figure the reader can operate. Already done this way: Super-Kamiokande
+(`nu.water-cherenkov`), IceCube (`nu.neutrino-telescope`), AMoRE/CUPID (`nu.bolometer-3d`). They are the reference.
+
+Starts after session `-2c`'s wave 6 (phone labels + detailed big structures) is committed: it owns all topic scene folders
+until then. Only new files exist so far: this plan and `src/scenes/shared/figure-controls.ts`.
+
+## The standard (every converted figure)
+1. **3D stage**: `createStage3D` from `src/scenes/shared/orbit.ts` (shared renderer, drag / arrow-key orbit, HUD labels, a loop
+   that stops when idle). `lightReady: true` and the Wave 3 light/dark contract (`docs/BUILD.md`).
+2. **Real geometry**: dimensions, sensor counts and layout of *that* experiment, from its design report or a review; the
+   numbers go in `src/data/<topic>.ts` with a source comment. Anything exaggerated or thinned out (e.g. one PMT in 10 drawn) is
+   stated in the header comment and in the caption or a HUD note.
+3. **The observation process in 3D, step by step**: the same scene id and the same `<Step state>` names, so the MDX keeps
+   working. For each state the figure shows what the step text says *at that moment*: the particle arrives → the signal forms
+   (light, charge, heat, drift) → which sensors fire → what is read out → what is reconstructed. Timed builds, each phase
+   ≥ ~1 s, final frame held, no ghosting between states.
+4. **Scale changes are camera moves** (`orbit.goTo` with a new target/radius), not cuts to a different drawing: from the whole
+   detector down to one module/cell/tube, with a scale bar or size label in the HUD. Micro views (µm pixel cell, 30 mm tube)
+   may be a separate 3D group shown in place of the detector, entered by a zoom.
+5. **The reader operates it**: drag to rotate everywhere, and on the readout/trick states at least one control from
+   `src/scenes/shared/figure-controls.ts`: **New event** (reseed, replay), and where the step is about a knob, that knob
+   (particle type, energy, angle, field, time window, purity …). The control must change what the detector *sees*, not
+   only the camera. The companion widget stays where it is.
+6. **Plots stay 2D**: spectra, pulses, rates, residual histograms go in a small 2D inset canvas over the stage
+   (`shared/plot.ts`, `fillTextMath` for `$…$`), never as text pretending to be a plot.
+7. **Phone**: Pixel 7 panel, no HUD label overlaps, controls reachable (bar moves top-left on narrow panels), vertical swipe
+   scrolls the page. Reduced motion: no auto-rotate, jump to final frames.
+8. **Performance**: `InstancedMesh` for anything over a few hundred pieces, `ctx.quality` scales counts, dispose everything.
+   Scene module chunk ≲ 60 kB.
+
+## Inventory
+| Topic | Scene | Experiment | Now | Wave 7 |
+|---|---|---|---|---|
+| nu | `nu.water-cherenkov` | Super-Kamiokande | 3D | add controls: μ / e, new event |
+| nu | `nu.neutrino-telescope` | IceCube | 3D | add controls: new event / direction |
+| nu | `nu.bolometer-3d` | AMoRE, CUPID | 3D | add control: new event |
+| nu | `nu.radiochem` | Homestake | 2D | **3D**: 1.5 km rock, 380 m³ tank, capture, He purge, counting |
+| nu | `nu.ibd` | JUNO | 2D | **3D**: acrylic sphere R 17.7 m, PMT shell, prompt + delayed flash; control: time window, new event |
+| nu | `nu.lartpc` | DUNE | 2D (pseudo-3D) | **3D**: far-detector module, drift, wire planes → 3D event; control: purity, new event |
+| nu | `nu.cevns` | COHERENT | 2D | **3D**: SNS target, 20 m, CsI[Na] crystal in shielding; control: new pulse |
+| nu | `nu.dbd-spectrum` | LEGEND | 2D | **3D**: Ge detector strings in LAr; event in one detector → spectrum inset; control: resolution |
+| det | `det.walkthrough-calorimeter` | CMS ECAL | 2D | **3D**: PbWO₄ crystal barrel → one 5×5 array, shower, light, APDs; control: energy |
+| det | `det.walkthrough-rich` | LHCb RICH | 2D | **3D**: radiator, mirrors, photodetector planes, ring; control: particle (π/K/p), momentum |
+| det | `det.walkthrough-muon` | ATLAS muon spectrometer | 2D | **3D**: toroid coils, three MDT stations, drift circles, sagitta; control: momentum |
+| sc | `sc.walkthrough-hybrid` | ATLAS pixel | 2D | **3D**: barrel layers → module → pixel cell with bump; control: angle |
+| sc | `sc.walkthrough-maps` | ALICE ITS2 (ALPIDE) | 2D | **3D**: 7 layers of staves → chip → epi layer collection |
+| sc | `sc.walkthrough-lgad` | ATLAS HGTD | 2D | **3D**: end-cap discs → LGAD pad, gain layer, timing; control: new event |
+| sc | `sc.walkthrough-its3-heavyflavour` | ALICE ITS3 | 2D | **3D**: three bent half-layers around the beam pipe, D⁰ decay, displaced vertex; control: new event |
+| sc | `sc.testbeam` | DESY test beam telescope | 2D | **3D** (tier 2): 6 planes + DUT, tracks, residual inset |
+| dm | `dm.xenon-tpc` | XENONnT | 2D | **3D**: TPC, PMT arrays top/bottom, S1, drift, S2, 3D position; control: ER / NR, new event |
+| dm | `dm.axion-cavity` | ADMX | 2D | **3D** (tier 2): magnet, cavity, tuning rod, scan |
+| hi | `hi.walkthrough-collider` | ALICE | 2D | **3D**: ITS / TPC / TOF barrel, Pb–Pb event, drift, TOF; control: new event, p_T cut |
+| hi | `hi.walkthrough-fixed-target` | CBM | 2D | **3D**: target, MVD, STS in the dipole, forward cone, time stamps |
+| obs | `obs.event` | CMS (event display) | 2D end view | **3D** (tier 3): CMS barrel + end caps to scale, Z→μμ / missing E_T / displaced / invisible events; control: new event, show layers |
+| det | `det.cloud-chamber` | Wilson / diffusion cloud chamber | 2D side view | **3D** (tier 3): chamber box, supersaturated band, tracks of α, β, μ; control: source, new track |
+| sc | `sc.its3` | ALICE ITS2 → ITS3 | 2D | **3D** (tier 3): ITS2 staves vs ITS3 bent wafers around the beam pipe; control: layer peel |
+| sc | `sc.cbm-silicon` | CBM MVD + STS | 2D side view | **3D** (tier 3): stations in the dipole, Λ decay, time-stamped hits from overlapping collisions; control: rate, new event |
+
+Not in scope: results plots (exclusion curves, phase diagram, mass peak), concept figures, timelines, overview galleries.
+
+## Tracks (Sonnet, parallel; write ONLY inside your paths)
+| Track | Scenes | Also may edit |
+|---|---|---|
+| W7-obs | obs.event | `src/scenes/observation/event.ts` (+ new `_obs7-*.ts`), `src/i18n/en/scenes-obs.json` (own keys) |
+| W7-det-a | calorimeter, rich | those two files (+ new `_d7a-*.ts`), `scenes-det-*.json` (en, own keys), `src/data/detectors.ts` |
+| W7-det-b | muon, cloud-chamber | those two files (+ new `_d7b-*.ts`), `scenes-det-*.json` (en, own keys), `src/data/detectors.ts` |
+| W7-sc-c | its3, cbm-silicon | those two files (+ new `_sc7c-*.ts`), `scenes-sc-*.json` (en, own keys) |
+| W7-sc-a | hybrid, maps, lgad | `src/scenes/semiconductor-detectors/walkthrough-{hybrid,maps,lgad}.ts` (+ new `_sc7a-*.ts`), `scenes-sc-*.json` (en, own keys) |
+| W7-sc-b | its3-heavyflavour, testbeam | those two files (+ new `_sc7b-*.ts`), `scenes-sc-*.json` (en, own keys) |
+| W7-nu-a | radiochem, ibd, lartpc | those three files (+ new `_n7a-*.ts`), `scenes-nu-*.json` (en, own keys) |
+| W7-nu-b | cevns, dbd-spectrum, controls for the three existing 3D scenes | those files (+ new `_n7b-*.ts`), `scenes-nu-*.json` (en, own keys) |
+| W7-dm | xenon-tpc, axion-cavity | those files (+ `_dm7-*.ts`), `scenes-dm-*.json` (en) |
+| W7-hi | walkthrough-collider, walkthrough-fixed-target | those files (+ `_hi7-*.ts`), `scenes-hi-*.json` (en) |
+`src/data/<topic>.ts` and the json files are shared between the two tracks of a topic: small targeted Edits, re-read on
+"file modified". Nobody edits `orbit.ts`, `figure-controls.ts` (ask the lead), MDX, ko/it files, widgets.
+Step text that no longer matches the figure: report it (lead fixes the MDX in en, then ko/it in the translation pass).
+
+Check: `node scripts/build.mjs .build-<track>`, `node scripts/check-content.mjs`, serve with
+`node scripts/serve-static.mjs .build-<track> <port>` on your port (det-a 4601 · sc-a 4602 · sc-b 4603 · nu-a 4604 · nu-b 4605 ·
+dm 4606 · hi 4607 · obs 4608 · det-b 4609 · sc-c 4610), shoot the isolated scene page (`en/lab/scenes/<id>/`) and the topic
+page with `scripts/dev/shoot.mjs` light, `--dark`, `--mobile`, walking the page with ArrowDown (`?slides=1`). No git commits;
+the lead reviews and commits each track. Kill only your own server; delete your build dir when done.
+
+After the tracks: ko/it labels for the new keys (KPS glossary, `docs/i18n/kps-physics-terms-en-ko.tsv`).

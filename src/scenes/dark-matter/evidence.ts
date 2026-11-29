@@ -159,7 +159,7 @@ const mod: SceneModule = {
         const short = H < 330;
 
         // ---------------------------------------------------------------- coma
-        if (p.coma > 0.004) {
+        if (p.coma > 0.03) {
           const t = rv('coma', p.coma, env.ts);
           const mass = smooth(1.2, 3.4, t);
           g.save();
@@ -210,7 +210,7 @@ const mod: SceneModule = {
         }
 
         // ---------------------------------------------------------------- rotation
-        if (p.rotation > 0.004) {
+        if (p.rotation > 0.03) {
           g.save();
           g.globalAlpha = p.rotation;
           const S = Math.min(W * 0.42, (short ? (H - 72) / 2 : H * 0.46) / TILT) / 15;
@@ -253,7 +253,7 @@ const mod: SceneModule = {
         }
 
         // ---------------------------------------------------------------- lensing
-        if (p.lensing > 0.004) {
+        if (p.lensing > 0.03) {
           const t = rv('lensing', p.lensing, env.ts);
           const rays = smooth(0.2, 2.8, t);
           const mass = smooth(3.0, 4.6, t);
@@ -407,7 +407,7 @@ const mod: SceneModule = {
         }
 
         // ---------------------------------------------------------------- bullet
-        if (p.bullet > 0.004) {
+        if (p.bullet > 0.03) {
           const t = rv('bullet', p.bullet, env.ts);
           const mass = smooth(1.0, 3.0, t);
           g.save();
@@ -477,7 +477,7 @@ const mod: SceneModule = {
         }
 
         // ---------------------------------------------------------------- cmb
-        if (p.cmb > 0.004) {
+        if (p.cmb > 0.03) {
           const t = rv('cmb', p.cmb, env.ts);
           const b = smooth(0.8, 3.2, t);
           g.save();

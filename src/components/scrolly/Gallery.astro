@@ -42,6 +42,14 @@ const t = useT(getLangFromUrl(Astro.url));
     font-size: var(--fs-lg);
     letter-spacing: -0.01em;
   }
+  /* An inline <Scene> inside a card: card width, fixed height (not the full-browser-width inline layout). */
+  .gallery__item .scene--inline > .scene__pin {
+    width: 100%;
+    margin-left: 0;
+  }
+  .gallery__item .scene--inline .scene__stage {
+    height: min(19rem, var(--vis-h) - 8rem);
+  }
   .gallery.is-pinned .gallery__pin {
     position: sticky;
     top: var(--header-h);

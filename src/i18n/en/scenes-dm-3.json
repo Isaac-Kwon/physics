@@ -1,0 +1,11 @@
+{
+  "scene.dm.lab-depth.depth": "rock above (m)",
+  "scene.dm.lab-depth.surface": "surface",
+  "scene.dm.lab-depth.hall": "lab hall (not to scale)",
+  "scene.dm.lab-depth.rock": "of rock",
+  "scene.dm.lab-depth.mwe": "m water equiv.",
+  "scene.dm.lab-depth.surfFlux": "surface, muons:",
+  "scene.dm.lab-depth.labFlux": "here:",
+  "scene.dm.lab-depth.fewer": "times fewer",
+  "scene.dm.lab-depth.axis": "cosmic muons per m² per day (log scale)"
+}

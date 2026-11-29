@@ -14,7 +14,9 @@ import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/type
 import { createCanvas2D, approach, mulberry32, clamp, smooth } from '../shared/canvas2d';
 import { plot } from '../shared/plot';
 import { DM } from '../../data/dark-matter';
-import { arrow, dot, line, ring, txt, rect } from '../common/_draw';
+import { arrow, dot, line, ring, txt as txtRaw, rect } from '../common/_draw';
+import { measureRich } from '../shared/math-label';
+import { FONT_MONO, FONT_SANS } from '../shared/plot';
 import { initFx, glow, wrap, loopPhase } from './_dm2-common';
 
 const STATES = ['muons', 'radioactivity'] as const;
@@ -73,8 +75,22 @@ const mod: SceneModule = {
     let t0 = 0;
     let now = 0;
 
+    let cw = 1e9;
+    // text that never runs off the right/left edge of the canvas (phones)
+    const txt = (g: CanvasRenderingContext2D, str: string, x: number, y: number, o: Parameters<typeof txtRaw>[5]) => {
+      g.save();
+      g.font = o.mono ? FONT_MONO : FONT_SANS;
+      const wd = measureRich(g, str);
+      g.restore();
+      const al = o.align ?? 'left';
+      if (al === 'left' && x + wd > cw - 6) x = Math.max(6, cw - 6 - wd);
+      else if (al === 'right' && x - wd < 6) x = Math.min(cw - 6, 6 + wd);
+      else if (al === 'center') x = Math.min(Math.max(x, 6 + wd / 2), cw - 6 - wd / 2);
+      txtRaw(g, str, x, y, o);
+    };
     const c = createCanvas2D(ctx, (g, s) => {
       const { w, h } = s;
+      cw = w;
       now = s.t;
       for (const k of STATES) lv[k] = approach(lv[k], k === state ? 1 : 0, s.dt, 0.35);
       const portrait = w / h < 1.0;

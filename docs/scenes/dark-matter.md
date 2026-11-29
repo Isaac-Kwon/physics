@@ -114,3 +114,16 @@ States: `annihilation`, `sky`.
 - Interaction: the user draws or drags a horizontal-ish cut line (one slider for the cut level and one for the tilt). Events below the line are accepted as "nuclear recoils". Readouts: ER leakage (fraction of ER below the cut) and NR acceptance (fraction of NR below the cut). Tension: lowering the line removes background but also signal.
 - Reset button, "new events" button (new seed). Keyboard-accessible sliders.
 - Output text: "leakage x %, acceptance y %" with a short caption on how experiments tune this.
+
+### `dm.lab-depth` — gallery figure (one state per lab), lightReady
+States: `lngs`, `yemilab`, `surf`, `snolab`, `cjpl` (one per `<GalleryItem>` at the end of the page, same in en/ko/it).
+Top: rock overburden on a common vertical axis 0-2500 m (hatched), lab hall as a fixed-height (not-to-scale) bar, labels for the vertical rock thickness and the muon-attenuation equivalent in m.w.e. Bottom: log bars of the residual cosmic-muon rate per m² per day (axis 10^-1 to 10^8), surface bar ~1 per cm² per minute = 1.4×10⁷ per m² per day versus the lab; the reduction factor is surface/lab.
+Values, all approximate (depth: lab web pages and Mei & Hime 2006 / Aprile et al. XENON papers; flux: published vertical-equivalent muon fluxes, rounded):
+| state | rock | m.w.e. | muon flux (cm⁻² s⁻¹) | per m² per day | factor |
+|---|---|---|---|---|---|
+| lngs | ~1,400 m | ~3,800 | ~3×10⁻⁸ (~1 per m² per hour) | ~30 | 5×10⁵ |
+| yemilab | 1,000 m | ~2,500 | ~10⁻⁷ (order of magnitude, approx.) | ~100 | 1.4×10⁵ |
+| surf (4850 ft level) | 1,478 m | ~4,300 | ~5×10⁻⁹ | ~4 | 4×10⁶ |
+| snolab | 2,070 m | ~6,000 | ~3×10⁻¹⁰ (0.27 per m² per day) | 0.27 | 5×10⁷ |
+| cjpl | ~2,400 m | ~6,700 | ~2×10⁻¹⁰ (~60 per m² per year) | 0.17 | 8×10⁷ |
+The Yemilab flux is the least certain value (order of magnitude). Surface rate is the usual textbook ~1 muon per cm² per minute.

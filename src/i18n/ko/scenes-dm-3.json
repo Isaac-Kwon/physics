@@ -1,0 +1,11 @@
+{
+  "scene.dm.lab-depth.depth": "위쪽 암반 (m)",
+  "scene.dm.lab-depth.surface": "지표",
+  "scene.dm.lab-depth.hall": "실험 공간 (축척 아님)",
+  "scene.dm.lab-depth.rock": "암반",
+  "scene.dm.lab-depth.mwe": "물 환산 m (m.w.e.)",
+  "scene.dm.lab-depth.surfFlux": "지표의 뮤온:",
+  "scene.dm.lab-depth.labFlux": "이곳:",
+  "scene.dm.lab-depth.fewer": "배 감소",
+  "scene.dm.lab-depth.axis": "하루 m²당 우주 뮤온 수 (로그 눈금)"
+}

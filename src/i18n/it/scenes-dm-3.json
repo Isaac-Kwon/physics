@@ -1,0 +1,11 @@
+{
+  "scene.dm.lab-depth.depth": "roccia sopra (m)",
+  "scene.dm.lab-depth.surface": "superficie",
+  "scene.dm.lab-depth.hall": "sala (non in scala)",
+  "scene.dm.lab-depth.rock": "di roccia",
+  "scene.dm.lab-depth.mwe": "m acqua equiv.",
+  "scene.dm.lab-depth.surfFlux": "in superficie, muoni:",
+  "scene.dm.lab-depth.labFlux": "qui:",
+  "scene.dm.lab-depth.fewer": "volte meno",
+  "scene.dm.lab-depth.axis": "muoni cosmici per m² al giorno (scala log)"
+}

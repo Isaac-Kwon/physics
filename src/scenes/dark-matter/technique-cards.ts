@@ -98,7 +98,8 @@ const mod: SceneModule = {
         // crystal
         const cw = Math.min(r1.w * 0.38, 120);
         const ch = Math.min(r1.h * 0.6, 90);
-        const cxx = r1.x + (portrait ? r1.w * 0.38 : r1.w * 0.4);
+        const cxx = r1.x + r1.w * 0.4;
+        const narrow1 = r1.w < 220; // phone, side-by-side layout: no room for the left-hand labels
         const cyy = r1.y + r1.h * 0.52;
         // thermometer reading: baseline 10 mK, a recoil adds ~1 uK (dT = E/C, with C tiny at mK), then the crystal cools back
         const TP = 30; // ms on the time axis
@@ -118,20 +119,20 @@ const mod: SceneModule = {
         line(g, cxx, cyy + ch / 2, cxx, cyy + ch / 2 + 12, th.fg, 1, 0.6 * A, [2, 2]);
         rect(g, cxx - cw / 2 - 8, cyy + ch / 2 + 12, cw + 16, 6, th.fg, 1, 0.6 * A, 0.12 * A);
         txt(g, L('t.bath'), cxx + cw / 2 + 14, cyy + ch / 2 + 15, { color: th.fg, alpha: 0.75 * A });
-        txt(g, L('t.crystal'), cxx - cw / 2 - 8, cyy, { color: th.fg, align: 'right', alpha: 0.8 * A });
+        if (!narrow1) txt(g, L('t.crystal'), cxx - cw / 2 - 8, cyy, { color: th.fg, align: 'right', alpha: 0.8 * A });
         // digital thermometer readout
         {
           const bx = cxx + cw / 2 + 12;
-          const bw = 104;
+          const bw = narrow1 ? 84 : 104;
           const by = cyy - 12;
           rect(g, bx, by, bw, 24, th.accent, 1.2, 0.9 * A, 0.08 * A);
-          txt(g, 'T = ' + (10 + 0.001 * dTnow).toFixed(4), bx + 6, by + 12, { color: th.fg, mono: true, alpha: A });
-          txt(g, 'mK', bx + bw + 4, by + 12, { color: th.fg, mono: true, alpha: 0.7 * A });
-          txt(g, L('t.dTE'), bx, by + 36, { color: th.accent, alpha: 0.95 * A });
+          txt(g, (narrow1 ? '' : 'T = ') + (10 + 0.001 * dTnow).toFixed(4) + (narrow1 ? ' mK' : ''), bx + 6, by + 12, { color: th.fg, mono: true, alpha: A });
+          if (!narrow1) txt(g, 'mK', bx + bw + 4, by + 12, { color: th.fg, mono: true, alpha: 0.7 * A });
+          if (!narrow1) txt(g, L('t.dTE'), bx, by + 36, { color: th.accent, alpha: 0.95 * A });
         }
         // light detector plate beside the crystal
         rect(g, cxx - cw / 2, cyy - ch / 2 - 22, cw, 5, th.fg, 1, 0.6 * A, 0.1 * A);
-        txt(g, L('t.light'), cxx - cw / 2 - 8, cyy - ch / 2 - 19, { color: th.fg, align: 'right', alpha: 0.75 * A });
+        if (!narrow1) txt(g, L('t.light'), cxx - cw / 2 - 8, cyy - ch / 2 - 19, { color: th.fg, align: 'right', alpha: 0.75 * A });
         // the recoil and its phonons
         const ex = cxx - cw * 0.1;
         const ey = cyy + ch * 0.1;
@@ -189,7 +190,7 @@ const mod: SceneModule = {
         pl3.curve(nr, { color: th.accent, width: 1.2 });
         g.restore();
         txt(g, L('t.er'), pl3.X(1.3), pl3.Y(1) - 14, { color: th.fg, alpha: 0.9 * A });
-        txt(g, L('t.nr'), pl3.X(1.3), pl3.Y(nr(1.3)) + 20, { color: th.accent, alpha: A });
+        txt(g, L('t.nr'), pl3.X(1.3), pl3.Y(nr(1.3)) - 24, { color: th.accent, alpha: A });
         const mark = smooth(0.1, 0.4, p) * A;
         ring(g, pl3.X(10), pl3.Y(nr(10)), 5, th.accent, 1.4, mark);
         txt(g, L('t.event'), pl3.X(10) + 9, pl3.Y(nr(10)) + 12, { color: th.accent, alpha: mark });
@@ -423,7 +424,7 @@ const mod: SceneModule = {
         const ra: R = portrait ? { x: area.x, y: area.y, w: area.w, h: area.h * 0.5 - 6 } : { x: area.x, y: area.y, w: (area.w - 24) * 0.55, h: area.h };
         const rb: R = portrait ? { x: area.x, y: area.y + area.h * 0.5 + 10, w: area.w, h: area.h * 0.5 - 10 } : { x: area.x + ra.w + 24, y: area.y, w: area.w - ra.w - 24, h: area.h };
         const rv = clamp(reveal) * (ctx.reducedMotion ? 1 : 1);
-        const pl = plot(g, ctx, { x: ra.x + 40, y: ra.y + 30, w: ra.w - 60, h: ra.h - 84 }, { min: 1, max: 10000, log: true, label: L('t.time'), ticks: [1, 10, 100, 1000, 10000].map((v) => ({ v, label: ctx.formatNumber(v) })) }, { min: 0, max: 0.34, label: L('t.light2'), ticks: [] });
+        const pl = plot(g, ctx, { x: ra.x + 40, y: ra.y + 30, w: ra.w - 60, h: ra.h - 84 }, { min: 1, max: 10000, log: true, label: L('t.time'), ticks: (w < 520 ? [1, 100, 10000] : [1, 10, 100, 1000, 10000]).map((v) => ({ v, label: ctx.formatNumber(v) })) }, { min: 0, max: 0.34, label: L('t.light2'), ticks: [] });
         g.save();
         g.globalAlpha = A;
         pl.axes();
@@ -435,11 +436,11 @@ const mod: SceneModule = {
         g.fillRect(pl.X(1), pl.rect.y, pl.X(T_WIN) - pl.X(1), pl.rect.h);
         g.restore();
         pl.vline(T_WIN, { alpha: 0.5 * A, dash: [3, 3] });
-        txt(g, L('t.window'), pl.X(T_WIN) + 6, pl.rect.y + 8, { color: th.fg, alpha: 0.8 * A });
+        txt(g, L('t.window'), pl.X(1) + 5, pl.rect.y + 9, { color: th.fg, alpha: 0.8 * A });
         pl.curve(tI(F_ER), { color: th.fg, width: 1.5, alpha: A, progress: rv });
         pl.curve(tI(F_NR), { color: th.accent, width: 1.5, alpha: A, progress: rv });
         txt(g, L('t.nrPulse'), pl.X(TAU_S * 1.3) + 8, pl.Y(F_NR * 0.37) - 4, { color: th.accent, alpha: A * smooth(0.5, 1, rv) });
-        txt(g, L('t.erPulse'), pl.X(TAU_T) + 6, pl.Y((1 - F_ER) * 0.37) - 14, { color: th.fg, alpha: A * smooth(0.5, 1, rv) });
+        txt(g, L('t.erPulse'), pl.rect.x + pl.rect.w - 2, pl.Y(0.315), { color: th.fg, align: 'right', alpha: A * smooth(0.5, 1, rv) });
         txt(g, L('t.fast'), pl.X(TAU_S), pl.Y(0) + 38, { color: th.fg, align: 'center', alpha: 0.0 });
         // F_prompt distributions
         const hp = { x: rb.x + 36, y: rb.y + 30, w: rb.w - 56, h: rb.h - 84 };
@@ -478,7 +479,7 @@ const mod: SceneModule = {
         txt(g, L('t.erF'), hx.X(fE) - 8, hx.Y(1) - 2, { color: th.fg, align: 'right', alpha: 0.9 * A });
         txt(g, L('t.nrF'), hx.X(fN) + 8, hx.Y(1) - 2, { color: th.accent, alpha: A });
         txt(g, L('t.cut'), hx.X(cut), hx.rect.y + hx.rect.h + 36, { color: th.fg, align: 'center', alpha: 0 });
-        wrap(g, L('t.reject'), hx.X(cut), hx.Y(0.55), 84, th.fg, 0.75 * A, 14, 'center');
+        if (rb.w > 230) wrap(g, L('t.reject'), hx.X(cut), hx.Y(0.55), 84, th.fg, 0.75 * A, 14, 'center');
       }
       g.font = FONT_SANS;
     });

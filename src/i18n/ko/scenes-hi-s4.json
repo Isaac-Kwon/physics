@@ -57,7 +57,7 @@
   "scene.hi.pid.needtof": "TOF 필요",
   "scene.hi.frontier.mu": "바리온 화학 퍼텐셜 μ_B (MeV)",
   "scene.hi.frontier.temp": "T (MeV)",
-  "scene.hi.frontier.qgp": "쿼크-글루온 플라스마",
+  "scene.hi.frontier.qgp": "쿼크-글루온 플라즈마",
   "scene.hi.frontier.hadrons": "강입자 기체",
   "scene.hi.frontier.cp": "임계점?",
   "scene.hi.frontier.nuclear": "핵물질",

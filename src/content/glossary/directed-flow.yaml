@@ -1,6 +1,6 @@
 id: directed-flow
 ko:
-  term: 방향 흐름
+  term: 방향성 흐름
   definition: 충돌 때 입자들이 한 방향으로 옆으로 밀려 나가는 집단 운동이다. 충돌한 물질이 어떻게 밀리며 퍼지는지 알려 준다.
 en:
   term: directed flow

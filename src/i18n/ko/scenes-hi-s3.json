@@ -13,7 +13,7 @@
   "scene.hi.flow.p": "p",
 
   "scene.hi.jet.jet": "제트",
-  "scene.hi.jet.quenchedJet": "소멸된 제트",
+  "scene.hi.jet.quenchedJet": "억제된 제트",
   "scene.hi.jet.recoil": "반동 제트",
   "scene.hi.jet.vertex": "하드 산란",
   "scene.hi.jet.medium": "매질",
@@ -42,7 +42,7 @@
   "scene.hi.thermometers.mAxis": "쿼크 질량 (GeV)",
   "scene.hi.thermometers.boltzAxis": "exp(−m/T)",
   "scene.hi.thermometers.sQuark": "s 쿼크",
-  "scene.hi.thermometers.hot": "뜨거운 플라스마",
+  "scene.hi.thermometers.hot": "뜨거운 플라즈마",
   "scene.hi.thermometers.cooler": "더 차가움",
   "scene.hi.thermometers.fireball": "불덩이 (색 = 온도)",
   "scene.hi.thermometers.legendPhoton": "광자, 렙톤 쌍: 자유롭게 빠져나감",

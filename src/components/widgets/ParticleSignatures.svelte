@@ -87,15 +87,25 @@
   const A = -48 * (Math.PI / 180); // ray direction (up and right)
   const dA = 15 * (Math.PI / 180);
   const pol = (r: number, a: number) => `${(C + r * Math.cos(a)).toFixed(1)},${(C + r * Math.sin(a)).toFixed(1)}`;
-  const wedge = (r0: number, r1: number, w = dA) =>
-    `M${pol(r0, A - w)}L${pol(r1, A - w)}A${r1},${r1} 0 0 1 ${pol(r1, A + w)}L${pol(r0, A + w)}A${r0},${r0} 0 0 0 ${pol(r0, A - w)}Z`;
+  const wedge = (r0: number, r1: number, a = A, w = dA) =>
+    `M${pol(r0, a - w)}L${pol(r1, a - w)}A${r1},${r1} 0 0 1 ${pol(r1, a + w)}L${pol(r0, a + w)}A${r0},${r0} 0 0 0 ${pol(r0, a - w)}Z`;
   const ring = (r0: number, r1: number) => `M${C + r1},${C}A${r1},${r1} 0 1 1 ${C - r1},${C}A${r1},${r1} 0 1 1 ${C + r1},${C}M${C + r0},${C}A${r0},${r0} 0 1 0 ${C - r0},${C}A${r0},${r0} 0 1 0 ${C + r0},${C}Z`;
+  // Helix in the solenoid, transverse view: a circle through the vertex with radius R = p / (0.3 B).
+  // Schematic scale: R = 120 px per GeV (p ≈ E), so 1 GeV curls visibly and 100 GeV is almost straight.
+  // A point at distance r from the vertex sits at angle A + q·asin(r / 2R). Neutrals (q = 0) go straight.
+  const Q: Record<Id, number> = { e: -1, mu: -1, pi: 1, g: 0, n: 0, nu: 0 };
+  const R_PER_GEV = 120;
+  const phi = $derived.by(() => {
+    const q = Q[cur];
+    const R = R_PER_GEV * E;
+    return (r: number) => A + q * Math.asin(Math.min(1, r / (2 * R)));
+  });
   const trackPath = $derived.by(() => {
     const out: string[] = [];
-    const bend = cur === 'e' ? -0.05 : cur === 'pi' ? 0.05 : 0.02; // schematic curvature (sign shows opposite charge)
-    for (let i = 0; i <= 30; i++) {
-      const r = (i / 30) * (cur === 'mu' ? 190 : cur === 'e' || cur === 'pi' ? 98 : 72);
-      out.push(`${i ? 'L' : 'M'}${pol(r, A + bend * (r / 72) * (r / 72))}`);
+    const rMax = cur === 'mu' ? 190 : cur === 'e' || cur === 'pi' ? 98 : 72;
+    for (let i = 0; i <= 40; i++) {
+      const r = (i / 40) * rMax;
+      out.push(`${i ? 'L' : 'M'}${pol(r, phi(r))}`);
     }
     return out.join('');
   });
@@ -153,22 +163,22 @@
         <text class="strong halo" x={C} y={C + 172} text-anchor="middle">{t('widget.ParticleSignatures.layer.mu')}</text>
         <!-- deposits -->
         {#if sg.ecal > 0.03 || sg.kind === 'mip'}
-          <path d={wedge(RING.ecal[0], RING.ecal[1])} fill="var(--accent)" opacity={sg.kind === 'mip' ? 0.25 : 0.25 + 0.65 * sg.ecal} stroke="var(--accent)" />
+          <path d={wedge(RING.ecal[0], RING.ecal[1], phi(RING.ecal[0]))} fill="var(--accent)" opacity={sg.kind === 'mip' ? 0.25 : 0.25 + 0.65 * sg.ecal} stroke="var(--accent)" />
         {/if}
         {#if sg.hcal > 0.03 || sg.kind === 'mip'}
-          <path d={wedge(RING.hcal[0], RING.hcal[1])} fill="var(--accent)" opacity={sg.kind === 'mip' ? 0.25 : 0.25 + 0.65 * sg.hcal} stroke="var(--accent)" />
-          <path d={wedge(RING.hcal[0], RING.hcal[1])} fill="url(#ps-hat)" opacity={sg.kind === 'mip' ? 0.15 : 0.35 * sg.hcal} />
+          <path d={wedge(RING.hcal[0], RING.hcal[1], phi(RING.ecal[1]))} fill="var(--accent)" opacity={sg.kind === 'mip' ? 0.25 : 0.25 + 0.65 * sg.hcal} stroke="var(--accent)" />
+          <path d={wedge(RING.hcal[0], RING.hcal[1], phi(RING.ecal[1]))} fill="url(#ps-hat)" opacity={sg.kind === 'mip' ? 0.15 : 0.35 * sg.hcal} />
         {/if}
         {#if sg.mu}
           {#each muHits as r}
-            <rect x={C + r * Math.cos(A) - 4} y={C + r * Math.sin(A) - 4} width="8" height="8" fill="var(--accent)" stroke="var(--fg)" />
+            <rect x={C + r * Math.cos(phi(r)) - 4} y={C + r * Math.sin(phi(r)) - 4} width="8" height="8" fill="var(--accent)" stroke="var(--fg)" />
           {/each}
         {/if}
         <!-- ray -->
         {#if sg.track}
           <path d={trackPath} fill="none" stroke="var(--accent)" stroke-width="2.2" />
           {#each trackHits as r}
-            <circle cx={C + r * Math.cos(A)} cy={C + r * Math.sin(A)} r="2.6" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.2" />
+            <circle cx={C + r * Math.cos(phi(r))} cy={C + r * Math.sin(phi(r))} r="2.6" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.2" />
           {/each}
         {:else if !sg.miss}
           <path d={trackPath} fill="none" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="3 4" />

@@ -138,11 +138,15 @@ export function drawOnion(g: CanvasRenderingContext2D, cx: number, cy: number, K
   }
 }
 
-/** Energy colour (viridis) for a calorimeter tower. */
-export const eColor = (e: number) => interpolateViridis(0.12 + 0.88 * clamp(e));
+/**
+ * Energy colour (viridis) for a calorimeter tower or momentum mark. On a dark ground the dark purple end is avoided, on a
+ * light ground the pale yellow end is (default mode 'dark' keeps the original look for callers that pass no mode).
+ */
+export const eColor = (e: number, mode: 'light' | 'dark' = 'dark') =>
+  interpolateViridis(mode === 'light' ? 0.04 + 0.7 * clamp(e) : 0.12 + 0.88 * clamp(e));
 
 /** Fill calorimeter towers (ring 'ecal' or 'hcal') with energies in [0, 1]. */
-export function drawTowers(g: CanvasRenderingContext2D, cx: number, cy: number, K: number, ex: readonly number[], which: 'ecal' | 'hcal', en: ArrayLike<number>, alpha = 1) {
+export function drawTowers(g: CanvasRenderingContext2D, cx: number, cy: number, K: number, ex: readonly number[], which: 'ecal' | 'hcal', en: ArrayLike<number>, alpha = 1, mode: 'light' | 'dark' = 'dark') {
   const L = LAYERS.find((l) => l.id === which)!;
   const n = which === 'ecal' ? N_ECAL : N_HCAL;
   const r0 = K * rmap(L.a, ex);
@@ -154,7 +158,7 @@ export function drawTowers(g: CanvasRenderingContext2D, cx: number, cy: number, 
     const a1 = ((k + 1) / n) * TAU;
     g.save();
     g.globalAlpha = clamp(alpha);
-    g.fillStyle = eColor(e);
+    g.fillStyle = eColor(e, mode);
     g.beginPath();
     g.arc(cx, cy, r1, -a1, -a0);
     g.arc(cx, cy, r0, -a0, -a1, true);
@@ -204,6 +208,15 @@ export interface Sig {
   tH: number;
   tM: number;
 }
+
+/**
+ * Radius of curvature in schematic units for momentum p [GeV/c]: R = p / (0.3 B) with the field folded into one constant,
+ * so R = R_PER_GEV * p (p = 5 GeV/c gives R = 2, a gentle arc across the tracker; p < 0.5 GeV/c curls up inside it).
+ */
+export const R_PER_GEV = 0.4;
+export const radiusFor = (p: number) => R_PER_GEV * Math.max(p, 0.05);
+/** Shower amplitude (0..1) standing for the energy: log scale, 0.5 GeV -> 0.2, 50 GeV -> 1. */
+export const ampFor = (p: number) => clamp(0.2 + (0.8 * Math.log(Math.max(p, 0.05) / 0.5)) / Math.log(100));
 
 const angOf = (p: Pt) => (Math.atan2(p[1], p[0]) + TAU) % TAU;
 function crossing(path: Pt[], r: number): { p: Pt; f: number } | null {
@@ -255,7 +268,7 @@ export function makeSig(kind: Kind, phi: number, q: 1 | -1, R: number, e = 0.9):
   sig.track = true;
   const rEnd = kind === 'electron' ? 0.46 : kind === 'charged-hadron' ? 0.6 : 1.0;
   sig.path = integrate(phi, q, R, rEnd);
-  const ce = crossing(sig.path, 0.48);
+  const ce = crossing(sig.path, kind === 'electron' ? 0.45 : 0.48);
   const ch = crossing(sig.path, 0.6);
   if (kind === 'electron' && ce) {
     sig.ecal = gauss(N_ECAL, tower(angOf(sig.path[sig.path.length - 1]), N_ECAL), 0.8, e);
@@ -277,6 +290,14 @@ export function makeSig(kind: Kind, phi: number, q: 1 | -1, R: number, e = 0.9):
     sig.tM = 1;
   }
   return sig;
+}
+
+/**
+ * Signature of a particle with momentum p [GeV/c]: curvature R = p / (0.3 B) (sign of q sets the sense, higher p is straighter)
+ * and the calorimeter amplitude scales with p. Neutral kinds ignore q and R and stay straight.
+ */
+export function makeSigP(kind: Kind, phi: number, q: 1 | -1, p: number): Sig {
+  return makeSig(kind, phi, q, radiusFor(p), ampFor(p));
 }
 
 /** Draw a signature up to progress prog (0..1 along the path); deposits fade in as the particle arrives. */
@@ -308,8 +329,8 @@ export function drawSig(g: CanvasRenderingContext2D, cx: number, cy: number, K: 
   if (sig.guide) draw(sig.guide, [4, 4], 0.55, 1);
   const fe = smooth(sig.tE - 0.04, sig.tE + 0.06, prog);
   const fh = smooth(sig.tH - 0.04, sig.tH + 0.06, prog);
-  drawTowers(g, cx, cy, K, ex, 'ecal', sig.ecal, fe);
-  drawTowers(g, cx, cy, K, ex, 'hcal', sig.hcal, fh);
+  drawTowers(g, cx, cy, K, ex, 'ecal', sig.ecal, fe, th.mode);
+  drawTowers(g, cx, cy, K, ex, 'hcal', sig.hcal, fh, th.mode);
   const fm = smooth(0.88, 1, prog);
   sig.mu.forEach((m) => {
     const r = K * rmap(CHAMBERS[m.r], ex);

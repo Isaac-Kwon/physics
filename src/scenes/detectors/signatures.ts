@@ -7,7 +7,7 @@
 import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
 import { createCanvas2D } from '../shared/canvas2d';
 import { arrow, dot, txt } from '../common/_draw';
-import { R_VIEW, drawOnion, drawSig, makeSig, type Sig } from './_d2-onion';
+import { R_VIEW, drawOnion, drawSig, makeSigP, type Sig } from './_d2-onion';
 import { makeClock } from './_d2-common';
 
 const STATES = ['photon', 'electron', 'muon', 'charged-hadron', 'neutral-hadron', 'neutrino'] as const;
@@ -26,18 +26,19 @@ const TABLE: Record<St, string[]> = {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx): SceneInstance {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);
     const clk = makeClock(ctx);
     const sigs = {} as Record<St, Sig>;
-    sigs.photon = makeSig('photon', PHI, 1, 2.2);
-    sigs.electron = makeSig('electron', PHI, -1, 2.2, 0.85);
-    sigs.muon = makeSig('muon', PHI, 1, 2.2);
-    sigs['charged-hadron'] = makeSig('charged-hadron', PHI, 1, 2.2);
-    sigs['neutral-hadron'] = makeSig('neutral-hadron', PHI, 1, 2.2);
-    sigs.neutrino = makeSig('neutrino', PHI, 1, 2.2);
-    const recoil = makeSig('charged-hadron', PHI + Math.PI - 0.15, -1, 2.0, 0.8);
+    sigs.photon = makeSigP('photon', PHI, 1, 5);
+    sigs.electron = makeSigP('electron', PHI, -1, 8);
+    sigs.muon = makeSigP('muon', PHI, 1, 5);
+    sigs['charged-hadron'] = makeSigP('charged-hadron', PHI, 1, 6);
+    sigs['neutral-hadron'] = makeSigP('neutral-hadron', PHI, 1, 6);
+    sigs.neutrino = makeSigP('neutrino', PHI, 1, 5);
+    const recoil = makeSigP('charged-hadron', PHI + Math.PI - 0.15, -1, 5);
     let state: St = 'photon';
 
     const c = createCanvas2D(ctx, (g, s) => {

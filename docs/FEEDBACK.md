@@ -11,6 +11,8 @@
     * 암흑물질: 배경원 그림의 일부 라벨이 곡선 위, 제논/라돈 라벨 겹침. 모바일 미점검: hook, rotation, candidates, exclusion, indirect, axion-cavity.
     * 검출기: matter-block 라벨 오른쪽 끝, signatures 「트랙 없는 방향」, simulation 「문턱 아래」, trigger 「40 MHz」 잘림. 미점검: photon-regions, cloud-chamber.
     * 중성미자: setups 대기 상태 「모든 거리」·망원경 상태 「재구성 방향」, interactions 궤도선, ibd 「20 cm」, water-cherenkov θ 라벨.
+* 실제로 존재하거나 진행했거나 진행중이거나 실험결과가 있는 등의 실험은 관측과정에 해당하는 것을 조작할 수 있는 3D 로 하여 interactive 하게 보여주는 것을 목표로 하기. 이미 그렇게 세팅된 것들도 있음. (2026-11-29)
+  * ↳ 진행 상황 (2026-11-29): wave 7 진행 중. 계획·기준·목록은 `docs/plan-3d-experiments.md`. 기준이 되는 기존 3D: Super-K, IceCube, AMoRE/CUPID. 대상 21개 그림 (실험 워크스루 15개 + 테스트빔, ADMX, CMS 사건 표시, 안개상자, ITS3, CBM 실리콘). 각 그림: 실제 치수, 단계별 관측 과정을 3D 로, 회전 + 「새 사건」 등 측정 결과를 바꾸는 조작.
 
 ## 반도체 검출기 Page
 

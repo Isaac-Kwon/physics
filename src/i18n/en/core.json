@@ -53,6 +53,7 @@
   "about.title": "About",
   "langPicker.title": "Choose a language",
   "langPicker.redirecting": "Redirecting to your language…",
+  "footer.madeBy": "Made by",
   "footer.license": "Text CC BY 4.0 · Code MIT",
   "a11y.reducedMotion": "Animations are reduced to match your system setting.",
   "theme.toggle": "Switch light / dark theme",

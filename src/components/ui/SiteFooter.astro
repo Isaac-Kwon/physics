@@ -14,6 +14,9 @@ const t = useT(lang);
       <a href={localizePath(lang, '/glossary/')}>{t('nav.glossary')}</a>
       <a href={localizePath(lang, '/about/')}>{t('nav.about')}</a>
     </nav>
+    <p class="credit">
+      {t('footer.madeBy')}{' '}<a href="https://isaack.dev/about/" rel="author">Minjae Isaac Kwon</a>{' · '}<a href="https://isaack.dev/">isaack.dev</a>
+    </p>
     <p>{t('footer.license')}</p>
     <p>{t('chrome.footer.draftNote')}</p>
   </div>
@@ -49,5 +52,8 @@ const t = useT(lang);
   p {
     margin: 0;
     max-width: var(--measure);
+  }
+  .credit {
+    margin-bottom: var(--space-1);
   }
 </style>

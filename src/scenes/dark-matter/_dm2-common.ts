@@ -1,5 +1,6 @@
 /** Shared helpers for bundle DM2 scenes (private, not registered). */
 import { clamp, approach } from '../shared/canvas2d';
+import { fillTextMath, measureRich, splitWords } from '../shared/math-label';
 import { FONT_SANS } from '../shared/plot';
 
 /** Pale violet-white used for scintillation light (additive). */
@@ -33,19 +34,19 @@ export function wrap(g: CanvasRenderingContext2D, text: string, x: number, y: nu
   g.globalAlpha = alpha;
   g.textAlign = align;
   g.textBaseline = 'top';
-  const words = text.split(' ');
+  const words = splitWords(text);
   let ln = '';
   let yy = y;
   for (const w of words) {
     const t = ln ? ln + ' ' + w : w;
-    if (g.measureText(t).width > maxW && ln) {
-      g.fillText(ln, x, yy);
+    if (measureRich(g, t) > maxW && ln) {
+      fillTextMath(g, ln, x, yy);
       yy += lh;
       ln = w;
     } else ln = t;
   }
   if (ln) {
-    g.fillText(ln, x, yy);
+    fillTextMath(g, ln, x, yy);
     yy += lh;
   }
   g.restore();

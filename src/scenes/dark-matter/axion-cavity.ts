@@ -208,14 +208,14 @@ const mod: SceneModule = {
         txt(g, L('aTrace'), tr.x, tr.y - 14, { color: th.fg, alpha: 0.85 * A });
         txt(g, L('time'), tr.x + tr.w, tr.y + tr.h + 12, { color: th.fg, align: 'right', alpha: 0.6 * A });
         const ty = tr.y + tr.h + 34;
-        txt(g, 'ν = m_a c² / h', tr.x, ty, { color: th.fg, mono: true, alpha: 0.95 * A });
+        txt(g, '$\\nu = m_a c^2 / h$', tr.x, ty, { color: th.fg, mono: true, alpha: 0.95 * A });
         txt(g, `1 µeV ↔ ${ctx.formatNumber(MHZ_PER_UEV)} MHz`, tr.x, ty + 18, { color: th.fg, mono: true, alpha: 0.85 * A });
         if (lv.magnet > 0.02) {
           wrap(g, L('magnetNote'), tr.x, ty + 42, tr.w, th.fg, 0.75 * lv.magnet);
         }
         if (lv.conversion > 0.02) {
           const k = lv.conversion;
-          txt(g, `P ≈ 10⁻²³ W`, tr.x, ty + 46, { color: th.accent, mono: true, alpha: k });
+          txt(g, `$P \\approx 10^{-23}\\,\\mathrm{W}$`, tr.x, ty + 46, { color: th.accent, mono: true, alpha: k });
           txt(g, `= ${ctx.formatNumber(Math.round(photonsPerS))} ${L('photonsPerS')}`, tr.x, ty + 64, { color: th.accent, mono: true, alpha: k });
           wrap(g, L('convNote'), tr.x, ty + 88, tr.w, th.fg, 0.75 * k);
         }

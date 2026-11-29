@@ -56,7 +56,7 @@ const mod: SceneModule = {
       const gx = bl - 12;
       dimLine(g, gx, Y(0), gx, Y(Eg), fg, 0.7);
       txt(g, L('gap'), bl + 10, Y(Eg / 2) - 9, { alpha: 0.8 });
-      txt(g, `E_g = ${ctx.formatNumber(Eg)} eV`, bl + 10, Y(Eg / 2) + 8, { mono: true });
+      txt(g, `$E_g = ${ctx.formatNumber(Eg)}\\,\\mathrm{eV}$`, bl + 10, Y(Eg / 2) + 8, { mono: true });
 
       // timeline
       const kickState = env.state === 'kick';

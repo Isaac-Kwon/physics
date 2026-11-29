@@ -15,7 +15,7 @@
   "scene.hi.collision.ph.initial": "Initial energy deposit",
   "scene.hi.collision.ph.preeq": "Pre-equilibrium",
   "scene.hi.collision.ph.qgp": "Quark–gluon plasma",
-  "scene.hi.collision.ph.hadronization": "Hadronization (T ≈ T_c)",
+  "scene.hi.collision.ph.hadronization": "Hadronization ($T \\approx T_c$)",
   "scene.hi.collision.ph.hadrongas": "Hadron gas",
   "scene.hi.collision.ph.free": "Free streaming",
   "scene.hi.collision.tl.preeq": "pre-equilibrium",
@@ -44,8 +44,8 @@
   "scene.hi.stopping.s.matter": "cooler, baryon-rich matter",
   "scene.hi.stopping.t.title": "Transparent: very high energy",
   "scene.hi.stopping.s.title": "Stopped: lower energy",
-  "scene.hi.stopping.t.energy": "√s_NN ≈ 5 TeV · γ ≈ 2700",
-  "scene.hi.stopping.s.energy": "√s_NN ≈ 4.5 GeV · γ ≈ 2.4",
+  "scene.hi.stopping.t.energy": "$\\sqrt{s_{NN}} \\approx 5\\,\\mathrm{TeV}$ · $\\gamma \\approx 2700$",
+  "scene.hi.stopping.s.energy": "$\\sqrt{s_{NN}} \\approx 4.5\\,\\mathrm{GeV}$ · $\\gamma \\approx 2.4$",
   "scene.hi.stopping.t.thick": "nucleus thickness ≈ 0.005 fm",
   "scene.hi.stopping.s.thick": "nucleus thickness ≈ 6 fm",
   "scene.hi.stopping.keyBaryon": "net baryons",
@@ -62,5 +62,5 @@
   "scene.hi.event-replay.tof": "time-of-flight wall",
   "scene.hi.event-replay.target": "target",
   "scene.hi.event-replay.sim": "Simulated example",
-  "scene.hi.event-replay.ptKey": "p_T (GeV/c)"
+  "scene.hi.event-replay.ptKey": "$p_T$ (GeV/$c$)"
 }

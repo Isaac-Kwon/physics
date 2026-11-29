@@ -275,7 +275,7 @@ const mod: SceneModule = {
           // distance of closest approach
           const [bx, by] = T(B_IMP * nx, B_IMP * ny);
           line(g, tcx, tcy, bx, by, th.accent, 1, 0.8 * lv.tube, [3, 3]);
-          txt(g, narrow ? `r = ${f1(B_IMP, 1)} mm` : `r = v_d · t = ${f1(B_IMP, 1)} mm`, narrow ? tcx : (tcx + bx) / 2 + 12, narrow ? tcy + R_TUBE * kt * 0.55 : (tcy + by) / 2 + 8, { mono: true, color: th.accent, align: narrow ? 'center' : 'left', alpha: lv.tube });
+          txt(g, narrow ? `$r$ = ${f1(B_IMP, 1)} mm` : `$r = v_d\\,t$ = ${f1(B_IMP, 1)} mm`, narrow ? tcx : (tcx + bx) / 2 + 12, narrow ? tcy + R_TUBE * kt * 0.55 : (tcy + by) / 2 + 8, { mono: true, color: th.accent, align: narrow ? 'center' : 'left', alpha: lv.tube });
           // stopwatch (colB)
           const tmax = 800; // ≥ R_TUBE / v_d (15 mm at 2 cm/µs = 750 ns)
           const bx0 = colB.x + 4;
@@ -297,7 +297,7 @@ const mod: SceneModule = {
             txt(g, L(narrow ? 'arriveS' : 'arrive'), TX(tFirst) + 4, by0 - 32, { color: th.accent, align: narrow ? 'left' : 'center', alpha: lv.tube });
             txt(g, `t = ${f0(tFirst)} ns`, TX(tFirst / 2), by0 - 46, { mono: true, color: th.accent, align: 'center', alpha: lv.tube });
           }
-          txt(g, `v_d = ${f1(VD_MM_NS * 1000, 0)} μm/ns`, bx0, by0 + 58, { mono: true, color: th.fg, alpha: 0.85 * lv.tube });
+          txt(g, `$v_d$ = ${f1(VD_MM_NS * 1000, 0)} μm/ns`, bx0, by0 + 58, { mono: true, color: th.fg, alpha: 0.85 * lv.tube });
           if (!narrow) txt(g, L('nearest'), bx0, by0 + 78, { color: th.fg, alpha: 0.8 * lv.tube });
         }
 
@@ -340,9 +340,9 @@ const mod: SceneModule = {
             });
             if (!narrow) txt(g, L('ambig'), tx, ty + 8, { color: th.fg, alpha: 0.75 });
           } else {
-            txt(g, 's = 0.3 B L² / (8 p)', tx, ty, { mono: true, color: th.fg, alpha: 0.9 });
-            txt(g, narrow ? `s = ${f0(SAG)} mm  (${f1(B_T, 1)} T, ${f0(L_CH)} m, ${f0(P_GEV)} GeV/c)` : `B = ${f1(B_T, 1)} T,  L = ${f0(L_CH)} m,  p = ${f0(P_GEV)} GeV/c  →  s = ${f0(SAG)} mm`, tx, ty + 22, { mono: true, color: th.accent2, alpha: 0.95 });
-            txt(g, narrow ? `σ ≈ ${f0(SIGMA_TUBE_UM)} μm ≈ ${f1(((SIGMA_TUBE_UM / 1000) / SAG) * 100, 1)} % ${L('ofs')}` : `${L('tube')} ≈ ${f0(SIGMA_TUBE_UM)} μm ≈ ${f1(((SIGMA_TUBE_UM / 1000) / SAG) * 100, 1)} % ${L('ofs')}`, tx, ty + 44, { mono: true, color: th.fg, alpha: 0.85 });
+            txt(g, '$s = 0.3\\,B L^2/(8p)$', tx, ty, { mono: true, color: th.fg, alpha: 0.9 });
+            txt(g, narrow ? `$s = ${f0(SAG)}\\,\\mathrm{mm}$  (${f1(B_T, 1)} T, ${f0(L_CH)} m, ${f0(P_GEV)} GeV/$c$)` : `$B = ${f1(B_T, 1)}\\,\\mathrm{T},\\ L = ${f0(L_CH)}\\,\\mathrm{m},\\ p = ${f0(P_GEV)}\\,\\mathrm{GeV}/c \\to s = ${f0(SAG)}\\,\\mathrm{mm}$`, tx, ty + 22, { mono: true, color: th.accent2, alpha: 0.95 });
+            txt(g, narrow ? `$\\sigma \\approx$ ${f0(SIGMA_TUBE_UM)} μm ≈ ${f1(((SIGMA_TUBE_UM / 1000) / SAG) * 100, 1)} % ${L('ofs')}` : `${L('tube')} ≈ ${f0(SIGMA_TUBE_UM)} μm ≈ ${f1(((SIGMA_TUBE_UM / 1000) / SAG) * 100, 1)} % ${L('ofs')}`, tx, ty + 44, { mono: true, color: th.fg, alpha: 0.85 });
           }
         }
       }

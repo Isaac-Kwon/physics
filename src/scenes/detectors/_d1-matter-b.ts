@@ -112,7 +112,7 @@ export function makeB(ctx: SceneContext) {
     const barMax = A.h * (compact ? 0.15 : 0.18);
     const Y = (g2: number, i: number) => top + ((i + 0.5) / 2 ** g2) * treeH;
     const col = (g2: number) => (g2 * Math.LN2);
-    txt(g, `N = 2ᵏ,  E = E₀ / 2ᵏ`, A.x + 16, A.y + 14, { mono: true, alpha: 0.85 });
+    txt(g, `$N = 2^k,\\ E = E_0/2^k$`, A.x + 16, A.y + 14, { mono: true, alpha: 0.85 });
     // node types: 0 electron/positron, 1 photon
     let types: number[] = [0];
     // incoming electron
@@ -151,8 +151,8 @@ export function makeB(ctx: SceneContext) {
     if (bw > 90) {
       const wide = bw > 190;
       let yy = top + 4;
-      yy = para(g, `${L('emLead')}: X₀ = ${ctx.formatNumber(X0, { maximumFractionDigits: 2 })} cm, E_c = ${ctx.formatNumber(EC)} MeV`, bx, yy + 6, bw, { alpha: 0.85, lh: 15 });
-      yy = para(g, `E₀ = 2⁵ E_c = ${ctx.formatNumber(E0, { maximumFractionDigits: 0 })} MeV`, bx, yy + 4, bw, { alpha: 0.85, lh: 15 });
+      yy = para(g, `${L('emLead')}: $X_0$ = ${ctx.formatNumber(X0, { maximumFractionDigits: 2 })} cm, $E_c$ = ${ctx.formatNumber(EC)} MeV`, bx, yy + 6, bw, { alpha: 0.85, lh: 15 });
+      yy = para(g, `$E_0 = 2^5 E_c$ = ${ctx.formatNumber(E0, { maximumFractionDigits: 0 })} MeV`, bx, yy + 4, bw, { alpha: 0.85, lh: 15 });
       if (wide) yy = para(g, L('emSplit') + ` X₀ ln 2 = ${ctx.formatNumber(X0 * Math.LN2, { maximumFractionDigits: 2 })} cm`, bx, yy + 4, bw, { alpha: 0.75, lh: 15 });
       yy = para(g, L('emStop'), bx, yy + 4, bw, { alpha: 0.75, lh: 15 });
       // colour legend
@@ -162,8 +162,8 @@ export function makeB(ctx: SceneContext) {
         g.fillStyle = infernoLit(i / lw);
         g.fillRect(bx + i, ly, 1.5, 6);
       }
-      txt(g, 'E_c', bx, ly + 16, { mono: true, alpha: 0.75 });
-      txt(g, 'E₀', bx + lw, ly + 16, { mono: true, align: 'right', alpha: 0.75 });
+      txt(g, '$E_c$', bx, ly + 16, { mono: true, alpha: 0.75 });
+      txt(g, '$E_0$', bx + lw, ly + 16, { mono: true, align: 'right', alpha: 0.75 });
     }
     // longitudinal profile (schematic gamma distribution), bins of 0.5 X0
     const prof = emProfile(E0, EC, 16, 0.5);
@@ -182,7 +182,7 @@ export function makeB(ctx: SceneContext) {
       line(g, X(t), base, X(t), base + 4, fg, 0.6, 1);
       txt(g, String(t), X(t), base + 14, { mono: true, align: 'center', alpha: 0.75 });
     }
-    txt(g, '/X₀', x1, base + 14, { mono: true, align: 'right', alpha: 0.6 });
+    txt(g, '$/X_0$', x1, base + 14, { mono: true, align: 'right', alpha: 0.6 });
     txt(g, L('emProfile'), x0, base - barMax - 8, { alpha: 0.75 });
   };
 
@@ -254,7 +254,7 @@ export function makeB(ctx: SceneContext) {
       line(g, X(t), base, X(t), base + 4, fg, 0.6, 1);
       txt(g, String(t), X(t), base + 14, { mono: true, align: 'center', alpha: 0.75 });
     }
-    txt(g, '/λ_I', X(XMAX) + 4, base + 14, { mono: true, alpha: 0.6 });
+    txt(g, '$/\\lambda_I$', X(XMAX) + 4, base + 14, { mono: true, alpha: 0.6 });
     txt(g, L('hadProfile'), x0, base - barMax - 8, { alpha: 0.75 });
     txt(g, `${L('hadNote')}: λ_I = ${ctx.formatNumber(LAM_FE)} cm ≈ ${ctx.formatNumber(Math.round(LAM_FE / X0_FE))} X₀`, x1, A.y + A.h - 6, { align: 'right', alpha: 0.7 });
   };
@@ -297,9 +297,9 @@ export function makeB(ctx: SceneContext) {
     line(g, x0, yR, x0 + 2 * lamPx, yR, fg, 0.7, 1);
     for (let i = 0; i <= 2; i++) {
       line(g, x0 + i * lamPx, yR - 3, x0 + i * lamPx, yR + 3, fg, 0.7, 1);
-      txt(g, i === 0 ? '0' : `${i} λ_I`, x0 + i * lamPx, yR + 13, { mono: true, align: 'center', alpha: 0.75 });
+      txt(g, i === 0 ? '0' : `$${i}\\,\\lambda_I$`, x0 + i * lamPx, yR + 13, { mono: true, align: 'center', alpha: 0.75 });
     }
-    txt(g, `λ_I = ${ctx.formatNumber(LAM_FE)} cm (${L('iron')})`, x1, yR + 28, { mono: true, align: 'right', alpha: 0.6 });
+    txt(g, `$\\lambda_I$ = ${ctx.formatNumber(LAM_FE)} cm (${L('iron')})`, x1, yR + 28, { mono: true, align: 'right', alpha: 0.6 });
     // neutrino: crosses everything
     const yV = lanes[1];
     line(g, x0, yV, x0 + (x1 - x0) * k, yV, fg, 0.6, 1.2, [4, 4]);
@@ -341,14 +341,14 @@ export function makeB(ctx: SceneContext) {
     g.lineWidth = 1;
     g.strokeRect(xr0, cy - R_MAX * sc * 0.55, ELL * sc, 2 * R_MAX * sc * 0.55);
     line(g, xp, cy - R_MAX * sc - 14, xp, cy + R_MAX * sc + 14, fg, 0.7, 1.5);
-    txt(g, `${L('radiator')}, n = ${ctx.formatNumber(N_W)}`, xr0, cy - R_MAX * sc * 0.55 - 12, { alpha: 0.85 });
+    txt(g, `${L('radiator')}, $n$ = ${ctx.formatNumber(N_W)}`, xr0, cy - R_MAX * sc * 0.55 - 12, { alpha: 0.85 });
     txt(g, L('sensorPlane'), xp, cy + R_MAX * sc + 28, { align: 'center', alpha: 0.85 });
     // the fast particle
     const head = xr0 + (xr1 + 40 - xr0) * k;
     const xH = Math.min(head, xr1);
     line(g, xr0 - 16, cy, Math.min(head, xp), cy, accent, 0.95, 1.5);
     dot(g, Math.min(head, xp), cy, 2.8, accent, 1);
-    txt(g, `β = ${ctx.formatNumber(BETA, { minimumFractionDigits: 3 })}`, xr0 - 16, cy + 16, { mono: true, alpha: 0.85, color: accent });
+    txt(g, `$\\beta$ = ${ctx.formatNumber(BETA, { minimumFractionDigits: 3 })}`, xr0 - 16, cy + 16, { mono: true, alpha: 0.85, color: accent });
     // wavefront circles from emission points, envelope = cone
     const emis = Array.from({ length: 6 }, (_, i) => xr0 + (0.06 + i * 0.17) * ELL * sc);
     g.save();
@@ -434,7 +434,7 @@ export function makeB(ctx: SceneContext) {
       const ys = A.y + A.h - 26;
       line(g, xr0 - 16, ys, xp, ys, fg, 0.4, 1.2);
       dot(g, xp - 4, ys, 2.4, fg, 0.5);
-      txt(g, `β = ${f1(BETA_SLOW, 1)} < 1/n = ${f1(1 / N_W)}: ${L('noLight')}`, xr0 - 16, ys - 12, { alpha: 0.7 });
+      txt(g, `$\\beta$ = ${f1(BETA_SLOW, 1)} < $1/n$ = ${f1(1 / N_W)}: ${L('noLight')}`, xr0 - 16, ys - 12, { alpha: 0.7 });
     }
     // readouts
     const lines = [`cos θ_c = 1 / (nβ) = ${f1(Math.cos(TH))}`, `θ_c = ${f1((TH * 180) / Math.PI, 1)}°`];

@@ -114,13 +114,13 @@ const mod: SceneModule = {
           }
           plate(g2, bg, L('vertex1'), pl.X(0) - 10, pl.Y(-52 * k) + 4, { align: 'right', color: accent });
           plate(g2, bg, L('vertex2'), pl.X(1.2) + 10, pl.Y(120 * k + 40), { color: accent2 });
-          dimH(g2, pl.X(0), pl.X(1.2), r.y + r.h - 22, `Δz ≈ 1 mm`, fg, { below: false });
+          dimH(g2, pl.X(0), pl.X(1.2), r.y + r.h - 22, `$\\Delta z \\approx 1$ mm`, fg, { below: false });
           if (k > 0.8) {
             const xr = r.x + r.w + 18;
             line(g2, xr, pl.Y(0), xr, pl.Y(120), fg, { alpha: 0.7 });
             line(g2, xr - 4, pl.Y(0), xr + 4, pl.Y(0), fg, { alpha: 0.7 });
             line(g2, xr - 4, pl.Y(120), xr + 4, pl.Y(120), fg, { alpha: 0.7 });
-            if (!narrow) txt(g2, 'Δt ≈ 120 ps', xr + 8, pl.Y(60), { mono: true, alpha: 0.9 });
+            if (!narrow) txt(g2, '$\\Delta t \\approx 120$ ps', xr + 8, pl.Y(60), { mono: true, alpha: 0.9 });
           }
           txt(g2, L('overlapZ'), r.x + 6, r.y + r.h + 36, { alpha: 0.75 });
           txt(g2, L('apartT'), r.x + r.w, r.y - 14, { align: 'right', alpha: 0.85, color: fg });

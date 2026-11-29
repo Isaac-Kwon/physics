@@ -115,7 +115,7 @@ const mod: SceneModule = {
         const jy = (hash01(i + 7) - 0.5) * 1.6;
         dot(g, all[i][0] + jx, all[i][1] + jy, 1.6, fg, Math.min(1, al * 1.2));
       }
-      txt(g, 'e⁺', start[0] + 12, by + bh - 12, { alpha: 0.9 });
+      txt(g, '$e^+$', start[0] + 12, by + bh - 12, { alpha: 0.9 });
       const mid = above[Math.min(above.length - 1, Math.floor(above.length * 0.55))];
       txt(g, L('cloudTighter'), Math.min(mid[0] + 12, bx + bw - 4), mid[1], { align: mid[0] + 12 > bx + bw * 0.55 ? 'right' : 'left', alpha: 0.7 });
     };
@@ -422,8 +422,8 @@ const mod: SceneModule = {
       txt(g, L('elEcal'), eRect.x + eRect.w / 2, ly, { align: 'center', alpha: 0.7 });
       txt(g, L('elHcal'), hRect.x + hRect.w / 2, ly, { align: 'center', alpha: 0.7 });
       txt(g, L('elMuon'), fx(0.9), ly, { align: 'center', alpha: 0.7 });
-      txt(g, 'e⁻', fx(0.5) + 8, yAt(eTrack, fx(0.5)) - 10, { color: accent, alpha: 0.95 });
-      txt(g, 'μ', fx(0.99) - 4, yAt(mTrack, fx(0.98)) + 14, { color: accent2, alpha: 0.95, align: 'right' });
+      txt(g, '$e^-$', fx(0.5) + 8, yAt(eTrack, fx(0.5)) - 10, { color: accent, alpha: 0.95 });
+      txt(g, '$\\mu$', fx(0.99) - 4, yAt(mTrack, fx(0.98)) + 14, { color: accent2, alpha: 0.95, align: 'right' });
       txt(g, L('elBars'), R.x, R.y + R.h - 2, { alpha: 0.6 });
     };
 

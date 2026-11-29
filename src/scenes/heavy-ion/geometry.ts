@@ -181,7 +181,7 @@ const mod: SceneModule = {
       const deg = Math.round((theta90 * 180) / Math.PI);
       label(g, `${lab('cone')} ${fmt(deg)}°`, ox + 2.35 * sc, oy - Math.min(1.7, tw * 2.35 + 0.12) * sc - 4 - 0.0 * sc, th.fg, { mono: true, align: 'center', alpha: a * 0.8 * gr });
       // notes
-      if (!compact) label(g, `${lab('ftNote1')} γ ≈ ${fmt(GAMMA_CM)}),`, w / 2, oy + 1.9 * sc + 22, th.fg, { align: 'center', alpha: a * 0.85 });
+      if (!compact) label(g, `${lab('ftNote1')} $\\gamma \\approx ${fmt(GAMMA_CM)}$),`, w / 2, oy + 1.9 * sc + 22, th.fg, { align: 'center', alpha: a * 0.85 });
       if (!compact) label(g, lab('ftNote2'), w / 2, oy + 1.9 * sc + 38, th.fg, { align: 'center', alpha: a * 0.6 });
     }
 

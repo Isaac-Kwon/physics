@@ -223,7 +223,7 @@ const mod: SceneModule = {
         g.fillRect(cx + 10, Z(z) - 3, Math.max(0, bl), 6);
         g.globalAlpha = 1;
         txt(g, 'i', cx + 14 + Math.max(0, bl), Z(z), { mono: true, color: accent, alpha: a });
-        txt(g, `φ_w = ${ctx.formatNumber(ph, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, cx - 10, Z(z), { align: 'right', mono: true, color: '#ffffff', alpha: 0.9 * a });
+        txt(g, `$\\varphi_w$ = ${ctx.formatNumber(ph, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, cx - 10, Z(z), { align: 'right', mono: true, color: '#ffffff', alpha: 0.9 * a });
 
         // i(t) trace of this electron
         const tl = Math.ceil(one.arrival);

@@ -9,6 +9,7 @@
  */
 import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
 import { approach, clamp, createCanvas2D, gaussian, mulberry32, smooth } from '../shared/canvas2d';
+import { fillTextMath } from '../shared/math-label';
 import { FONT_MONO, FONT_SANS } from '../shared/plot';
 import { HI } from '../../data/heavy-ion';
 import { QCOL } from './_s1-common';
@@ -126,7 +127,7 @@ const mod: SceneModule = {
       g.globalAlpha = (o.a ?? 0.85) * 1;
       g.textAlign = o.align ?? 'left';
       g.textBaseline = o.base ?? 'middle';
-      g.fillText(str, x, y);
+      fillTextMath(g, str, x, y);
       g.restore();
     }
     function dotAt(g: CanvasRenderingContext2D, x: number, y: number, col: number, anti: boolean, r = DR, a = 1) {
@@ -316,7 +317,7 @@ const mod: SceneModule = {
           g.restore();
           txt(g, L('energy'), bx, by - 14, { a: 0.85 * barA });
           txt(g, `r = ${num(r)} fm`, bx, by + 22, { mono: true, a: 0.8 * barA });
-          txt(g, `E ≈ κ r = ${num(E)} GeV`, bx + bw, by + 22, { mono: true, a: 0.8 * barA, align: 'right' });
+          txt(g, `$E \\approx \\kappa r = ${num(E)}\\,\\mathrm{GeV}$`, bx + bw, by + 22, { mono: true, a: 0.8 * barA, align: 'right' });
         }
         g.restore();
       }

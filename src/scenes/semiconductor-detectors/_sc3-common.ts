@@ -5,6 +5,7 @@
  */
 import type { SceneContext, SceneInstance, SetStateOptions } from '../shared/types';
 import { approach, createCanvas2D, type Canvas2D, type FrameState } from '../shared/canvas2d';
+import { fillTextMath } from '../shared/math-label';
 import { FONT_MONO, FONT_SANS } from '../shared/plot';
 import { dprCap } from '../../lib/device';
 
@@ -140,7 +141,7 @@ export function txt(
   g.textBaseline = o.base ?? 'middle';
   g.globalAlpha = o.alpha ?? 0.85;
   g.fillStyle = o.color ?? fgColor;
-  g.fillText(s, x, y);
+  fillTextMath(g, s, x, y);
   g.restore();
 }
 

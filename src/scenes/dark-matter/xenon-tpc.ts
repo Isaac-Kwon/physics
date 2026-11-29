@@ -423,8 +423,8 @@ const mod: SceneModule = {
           line(g, bx, yGate, bx, pyE, th.accent, 1, 0.9 * lv.zbr);
           line(g, bx - 3, yGate, bx + 3, yGate, th.accent, 1, 0.9 * lv.zbr);
           line(g, bx - 3, pyE, bx + 3, pyE, th.accent, 1, 0.9 * lv.zbr);
-          txt(g, `z = ${f2(Z_EV)} m`, bx + 6, (yGate + pyE) / 2 - 7, { color: th.accent, mono: true, alpha: lv.zbr });
-          txt(g, `= v_d Δt`, bx + 6, (yGate + pyE) / 2 + 8, { color: th.accent, mono: true, alpha: 0.85 * lv.zbr });
+          txt(g, `$z = ${f2(Z_EV)}\\,\\mathrm{m}$`, bx + 6, (yGate + pyE) / 2 - 7, { color: th.accent, mono: true, alpha: lv.zbr });
+          txt(g, `$= v_d\\,\\Delta t$`, bx + 6, (yGate + pyE) / 2 + 8, { color: th.accent, mono: true, alpha: 0.85 * lv.zbr });
           ring(g, pxE, pyE, 7, th.accent, 1.4, lv.zbr);
           dot(g, pxE, pyE, 2.6, th.accent, lv.zbr);
           txt(g, '(x, y)', pxE, yTop - 12, { color: th.accent, align: 'center', mono: true, alpha: 0.95 * lv.zbr });
@@ -481,7 +481,7 @@ const mod: SceneModule = {
           const by = base - amp * 0.4;
           arrow(g, tX(0) + 2, by, tX(DT_EV) - 2, by, th.accent, 1, 0.9 * lv.zbr, 5);
           arrow(g, tX(DT_EV) - 2, by, tX(0) + 2, by, th.accent, 1, 0.9 * lv.zbr, 5);
-          txt(g, `Δt = ${f2(DT_EV)} ms`, (tX(0) + tX(DT_EV)) / 2, by - 10, { color: th.accent, align: 'center', mono: true, alpha: lv.zbr });
+          txt(g, `$\\Delta t = ${f2(DT_EV)}\\,\\mathrm{ms}$`, (tX(0) + tX(DT_EV)) / 2, by - 10, { color: th.accent, align: 'center', mono: true, alpha: lv.zbr });
         }
 
         // ----- top-array hit map -----

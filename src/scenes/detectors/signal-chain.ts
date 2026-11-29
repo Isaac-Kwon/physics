@@ -108,7 +108,7 @@ const mod: SceneModule = {
           g.restore();
           txt(g, `${L('avalanche')} ×${sci(GAIN).replace(' × 10', '·10')}`, cx + R * 0.2, cy - R * 0.38, { alpha: 0.8, color: accent2 });
         }
-        txt(g, `${L('trackNote')}  ·  1 ${L('dot')} = 10 e⁻`, c.x + 12, c.y + c.h - 8, { alpha: 0.7 });
+        txt(g, `${L('trackNote')}  ·  1 ${L('dot')} = 10 $e^-$`, c.x + 12, c.y + c.h - 8, { alpha: 0.7 });
         txt(g, `${L('drift')} ≈ ${ctx.formatNumber(DET.DRIFT_VELOCITY_GAS_CM_US.value as number)} cm/µs`, c.x + 12, cy + R + 16, { mono: true, alpha: 0.7 });
       }
       // ---- silicon wafer (side view)
@@ -152,9 +152,9 @@ const mod: SceneModule = {
           g.stroke();
         }
         arrow(g, wx + ww * 0.82, wy + wh * 0.75, wx + ww * 0.82, wy + wh * 0.2, { color: accent, alpha: 0.8, head: 6 });
-        txt(g, 'e⁻', wx + ww * 0.82 + 8, wy + wh * 0.3, { alpha: 0.85, color: accent });
+        txt(g, '$e^-$', wx + ww * 0.82 + 8, wy + wh * 0.3, { alpha: 0.85, color: accent });
         arrow(g, wx + ww * 0.92, wy + wh * 0.25, wx + ww * 0.92, wy + wh * 0.8, { color: fg, alpha: 0.7, head: 6 });
-        txt(g, 'h⁺', wx + ww * 0.92 + 8, wy + wh * 0.72, { alpha: 0.8 });
+        txt(g, '$h^+$', wx + ww * 0.92 + 8, wy + wh * 0.72, { alpha: 0.8 });
         para(g, `${PAIRS_UM} ${L('pairsPerUm')}, ${ctx.formatNumber(W_SI, { minimumFractionDigits: 1 })} eV ${L('perPair')}`, c.x + 12, c.y + c.h - 24, c.w - 20, { alpha: 0.7, lh: 14 });
         txt(g, `1 ${L('dot')} = 100 ${L('pairs')}`, c.x + 12, c.y + c.h - 8, { alpha: 0.7 });
       }
@@ -297,7 +297,7 @@ const mod: SceneModule = {
         }
       }
       T('PMT', 310, 54, { align: 'center', alpha: 0.85, bold: true });
-      T(`${L('dynodes')}: 4¹⁰ ≈ 10⁶`, 310, 154, { align: 'center', alpha: 0.75 });
+      T(`${L('dynodes')}: $4^{10} \\approx 10^6$`, 310, 154, { align: 'center', alpha: 0.75 });
       // SiPM: grid of cells, each fires on one photon
       const cell = 12;
       const gx = 22;
@@ -351,7 +351,7 @@ const mod: SceneModule = {
       dot(g, xPi, yTop - 9, 3, accent, 1);
       line(g, xa, yTop + 9, xK, yTop + 9, accent2, 0.9, 1.25);
       dot(g, xK, yTop + 9, 3, accent2, 1);
-      txt(g, `π  p = ${ctx.formatNumber(p, { minimumFractionDigits: 1 })} GeV/c`, xa - 8, yTop - 9, { align: 'right', alpha: 0.9, color: accent, base: 'middle' });
+      txt(g, `$\\pi$  $p = ${ctx.formatNumber(p, { minimumFractionDigits: 1 })}\\,\\mathrm{GeV}/c$`, xa - 8, yTop - 9, { align: 'right', alpha: 0.9, color: accent, base: 'middle' });
       txt(g, 'K', xa - 8, yTop + 9, { align: 'right', alpha: 0.9, color: accent2 });
       // time axis: t − t(π), Gaussians of width σ at 0 and Δt
       const ya = A.y + A.h * (compact ? 0.78 : 0.8);
@@ -362,7 +362,7 @@ const mod: SceneModule = {
         line(g, tx(t), ya, tx(t), ya + 4, fg, 0.6, 1);
         txt(g, ctx.formatNumber(t), tx(t), ya + 15, { mono: true, align: 'center', alpha: 0.75 });
       }
-      txt(g, `t − t(π)  (ps)`, xb, ya + 31, { mono: true, align: 'right', alpha: 0.65 });
+      txt(g, `$t - t(\\pi)$  (ps)`, xb, ya + 31, { mono: true, align: 'right', alpha: 0.65 });
       const gauss = (t: number, c: number) => Math.exp(-((t - c) ** 2) / (2 * sigma * sigma));
       for (const [c, col] of [[0, accent], [dtPs, accent2]] as [number, string][]) {
         g.fillStyle = rgba(col, 0.2);
@@ -383,8 +383,8 @@ const mod: SceneModule = {
       const yb = ya - hh - 12;
       arrow(g, tx(0), yb, tx(dtPs), yb, { color: fg, alpha: 0.8, width: 1, head: 5 });
       arrow(g, tx(dtPs), yb, tx(0), yb, { color: fg, alpha: 0.8, width: 1, head: 5 });
-      txt(g, `Δt = ${ctx.formatNumber(dtPs, { maximumFractionDigits: 0 })} ps = ${ctx.formatNumber(dtPs / sigma, { maximumFractionDigits: 1 })}σ`, tx(dtPs / 2), yb - 12, { mono: true, align: 'center', alpha: 0.95 });
-      txt(g, `σ = ${sigma} ps`, tx(dtPs) + hh * 0.0 + 56, ya - hh * 0.6, { mono: true, alpha: 0.75, color: accent2 });
+      txt(g, `$\\Delta t = ${ctx.formatNumber(dtPs, { maximumFractionDigits: 0 })}\\,\\mathrm{ps} = ${ctx.formatNumber(dtPs / sigma, { maximumFractionDigits: 1 })}\\,\\sigma$`, tx(dtPs / 2), yb - 12, { mono: true, align: 'center', alpha: 0.95 });
+      txt(g, `$\\sigma$ = ${sigma} ps`, tx(dtPs) + hh * 0.0 + 56, ya - hh * 0.6, { mono: true, alpha: 0.75, color: accent2 });
       // light ruler: 10 ps ↔ 3 mm
       const ry = yd + 40;
       const mm = Math.min(5, (xb - xa) / 160);

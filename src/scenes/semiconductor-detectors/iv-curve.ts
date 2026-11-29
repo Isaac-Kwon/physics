@@ -73,16 +73,16 @@ const mod: SceneModule = {
       const xa = { min: 0, max: VMAX, ticks: vTicks.slice(0, 2) };
 
       // C(V)
-      const pa = plot(g, ctx, rA, { ...xa, label: wide ? L('bias') : undefined }, { min: 0, max: 3, label: 'C / C_d', ticks: [{ v: 1, label: '1' }, { v: 2, label: '2' }, { v: 3, label: '3' }] });
+      const pa = plot(g, ctx, rA, { ...xa, label: wide ? L('bias') : undefined }, { min: 0, max: 3, label: '$C/C_d$', ticks: [{ v: 1, label: '1' }, { v: 2, label: '2' }, { v: 3, label: '3' }] });
       pa.hline(1, { dash: [3, 4], color: fg, alpha: 0.35 });
       pa.vline(VFD, { dash: [3, 4], color: fg });
       pa.axes();
       pa.curve((V) => C(Math.max(V, 8)), { color: accent2, width: 1.75, progress: prog }, 300);
       pa.text(VFD + 8, 1.35, L('capFlat'), { color: accent2, alpha: 0.9 * prog });
-      pa.text(VFD * 0.28, 2.65, '∝ 1/√V', { color: accent2, mono: true, align: 'left', alpha: 0.9 * prog });
+      pa.text(VFD * 0.28, 2.65, '$\\propto 1/\\sqrt{V}$', { color: accent2, mono: true, align: 'left', alpha: 0.9 * prog });
 
       // 1/C²
-      const pb = plot(g, ctx, rB, { ...xa, label: L('bias') }, { min: 0, max: 1.3, label: '1/C² (a.u.)', ticks: [{ v: 0, label: '0' }, { v: 1, label: '1' }] });
+      const pb = plot(g, ctx, rB, { ...xa, label: L('bias') }, { min: 0, max: 1.3, label: '$1/C^2$ (a.u.)', ticks: [{ v: 0, label: '0' }, { v: 1, label: '1' }] });
       pb.vline(VFD, { dash: [3, 4], color: fg });
       pb.axes();
       // extrapolated straight lines meeting at the knee

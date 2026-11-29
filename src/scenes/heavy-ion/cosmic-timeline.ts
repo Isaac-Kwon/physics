@@ -9,6 +9,7 @@
  */
 import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
 import { approach, clamp, createCanvas2D, mulberry32 } from '../shared/canvas2d';
+import { fillTextMath } from '../shared/math-label';
 import { FONT_MONO, FONT_SANS, plot } from '../shared/plot';
 import { QCOL, sup } from './_s1-common';
 
@@ -77,7 +78,7 @@ const mod: SceneModule = {
       g.globalAlpha = o.a ?? 0.85;
       g.textAlign = o.align ?? 'left';
       g.textBaseline = o.base ?? 'middle';
-      g.fillText(str, x, y);
+      fillTextMath(g, str, x, y);
       g.restore();
     };
 
@@ -251,7 +252,7 @@ const mod: SceneModule = {
           g.globalAlpha = i === active ? 0.95 : 0.55;
           g.textAlign = 'left';
           g.textBaseline = 'middle';
-          g.fillText(label, 0, 0);
+          fillTextMath(g, label, 0, 0);
           g.restore();
         }
       });

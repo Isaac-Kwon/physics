@@ -145,9 +145,9 @@ const mod: SceneModule = {
         max: 1,
         label: lab('xlabel'),
         ticks: [
-          { v: -1, label: '−y_b' },
+          { v: -1, label: '$-y_b$' },
           { v: 0, label: '0' },
-          { v: 1, label: '+y_b' },
+          { v: 1, label: '$+y_b$' },
         ],
       }, {
         min: 0,

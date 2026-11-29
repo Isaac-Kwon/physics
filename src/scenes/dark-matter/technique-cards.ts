@@ -252,7 +252,7 @@ const mod: SceneModule = {
         g.fill();
         g.restore();
         txt(g, `N = ${ctx.formatNumber(N)}`, hp.x + hp.w, hp.y - 14, { color: th.fg, align: 'right', mono: true, alpha: 0.9 * A });
-        txt(g, `σ = ${ctx.formatNumber(sigN, { maximumFractionDigits: 2, minimumFractionDigits: 2 })} e⁻`, hp.x + hp.w, hp.y + 4, { color: th.fg, align: 'right', mono: true, alpha: 0.9 * A });
+        txt(g, `$\\sigma = ${ctx.formatNumber(sigN, { maximumFractionDigits: 2, minimumFractionDigits: 2 })}\\,e^-$`, hp.x + hp.w, hp.y + 4, { color: th.fg, align: 'right', mono: true, alpha: 0.9 * A });
         txt(g, L('t.single'), hp.x + 6, hp.y + hp.h + 34, { color: th.accent, alpha: A * smooth(0.6, 1, p) });
       }
 

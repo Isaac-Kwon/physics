@@ -161,7 +161,7 @@ const mod: SceneModule = {
           g.arc(ax, ay, 18, Math.PI / 2, Math.PI / 2 + ALPHA);
           g.stroke();
           g.restore();
-          txt(g, 'α', ax + 8, ay + 22, { mono: true, alpha: p.b });
+          txt(g, '$\\alpha$', ax + 8, ay + 22, { mono: true, alpha: p.b });
           txt(g, L('exaggerated'), ax - 26, ay + 14, { align: 'right', alpha: 0.65 * p.b });
         }
       },

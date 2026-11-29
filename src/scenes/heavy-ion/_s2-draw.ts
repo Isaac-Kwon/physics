@@ -1,4 +1,5 @@
 /** Small Canvas2D drawing helpers shared by the S2 scenes. */
+import { fillTextMath } from '../shared/math-label';
 import { FONT_MONO, FONT_SANS } from '../shared/plot';
 
 export function arrow(g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, color: string, lw = 1.2, alpha = 1) {
@@ -41,7 +42,7 @@ export function label(
   g.globalAlpha = o.alpha ?? 0.85;
   g.textAlign = o.align ?? 'left';
   g.textBaseline = o.base ?? 'alphabetic';
-  g.fillText(s, x, y);
+  fillTextMath(g, s, x, y);
   g.restore();
 }
 

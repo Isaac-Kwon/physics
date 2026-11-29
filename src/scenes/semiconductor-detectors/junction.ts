@@ -90,9 +90,9 @@ const mod: SceneModule = {
       // contacts (metal)
       line(g, X(xMin), gy0 - 1, X(xMin), gy0 + gh + 1, accent2, 0.95, 3);
       line(g, X(D + XN_UM), gy0 - 1, X(D + XN_UM), gy0 + gh + 1, accent2, 0.95, 3);
-      txt(g, 'p⁺', X(-XP_UM / 2), gy0 + gh + 14, { align: 'center', mono: true, color: accent2, alpha: 0.9 });
+      txt(g, '$p^+$', X(-XP_UM / 2), gy0 + gh + 14, { align: 'center', mono: true, color: accent2, alpha: 0.9 });
       txt(g, 'n', X(Math.max(W, 0) + (D - W) / 2 + (W > D - 60 ? -60 : 0)), gy0 + gh + 14, { align: 'center', mono: true, color: accent, alpha: W > D - 40 ? 0 : 0.9 });
-      txt(g, 'n⁺', X(D + XN_UM / 2) - 2, gy0 + gh + 14, { align: 'center', mono: true, color: accent, alpha: 0.9 });
+      txt(g, '$n^+$', X(D + XN_UM / 2) - 2, gy0 + gh + 14, { align: 'center', mono: true, color: accent, alpha: 0.9 });
 
       // free carriers outside the depleted layer (they wander a little)
       const rowY = (f: number) => gy0 + 8 + f * (gh - 16);
@@ -208,8 +208,8 @@ const mod: SceneModule = {
         const yy = gy0 + gh * 0.5;
         electronDot(g, X(xe), yy, accent, 3.6, p.pair);
         holeRing(g, X(xh), yy, accent2, 4, p.pair, 1.6);
-        txt(g, 'e⁻', X(xe), yy - 12, { align: 'center', mono: true, color: accent, alpha: p.pair });
-        txt(g, 'h⁺', X(xh), yy - 12, { align: 'center', mono: true, color: accent2, alpha: p.pair });
+        txt(g, '$e^-$', X(xe), yy - 12, { align: 'center', mono: true, color: accent, alpha: p.pair });
+        txt(g, '$h^+$', X(xh), yy - 12, { align: 'center', mono: true, color: accent2, alpha: p.pair });
       }
 
       // ---- plots: ρ(x) and E(x)

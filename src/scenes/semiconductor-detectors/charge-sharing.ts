@@ -88,7 +88,7 @@ const mod: SceneModule = {
       dimH(g, x0 + 2 * PITCH * ks, x0 + 3 * PITCH * ks, y0 + sh + 18, `p = ${PITCH} µm`, fg);
       const bx = x0 + sw + 8;
       line(g, xc + sg + 4, y0 + sh - 6, bx - 2, y0 + sh - 26, fg, { alpha: 0.4 });
-      txt(g, `σ ≈ ${ctx.formatNumber(SIG)} µm`, bx, y0 + sh - 26, { mono: true, alpha: 0.95 });
+      txt(g, `$\\sigma \\approx ${ctx.formatNumber(SIG)}\\,\\mu\\mathrm{m}$`, bx, y0 + sh - 26, { mono: true, alpha: 0.95 });
       txt(g, L('sigmaGrows'), bx, y0 + sh - 9, { alpha: 0.7 });
       txt(g, L('cloudOf'), 14, 16, { alpha: 0.75 });
     };
@@ -146,7 +146,7 @@ const mod: SceneModule = {
         g.stroke();
       }
       g.restore();
-      txt(g, `σ = ${ctx.formatNumber(SIG)} µm`, hx + 2 * SIG * k * 0.72 + 4, hy - 2 * SIG * k * 0.72 - 6, { mono: true, alpha: 0.7 });
+      txt(g, `$\\sigma = ${ctx.formatNumber(SIG)}\\,\\mu\\mathrm{m}$`, hx + 2 * SIG * k * 0.72 + 4, hy - 2 * SIG * k * 0.72 - 6, { mono: true, alpha: 0.7 });
       dot(g, hx, hy, 3.2, accent);
       // pitch dimension below the grid
       dimH(g, gx, gx + c, gy + 3 * c + 16, `p = ${PITCH} µm`, fg);

@@ -168,7 +168,7 @@ const mod: SceneModule = {
         const x = pl.X(mu);
         const y = pl.Y(Tfo(mu));
         dot(g, x, y, 3, th.accent, a);
-        if (i === 0) txt(g, 'LHC', x + 8, y - 12, { mono: true, color: th.accent, alpha: a });
+        if (i === 0) txt(g, 'LHC · 5 TeV', x + 8, y - 12, { mono: true, color: th.accent, alpha: a });
         else if (i === 1) txt(g, '200 GeV', x + 12, y - 12, { mono: true, color: th.accent, alpha: a });
         else txt(g, `${name} GeV`, x, y + 16, { mono: true, color: th.accent, align: 'center', alpha: a });
       });
@@ -335,7 +335,7 @@ const mod: SceneModule = {
           const y0 = row.cy - r.my * ksf + sgn * Math.sin(ang) * (2 * r.minor * ksf + 5);
           arrow(g, x0, y0, x0 + sgn * Math.cos(ang) * unit, y0 + sgn * Math.sin(ang) * unit, th.fg, 1.4, 0.95 * a, 6);
         }
-        txt(g, `ε₂ = ${f2(r.eps2)}`, cx2 + 5.6 * ksf, row.cy - 8, { mono: true, color: th.accent, alpha: a });
+        txt(g, `$\\varepsilon_2 = ${f2(r.eps2)}$`, cx2 + 5.6 * ksf, row.cy - 8, { mono: true, color: th.accent, alpha: a });
         txt(g, L(row.key === 'O' ? 'weaker' : 'stronger'), cx2 + 5.6 * ksf, row.cy + 10, { color: th.fg, alpha: 0.85 * a });
       });
     };

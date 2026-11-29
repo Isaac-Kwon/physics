@@ -260,7 +260,7 @@ const mod: SceneModule = {
       for (let q = 0; q <= 400; q++) mx = Math.max(mx, f(-2 + (7 * q) / 400));
       for (let k = 0; k < 5; k++) line(g, pl.X(k), r.y + r.h, pl.X(k), r.y + r.h - 6, fg, { alpha: 0.4 });
       pl.curve((x) => (f(x) / mx) * 1.02, { color: accent, width: 1.75 }, 400);
-      txt(g, `σ = ${F(SIG1, { minimumFractionDigits: 1 })} e⁻ / √${F(N)} = ${F(sg, { maximumFractionDigits: 2 })} e⁻`, r.x, r.y + r.h + 40, { mono: true, alpha: 0.95 });
+      txt(g, `$\\sigma = ${F(SIG1, { minimumFractionDigits: 1 })}\\,e^-/\\sqrt{${F(N)}} = ${F(sg, { maximumFractionDigits: 2 })}\\,e^-$`, r.x, r.y + r.h + 40, { mono: true, alpha: 0.95 });
       txt(g, sg < 0.5 ? L('resolved') : L('notResolved'), r.x + r.w, r.y - 14, { align: 'right', alpha: 0.9, color: sg < 0.5 ? accent : fg });
     };
 

@@ -148,7 +148,7 @@ const mod: SceneModule = {
       g.stroke();
       g.setLineDash([]);
       g.globalAlpha = 1;
-      txt(g, 'λ_D', xa - lam * px * 0.707 - 4, cy - lam * px * 0.707 - 4, { mono: true, color: accent, align: 'right', alpha: 1 });
+      txt(g, '$\\lambda_D$', xa - lam * px * 0.707 - 4, cy - lam * px * 0.707 - 4, { mono: true, color: accent, align: 'right', alpha: 1 });
       txt(g, `T = ${ctx.formatNumber(T, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} Tc`, R.x + 18, R.y + 24, { mono: true });
       txt(g, lam < R_JPSI ? L('unbound') : L('bound'), R.x + 18, R.y + 44, { alpha: 0.75 });
       // λ_D(T) plot with the pair size
@@ -157,7 +157,7 @@ const mod: SceneModule = {
       pl.hline(R_JPSI, { color: accent2, dash: [4, 4], alpha: 0.8 });
       pl.text(3.5, R_JPSI + 0.06, L('pairSize'), { align: 'right', color: accent2, alpha: 1 });
       pl.curve((t) => lambdaD(t), { color: accent, width: 1.75 });
-      pl.text(1.1, 0.7, 'λ_D', { color: accent, alpha: 1, mono: true });
+      pl.text(1.1, 0.7, '$\\lambda_D$', { color: accent, alpha: 1, mono: true });
       pl.dot(T, lam, 4, accent);
     };
 
@@ -176,7 +176,7 @@ const mod: SceneModule = {
         pl.path([[0.8, y], [r.Td, y]], { color: accent, width: 3 });
         pl.path([[r.Td, y], [4, y]], { color: grid, width: 1, dash: [2, 4], alpha: 0.6 });
         pl.dot(r.Td, y, 3, accent);
-        pl.text(0.8 - 0.03, y, r.key === 'jpsi' ? 'J/ψ' : L(r.key), { align: 'right', alpha: 1 });
+        pl.text(0.8 - 0.03, y, r.key === 'jpsi' ? '$J/\\psi$' : L(r.key), { align: 'right', alpha: 1 });
         const alive = Tm < r.Td;
         const X = pl.X(Tm);
         const Yy = pl.Y(y);
@@ -238,7 +238,7 @@ const mod: SceneModule = {
       quark(g, c2[0], c2[1], 'c');
       quark(g, a1[0], a1[1], 'c', true);
       quark(g, a2[0], a2[1], 'c', true);
-      txt(g, 'J/ψ', (c1[0] + a2[0]) / 2, (c1[1] + a2[1]) / 2 - 14, { align: 'center', alpha: bind });
+      txt(g, '$J/\\psi$', (c1[0] + a2[0]) / 2, (c1[1] + a2[1]) / 2 - 14, { align: 'center', alpha: bind });
       txt(g, L('regen'), rcx, regR.y - 6, { align: 'center', alpha: 0.9 });
       txt(g, L('regenNote'), rcx, regR.y + regR.h + 12, { align: 'center', alpha: 0.6 });
     };

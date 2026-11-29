@@ -181,7 +181,7 @@ const mod: SceneModule = {
         if (reveal < 1) line(g, pl.X(cursor), r.y, pl.X(cursor), r.y + r.h, th.fg, 1, 0.4);
         // collision labels once separated
         T_COL.forEach((t0, k) => txt(g, String(k + 1), pl.X(t0 + 6), r.y + 4, { mono: true, color: colOf(k), align: 'center', alpha: lv.sep }));
-        txt(g, `${L('rate')} ~10${sup(rateExp)} s⁻¹`, r.x + 4, 10, { mono: true, color: th.accent, alpha: 1 });
+        txt(g, `${L('rate')} $\\sim 10^{${rateExp}}\\,\\mathrm{s}^{-1}$`, r.x + 4, 10, { mono: true, color: th.accent, alpha: 1 });
         txt(g, `${L('spacing')} ~${f0(spacing)} ns`, r.x + 4, 26, { mono: true, color: th.fg, alpha: 0.75 });
         txt(g, L(lv.sep > 0.5 ? 'sorted' : 'stream'), r.x + r.w, 10, { color: th.fg, align: 'right', alpha: 0.9 });
         g.restore();
@@ -351,7 +351,7 @@ const mod: SceneModule = {
           g.restore();
           const e = t.pts[t.pts.length - 1];
           const [ex, ey] = P(e[0], e[1]);
-          txt(g, `p = ${f1(kin[i as number].p, 1)} GeV/c`, ex - 6, ey + (ey > cy ? 14 : -12), { mono: true, color: col as string, align: 'right', alpha: lv.tag });
+          txt(g, `$p = ${f1(kin[i as number].p, 1)}\\,\\mathrm{GeV}/c$`, ex - 6, ey + (ey > cy ? 14 : -12), { mono: true, color: col as string, align: 'right', alpha: lv.tag });
         });
         txt(g, L('bendhint'), ox, h - 14, { color: th.fg, alpha: 0.8 * lv.tag });
       }

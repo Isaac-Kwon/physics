@@ -160,7 +160,7 @@ const mod: SceneModule = {
 
       layer(g, w, h, p.plot, (g2) => {
         const xs = [5, 10, 20, 50, 100, 200].map((v) => ({ v, label: String(v) }));
-        const pl = plot(g2, ctx, lay.plotR, { min: 5, max: 200, log: true, label: L('pT'), ticks: xs }, { min: 0, max: 1.3, label: 'R_AA', ticks: [{ v: 0, label: '0' }, { v: 1, label: '1' }] });
+        const pl = plot(g2, ctx, lay.plotR, { min: 5, max: 200, log: true, label: L('pT'), ticks: xs }, { min: 0, max: 1.3, label: '$R_{AA}$', ticks: [{ v: 0, label: '0' }, { v: 1, label: '1' }] });
         pl.axes();
         pl.hline(1, { color: fg, dash: [4, 4], alpha: 0.55 });
         pl.curve(() => 1, { color: accent2, width: 1.75 });

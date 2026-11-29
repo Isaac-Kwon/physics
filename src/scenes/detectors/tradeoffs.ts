@@ -177,7 +177,7 @@ const mod: SceneModule = {
       txt(g, L('pixels'), pl.X(6.5), pl.Y(fl(6.5)) - 30, { color: th.accent, align: 'center', alpha: pr });
       txt(g, L('strips'), pl.X(48), pl.Y(fl(48)) - 30, { color: th.accent, align: 'center', alpha: pr });
       txt(g, L('damaged'), pl.X(3.5), pl.Y(1) + 2, { color: th.accent2, align: 'left', alpha: pr });
-      txt(g, '∝ 1 / r²', pl.X(22), pl.Y(fl(22)) - 16, { mono: true, color: th.fg, alpha: 0.85 * pr });
+      txt(g, '$\\propto 1/r^2$', pl.X(22), pl.Y(fl(22)) - 16, { mono: true, color: th.fg, alpha: 0.85 * pr });
     });
     c.animate = true;
     return {

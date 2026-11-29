@@ -353,7 +353,7 @@ const mod: SceneModule = {
           txt(g, L('observer'), xo, cy + 18, { align: 'left', alpha: 0.85 });
           txt(g, L('cluster'), xl, cy + bE * 1.7 + 16, { align: 'center', alpha: 0.85 });
           txt(g, L('source'), xs, Y(src.y) - 16, { align: 'right', alpha: 0.85 });
-          txt(g, 'α ≈ 4GM / (c² b)', W - 20, narrow ? H - 18 : 26, { align: 'right', mono: true, alpha: 0.85 });
+          txt(g, '$\\alpha \\approx 4GM/(c^2 b)$', W - 20, narrow ? H - 18 : 26, { align: 'right', mono: true, alpha: 0.85 });
           // inset: what the observer sees
           const ri = Math.min(66, H * 0.16, W * 0.2, short ? 34 : 66);
           const ix = 20 + ri;

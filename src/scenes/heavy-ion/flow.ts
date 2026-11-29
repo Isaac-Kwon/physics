@@ -182,7 +182,7 @@ const mod: SceneModule = {
         g.globalAlpha = 1;
         if (!small) {
           txt(g, L('moreAlongX'), X(R0 * (1 + 2 * V2)) - 6, Y(0) + 16, { align: 'right', color: accent, alpha: p.ring });
-          txt(g, 'dN/dφ ∝ 1 + 2v₂ cos 2φ', X(0), Y(-2.12), { align: 'center', mono: true, alpha: p.ring * 0.85 });
+          txt(g, '$dN/d\\varphi \\propto 1 + 2v_2\\cos 2\\varphi$', X(0), Y(-2.12), { align: 'center', mono: true, alpha: p.ring * 0.85 });
         }
       }
       g.restore();
@@ -194,7 +194,7 @@ const mod: SceneModule = {
           ctx,
           lay.plotR,
           { min: 0, max: 3, label: L('pT'), ticks: [0, 1, 2, 3].map((v) => ({ v, label: String(v) })) },
-          { min: 0, max: 0.25, label: 'v₂', ticks: [{ v: 0, label: '0' }, { v: 0.25, label: L('larger') }] },
+          { min: 0, max: 0.25, label: '$v_2$', ticks: [{ v: 0, label: '0' }, { v: 0.25, label: L('larger') }] },
         );
         pl.axes();
         pl.hline(0, { color: fg, dash: [4, 4], alpha: 0.5 });

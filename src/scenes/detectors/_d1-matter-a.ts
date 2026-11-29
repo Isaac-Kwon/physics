@@ -36,8 +36,8 @@ export function makeA(ctx: SceneContext) {
       g.strokeStyle = rgba(fg, 0.3);
       g.lineWidth = 1;
       g.strokeRect(x0, ln.y - half, Lpx, 2 * half);
-      txt(g, `${ln.name}, p = ${f1(ln.p, 1)} GeV/c, β = ${f1(beta)}`, x0, ln.y - half - 22, { alpha: 0.9, bold: true });
-      txt(g, `dE/dx = ${f1(ratio, 1)} × MIP · ${ctx.formatNumber((DET.PAIRS_PER_CM_GAS.value as number) * ratio, { maximumSignificantDigits: 2 })} ${L('pairsPerCm')}`, x0, ln.y - half - 8, { mono: true, alpha: 0.75 });
+      txt(g, `${ln.name}, $p$ = ${f1(ln.p, 1)} GeV/$c$, $\\beta$ = ${f1(beta)}`, x0, ln.y - half - 22, { alpha: 0.9, bold: true });
+      txt(g, `$dE/dx$ = ${f1(ratio, 1)} × MIP · ${ctx.formatNumber((DET.PAIRS_PER_CM_GAS.value as number) * ratio, { maximumSignificantDigits: 2 })} ${L('pairsPerCm')}`, x0, ln.y - half - 8, { mono: true, alpha: 0.75 });
       const mean = mmPx / 10 / ratio; // 100 pairs/cm for a MIP in argon
       let x = x0 + mean * 0.5;
       let i = 0;
@@ -148,7 +148,7 @@ export function makeA(ctx: SceneContext) {
     // muon: same material, straight and quiet
     line(g, x0, yM, x0 + (x1 - x0) * k, yM, accent2, 0.85, 1.5);
     txt(g, L('bremsMuon'), x0 + 4, yM - 12, { alpha: 0.85, bold: true });
-    txt(g, `≈ ${(DET.MUON_BREMS_SUPPRESSION.value / 1e4).toFixed(0)}×10⁴ ${L('bremsLess')}`, x1 - 4, yM + 12, { align: 'right', alpha: 0.7 });
+    txt(g, `$\\approx ${(DET.MUON_BREMS_SUPPRESSION.value / 1e4).toFixed(0)}\\times10^4$ ${L('bremsLess')}`, x1 - 4, yM + 12, { align: 'right', alpha: 0.7 });
     // X0 ruler and the energy left after k X0
     const yR = slabBot + 22;
     line(g, x0, yR, x1, yR, fg, 0.7, 1);
@@ -157,8 +157,8 @@ export function makeA(ctx: SceneContext) {
       txt(g, String(i), x0 + i * u, yR + 14, { mono: true, align: 'center', alpha: 0.75 });
       txt(g, i === 0 ? '1' : ctx.formatNumber(Math.exp(-i), { maximumSignificantDigits: 2 }), x0 + i * u, yR + 30, { mono: true, align: 'center', alpha: 0.9, color: accent });
     }
-    txt(g, '/X₀', x1 + 6, yR + 14, { mono: true, alpha: 0.6 });
-    txt(g, 'E/E₀', x1 + 6, yR + 30, { mono: true, alpha: 0.6, color: accent });
+    txt(g, '$/X_0$', x1 + 6, yR + 14, { mono: true, alpha: 0.6 });
+    txt(g, '$E/E_0$', x1 + 6, yR + 30, { mono: true, alpha: 0.6, color: accent });
     txt(g, L('bremsE'), x0 - 0, yR + 48, { alpha: 0.65 });
     const mats = [
       ['lead', DET.X0_LEAD_CM.value as number],
@@ -166,7 +166,7 @@ export function makeA(ctx: SceneContext) {
       ['water', DET.X0_WATER_CM.value as number],
     ] as const;
     const line1 = mats.map(([n, v]) => `${L(n)} ${ctx.formatNumber(v, { maximumFractionDigits: 2 })} cm`).join(' · ');
-    txt(g, `1 X₀ = ${line1}`, x0, yR + 66, { alpha: 0.85 });
+    txt(g, `1 $X_0$ = ${line1}`, x0, yR + 66, { alpha: 0.85 });
   };
 
   // ------------------------------------------------------------------ photoelectric effect
@@ -261,12 +261,12 @@ export function makeA(ctx: SceneContext) {
         txt(g, `φ = ${f1((phi * 180) / Math.PI, 0)}°`, cx + 36, cy + 20, { mono: true, alpha: 0.85, color: accent });
         const ex = cx + Math.cos(-th) * Lp;
         const ey = cy + Math.sin(-th) * Lp;
-        txt(g, `E′ = ${f1(Ep)} MeV`, ex + 10, ey - 4, { mono: true, alpha: 0.85 });
+        txt(g, `$E\\prime$ = ${f1(Ep)} MeV`, ex + 10, ey - 4, { mono: true, alpha: 0.85 });
         txt(g, L('comptonLonger'), ex + 10, ey + 12, { alpha: 0.7 });
         txt(g, `T = E − E′ = ${f1(T)} MeV`, cx + Math.cos(phi) * le + 10, cy + Math.sin(phi) * le + 4, { mono: true, color: accent, alpha: 0.95 });
       }
     }
-    txt(g, 'E′ = E / [1 + (E / mₑc²)(1 − cos θ)]', A.x + 24, A.y + A.h - 22, { mono: true, alpha: 0.8 });
+    txt(g, '$E\\prime = E\\,/\\,[1 + (E/m_ec^2)(1 - \\cos\\theta)]$', A.x + 24, A.y + A.h - 22, { mono: true, alpha: 0.8 });
   };
 
   // ------------------------------------------------------------------ pair production
@@ -299,8 +299,8 @@ export function makeA(ctx: SceneContext) {
       if (t2 > 0.9) {
         const a = em[em.length - 1];
         const b = ep[ep.length - 1];
-        txt(g, `e⁻  p = ${f1(pm, 1)} MeV/c`, a[0] + 8, a[1] - 2, { color: accent, alpha: 0.95, mono: true });
-        txt(g, `e⁺  p = ${f1(pp, 1)} MeV/c`, b[0] + 8, b[1] + 2, { color: accent2, alpha: 0.95, mono: true });
+        txt(g, `$e^-$  $p = ${f1(pm, 1)}\\,\\mathrm{MeV}/c$`, a[0] + 8, a[1] - 2, { color: accent, alpha: 0.95, mono: true });
+        txt(g, `$e^+$  $p$ = ${f1(pp, 1)} MeV/$c$`, b[0] + 8, b[1] + 2, { color: accent2, alpha: 0.95, mono: true });
       }
     }
     // energy budget bar
@@ -308,8 +308,8 @@ export function makeA(ctx: SceneContext) {
     const bw = A.w - 48;
     const by = A.y + A.h - 38;
     const seg = [
-      { v: 2 * ME, col: rgba(fg, 0.35), lab: '2mₑc² = 1.022', al: 'left' as CanvasTextAlign },
-      { v: Tm, col: rgba(accent, 0.7), lab: `T(e⁻) = ${f1(Tm, 1)}`, al: 'center' as CanvasTextAlign },
+      { v: 2 * ME, col: rgba(fg, 0.35), lab: '$2m_ec^2 = 1.022$', al: 'left' as CanvasTextAlign },
+      { v: Tm, col: rgba(accent, 0.7), lab: `$T(e^-) = ${f1(Tm, 1)}$`, al: 'center' as CanvasTextAlign },
       { v: Tp, col: rgba(accent2, 0.7), lab: `T(e⁺) = ${f1(Tp, 1)}`, al: 'center' as CanvasTextAlign },
     ];
     let xx = bx;

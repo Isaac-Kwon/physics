@@ -37,7 +37,7 @@ const mod: SceneModule = {
       const rr = small ? 92 : 150;
       const r = { x: 58, y: 30, w: w - 58 - rr, h: h - 30 - 84 - (small ? 22 : 0) };
       const xa = { min: 0.1, max: 1000, label: L('x'), ticks: [0.1, 1, 10, 100, 1000].map((v) => ({ v, label: String(v) })) };
-      const ya = { min: 3e-5, max: 0.3, label: 'σ/E', log: true, ticks: [0.001, 0.01, 0.1].map((v) => ({ v, label: ctx.formatNumber(v * 100) + ' %' })) };
+      const ya = { min: 3e-5, max: 0.3, label: '$\\sigma/E$', log: true, ticks: [0.001, 0.01, 0.1].map((v) => ({ v, label: ctx.formatNumber(v * 100) + ' %' })) };
       const pl = plot(g, ctx, { ...r }, { ...xa, log: true }, ya);
       pl.axes();
       const curve = (f: (E: number) => number, o: { color: string; width: number; alpha: number; prog: number }) => {
@@ -73,10 +73,10 @@ const mod: SceneModule = {
         txt(g, formula, lx, y + 8, { mono: true, alpha: a * 0.8, color });
       };
       const base = p.t > 0.5 ? 0.6 : 1;
-      lab(L('stochastic'), 'a/√E', 1000, stoch, p.s * base, 0);
+      lab(L('stochastic'), '$a/\\sqrt{E}$', 1000, stoch, p.s * base, 0);
       lab(L('noise'), 'c/E', 1000, noise, p.n * base, 0);
       lab(L('constant'), 'b', 1000, cons, p.c * base, 20);
-      lab(L('total'), 'a/√E ⊕ b ⊕ c/E', 1000, total, p.t, -22, accent);
+      lab(L('total'), '$a/\\sqrt{E} \\oplus b \\oplus c/E$', 1000, total, p.t, -22, accent);
       // dominance bands (sum state)
       if (p.t > 0.02) {
         g.save();
@@ -88,7 +88,7 @@ const mod: SceneModule = {
         txt(g, L('domStoch'), pl.X(Math.sqrt(E_NS * E_SC)), yb, { align: 'center', alpha: 0.8 * p.t });
         txt(g, L('domConst'), pl.X(Math.sqrt(E_SC * 1000)), yb, { align: 'center', alpha: 0.8 * p.t });
       }
-      para(g, L('illustrative') + ': a = 3 %·√GeV, b = 0.5 %, c = 0.05 GeV', r.x, h - 22 - (small ? 10 : 0), w - r.x - 16, { alpha: 0.65 });
+      para(g, L('illustrative') + ': $a = 3\\,\\%\\cdot\\sqrt{\\mathrm{GeV}}$, $b = 0.5\\,\\%$, $c = 0.05\\,\\mathrm{GeV}$', r.x, h - 22 - (small ? 10 : 0), w - r.x - 16, { alpha: 0.65 });
       void rgba;
     };
     return createStage<P>(ctx, { states: STATES, targets: TARGETS, tau: 0.6, draw: (g, s, p) => draw(g, s, p) });

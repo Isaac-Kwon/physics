@@ -8,9 +8,11 @@
  *   p.curve((x) => f(x), { color: ctx.theme.accent, progress: 0.7 });   // draws the first 70 % of the curve
  *   p.text(2.5, 0.2, 'π'); p.hline(1, { dash: [4, 4] });
  *
+ * Axis titles, tick labels and p.text labels may contain `$…$` TeX (see math-label.ts); plain strings are unchanged.
  * Axis labels/ticks use the mono face for numbers and the sans face for words; colours come from ctx.theme.
  */
 import type { SceneContext } from './types';
+import { SANS_FAMILY, drawRichLabel, fillTextMath, hasMath } from './math-label';
 
 export interface AxisSpec {
   min: number;
@@ -37,7 +39,7 @@ export interface LineStyle {
   progress?: number;
 }
 
-export const FONT_SANS = "12px 'Pretendard Variable', 'Inter Variable', system-ui, sans-serif";
+export const FONT_SANS = `12px ${SANS_FAMILY}`;
 export const FONT_MONO = "11px 'JetBrains Mono Variable', ui-monospace, monospace";
 
 export function plot(g: CanvasRenderingContext2D, ctx: SceneContext, r: Rect, xa: AxisSpec, ya: AxisSpec) {
@@ -100,7 +102,7 @@ export function plot(g: CanvasRenderingContext2D, ctx: SceneContext, r: Rect, xa
         g.moveTo(x, r.y + r.h);
         g.lineTo(x, r.y + r.h + 4);
         g.stroke();
-        if (t.label) g.fillText(t.label, x, r.y + r.h + 6);
+        if (t.label) fillTextMath(g, t.label, x, r.y + r.h + 6);
       }
       g.textAlign = 'right';
       g.textBaseline = 'middle';
@@ -110,19 +112,21 @@ export function plot(g: CanvasRenderingContext2D, ctx: SceneContext, r: Rect, xa
         g.moveTo(r.x - 4, y);
         g.lineTo(r.x, y);
         g.stroke();
-        if (t.label) g.fillText(t.label, r.x - 7, y);
+        if (t.label) fillTextMath(g, t.label, r.x - 7, y);
       }
       g.globalAlpha = 0.85;
       g.font = FONT_SANS;
       if (xa.label) {
         g.textAlign = 'right';
         g.textBaseline = 'top';
-        g.fillText(xa.label, r.x + r.w, r.y + r.h + 22);
+        if (hasMath(xa.label)) drawRichLabel(g, xa.label, r.x + r.w, r.y + r.h + 22, { align: 'right', baseline: 'top' });
+        else g.fillText(xa.label, r.x + r.w, r.y + r.h + 22);
       }
       if (ya.label) {
         g.textAlign = 'left';
         g.textBaseline = 'bottom';
-        g.fillText(ya.label, r.x + 4, r.y - 6);
+        if (hasMath(ya.label)) drawRichLabel(g, ya.label, r.x + 4, r.y - 6, { align: 'left', baseline: 'bottom' });
+        else g.fillText(ya.label, r.x + 4, r.y - 6);
       }
       g.restore();
     },
@@ -195,7 +199,8 @@ export function plot(g: CanvasRenderingContext2D, ctx: SceneContext, r: Rect, xa
       g.globalAlpha = opts.alpha ?? 0.9;
       g.textAlign = opts.align ?? 'left';
       g.textBaseline = 'middle';
-      g.fillText(label, X(x), Y(y));
+      if (hasMath(label)) drawRichLabel(g, label, X(x), Y(y), { align: opts.align === 'center' ? 'center' : opts.align === 'right' || opts.align === 'end' ? 'right' : 'left', baseline: 'middle' });
+      else g.fillText(label, X(x), Y(y));
       g.restore();
     },
     dot(x: number, y: number, radius = 3, color?: string) {

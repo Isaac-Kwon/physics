@@ -5,6 +5,7 @@
 import { interpolateInferno, interpolateViridis, rgb as d3rgb } from 'd3';
 import type { SceneContext, SceneInstance, SetStateOptions } from '../shared/types';
 import { approach, clamp, createCanvas2D, type Canvas2D, type FrameState } from '../shared/canvas2d';
+import { fillTextMath, measureRich, splitWords } from '../shared/math-label';
 import { FONT_MONO, FONT_SANS, type Rect } from '../shared/plot';
 import { dprCap } from '../../lib/device';
 
@@ -127,12 +128,12 @@ export function txt(
   g.globalAlpha = o.alpha ?? 0.85;
   g.fillStyle = o.color ?? fgColor;
   const cw = g.canvas.width / dprCap();
-  const tw = g.measureText(s).width;
+  const tw = measureRich(g, s);
   const al = o.align ?? 'left';
   const left = al === 'left' ? x : al === 'center' ? x - tw / 2 : x - tw;
   if (left + tw > cw - 6) x -= left + tw - (cw - 6);
   if (left < 6 && x - left + 6 + tw < cw) x += 6 - left;
-  g.fillText(s, x, y);
+  fillTextMath(g, s, x, y);
   g.restore();
 }
 
@@ -140,14 +141,14 @@ export function txt(
 export function para(g: G, s: string, x: number, y: number, maxW: number, o: { lh?: number; alpha?: number; color?: string; align?: CanvasTextAlign } = {}) {
   g.save();
   g.font = FONT_SANS;
-  const words = s.split(' ');
+  const words = splitWords(s);
   let line = '';
   let yy = y;
   const lh = o.lh ?? 16;
   const lines: string[] = [];
   for (const w of words) {
     const t = line ? line + ' ' + w : w;
-    if (g.measureText(t).width > maxW && line) {
+    if (measureRich(g, t) > maxW && line) {
       lines.push(line);
       line = w;
     } else line = t;
@@ -158,7 +159,7 @@ export function para(g: G, s: string, x: number, y: number, maxW: number, o: { l
   g.fillStyle = o.color ?? fgColor;
   g.globalAlpha = o.alpha ?? 0.85;
   for (const l of lines) {
-    g.fillText(l, x, yy);
+    fillTextMath(g, l, x, yy);
     yy += lh;
   }
   g.restore();

@@ -126,10 +126,10 @@ const mod: SceneModule = {
       if (dA > 0.02) {
         const tx = sx0 + sw + 14;
         txt(g, L('electrons'), tx, sy0 + sh * 0.2, { color: accent, alpha: dA });
-        txt(g, `μₑ = ${PH.MU_E} cm²/Vs`, tx, sy0 + sh * 0.2 + 15, { mono: true, alpha: 0.75 * dA });
+        txt(g, `$\\mu_e = ${PH.MU_E}\\,\\mathrm{cm}^2/\\mathrm{Vs}$`, tx, sy0 + sh * 0.2 + 15, { mono: true, alpha: 0.75 * dA });
         if (!tiny) arrow(g, tx + 4, sy0 + sh * 0.2 - 16, tx + 4, sy0 + sh * 0.2 - 40, { color: accent, alpha: dA, width: 1.25, head: 6 });
         txt(g, L('holes'), tx, sy0 + sh * 0.8, { color: accent2, alpha: dA });
-        txt(g, `μₕ = ${PH.MU_H} cm²/Vs`, tx, sy0 + sh * 0.8 + 16, { mono: true, alpha: 0.75 * dA });
+        txt(g, `$\\mu_h = ${PH.MU_H}\\,\\mathrm{cm}^2/\\mathrm{Vs}$`, tx, sy0 + sh * 0.8 + 16, { mono: true, alpha: 0.75 * dA });
         if (!tiny) arrow(g, tx + 4, sy0 + sh * 0.8 + 32, tx + 4, sy0 + sh * 0.8 + 56, { color: accent2, alpha: dA, width: 1.25, head: 6 });
       }
 

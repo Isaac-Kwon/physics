@@ -13,6 +13,7 @@
 import { interpolateInferno } from 'd3';
 import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
 import { approach, clamp, createCanvas2D, gaussian, lerp, mulberry32, smooth } from '../shared/canvas2d';
+import { fillTextMath } from '../shared/math-label';
 import { FONT_MONO, FONT_SANS } from '../shared/plot';
 import { HI } from '../../data/heavy-ion';
 import { luminance, markParticipants, sampleNucleus, sciSeconds, type Nucleon } from './_s2-nuclei';
@@ -154,7 +155,7 @@ const mod: SceneModule = {
       g.globalAlpha = o.alpha ?? 0.85;
       g.textAlign = o.align ?? 'left';
       g.textBaseline = o.base ?? 'alphabetic';
-      g.fillText(s, x, y);
+      fillTextMath(g, s, x, y);
       g.globalAlpha = 1;
     }
 
@@ -555,7 +556,7 @@ const mod: SceneModule = {
       g.moveTo(bx - 3, iy + (B_FM / 2) * si);
       g.lineTo(bx + 3, iy + (B_FM / 2) * si);
       g.stroke();
-      text(g, `b = ${fmt(B_FM)} fm`, bx - 5, iy + 4, { mono: true, align: 'right', alpha: 0.9 * k });
+      text(g, `$b = ${fmt(B_FM)}$ fm`, bx - 5, iy + 4, { mono: true, align: 'right', alpha: 0.9 * k });
       // legend
       const ly = iy + S / 2 + 14;
       g.globalAlpha = k;
@@ -620,8 +621,8 @@ const mod: SceneModule = {
         g.lineTo(x, yOf(tt));
         g.stroke();
       }
-      text(g, '3 T_c', x - 6, yOf(3) + 4, { mono: true, align: 'right', alpha: a * 0.8 });
-      text(g, 'T_c', x - 6, yOf(1) + 4, { mono: true, align: 'right', alpha: a * 0.8 });
+      text(g, '$3\\,T_c$', x - 6, yOf(3) + 4, { mono: true, align: 'right', alpha: a * 0.8 });
+      text(g, '$T_c$', x - 6, yOf(1) + 4, { mono: true, align: 'right', alpha: a * 0.8 });
       text(g, lab('tempKey'), x + 8, y0 - 8, { align: 'right', alpha: a * 0.75 });
       g.globalAlpha = 1;
     }

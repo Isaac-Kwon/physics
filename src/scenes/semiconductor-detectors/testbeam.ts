@@ -228,7 +228,7 @@ const mod: SceneModule = {
       const eff = m / n;
       const cx = 14;
       txt(g, `${L('tracks')} ${ctx.formatNumber(n)}   ${L('matched')} ${ctx.formatNumber(m)}`, cx, 14, { mono: true, alpha: 0.85 });
-      txt(g, `ε = ${ctx.formatNumber(m)} / ${ctx.formatNumber(n)} = ${ctx.formatNumber(eff * 100, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} %`, cx, 34, { mono: true, color: accent, alpha: 1 });
+      txt(g, `$\\varepsilon$ = ${ctx.formatNumber(m)} / ${ctx.formatNumber(n)} = ${ctx.formatNumber(eff * 100, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} %`, cx, 34, { mono: true, color: accent, alpha: 1 });
       txt(g, L('magnified'), 14, f.h - 12, { alpha: 0.55 });
       // pixel pitch
       const px = Z(90) + 22;
@@ -298,9 +298,9 @@ const mod: SceneModule = {
       const done = nn >= NRES;
       txt(g, `${L('entries')} ${ctx.formatNumber(used)}`, tx, ty, { align: 'right', mono: true, alpha: 0.8 });
       if (done || used > 200) {
-        txt(g, `σ_res = ${ctx.formatNumber(sigRes, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} µm`, tx, ty + 18, { align: 'right', mono: true, color: accent2, alpha: 1 });
-        txt(g, `σ_pred = ${ctx.formatNumber(pointing, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} µm`, tx, ty + 36, { align: 'right', mono: true, alpha: 0.85 });
-        txt(g, `σ_DUT = √(σ_res² − σ_pred²) = ${ctx.formatNumber(sigDeduced, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} µm`, tx, ty + 54, { align: 'right', mono: true, color: accent, alpha: 1 });
+        txt(g, `$\\sigma_{\\mathrm{res}}$ = ${ctx.formatNumber(sigRes, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} µm`, tx, ty + 18, { align: 'right', mono: true, color: accent2, alpha: 1 });
+        txt(g, `$\\sigma_{\\mathrm{pred}}$ = ${ctx.formatNumber(pointing, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} µm`, tx, ty + 36, { align: 'right', mono: true, alpha: 0.85 });
+        txt(g, `$\\sigma_{\\mathrm{DUT}} = \\sqrt{\\sigma_{\\mathrm{res}}^2 - \\sigma_{\\mathrm{pred}}^2} = ${ctx.formatNumber(sigDeduced, { maximumFractionDigits: 1, minimumFractionDigits: 1 })}\\,\\mu\\mathrm{m}$`, tx, ty + 54, { align: 'right', mono: true, color: accent, alpha: 1 });
       }
       void fg;
     };

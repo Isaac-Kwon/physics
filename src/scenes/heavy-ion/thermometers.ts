@@ -187,7 +187,7 @@ const mod: SceneModule = {
         pl.dot(sp.m, f(Tm)(sp.m), 3.5, accent2);
         pl.text(sp.m, f(Tm)(sp.m) + (i % 2 ? -0.9 : 0.9), L(sp.key), { align: 'center', alpha: 1 });
       });
-      txt(g, 'T = 156 MeV,  μ_B ≈ 0', r.x + r.w, r.y - 14, { mono: true, align: 'right', alpha: 0.85 });
+      txt(g, '$T = 156\\,\\mathrm{MeV},\\ \\mu_B \\approx 0$', r.x + r.w, r.y - 14, { mono: true, align: 'right', alpha: 0.85 });
     };
 
     return createStage<P>(ctx, {

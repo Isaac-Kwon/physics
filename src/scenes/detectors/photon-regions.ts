@@ -85,7 +85,7 @@ const mod: SceneModule = {
       g.restore();
       // pair threshold
       pl.vline(1.022, { color: fg, dash: [3, 4], alpha: 0.5 * a3 });
-      txt(g, '2mₑc² = 1.022 MeV', pl.X(1.022), r.y - 12, { mono: true, align: 'center', alpha: 0.75 * a3 });
+      txt(g, '$2m_ec^2 = 1.022\\,\\mathrm{MeV}$', pl.X(1.022), r.y - 12, { mono: true, align: 'center', alpha: 0.75 * a3 });
       // region names
       txt(g, L('pe'), pl.X(0.0125), pl.Y(48), { color: accent, alpha: a1, align: 'left' });
       txt(g, L('compton'), pl.X(0.8), pl.Y(5), { alpha: 0.85 * a2, align: 'right' });

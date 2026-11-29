@@ -137,8 +137,8 @@ const mod: SceneModule = {
           line(g, Z(t * X0), ryy, Z(t * X0), ryy + 4, th.fg, 1, 0.5);
           txt(g, String(t), Z(t * X0), ryy + 15, { mono: true, color: th.fg, align: 'center', alpha: 0.65 });
         }
-        txt(g, `${L('depth')} X₀ (${f1(X0, 2)} cm)`, Z(L_CRYSTAL), ryy + 30, { color: th.fg, align: 'right', alpha: 0.75 });
-        txt(g, `25 X₀ ≈ ${f1(L_CRYSTAL, 0)} cm`, Z(0), ryy + 30, { mono: true, color: th.fg, alpha: 0.75 });
+        txt(g, `${L('depth')} $X_0$ (${f1(X0, 2)} cm)`, Z(L_CRYSTAL), ryy + 30, { color: th.fg, align: 'right', alpha: 0.75 });
+        txt(g, `$25\\,X_0 \\approx$ ${f1(L_CRYSTAL, 0)} cm`, Z(0), ryy + 30, { mono: true, color: th.fg, alpha: 0.75 });
 
         // incoming electron
         const pin = state === 'goal' ? 1 : 1;
@@ -210,7 +210,7 @@ const mod: SceneModule = {
         const pts: [number, number][] = [];
         for (let i = 0; i < 25; i++) if (i + 0.5 <= reveal) pts.push([i + 0.5, prof[i] / E0]);
         if (pts.length > 1) pl.path(pts, { color: th.accent, width: 1.5 });
-        if (reveal > tMax) pl.text(tMax + 0.8, (profMax / E0) * 1.02, `${L('max')} ${f1(tMax, 0)} X₀`, { mono: true, color: th.fg });
+        if (reveal > tMax) pl.text(tMax + 0.8, (profMax / E0) * 1.02, `${L('max')} ${f1(tMax, 0)} $X_0$`, { mono: true, color: th.fg });
         g.restore();
         // coverage text
         txt(g, `${f1((100 * inside) / total, 1)} % ${L('inCrystal')}`, P.x + P.w, P.y + 8, { mono: true, color: th.fg, align: 'right', alpha: 0.85 * lv.prof });
@@ -263,7 +263,7 @@ const mod: SceneModule = {
           });
           g.restore();
           ring(g, FX(ENTRY[0]), FY(ENTRY[1]), RM * kf, th.accent2, 1.2, lv.fv, [4, 3]);
-          txt(g, `R_M = ${f1(RM, 1)} cm: 90 % ${L('inside')}`, fvx, fvy + F + 14, { mono: true, color: th.accent2, alpha: lv.fv });
+          txt(g, `$R_M$ = ${f1(RM, 1)} cm: 90 % ${L('inside')}`, fvx, fvy + F + 14, { mono: true, color: th.accent2, alpha: lv.fv });
         }
         if (state === 'sum' || state === 'photosensor' || state === 'goal' || state === 'shower' || state === 'light') {
           dot(g, FX(ENTRY[0]), FY(ENTRY[1]), 2.5, th.accent, a);
@@ -277,9 +277,9 @@ const mod: SceneModule = {
           void nar;
           txt(g, `${L('centroid')} (${f1(cxc, 2)}, ${f1(cyc, 2)}) cm`, fvx, fvy + F + 14, { mono: true, color: th.accent2, alpha: lv.sum });
           txt(g, `${L('entry')} (${f1(ENTRY[0], 2)}, ${f1(ENTRY[1], 2)}) cm`, fvx, fvy + F + 30, { mono: true, color: th.accent, alpha: lv.sum });
-          txt(g, `Σ E = ${f1(sumE, 1)} GeV  (${L('of')} ${E0})`, P.x + (wide ? 0 : 0), P.y + 10, { mono: true, color: th.fg, alpha: lv.sum });
+          txt(g, `$\\Sigma E = ${f1(sumE, 1)}\\,\\mathrm{GeV}$  (${L('of')} ${E0})`, P.x + (wide ? 0 : 0), P.y + 10, { mono: true, color: th.fg, alpha: lv.sum });
           if (!narrow) {
-            txt(g, 'x_c = Σ x_i E_i / Σ E_i', P.x, P.y + 52, { mono: true, color: th.accent2, alpha: 0.9 * lv.sum });
+            txt(g, '$x_c = \\Sigma\\, x_i E_i / \\Sigma\\, E_i$', P.x, P.y + 52, { mono: true, color: th.accent2, alpha: 0.9 * lv.sum });
             txt(g, L('sumNote'), P.x, P.y + 30, { color: th.fg, alpha: 0.75 * lv.sum });
           }
         }
@@ -332,7 +332,7 @@ const mod: SceneModule = {
           pl.text(1 + sig(10) * 1.3, 0.3, `10 GeV: ${f1(sig(10) * 100, 2)} %`, { mono: true, color: th.fg });
           pl.text(1 + sig(100) * 1.5, 0.95, `100 GeV: ${f1(sig(100) * 100, 2)} %`, { mono: true, color: th.accent });
           g.restore();
-          txt(g, 'σ/E = a / √E,  a = 3 %', R.x + R.w, R.y + R.h + 38, { mono: true, color: th.fg, align: 'right', alpha: 0.8 * a });
+          txt(g, '$\\sigma/E = a/\\sqrt{E},\\ a = 3\\,\\%$', R.x + R.w, R.y + R.h + 38, { mono: true, color: th.fg, align: 'right', alpha: 0.8 * a });
         }
       }
     });

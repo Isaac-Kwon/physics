@@ -132,9 +132,9 @@ const mod: SceneModule = {
 
       // relation text
       const R0 = R_OF(TRACKS[0].p);
-      txt(g, `p [GeV/c] ≈ 0.3 · B [T] · R [m]`, 12, h - 30, { mono: true, color: th.fg, alpha: 0.85 });
+      txt(g, `$p\\,[\\mathrm{GeV}/c] \\approx 0.3\\cdot B\\,[\\mathrm{T}]\\cdot R\\,[\\mathrm{m}]$`, 12, h - 30, { mono: true, color: th.fg, alpha: 0.85 });
       if (fit > 0.05)
-        txt(g, `R = ${f1(R0)} m  →  p = 0.3 × ${ctx.formatNumber(B)} × ${f1(R0)} = ${f1(0.3 * B * R0)} GeV/c`, 12, h - 12, { mono: true, color: th.accent, alpha: fit });
+        txt(g, `$R = ${f1(R0)}\\,\\mathrm{m} \\to p = 0.3\\times${ctx.formatNumber(B)}\\times${f1(R0)} = ${f1(0.3 * B * R0)}\\,\\mathrm{GeV}/c$`, 12, h - 12, { mono: true, color: th.accent, alpha: fit });
       else txt(g, L('bendhint'), 12, h - 12, { color: th.fg, alpha: 0.75 });
     });
     c.animate = true;

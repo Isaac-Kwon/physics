@@ -13,6 +13,7 @@
  */
 import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
 import { approach, clamp, createCanvas2D, smooth } from '../shared/canvas2d';
+import { fillTextMath } from '../shared/math-label';
 import { FONT_MONO, FONT_SANS, plot, plotRect } from '../shared/plot';
 import { HI } from '../../data/heavy-ion';
 import { arrowHead } from './_s1-common';
@@ -106,7 +107,7 @@ const mod: SceneModule = {
         g.globalAlpha = o.a ?? 0.85;
         g.textAlign = o.align ?? 'left';
         g.textBaseline = 'middle';
-        g.fillText(str, X(mu), Y(T));
+        fillTextMath(g, str, X(mu), Y(T));
         g.restore();
       };
       // faint sketch of regions (why layer only)
@@ -400,16 +401,16 @@ const mod: SceneModule = {
           g.stroke();
           g.fill();
           g.restore();
-          const label = `√s_NN = ${fmt(q.s, q.s < 10 ? 1 : 0)} GeV`;
-          const readout = `μ_B = ${fmt(q.mu)} MeV  ·  T = ${fmt(q.T)} MeV`;
+          const label = q.s >= 1000 ? `$\\sqrt{s_{NN}} = ${fmt(q.s / 1000, 2)}\\,\\mathrm{TeV}$` : `$\\sqrt{s_{NN}} = ${fmt(q.s, q.s < 10 ? 1 : 0)}\\,\\mathrm{GeV}$`;
+          const readout = `$\\mu_B = ${fmt(q.mu)}\\,\\mathrm{MeV}$  ·  $T = ${fmt(q.T)}\\,\\mathrm{MeV}$`;
           g.save();
           g.font = FONT_MONO;
           g.fillStyle = fg;
           g.globalAlpha = 0.9;
           g.textAlign = 'left';
           g.textBaseline = 'alphabetic';
-          g.fillText(label, r.x + 14, r.y + r.h - 34);
-          g.fillText(readout, r.x + 14, r.y + r.h - 16);
+          fillTextMath(g, label, r.x + 14, r.y + r.h - 34);
+          fillTextMath(g, readout, r.x + 14, r.y + r.h - 16);
           g.restore();
         }
       }

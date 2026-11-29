@@ -362,10 +362,10 @@ const mod: SceneModule = {
           if (arr.length > 1) txt(g, `${f1(last.t, 0)} μs`, zx(L_TPC) - 8, ry(last.r) + 10, { mono: true, color: th.fg, align: 'right', alpha: 0.85 * a });
         }
         const clock = Math.min(tdr * physPerDisp, (L_TPC - zIn) / V_DRIFT);
-        txt(g, `t = ${f1(clock, 0)} μs`, px0 + pw, py0 + 2, { mono: true, color: th.fg, align: 'right', alpha: 0.8 * a });
+        txt(g, `$t = ${f1(clock, 0)}\\,\\mu\\mathrm{s}$`, px0 + pw, py0 + 2, { mono: true, color: th.fg, align: 'right', alpha: 0.8 * a });
         arrow(g, zx(0.2), ry(R_TPC0) + 16, zx(1.2), ry(R_TPC0) + 16, th.accent, 1.2, 0.8 * a, 6);
         txt(g, L('drift'), zx(1.3), ry(R_TPC0) + 16, { color: th.accent, alpha: a });
-        if (!narrow) txt(g, 'z = L − v_d · t', px0, ry(0) + 14, { mono: true, color: th.fg, alpha: 0.85 * a });
+        if (!narrow) txt(g, '$z = L - v_d\\,t$', px0, ry(0) + 14, { mono: true, color: th.fg, alpha: 0.85 * a });
         if (!narrow) txt(g, L('charge'), px0 + pw, ry(0) + 14, { color: th.fg, align: 'right', alpha: 0.85 * a });
       }
 
@@ -388,8 +388,8 @@ const mod: SceneModule = {
         line(g, TX(dtP), y0 - 20, TX(dtP), y0, th.accent, 2, a);
         arrow(g, TX(0) + 2, y0 - 10, TX(dtP) - 2, y0 - 10, th.accent, 1.2, a, 6);
         txt(g, L('tofhit'), TX(dtP), y0 - 30, { color: th.accent, align: 'center', alpha: a });
-        txt(g, `Δt = ${f1(dtP, 1)} ns`, TX(dtP / 2), y0 - 44, { mono: true, color: th.accent, align: 'center', alpha: a });
-        txt(g, 'β = L / (c · Δt)', panel.x + 4, y0 + 56, { mono: true, color: th.fg, alpha: 0.9 * a });
+        txt(g, `$\\Delta t = ${f1(dtP, 1)}\\,\\mathrm{ns}$`, TX(dtP / 2), y0 - 44, { mono: true, color: th.accent, align: 'center', alpha: a });
+        txt(g, '$\\beta = L/(c\\,\\Delta t)$', panel.x + 4, y0 + 56, { mono: true, color: th.fg, alpha: 0.9 * a });
         if (!narrow) txt(g, `= ${f1(lenA, 1)} m / (0.30 m/ns × ${f1(dtP, 1)} ns) = ${f1(lenA / (C * dtP), 2)}`, panel.x + 4, y0 + 74, { mono: true, color: th.accent, alpha: a });
       }
 
@@ -427,7 +427,7 @@ const mod: SceneModule = {
             pl.dot(PIDX, dEdx(PIDX, m), hl ? 4.5 : 3.5, hl ? th.accent : th.fg);
             pl.text(PIDX * 1.12, dEdx(PIDX, m), n, { color: hl ? th.accent : th.fg });
           });
-          if (!narrow) pl.text(PIDX * 1.12, 0.7, `p = ${f1(PIDX, 1)} GeV/c`, { mono: true, color: th.fg });
+          if (!narrow) pl.text(PIDX * 1.12, 0.7, `$p = ${f1(PIDX, 1)}\\,\\mathrm{GeV}/c$`, { mono: true, color: th.fg });
         }
         if (!narrow) txt(g, L(mode === 'beta' ? 'identity' : 'trick'), panel.x + 4, panel.y + 6, { color: th.accent, alpha: a });
       };

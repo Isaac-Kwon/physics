@@ -151,7 +151,7 @@ const mod: SceneModule = {
           if (tr.name) txt(g, tr.name, Z(-0.05) + 4, Y(tr.y) + (tr.y > 0 ? -10 : 12), { color: tr.col, alpha: A });
         });
         if (lv.two > 0.5) {
-          txt(g, `p = ${P_TRACK} GeV/c`, Z(0.5), Y(0.035) - 14, { mono: true, color: th.fg, align: 'center', alpha: 0.85 * A });
+          txt(g, `$p = ${P_TRACK}\\,\\mathrm{GeV}/c$`, Z(0.5), Y(0.035) - 14, { mono: true, color: th.fg, align: 'center', alpha: 0.85 * A });
           txt(g, L('same'), Z(0.5), Y(-0.035) + 16, { color: th.fg, align: 'center', alpha: 0.85 * A });
         }
         // Cherenkov rays (emission: additive)
@@ -200,16 +200,16 @@ const mod: SceneModule = {
             g.arc(Z(ze), Y(0), 38, -TH, 0);
             g.stroke();
             g.restore();
-            txt(g, 'θc', Z(ze) + 44, Y(0) - 12, { mono: true, color: th.fg, alpha: A });
+            txt(g, '$\\theta_c$', Z(ze) + 44, Y(0) - 12, { mono: true, color: th.fg, alpha: A });
           }
         }
         if (state === 'cone' && !narrow) {
-          txt(g, `${L('gas')}  n − 1 ≈ ${ctx.formatNumber((N_GAS - 1) * 1000, { maximumFractionDigits: 1 })} × 10⁻³`, Z(0.12), Y(-0.2) + 16, { mono: true, color: th.fg, alpha: 0.85 });
+          txt(g, `${L('gas')}  $n - 1 \\approx ${ctx.formatNumber((N_GAS - 1) * 1000, { maximumFractionDigits: 1 })}\\times10^{-3}$`, Z(0.12), Y(-0.2) + 16, { mono: true, color: th.fg, alpha: 0.85 });
           txt(g, L('exag'), Z(0.12), Y(-0.2) + 32, { color: th.fg, alpha: 0.55 });
         }
         if (state === 'ring' && !narrow) txt(g, L('exag'), Z(0.12), Y(-0.2) + 16, { color: th.fg, alpha: 0.55 });
         if (state === 'focus' && !narrow) {
-          txt(g, `${L('gas')}  n − 1 ≈ ${ctx.formatNumber((N_GAS - 1) * 1000, { maximumFractionDigits: 1 })} × 10⁻³`, Z(0.12), Y(-0.2) + 16, { mono: true, color: th.fg, alpha: 0.85 });
+          txt(g, `${L('gas')}  $n - 1 \\approx ${ctx.formatNumber((N_GAS - 1) * 1000, { maximumFractionDigits: 1 })}\\times10^{-3}$`, Z(0.12), Y(-0.2) + 16, { mono: true, color: th.fg, alpha: 0.85 });
         }
         g.restore();
       }
@@ -257,8 +257,8 @@ const mod: SceneModule = {
           showHits(hK, () => th.accent2, grow);
           ring(g, FXc, FYc, F_M * thPi * 100 * kf, th.accent, 1, 0.45 * a, [3, 3]);
           ring(g, FXc, FYc, F_M * thK * 100 * kf, th.accent2, 1, 0.45 * a, [3, 3]);
-          txt(g, `π  r = ${f1(F_M * thPi * 100, 1)} cm`, fv.x + fv.s + (wide ? -fv.s : 8), fv.y + fv.s + 14, { mono: true, color: th.accent, alpha: a });
-          txt(g, `K  r = ${f1(F_M * thK * 100, 1)} cm`, fv.x + fv.s + (wide ? -fv.s : 8), fv.y + fv.s + 30, { mono: true, color: th.accent2, alpha: a });
+          txt(g, `$\\pi$  $r$ = ${f1(F_M * thPi * 100, 1)} cm`, fv.x + fv.s + (wide ? -fv.s : 8), fv.y + fv.s + 14, { mono: true, color: th.accent, alpha: a });
+          txt(g, `K  $r$ = ${f1(F_M * thK * 100, 1)} cm`, fv.x + fv.s + (wide ? -fv.s : 8), fv.y + fv.s + 30, { mono: true, color: th.accent2, alpha: a });
           txt(g, L('overlay'), fv.x + fv.s, fv.y - 12, { color: th.fg, align: 'right', alpha: 0.6 * a });
         }
       }
@@ -297,7 +297,7 @@ const mod: SceneModule = {
                 // threshold mark: tick on the axis, taller for the aerogel
                 const hx = pl.X(t0);
                 line(g, hx, pr.y + pr.h, hx, pr.y + pr.h - (dash ? 14 : 28), col, 1, 0.8);
-                txt(g, sp === 'pi' ? 'π' : sp, hx, pr.y + pr.h - (dash ? 22 : 36), { color: col, align: 'center', alpha: 0.95 });
+                txt(g, sp === 'pi' ? '$\\pi$' : sp, hx, pr.y + pr.h - (dash ? 22 : 36), { color: col, align: 'center', alpha: 0.95 });
               });
             });
             if (!narrow) {
@@ -317,13 +317,13 @@ const mod: SceneModule = {
               // direct label where the curve reaches 30 mrad
               let pp = t0;
               while (pp < 100 && theta(pp, M[sp], N_GAS) * 1000 < 30) pp *= 1.02;
-              pl.text(pp * 1.1, 30 - 4, sp === 'pi' ? 'π' : sp, { color: col, align: 'left' });
+              pl.text(pp * 1.1, 30 - 4, sp === 'pi' ? '$\\pi$' : sp, { color: col, align: 'left' });
               dot(g, pl.X(P_TRACK), pl.Y(theta(P_TRACK, M[sp], N_GAS) * 1000), 3.5, col, 1);
             });
             pl.vline(P_TRACK, { dash: [3, 3], alpha: 0.5 });
             pl.text(P_TRACK * 1.06, 6, `${P_TRACK} GeV/c`, { mono: true, color: th.fg });
             pl.hline(theta(100, M.pi, N_GAS) * 1000 * 1.0, { dash: [2, 4], alpha: 0.35 });
-            pl.text(1.1, 40, 'cos θc = 1 / (n β)', { mono: true, color: th.fg });
+            pl.text(1.1, 40, '$\\cos\\theta_c = 1/(n\\beta)$', { mono: true, color: th.fg });
           }
           g.restore();
         }

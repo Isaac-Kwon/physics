@@ -8,6 +8,7 @@
  */
 import type { SceneContext, SceneInstance, SetStateOptions } from '../shared/types';
 import { approach, createCanvas2D, type Canvas2D, type FrameState } from '../shared/canvas2d';
+import { fillTextMath, measureRich, splitWords } from '../shared/math-label';
 import { FONT_MONO, FONT_SANS } from '../shared/plot';
 import { SC } from '../../data/semiconductor';
 import { dprCap } from '../../lib/device';
@@ -167,7 +168,7 @@ export function txt(
   g.textBaseline = o.base ?? 'middle';
   g.globalAlpha = o.alpha ?? 0.85;
   g.fillStyle = o.color ?? fgColor;
-  g.fillText(s, x, y);
+  fillTextMath(g, s, x, y);
   g.restore();
 }
 
@@ -175,7 +176,7 @@ export function txt(
 export function textWidth(g: G, s: string, mono = false) {
   g.save();
   g.font = mono ? FONT_MONO : FONT_SANS;
-  const w = g.measureText(s).width;
+  const w = measureRich(g, s);
   g.restore();
   return w;
 }
@@ -374,7 +375,7 @@ export function makeLayer() {
 
 /** Word-wrapped text; returns the y after the last line. */
 export function wrapText(g: G, s: string, x: number, y: number, maxW: number, lineH: number, o: { mono?: boolean; alpha?: number; color?: string } = {}) {
-  const words = s.split(' ');
+  const words = splitWords(s);
   let ln = '';
   let yy = y;
   for (const w of words) {

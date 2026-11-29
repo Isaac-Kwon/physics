@@ -147,7 +147,7 @@ const mod: SceneModule = {
             g.lineTo(cx, cy);
             g.stroke();
             arrow(g, cx - u * 0.72, cy + sg * u * 0.5, cx - u * 0.6, cy + sg * u * 0.4, { color: accent, head: 6, width: 0.1 });
-            txt(g, 'χ', cx - u * 1.3 - 8, cy + sg * u * 0.9, { align: 'right', color: accent, alpha: 0.95 });
+            txt(g, '$\\chi$', cx - u * 1.3 - 8, cy + sg * u * 0.9, { align: 'right', color: accent, alpha: 0.95 });
           }
           // outgoing: photon pair (top branch) and quark pair (bottom branch)
           g.fillStyle = ctx.theme.accent2;
@@ -161,7 +161,7 @@ const mod: SceneModule = {
           g.globalAlpha = p.wa;
           g.lineWidth = 1.25;
           wavy(g, cx + 6, cy - 4, cx + u * 1.4, cy - u * 0.9);
-          txt(g, 'γ', cx + u * 1.4 + 8, cy - u * 0.9, { alpha: 0.95 });
+          txt(g, '$\\gamma$', cx + u * 1.4 + 8, cy - u * 0.9, { alpha: 0.95 });
           g.lineWidth = 1.5;
           g.beginPath();
           g.moveTo(cx + 6, cy + 4);

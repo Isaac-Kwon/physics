@@ -188,7 +188,7 @@ const mod: SceneModule = {
       const x2 = sx + sw * 0.75;
       // 90Sr
       rect(g, x1 - 22, P.y + 22, 44, 18, { fill: accent2, fillAlpha: 0.4, stroke: accent2, alpha: 0.9 });
-      txt(g, '⁹⁰Sr', x1, P.y + 31, { align: 'center', mono: true, alpha: 1 });
+      txt(g, '$^{90}$Sr', x1, P.y + 31, { align: 'center', mono: true, alpha: 1 });
       const u = ease(clamp(f.ts / 1.5));
       [-12, 0, 12].forEach((d, i) => {
         const yy = P.y + 44 + (sy + 26 - (P.y + 44)) * u;
@@ -197,16 +197,16 @@ const mod: SceneModule = {
         void i;
       });
       txt(g, L('srLabel'), x1, P.y + 8, { align: 'center', alpha: 0.9 });
-      txt(g, `≈ ${fmt(SC.MIP_CHARGE_300UM_E.value as number)} e⁻`, x1, sy + 46, { align: 'center', mono: true, color: accent, alpha: u > 0.9 ? 1 : 0 });
+      txt(g, `$\\approx$ ${fmt(SC.MIP_CHARGE_300UM_E.value as number)} $e^-$`, x1, sy + 46, { align: 'center', mono: true, color: accent, alpha: u > 0.9 ? 1 : 0 });
       // 55Fe
       rect(g, x2 - 22, P.y + 22, 44, 18, { fill: accent2, fillAlpha: 0.4, stroke: accent2, alpha: 0.9 });
-      txt(g, '⁵⁵Fe', x2, P.y + 31, { align: 'center', mono: true, alpha: 1 });
+      txt(g, '$^{55}$Fe', x2, P.y + 31, { align: 'center', mono: true, alpha: 1 });
       const yAbs = sy + 9;
       const photonEnd = P.y + 44 + (yAbs - P.y - 44) * u;
       ln(g, x2, P.y + 44, x2, photonEnd, { color: fg, alpha: 0.9, width: 1.25, dash: [4, 3] });
       if (u > 0.95) {
         for (let k = 0; k < 14; k++) dot(g, x2 + Math.cos(k * 1.7) * 5, yAbs + Math.sin(k * 2.3) * 4, 1.4, accent, 0.95);
-        txt(g, `≈ ${fmt(SC.FE55_PAIRS.value as number)} e⁻`, x2, sy + 46, { align: 'center', mono: true, color: accent, alpha: 1 });
+        txt(g, `$\\approx$ ${fmt(SC.FE55_PAIRS.value as number)} $e^-$`, x2, sy + 46, { align: 'center', mono: true, color: accent, alpha: 1 });
       }
       txt(g, L('feLabel'), x2, P.y + 8, { align: 'center', alpha: 0.9 });
       if (!narrow) txt(g, L('sensorNote'), f.w - 16, f.h - 14, { align: 'right', alpha: 0.55 });
@@ -302,7 +302,7 @@ const mod: SceneModule = {
         ln(g, x - 2.5, y - 2.5, x + 2.5, y + 2.5, { color: fg, alpha: 0.8 });
         ln(g, x - 2.5, y + 2.5, x + 2.5, y - 2.5, { color: fg, alpha: 0.8 });
       }
-      txt(g, `Φ_eq = ${phi > 1 ? sci(phi) : '0'} n_eq/cm²`, sx, sy + sh + 28, { mono: true, color: accent, alpha: 1 });
+      txt(g, `$\\Phi_{\\mathrm{eq}}$ = ${phi > 1 ? sci(phi) : '0'} $n_{\\mathrm{eq}}$/cm$^2$`, sx, sy + sh + 28, { mono: true, color: accent, alpha: 1 });
       txt(g, L('then'), sx, sy + sh + 48, { alpha: 0.7 });
     };
 

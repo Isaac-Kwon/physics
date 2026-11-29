@@ -77,7 +77,7 @@ const mod: SceneModule = {
         dimLine(g, gx, Y(0), gx, Y(Eg), hi ? accent : fg, 0.8 * a);
         txt(g, gapStr, gx + 8, Y(Eg / 2), { mono: true, color: hi ? accent : fg, alpha: 0.95 * a });
         txt(g, name, cx, h - 40, { align: 'center', alpha: 0.9 * a, color: hi ? accent : fg });
-        txt(g, 'E_g', cx, h - 22, { align: 'center', mono: true, alpha: 0.7 * a });
+        txt(g, '$E_g$', cx, h - 22, { align: 'center', mono: true, alpha: 0.7 * a });
       };
       two(cols[1], PH.EG, L('silicon'), `${ctx.formatNumber(PH.EG)} eV`, true);
       two(cols[2], EG_DIAMOND, L('diamond'), `${ctx.formatNumber(EG_DIAMOND)} eV`, false);
@@ -112,7 +112,7 @@ const mod: SceneModule = {
       g.globalAlpha = 1;
       wiggle(g, x0 + gSi + 3, y1 + bh / 2, x0 + wSi - 3, y1 + bh / 2, 5, fg, 0.7 * a, 4);
       dimLine(g, x0, y1 - 8, x0 + wSi, y1 - 8, fg, 0.7 * a);
-      txt(g, `w = ${ctx.formatNumber(PH.W_PAIR)} eV`, x0 + wSi + 10, y1 - 8, { mono: true, alpha: 0.95 * a });
+      txt(g, `$w = ${ctx.formatNumber(PH.W_PAIR)}\\,\\mathrm{eV}$`, x0 + wSi + 10, y1 - 8, { mono: true, alpha: 0.95 * a });
       line(g, x0 + gSi / 2, y1 + bh, x0 + gSi / 2, y1 + bh + 12, accent, 0.7 * a);
       txt(g, `${L('gap')} ${ctx.formatNumber(PH.EG)} eV`, x0 + gSi / 2 - 4, y1 + bh + 24, { mono: false, alpha: 0.85 * a, color: accent });
       line(g, x0 + wSi, y1 + bh / 2, x0 + wSi + 8, y1 + bh / 2, fg, 0.5 * a);

@@ -109,7 +109,7 @@ const mod: SceneModule = {
           g.restore();
         }
         txt(g, L('twoBlobs'), w - 8, R.y - 12, { color: th.fg, align: 'right', alpha: 0.75 * sep });
-        txt(g, `σ_t = ${SIG_T} ps  ·  ${L('dz')}`, R.x, hy + hhgt + 16, { mono: true, color: th.fg, alpha: 0.8 });
+        txt(g, `$\\sigma_t$ = ${SIG_T} ps  ·  ${L('dz')}`, R.x, hy + hhgt + 16, { mono: true, color: th.fg, alpha: 0.8 });
         return;
       }
 

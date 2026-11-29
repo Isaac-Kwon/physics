@@ -59,7 +59,7 @@ const mod: SceneModule = {
       const ly = right ? cy - ro * 0.55 : 50;
       ln(g, cx + r0 * 0.7, cy - r0 * 0.7, lx - 4, ly, { color: accent, alpha: 0.7 * a });
       txt(g, L('innermost'), lx, ly - 8, { color: accent, alpha: a });
-      txt(g, `r ≈ ${fmt(ITS2_R[0])} mm`, lx, ly + 10, { mono: true, color: accent, alpha: a });
+      txt(g, `$r \\approx ${fmt(ITS2_R[0])}\\,\\mathrm{mm}$`, lx, ly + 10, { mono: true, color: accent, alpha: a });
       txt(g, L('outer'), cx - ro * 0.72 - 8, cy + ro * 0.72 + 4, { align: 'right', alpha: 0.75 * seg(f.p, 0.7, 0.95) });
       txt(g, L('sevenLayers'), 16, 22, { alpha: 0.85 });
       txt(g, L('endView'), 16, f.h - 14, { alpha: 0.55 });
@@ -107,7 +107,7 @@ const mod: SceneModule = {
       rect(g, bx, by + bh - hS, bw, hS, { fill: accent, fillAlpha: 0.85, stroke: accent, alpha: 1 });
       if (g2 > 0.9) {
         const ySi = by + bh * (1 - SI_PCT / X0_ITS2);
-        txt(g, `${fmt(X0_ITS2, 2)} % X₀`, bx + bw + 10, by + 2, { mono: true, alpha: 0.9 });
+        txt(g, `${fmt(X0_ITS2, 2)} % $X_0$`, bx + bw + 10, by + 2, { mono: true, alpha: 0.9 });
         txt(g, `${L('silicon')} ≈ ${fmt(SI_PCT, 2)} %`, bx + bw + 10, ySi + 4, { mono: true, color: accent, alpha: 1 });
         txt(g, L('everythingElse'), bx + bw + 10, (by + ySi) / 2 - 8, { color: accent2, alpha: 1 });
         if (wide) txt(g, L('elseList'), bx + bw + 10, (by + ySi) / 2 + 10, { alpha: 0.65 });
@@ -136,7 +136,7 @@ const mod: SceneModule = {
       const Wd = Math.PI * R0;
       rect(g, cx - (Ls * k) / 2, cy - (Wd * k) / 2, Ls * k, Wd * k, { fill: accent, fillAlpha: 0.3, stroke: accent, alpha: 1, width: 1.5 });
       dim(g, cx - (Ls * k) / 2, cy - (Wd * k) / 2 - 8, cx + (Ls * k) / 2, cy - (Wd * k) / 2 - 8, '≈ 26 cm', { off: -12, alpha: 0.9, color: accent });
-      txt(g, `≈ ${fmt(Wd / 10, 0)} cm = π R`, cx, cy, { align: 'center', mono: true, color: accent, alpha: 1 });
+      txt(g, `$\\approx ${fmt(Wd / 10, 0)}\\,\\mathrm{cm} = \\pi R$`, cx, cy, { align: 'center', mono: true, color: accent, alpha: 1 });
       dim(g, cx - D / 2, cy + D / 2 + 16, cx + D / 2, cy + D / 2 + 16, `${L('wafer')} 300 mm`, { off: 16, alpha: 0.7 });
       txt(g, L('stitched'), cx, cy + (Wd * k) / 2 + 16, { align: 'center', alpha: 0.85 });
       const t = 775 - 725 * ease(f.p);
@@ -273,7 +273,7 @@ const mod: SceneModule = {
         g,
         ctx,
         pr2,
-        { min: 0.2, max: 10, log: true, label: 'p_T (GeV/c)', ticks: [0.3, 1, 3, 10].map((v) => ({ v, label: String(v) })) },
+        { min: 0.2, max: 10, log: true, label: '$p_T$ (GeV/$c$)', ticks: [0.3, 1, 3, 10].map((v) => ({ v, label: String(v) })) },
         { min: 5, max: 150, log: true, label: L('d0axis'), ticks: [10, 30, 100].map((v) => ({ v, label: String(v) })) },
       );
       pl.axes();

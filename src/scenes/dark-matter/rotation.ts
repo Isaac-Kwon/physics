@@ -51,7 +51,7 @@ const mod: SceneModule = {
           q.text(30.6, vHalo(30), L('halo'), { color: accent, alpha: 0.95 });
           q.text(30.6, vTotal(30) + 14, L('total'), { color: accent, alpha: 1 });
         });
-        txt(g, 'v² = G M(r) / r', r.x + 12, r.y + 16, { mono: true, alpha: 0.75 });
+        txt(g, '$v^2 = G\\,M(r)/r$', r.x + 12, r.y + 16, { mono: true, alpha: 0.75 });
         void FONT_MONO;
       },
     });

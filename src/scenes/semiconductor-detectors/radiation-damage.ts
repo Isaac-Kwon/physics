@@ -93,7 +93,7 @@ const mod: SceneModule = {
       // counter
       const nPairs = nShown;
       const phi = nPairs * PAIR_PHI;
-      txt(g, `Φ_eq = ${phi > 0 ? sci(phi) : '0'} n_eq/cm²`, 16, 22, { mono: true, color: accent, alpha: 1 });
+      txt(g, `$\\Phi_{\\mathrm{eq}}$ = ${phi > 0 ? sci(phi) : '0'} $n_{\\mathrm{eq}}$/cm$^2$`, 16, 22, { mono: true, color: accent, alpha: 1 });
       txt(g, `${ctx.formatNumber(nPairs)} ${L('pairs')}`, 16, 42, { mono: true, alpha: 0.8 });
       // legend
       const ly = f.h - 22;
@@ -130,7 +130,7 @@ const mod: SceneModule = {
       txt(g, L('vb'), bd.x + 6, yv + 40, { alpha: 0.85 });
       txt(g, L('defectLevel'), bd.x + bw * 0.4 - 8, yi, { color: accent2, alpha: 0.95, align: 'right' });
       dim(g, bd.x + bw - 14, yc, bd.x + bw - 14, yv, '', { alpha: 0.6 });
-      txt(g, 'E_g = 1.12 eV', bd.x + bw - 22, (yc + yv) / 2, { align: 'right', mono: true, alpha: 0.75 });
+      txt(g, '$E_g = 1.12\\,\\mathrm{eV}$', bd.x + bw - 22, (yc + yv) / 2, { align: 'right', mono: true, alpha: 0.75 });
       // thermal generation loop: VB → level → CB, then drift to the electrode
       const u = f.reduced || f.ts > 1e2 ? 0.75 : (f.t % 3.2) / 3.2;
       const xa = bd.x + bw * 0.3;
@@ -152,8 +152,8 @@ const mod: SceneModule = {
       }
       ring(g, xa, yv + 6, 4, accent2, 0.95);
       dot(g, ex, ey, 3.5, accent);
-      txt(g, 'e⁻', ex, ey - 12, { mono: true, color: accent, alpha: 0.9 });
-      txt(g, 'h⁺', xa, yv + 22, { mono: true, color: accent2, align: 'center', alpha: 0.9 });
+      txt(g, '$e^-$', ex, ey - 12, { mono: true, color: accent, alpha: 0.9 });
+      txt(g, '$h^+$', xa, yv + 22, { mono: true, color: accent2, align: 'center', alpha: 0.9 });
       txt(g, L('twoStep'), bd.x, bd.y + bd.h + (wide ? 14 : 10), { alpha: 0.7 });
 
       // I–V sketch
@@ -161,7 +161,7 @@ const mod: SceneModule = {
         g,
         ctx,
         pr,
-        { min: 0, max: 400, label: L('bias'), ticks: [{ v: 0, label: '0' }, { v: VFD_REF, label: 'V_fd' }, { v: 200, label: '200' }, { v: 400, label: '400' }] },
+        { min: 0, max: 400, label: L('bias'), ticks: [{ v: 0, label: '0' }, { v: VFD_REF, label: '$V_{\\mathrm{fd}}$' }, { v: 200, label: '200' }, { v: 400, label: '400' }] },
         {
           min: 1e-8,
           max: 1e-2,
@@ -176,9 +176,9 @@ const mod: SceneModule = {
       phis.forEach((phi, i) => {
         const prog = seg(f.ts, i * 0.35, i * 0.35 + 1.2);
         pl.curve(IV(phi), { color: i === 0 ? fg : accent, alpha: i === 0 ? 0.7 : 0.35 + 0.2 * i, width: 1.5, progress: prog }, 120);
-        if (prog > 0.95) txt(g, phi === 0 ? 'Φ = 0' : `Φ = ${sci(phi, 0)}`, pl.X(396), pl.Y(IV(phi)(400)) - 10, { mono: true, alpha: 0.9, color: i === 0 ? fg : accent, align: 'right' });
+        if (prog > 0.95) txt(g, phi === 0 ? '$\\Phi = 0$' : `$\\Phi$ = ${sci(phi, 0)}`, pl.X(396), pl.Y(IV(phi)(400)) - 10, { mono: true, alpha: 0.9, color: i === 0 ? fg : accent, align: 'right' });
       });
-      txt(g, `ΔI = α Φ_eq V_act`, pr.x + 10, pr.y + 8, { mono: true, color: accent, alpha: 1 });
+      txt(g, `$\\Delta I = \\alpha\\,\\Phi_{\\mathrm{eq}}\\,V_{\\mathrm{act}}$`, pr.x + 10, pr.y + 8, { mono: true, color: accent, alpha: 1 });
       txt(g, L('alphaNote'), pr.x + 10, pr.y + 26, { mono: true, alpha: 0.7 });
     };
 
@@ -202,19 +202,19 @@ const mod: SceneModule = {
       if (prog > 0.5) {
         pl.dot(inv, 0, 3.5, accent2);
         txt(g, L('inversion'), pl.X(inv) + 10, pl.Y(0) + 18, { color: accent2, alpha: 1 });
-        txt(g, `Φ ≈ ${sci(inv, 0)}`, pl.X(inv) + 10, pl.Y(0) + 32, { mono: true, alpha: 0.75 });
+        txt(g, `$\\Phi \\approx$ ${sci(inv, 0)}`, pl.X(inv) + 10, pl.Y(0) + 32, { mono: true, alpha: 0.75 });
       }
       pl.vline(SC.FLUENCE_ITS3_CM2.value as number, { dash: [3, 4], color: fg, alpha: 0.4 });
       txt(g, L('its3Mark'), pl.X(1e13) + 6, pr.y + 8, { alpha: 0.75 });
       txt(g, L('donorLike'), pr.x + 8, pl.Y(1.6) + 2, { alpha: 0.65 });
       txt(g, L('acceptorLike'), pr.x + 8, pl.Y(-1.2), { alpha: 0.65 });
       // curve labels
-      txt(g, 'N_eff', pl.X(1e15) - 8, pl.Y(neff(1e15)) + 4, { mono: true, color: accent, alpha: 1, align: 'right' });
+      txt(g, '$N_{\\mathrm{eff}}$', pl.X(1e15) - 8, pl.Y(neff(1e15)) + 4, { mono: true, color: accent, alpha: 1, align: 'right' });
       if (wideOf(f)) {
         for (const n of [-5, -10, -15]) txt(g, `${ctx.formatNumber(-n * VFD_REF)} V`, pr.x + pr.w + 12, pl.Y(n), { mono: true, color: accent2, alpha: 0.95 });
         txt(g, L('vfdScale'), pr.x + pr.w + 12, pr.y + 8, { color: accent2, alpha: 0.95 });
       }
-      txt(g, `V_fd ≈ ${VFD_REF} V × |N_eff| / 10${sup(12)} cm${sup(-3)}  (300 µm)`, pr.x, f.h - 12, { mono: true, alpha: 0.7 });
+      txt(g, `$V_{\\mathrm{fd}} \\approx ${VFD_REF}\\,\\mathrm{V}\\times|N_{\\mathrm{eff}}|/10^{12}\\,\\mathrm{cm}^{-3}$  (300 µm)`, pr.x, f.h - 12, { mono: true, alpha: 0.7 });
     };
 
     // ---------------------------------------------------------------- trapping
@@ -269,10 +269,10 @@ const mod: SceneModule = {
       // numbers
       const tx = wide ? bx + 130 : 16;
       const ty = wide ? sl.y + 6 : f.h - 96;
-      txt(g, `Φ_eq = ${PHI > 1 ? sci(PHI) : '0'} cm${sup(-2)}`, tx, ty, { mono: true, color: accent, alpha: 1 });
-      txt(g, `τ_eff = 1/(βΦ_eq) = ${Number.isFinite(tau) ? fmt1(tau) : '∞'} ns`, tx, ty + 20, { mono: true, alpha: 0.85 });
-      txt(g, `β = 5×10${sup(-16)} cm²/ns`, tx, ty + 40, { mono: true, alpha: 0.65 });
-      txt(g, `t_drift = ${ctx.formatNumber(T_C)} ns  (300 µm)`, tx, ty + 60, { mono: true, alpha: 0.65 });
+      txt(g, `$\\Phi_{\\mathrm{eq}}$ = ${PHI > 1 ? sci(PHI) : '0'} cm$^{-2}$`, tx, ty, { mono: true, color: accent, alpha: 1 });
+      txt(g, `$\\tau_{\\mathrm{eff}} = 1/(\\beta\\Phi_{\\mathrm{eq}})$ = ${Number.isFinite(tau) ? fmt1(tau) : '∞'} ns`, tx, ty + 20, { mono: true, alpha: 0.85 });
+      txt(g, `$\\beta = 5\\times10^{-16}\\,\\mathrm{cm}^2/\\mathrm{ns}$`, tx, ty + 40, { mono: true, alpha: 0.65 });
+      txt(g, `$t_{\\mathrm{drift}}$ = ${ctx.formatNumber(T_C)} ns  (300 µm)`, tx, ty + 60, { mono: true, alpha: 0.65 });
     };
 
     // ---------------------------------------------------------------- anneal
@@ -293,14 +293,14 @@ const mod: SceneModule = {
       const rB: Rect = wide ? { ...rA, x: f.w / 2 + 40 } : { ...rA, y: f.h / 2 + 22 };
       const prog = clamp(f.ts / 2.4);
       const xa = { min: MIN, max: MAX, log: true, ticks: wide ? tTicks : [tTicks[1], tTicks[2], tTicks[3]] };
-      const a = plot(g, ctx, rA, { ...xa }, { min: 0.8, max: 3.2, label: 'α / α_∞', ticks: [{ v: 1, label: '1' }, { v: 2, label: '2' }, { v: 3, label: '3' }] });
+      const a = plot(g, ctx, rA, { ...xa }, { min: 0.8, max: 3.2, label: '$\\alpha/\\alpha_\\infty$', ticks: [{ v: 1, label: '1' }, { v: 2, label: '2' }, { v: 3, label: '3' }] });
       a.axes();
       a.hline(1, { dash: [3, 4], color: fg, alpha: 0.4 });
       a.curve(alphaT, { color: accent, width: 1.75, progress: prog }, 200);
       a.curve((t) => alphaT(t / COLD), { color: accent, width: 1.25, dash: [5, 4], alpha: 0.7, progress: prog }, 200);
-      a.text(MIN * 1.3, 1.12, 'α_∞ ≈ 4×10⁻¹⁷ A/cm', { align: 'left', mono: true, alpha: 0.75 });
+      a.text(MIN * 1.3, 1.12, '$\\alpha_\\infty \\approx 4\\times10^{-17}$ A/cm', { align: 'left', mono: true, alpha: 0.75 });
       a.text(12, 3.05, L('leakageDecay'), { color: accent, alpha: 1 });
-      const b = plot(g, ctx, rB, { ...xa, label: L('timeAxis') }, { min: 0.6, max: 1.6, label: 'V_fd (a.u.)', ticks: [] });
+      const b = plot(g, ctx, rB, { ...xa, label: L('timeAxis') }, { min: 0.6, max: 1.6, label: '$V_{\\mathrm{fd}}$ (a.u.)', ticks: [] });
       b.axes();
       b.hline(1, { dash: [3, 4], color: fg, alpha: 0.4 });
       b.curve(vfdT, { color: accent2, width: 1.75, progress: prog }, 200);

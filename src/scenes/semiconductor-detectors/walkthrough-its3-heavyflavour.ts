@@ -70,8 +70,8 @@ const mod: SceneModule = {
       if (a > 0.95) {
         ring(g, X(L_FLIGHT), Y(0), 4, fg, 0.95);
         txt(g, L('sv'), X(L_FLIGHT) + 4, Y(0) + 26, { alpha: 0.9 });
-        dim(g, X(0), Y(0) - 22, X(L_FLIGHT), Y(0) - 22, `L = βγcτ ≈ ${fmt(L_FLIGHT)} µm`, { off: -14, alpha: 0.85 });
-        txt(g, `D⁰: p_T = ${P_D} GeV/c, βγ = ${fmt(P_D / M_D, 1)}, cτ = ${CTAU} µm`, 16, 22, { mono: true, alpha: 0.85 });
+        dim(g, X(0), Y(0) - 22, X(L_FLIGHT), Y(0) - 22, `$L = \\beta\\gamma c\\tau \\approx ${fmt(L_FLIGHT)}\\,\\mu\\mathrm{m}$`, { off: -14, alpha: 0.85 });
+        txt(g, `$D^0$: $p_T = ${P_D}\\,\\mathrm{GeV}/c$, $\\beta\\gamma = ${fmt(P_D / M_D, 1)}$, $c\\tau = ${CTAU}\\,\\mu\\mathrm{m}$`, 16, 22, { mono: true, alpha: 0.85 });
       }
       if (b > 0.9) {
         txt(g, 'K⁻', X(L_FLIGHT + len * Math.cos(TH_K)) - 2, Y(len * Math.sin(TH_K)) - 10, { align: 'right', color: accent, mono: true, alpha: 1 });
@@ -159,7 +159,7 @@ const mod: SceneModule = {
           const sh = sigmaHit({ ...gm, r: rs }, 0);
           const sm = sigmaMs({ ...gm, r: rs }, 0, P_TRK);
           const st = Math.hypot(sh, sm);
-          txt(g, `σ(d₀) = ${fmt(st)} µm`, X(0) + 10, Y(yf(0) + st) - 14, { mono: true, color: accent2, alpha: 1 });
+          txt(g, `$\\sigma(d_0)$ = ${fmt(st)} µm`, X(0) + 10, Y(yf(0) + st) - 14, { mono: true, color: accent2, alpha: 1 });
         }
       }
       // primary track: passes through the vertex (d₀ ≈ 0)
@@ -174,7 +174,7 @@ const mod: SceneModule = {
         ln(g, xx, Y(0), xx, Y(-D0), { color: accent, alpha: 1, width: 1.5 });
         ln(g, xx - 4, Y(0), xx + 4, Y(0), { color: accent, alpha: 1 });
         ln(g, xx - 4, Y(-D0), xx + 4, Y(-D0), { color: accent, alpha: 1 });
-        txt(g, `d₀ ≈ ${fmt(D0)} µm`, xx - 8, (Y(0) + Y(-D0)) / 2, { align: 'right', mono: true, color: accent, alpha: 1 });
+        txt(g, `$d_0 \\approx$ ${fmt(D0)} µm`, xx - 8, (Y(0) + Y(-D0)) / 2, { align: 'right', mono: true, color: accent, alpha: 1 });
       }
       return { X, Y, ky, kx };
     };
@@ -198,8 +198,8 @@ const mod: SceneModule = {
       const R: Rect = { x: 0, y: 58, w: f.w, h: f.h - 102 };
       const st = Math.hypot(sigmaHit(ITS3, 0), sigmaMs(ITS3, 0, P_TRK));
       frame(g, R, { geom: ITS3, n: 3, hitsShown: 3, band: 1, primary: true, d0: true, rmax: 35, sig: false });
-      txt(g, `${L('displacedTrack')}: d₀ ≈ ${fmt(D0)} µm = ${fmt(D0 / st, 1)} σ`, 16, 20, { mono: true, color: accent, alpha: 1 });
-      txt(g, `${L('primaryTrack')}: d₀ ≈ 0`, 16, 38, { mono: true, alpha: 0.8 });
+      txt(g, `${L('displacedTrack')}: $d_0 \\approx$ ${fmt(D0)} µm = ${fmt(D0 / st, 1)} $\\sigma$`, 16, 20, { mono: true, color: accent, alpha: 1 });
+      txt(g, `${L('primaryTrack')}: $d_0 \\approx 0$`, 16, 38, { mono: true, alpha: 0.8 });
       txt(g, L('transverse'), 16, f.h - 12, { alpha: 0.55 });
     };
     const drawTrick = (g: G, f: Fr) => {

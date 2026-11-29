@@ -123,7 +123,7 @@ const mod: SceneModule = {
           g.lineTo(mx + 4, base + 8);
           g.fill();
         }
-        txt(g, `√s_NN = ${en.e === 200 ? 200 : fmt1(en.e)} GeV`, x1, base - rowH + 34, { mono: true, align: 'right' });
+        txt(g, `$\\sqrt{s_{NN}} = ${en.e === 200 ? 200 : fmt1(en.e)}\\,\\mathrm{GeV}$`, x1, base - rowH + 34, { mono: true, align: 'right' });
       });
       g.globalAlpha = 0.6;
       g.fillStyle = fg;
@@ -138,7 +138,7 @@ const mod: SceneModule = {
 
     const drawFplot = (g: G, w: number, h: number, ts: number) => {
       const r: Rect = { x: 60, y: 50, w: w - 60 - 40, h: h - 50 - 62 };
-      const pl = plot(g, ctx, r, { min: E_MIN, max: E_MAX, log: true, label: '√s_NN (GeV)', ticks: ENERGY_TICKS }, { min: 0.5, max: 1.65, label: 'C₄/C₂', ticks: [{ v: 1, label: '1' }] });
+      const pl = plot(g, ctx, r, { min: E_MIN, max: E_MAX, log: true, label: '$\\sqrt{s_{NN}}$ (GeV)', ticks: ENERGY_TICKS }, { min: 0.5, max: 1.65, label: '$C_4/C_2$', ticks: [{ v: 1, label: '1' }] });
       pl.axes();
       const prog = smooth(0, 2.2, ts);
       pl.hline(1, { color: fg, dash: [5, 4], alpha: 0.65 });
@@ -177,9 +177,9 @@ const mod: SceneModule = {
       g.restore();
       txt(g, L('beam'), cx + ax * 1.35, cy - 12, { align: 'right', alpha: 0.7 });
       txt(g, L('tilt'), cx, cy + ay * 1.9, { align: 'center', alpha: 0.7 });
-      txt(g, `√s_NN = ${fmt1(e)} GeV`, R.x + 16, R.y + 22, { mono: true });
+      txt(g, `$\\sqrt{s_{NN}} = ${fmt1(e)}\\,\\mathrm{GeV}$`, R.x + 16, R.y + 22, { mono: true });
       void arrow;
-      const pl = plot(g, ctx, lay.plotR, { min: E_MIN, max: E_MAX, log: true, label: '√s_NN (GeV)', ticks: ENERGY_TICKS }, { min: -0.6, max: 1.1, label: 'dv₁/dy', ticks: [{ v: 0, label: '0' }] });
+      const pl = plot(g, ctx, lay.plotR, { min: E_MIN, max: E_MAX, log: true, label: '$\\sqrt{s_{NN}}$ (GeV)', ticks: ENERGY_TICKS }, { min: -0.6, max: 1.1, label: '$dv_1/dy$', ticks: [{ v: 0, label: '0' }] });
       pl.axes();
       pl.hline(0, { color: fg, dash: [4, 4], alpha: 0.55 });
       pl.curve(dv1, { color: accent, width: 1.75 });
@@ -191,7 +191,7 @@ const mod: SceneModule = {
 
     const drawTurnoff = (g: G, w: number, h: number, ts: number, fin: boolean) => {
       const r: Rect = { x: 40, y: 40, w: w - 40 - 36, h: h - 40 - 74 };
-      const pl = plot(g, ctx, r, { min: E_MIN, max: E_MAX, log: true, label: '√s_NN (GeV)', ticks: ENERGY_TICKS }, { min: 0, max: 3, ticks: [] });
+      const pl = plot(g, ctx, r, { min: E_MIN, max: E_MAX, log: true, label: '$\\sqrt{s_{NN}}$ (GeV)', ticks: ENERGY_TICKS }, { min: 0, max: 3, ticks: [] });
       pl.axes();
       // unknown threshold region
       const xa = pl.X(5);
@@ -284,14 +284,14 @@ const mod: SceneModule = {
       }
       g.restore();
       txt(g, L('dense'), cx, cy + rad + 22, { align: 'center', alpha: 0.7 });
-      txt(g, 'e⁺e⁻', R.x + 14, R.y + 18, { color: accent2, alpha: 1, mono: true });
+      txt(g, '$e^+e^-$', R.x + 14, R.y + 18, { color: accent2, alpha: 1, mono: true });
       const pl = plot(g, ctx, lay.plotR, { min: 0, max: 1.2, label: L('mass'), ticks: [0, 0.4, 0.8, 1.2].map((v) => ({ v, label: ctx.formatNumber(v, { maximumFractionDigits: 1 }) })) }, { min: 1e-3, max: 3, log: true, label: L('yield'), ticks: [] });
       pl.axes();
       pl.curve(spec(false), { color: fg, dash: [4, 4], alpha: 0.65, width: 1.25 }, 1000);
       pl.curve(spec(true), { color: accent, width: 1.75 }, 1000);
-      pl.text(0.6, 0.55, 'ρ', { align: 'right', color: accent, alpha: 1 });
-      pl.text(0.78, 1.4, 'ω', { align: 'center', alpha: 0.85 });
-      pl.text(1.019, 0.6, 'φ', { align: 'center', alpha: 0.85 });
+      pl.text(0.6, 0.55, '$\\rho$', { align: 'right', color: accent, alpha: 1 });
+      pl.text(0.78, 1.4, '$\\omega$', { align: 'center', alpha: 0.85 });
+      pl.text(1.019, 0.6, '$\\varphi$', { align: 'center', alpha: 0.85 });
       pl.text(0.04, 0.012, L('continuum'), { alpha: 0.75 });
       pl.text(1.2, 2.2, L('vacuum'), { align: 'right', alpha: 0.7 });
       pl.text(1.2, 1.2, L('inMedium'), { align: 'right', color: accent, alpha: 1 });

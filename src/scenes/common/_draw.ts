@@ -1,5 +1,6 @@
 /** Small Canvas2D drawing helpers shared by the S4 scenes (private: not registered as a scene). */
 import { FONT_MONO, FONT_SANS } from '../shared/plot';
+import { fillTextMath } from '../shared/math-label';
 import { clamp } from '../shared/canvas2d';
 
 export interface TextOpts {
@@ -18,7 +19,7 @@ export function txt(g: CanvasRenderingContext2D, s: string, x: number, y: number
   g.globalAlpha = o.alpha ?? 0.9;
   g.textAlign = o.align ?? 'left';
   g.textBaseline = o.base ?? 'middle';
-  g.fillText(s, x, y);
+  fillTextMath(g, s, x, y);
   g.restore();
 }
 

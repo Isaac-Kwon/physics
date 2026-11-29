@@ -13,6 +13,7 @@
  */
 import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
 import { createCanvas2D, approach, clamp } from '../shared/canvas2d';
+import { fillTextMath } from '../shared/math-label';
 import { plot, plotRect, FONT_SANS } from '../shared/plot';
 import { txt } from '../common/_draw';
 
@@ -87,7 +88,7 @@ const mod: SceneModule = {
       g.globalAlpha = 0.85;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      g.fillText(`${L('weaker')}   ←   ${L('ylabel')}   →   ${L('stronger')}`, 0, 0);
+      fillTextMath(g, `${L('weaker')}   ←   ${L('ylabel')}   →   ${L('stronger')}`, 0, 0);
       g.restore();
 
       const NS = 180;

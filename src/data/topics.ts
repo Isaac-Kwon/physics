@@ -15,6 +15,7 @@ export const TOPIC_IDS = [
   'dark-matter',
   'neutrinos',
   'semiconductor-detectors',
+  'observation',
   'detectors',
 ] as const;
 export type TopicId = (typeof TOPIC_IDS)[number];
@@ -124,6 +125,26 @@ export const TOPICS: Record<TopicId, TopicDef> = {
       { id: 'case-its3', tier: 'T4' },
     ],
   },
+  observation: {
+    id: 'observation',
+    kind: 'tool',
+    scaleLog10: null,
+    accent: '#b6e35a',
+    accent2: '#9ad3ff',
+    accentLight: '#4f7a12',
+    accent2Light: '#1d5f99',
+    released: true,
+    readingMinutes: 13,
+    heroScene: 'obs.hook',
+    layers: [
+      { id: 'hook', tier: 'T0' },
+      { id: 'interaction', tier: 'T1' },
+      { id: 'messenger', tier: 'T2' },
+      { id: 'reconstruct', tier: 'T2' },
+      { id: 'measure', tier: 'T3' },
+      { id: 'beyond', tier: 'T4' },
+    ],
+  },
   detectors: {
     id: 'detectors',
     kind: 'tool',
@@ -147,7 +168,7 @@ export const TOPICS: Record<TopicId, TopicDef> = {
 };
 
 /** Display order only, not reading order (PLAN §2.3). */
-export const TOPIC_ORDER: TopicId[] = ['dark-matter', 'neutrinos', 'detectors', 'semiconductor-detectors', 'heavy-ion'];
+export const TOPIC_ORDER: TopicId[] = ['dark-matter', 'neutrinos', 'observation', 'detectors', 'semiconductor-detectors', 'heavy-ion'];
 
 export const PRIMER_IDS = [
   'ionization',

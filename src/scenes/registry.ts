@@ -14,6 +14,7 @@ export const SCENE_DIR_PREFIX: Record<string, string> = {
   'dark-matter': 'dm',
   neutrinos: 'nu',
   'semiconductor-detectors': 'sc',
+  observation: 'obs',
   detectors: 'det',
   hub: 'hub',
   common: 'shared',

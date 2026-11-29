@@ -1,0 +1,234 @@
+---
+topic: observation
+lang: it
+title: Che cosa vuol dire osservare una particella
+subtitle: Ogni osservazione è un'interazione
+description: "Per vedere qualcosa, qualcosa deve colpirlo. Come i fisici osservano le particelle attraverso le interazioni, e perché la particella che catturiamo è di solito un messaggero di ciò che è accaduto."
+tagline: Per vedere qualcosa, qualcosa deve colpirlo.
+layers:
+  - { id: hook, title: Vedere vuol dire essere colpiti }
+  - { id: interaction, title: Osservare è interagire }
+  - { id: messenger, title: La particella è un messaggero }
+  - { id: reconstruct, title: Ricostruire ciò che è successo }
+  - { id: measure, title: Che cosa scegliamo di misurare }
+  - { id: beyond, title: Osservare ciò che non arriva mai }
+references:
+  - title: "Review of Particle Physics: Kinematics; Passage of particles through matter"
+    author: "Particle Data Group"
+    url: "https://pdg.lbl.gov/"
+    note: "Reference. Lifetimes, masses and widths quoted on this page; the invariant-mass and multiple-scattering formulas."
+  - title: "Introduction to Elementary Particles"
+    author: "David Griffiths — Wiley-VCH (2nd edition, 2008)"
+    note: "Textbook. Chapter 3 (relativistic kinematics) is the clearest introduction to four-momentum and invariant mass."
+  - title: "Modern Particle Physics"
+    author: "Mark Thomson — Cambridge University Press (2013)"
+    note: "Textbook. How collider experiments measure the Z, the W and the Higgs boson."
+  - title: "Observation of a new particle in the search for the Standard Model Higgs boson with the ATLAS detector at the LHC"
+    author: "ATLAS Collaboration — Physics Letters B 716 (2012) 1"
+    url: "https://doi.org/10.1016/j.physletb.2012.08.020"
+    note: "Original paper. The two-photon mass spectrum is the real version of the last figure in this page."
+  - title: "Observation of a new boson at a mass of 125 GeV with the CMS experiment at the LHC"
+    author: "CMS Collaboration — Physics Letters B 716 (2012) 30"
+    url: "https://doi.org/10.1016/j.physletb.2012.08.021"
+    note: "Original paper, published alongside the ATLAS one."
+  - title: "The wave mechanics of α-ray tracks"
+    author: "N. F. Mott — Proceedings of the Royal Society A 126 (1929) 79"
+    url: "https://doi.org/10.1098/rspa.1929.0205"
+    note: "Short classic paper: why a spherical wave leaves a straight track."
+asOf: "2025"
+draft: true
+---
+
+<Layer id="hook">
+  <Scene id="obs.hook" mode="scrub">
+    <Step state="lamp">La luce lascia una lampada e passa oltre. Non si vede nulla.</Step>
+    <Step state="object">Mettiamo una palla sul suo cammino. La luce colpisce la palla, poi l'occhio.</Step>
+    <Step state="particle">Una particella si vede allo stesso modo: qualcosa la colpisce.</Step>
+  </Scene>
+  <BigNumber value={1.6e-22} unit="s" approx caption="La vita media di un bosone di Higgs. Decade molto prima di poter raggiungere qualunque strumento. Tutto ciò che sappiamo di lui viene da ciò in cui si trasforma." />
+</Layer>
+
+<Layer id="interaction">
+  I fisici usano la parola *osservare* in senso stretto. Una particella è osservata quando cede un po' della sua energia o della sua quantità di moto a un sistema di misura, e il sistema cambia in un modo che si può registrare. Senza interazione, nessuna osservazione.
+
+  <Scene id="obs.probe">
+    <Step state="kick">
+      Una particella carica veloce passa accanto a un atomo. Il suo campo elettrico tira un elettrone, che riceve una piccola spinta. Quella spinta, un trasferimento di energia e quantità di moto, è tutto ciò che uno strumento può registrare.
+    </Step>
+    <Step state="charged">
+      Una particella carica strappa elettroni lungo tutto il suo cammino, attraverso la forza **elettromagnetica**. Gli elettroni liberati ne segnano la scia. Per questo le particelle cariche sono le più facili da osservare.
+    </Step>
+    <Step state="neutral">
+      Un fotone o un neutrone non lascia scia. Si vede solo dove interagisce: un fotone si trasforma in una coppia di elettroni, un neutrone strappa un protone da un nucleo con la forza **forte**.
+    </Step>
+    <Step state="neutrino">
+      Un neutrino sente solo la forza **debole**. Quasi sempre attraversa intatto l'intero rivelatore, e l'intera Terra. Per vederne uno servono un bersaglio enorme e pazienza.
+    </Step>
+  </Scene>
+
+  Che cosa si può imparare dipende quindi dall'interazione su cui si conta. La forza elettromagnetica dà scie e lampi di luce. La forza forte dà urti con i nuclei e sciami di nuove particelle. La forza debole dà un evento raro e isolato. La gravità è troppo debole per accorgersi di una singola particella.
+
+  È anche la domanda a scegliere la sonda. Per vedere la forma di un protone, ci si fanno rimbalzare contro degli elettroni. Per trovare un neutrino, si aspetta che uno di loro urti un nucleo. Per pesare un bosone di Higgs, si catturano i suoi prodotti di decadimento.
+
+  <Deeper title="Quanto è grande la spinta">
+    Supponiamo che la particella che passa (carica $ze$, velocità $v$) si muova in linea retta a distanza $b$ da un elettrone libero. La forza lungo la traiettoria spinge prima in un verso e poi nell'altro, e si annulla. La forza trasversale no:
+
+    $$\Delta p_\perp = \int F_\perp\,dt = \frac{2 z e^2}{4\pi\varepsilon_0\, b\, v}, \qquad \Delta E = \frac{(\Delta p_\perp)^2}{2m_e}.$$
+
+    Una particella lenta resta più a lungo vicino a ogni elettrone e spinge più forte: per questo le particelle lente ionizzano più densamente. Sommata su tutte le distanze $b$, questa stima (dovuta a Bohr) è il punto di partenza della formula di Bethe per la perdita di energia.
+  </Deeper>
+
+  <Deeper title="Perché per vedere cose più piccole servono urti più forti">
+    Una sonda distingue dettagli grandi più o meno quanto la sua lunghezza d'onda. Per una particella di quantità di moto $p$, la lunghezza d'onda di de Broglie è $\lambda = h/p$, cioè in unità comode
+
+    $$\lambda \approx \frac{1{,}24\ \text{GeV fm}}{pc}.$$
+
+    La luce visibile, con $\lambda \approx 500$ nm, non distingue un atomo di 0,1 nm. Per vedere dentro un protone, largo circa 1 fm, la sonda deve avere $pc$ di un GeV o più. È uno dei motivi per cui la fisica delle particelle ha bisogno di alte energie: non solo per creare nuove particelle, ma per guardare più da vicino.
+  </Deeper>
+</Layer>
+
+<Layer id="messenger">
+  Nella fisica delle particelle, la particella che arriva al rivelatore è raramente quella che ci interessa. È un messaggero. L'evento interessante è avvenuto prima, in una regione molto più piccola di qualunque strumento, ed è finito in un tempo molto più breve di quanto un orologio possa misurare.
+
+  <Figure kind="schematic" caption="Schema: distanza media cτ percorsa da particelle instabili prima di decadere, in scala logaritmica, confrontata con le dimensioni di un rivelatore a un collisore. Una particella che si muove quasi alla velocità della luce va βγ volte più lontano. Valori arrotondati dal Particle Data Group.">
+    <Scene id="obs.lifetimes">
+      <Step state="ruler">
+        Si conoscono centinaia di tipi di particelle, e la maggior parte decade quasi subito. La scala mostra quanto va lontano ciascuna, in media, prima di decadere: da meno della larghezza di un protone a più della distanza dal Sole.
+      </Step>
+      <Step state="reach">
+        Solo poche vivono abbastanza da attraversare un rivelatore: elettroni, muoni, fotoni, pioni e kaoni carichi, protoni, neutroni, un kaone neutro a vita lunga, e neutrini. Sono le particelle dello **stato finale**. Tutto ciò che un rivelatore registra è fatto di loro.
+      </Step>
+      <Step state="short">
+        Le altre si vedono solo attraverso le loro figlie. Alcune, come i mesoni B o i leptoni τ, volano per una frazione di millimetro e lasciano un punto di decadimento spostato rispetto alla collisione. Altre, come i bosoni W, Z e di Higgs, decadono entro una distanza più piccola di un nucleo atomico.
+      </Step>
+    </Scene>
+  </Figure>
+
+  <Scene id="obs.event">
+    <Step state="event">
+      Ecco come appare una collisione a un rivelatore, vista lungo il fascio. Tracce curve di particelle cariche piegate da un campo magnetico, e depositi di energia nei calorimetri intorno. Nient'altro.
+    </Step>
+    <Step state="vertex">
+      **Dove.** Seguiamo le tracce all'indietro. Quasi tutte si incontrano in un punto: la collisione, detta vertice primario. Due tracce si incontrano altrove, dieci centimetri più in là. Un kaone neutro ha volato fin lì senza essere visto, poi è decaduto in due pioni carichi. Il suo cammino è la linea tra i due punti.
+    </Step>
+    <Step state="pair">
+      **Che cosa.** Due tracce attraversano tutto e raggiungono le camere per muoni: due muoni, di carica opposta. Sommiamo le loro energie e quantità di moto. Poiché entrambe si conservano, la somma appartiene a ciò che ha prodotto la coppia. Qui la coppia ha una massa di 91 GeV: un bosone Z.
+    </Step>
+    <Step state="missing">
+      **Che cosa manca.** Prima della collisione nulla si muove di lato, quindi anche dopo le quantità di moto trasverse al fascio devono sommarsi a zero. In questo evento non succede. Un elettrone va verso l'alto e niente lo bilancia. La quantità di moto mancante è un neutrino, dal decadimento di un bosone W.
+    </Step>
+  </Scene>
+
+  Il rivelatore quindi non misura mai un bosone Z o un neutrino. Misura poche particelle dello stato finale, e la conservazione dell'energia e della quantità di moto ci permette di ricostruire l'interazione che le ha prodotte.
+
+  <Deeper title="Perché si bilancia solo la quantità di moto trasversa">
+    In un collisore di protoni, a urtarsi sono quark e gluoni, ognuno con una frazione ignota della quantità di moto del proprio protone lungo il fascio. Quindi la quantità di moto totale lungo il fascio non è nota. Trasversalmente era zero:
+
+    $$\sum_{\text{visibili}} \vec p_{T,i} + \vec p_T^{\,\text{miss}} = 0 .$$
+
+    Un singolo neutrino si recupera quindi solo nel piano trasverso; la sua quantità di moto lungo il fascio resta ignota. Per questo la massa del W si misura dalla massa trasversa, $m_T^2 = 2\,p_T^{e}\,p_T^{\nu}\,(1-\cos\Delta\phi)$, la cui distribuzione termina bruscamente vicino a $m_W \approx 80{,}4$ GeV.
+  </Deeper>
+</Layer>
+
+<Layer id="reconstruct">
+  Una sola coppia di muoni con massa di 91 GeV non dimostra che ci fosse un bosone Z. Le coppie di muoni si producono anche senza. La prova è statistica.
+
+  <Figure kind="simulated" caption="Esempio simulato: distribuzione della massa invariante di coppie di muoni, poi di coppie di fotoni, costruita con eventi giocattolo (un fondo liscio più una risonanza). Il picco dell'Higgs è disegnato più grande che nei dati reali.">
+    <Scene id="obs.mass-peak">
+      <Step state="one">
+        Calcoliamo la massa della coppia in un evento e mettiamo un segno sull'asse. Da solo, un numero non dice quasi nulla.
+      </Step>
+      <Step state="many">
+        Facciamolo per migliaia di eventi. Le coppie prodotte in altri modi si distribuiscono su un fondo liscio e decrescente. Le coppie dai bosoni Z cadono tutte vicino allo stesso valore. Cresce un picco.
+      </Step>
+      <Step state="peak">
+        La posizione del picco è la massa dello Z: 91,2 GeV. La sua larghezza, tolta la sfocatura del rivelatore, dice quanto vive lo Z: un picco più largo vuol dire una vita più breve, circa 3 × 10⁻²⁵ s. Uno Z non lo vediamo mai. Ne misuriamo comunque massa e vita media.
+      </Step>
+      <Step state="higgs">
+        Nel 2012 lo stesso metodo ha trovato il bosone di Higgs. Nella massa delle coppie di fotoni è comparsa una piccola gobba a 125 GeV sopra un grande fondo. ATLAS e CMS l'hanno vista ciascuno in modo indipendente, in questo e in altri canali di decadimento.
+      </Step>
+    </Scene>
+  </Figure>
+
+  <Deeper title="Massa invariante">
+    Per particelle di energie $E_i$ e quantità di moto $\vec p_i$, la quantità
+
+    $$M^2c^4 = \Big(\sum_i E_i\Big)^2 - \Big|\sum_i \vec p_i\, c\Big|^2$$
+
+    ha lo stesso valore in ogni sistema di riferimento. Se le particelle vengono dal decadimento di un'unica madre, $M$ è la massa della madre. Per due particelle di massa trascurabile,
+
+    $$M^2c^4 = 2E_1E_2\,(1-\cos\theta_{12}),$$
+
+    con $\theta_{12}$ l'angolo tra loro. La massa viene quindi da due energie e un angolo: esattamente ciò che misurano un tracciatore e un calorimetro. Il picco ha una larghezza naturale $\Gamma = \hbar/\tau$. Per lo Z, $\Gamma \approx 2{,}5$ GeV, quindi $\tau \approx 2{,}6\times10^{-25}$ s.
+  </Deeper>
+
+  È lo schema generale. La domanda riguarda un'interazione: esiste una particella, quanto è pesante, quanto spesso decade in un certo modo? La risposta viene dalle particelle dello stato finale, contate evento dopo evento, e dal chiedersi quali combinazioni spiccano.
+</Layer>
+
+<Layer id="measure">
+  Un rivelatore non può misurare tutto di una particella in una volta. Ogni grandezza richiede il suo tipo di interazione, e ogni interazione cambia un po' la particella. Un rivelatore è una sequenza di scelte.
+
+  <Scene id="obs.quantities">
+    <Step state="position">
+      **Posizione.** Un sottile strato di silicio registra dove la particella lo ha attraversato, con una precisione di una decina di micrometri. Un segnale è un punto con un'incertezza; più punti fanno una traccia. La particella quasi non se ne accorge: perde circa 0,1 MeV per strato, un decimillesimo dell'energia di questo kaone da 1 GeV/c.
+    </Step>
+    <Step state="momentum">
+      **Quantità di moto.** In un campo magnetico la traccia si curva. Il raggio della curva dà la quantità di moto, $p = 0{,}3\,B R$ in GeV/c, tesla e metri. Il verso della curvatura dà il segno della carica. Una traccia rigida è quasi dritta, quindi i punti devono risolvere la freccia $s$, la piccola profondità dell'arco.
+    </Step>
+    <Step state="disturb">
+      **Ogni sguardo disturba.** Ogni strato devia anche un poco la particella, con tanti piccoli urti contro i nuclei atomici: lo scattering multiplo. Per questo kaone, uno strato di silicio da 0,3 mm piega il cammino di circa 0,7 milliradianti, in direzione casuale. Queste spinte sfocano la curva che il tracciatore cerca di misurare, ed è per questo che i tracciatori si costruiscono più sottili possibile.
+    </Step>
+    <Step state="time">
+      **Tempo.** Due strati sottili e veloci, a un metro di distanza, registrano quando passa la particella, ciascuno con una precisione di qualche decina di picosecondi. Distanza diviso tempo dà la velocità. A 1 GeV/c un kaone impiega 3,72 ns per percorrere il metro, un pione 3,37 ns: una differenza dieci volte più grande dell'errore sul tempo.
+    </Step>
+    <Step state="identity">
+      **Identità.** Quantità di moto e velocità insieme danno la massa: $m = p\sqrt{1/\beta^2-1}$, con $c = 1$. Una massa di 0,49 GeV è un kaone. L'identità non si misura direttamente: si deduce, combinando due misure fatte con due interazioni diverse.
+    </Step>
+    <Step state="energy">
+      **Energia.** Per misurare l'energia bisogna fermare la particella. In un calorimetro urta un nucleo dopo l'altro, e la sua energia si ripartisce in uno sciame di particelle secondarie il cui segnale totale è proporzionale all'energia. La misura è completa, e la particella non c'è più.
+    </Step>
+  </Scene>
+
+  <Deeper title="Lo scattering multiplo, in numeri">
+    La dispersione dell'angolo di deviazione dopo uno spessore $x$ di materiale con lunghezza di radiazione $X_0$ è data dalla formula di Highland,
+
+    $$\theta_0 = \frac{13{,}6\ \text{MeV}}{\beta c p}\, z\, \sqrt{\frac{x}{X_0}}\left[1 + 0{,}038\ln\frac{x z^2}{X_0\beta^2}\right].$$
+
+    Per 300 μm di silicio ($X_0 = 9{,}37$ cm, quindi $x/X_0 = 0{,}0032$) e un kaone da 1 GeV/c ($\beta = 0{,}90$), $\theta_0 \approx 0{,}7$ mrad. L'angolo scala come $1/p$: a basso impulso è lo scattering multiplo a limitare la misura, ad alto impulso la misura della curvatura.
+  </Deeper>
+
+  <Deeper title="Il microscopio di Heisenberg">
+    Per localizzare un elettrone con luce di lunghezza d'onda $\lambda$, la posizione si conosce solo fino a $\Delta x \approx \lambda$. Ma il fotone diffuso nel microscopio porta una quantità di moto $h/\lambda$, e ne cede all'elettrone una parte incerta: $\Delta p \approx h/\lambda$. Il prodotto $\Delta x\,\Delta p \approx h$ non dipende dalla lunghezza d'onda. L'argomento di Heisenberg è euristico. La relazione di indeterminazione $\Delta x\,\Delta p \ge \hbar/2$ è una proprietà degli stati quantistici, più generale di qualunque disturbo particolare. Ma il microscopio mostra in una riga perché osservare non è mai gratis.
+  </Deeper>
+
+  Quale grandezza conti di più dipende dalla domanda.
+
+  | Domanda | Che cosa va misurato bene |
+  |---|---|
+  | Esiste una nuova particella, e quanto pesa? | Energie e quantità di moto dei prodotti di decadimento, per formare la massa invariante |
+  | Quanto vive? | La posizione del punto di decadimento, al micrometro |
+  | È un pione, un kaone o un protone? | Quantità di moto più velocità: tempo di volo, luce Cherenkov o perdita di energia |
+  | È stato prodotto un neutrino? | Tutto il resto, abbastanza bene da vedere lo squilibrio |
+  | Due collisioni sono avvenute insieme? | Il tempo, a decine di picosecondi |
+</Layer>
+
+<Layer id="beyond">
+  Alcune delle osservazioni più importanti riguardano cose che non raggiungono mai un rivelatore, o che non esistono mai da sole.
+
+  <Scene id="obs.event">
+    <Step state="displaced">
+      **Tracce dal nulla.** Alcune teorie oltre il Modello Standard prevedono nuove particelle neutre che vivono abbastanza da volare per centimetri o metri prima di decadere. La loro firma è un vertice lontano dalla collisione, le cui tracce all'indietro non puntano a nulla. La ricostruzione standard assume che le tracce partano vicino al fascio, quindi queste ricerche richiedono metodi propri, e persino trigger propri. Al 2025 gli esperimenti di LHC non hanno trovato nessuna particella del genere, e le ricerche continuano.
+    </Step>
+    <Step state="invisible">
+      **Qualcosa di invisibile.** Se la materia oscura è fatta di particelle, un collisore potrebbe produrle. Attraverserebbero il rivelatore come i neutrini. Il segnale sarebbe un unico getto energetico di particelle, un jet, con niente dall'altra parte: una grande quantità di moto trasversa mancante. I bosoni Z che decadono in neutrini danno esattamente la stessa immagine. Così la ricerca è un conteggio accurato di quanti eventi del genere ci si aspetta, e di quanti se ne vedono.
+    </Step>
+  </Scene>
+
+  **Quark mai liberi.** Quark e gluoni non si osservano mai da soli: la forza forte li confina. Un quark strappato a un protone tira fuori dal vuoto nuove coppie quark–antiquark entro circa un femtometro, e diventa uno stretto getto di adroni: un jet. Osserviamo il quark attraverso il suo jet, la cui energia totale e direzione seguono quelle del quark. Ancora una volta, ciò che osserviamo e ciò che impariamo non coincidono.
+
+  <Deeper title="Perché una traccia è una linea (Mott, 1929)">
+    Una particella alfa che lascia un nucleo è descritta da un'onda sferica, che si allarga in tutte le direzioni. Perché allora una camera a nebbia mostra una linea dritta, e non una sfera sfocata di goccioline? Nevill Mott mostrò che la meccanica quantistica risponde da sola. Una volta ionizzato un atomo, un secondo atomo può essere ionizzato con probabilità apprezzabile solo se sta sulla retta che va dalla sorgente al primo. Le ionizzazioni sono correlate. Ogni interazione con il mezzo agisce come una piccola misura di posizione, e una sequenza di misure è una traccia. In questo senso, il rivelatore fa parte di ciò che fa sembrare una particella una particella.
+  </Deeper>
+
+  Ogni osservazione di questa pagina si riduce alla stessa cosa: un'interazione, registrata. Le prossime due pagine la smontano. [Rivelatori di particelle](../detectors/) spiega come si cattura ogni tipo di particella, e perché un fotone, un muone e un neutrone richiedono strumenti diversi, disposti a strati. [Dal segnale ai dati](../signal-to-data/) segue il segnale dal sensore fino a un evento salvato e a un grafico di fisica.
+</Layer>

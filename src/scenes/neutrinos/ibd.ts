@@ -11,7 +11,7 @@
  */
 import type { SceneModule } from '../shared/types';
 import { mulberry32, clamp, smooth, lerp } from '../shared/canvas2d';
-import { plot } from '../shared/plot';
+import { plot, FONT_SANS } from '../shared/plot';
 import { NU } from '../../data/neutrinos';
 import { createStage, arrow, dim, dot, glow, line, poly, ring, txt } from './_n2-common';
 
@@ -22,6 +22,7 @@ const E_NU = 4.5;
 const E_PROMPT = E_NU - 0.782;
 const E_DELAY = NU.N_CAPTURE_GAMMA_MEV.value as number;
 const T_DELAY = 200; // us
+const WALK_T = 4.5; // seconds the neutron walk (= the 200 us wait) takes on screen
 
 type P = { far: number; zoom: number; world: number; tl: number; en: number; co: number };
 const TARGETS: Record<string, P> = {
@@ -51,6 +52,7 @@ const pSurv = (Ep: number) => {
 
 const mod: SceneModule = {
   states: STATES,
+  lightReady: true,
   mount(ctx) {
     const th = ctx.theme;
     const L = (k: string) => ctx.label(k);
@@ -86,13 +88,15 @@ const mod: SceneModule = {
     return createStage<P>(ctx, {
       states: STATES,
       targets: TARGETS,
-      anim: { reactor: 2, 'inverse-beta': 3, prompt: 3, delayed: 6 },
+      anim: { reactor: 2, 'inverse-beta': 4.2, prompt: 4, delayed: 7.5, coincidence: 8 },
       tau: 0.7,
       draw(g, s, lv, env) {
         const { w, h } = s;
         const narrow = w < 520;
         const fin = env.ts >= 1e3;
         const ts = env.ts;
+        // a short pause after entering a state, then every phase plays slowly (~1 s each); the last frame is held
+        const tt = fin ? 1e3 : Math.max(0, ts - 0.5);
         const st = env.state;
 
         // ---------------- camera ----------------
@@ -150,12 +154,12 @@ const mod: SceneModule = {
           const a = lv.world * smooth(0.3, 1, z);
           const [vx, vy] = Pw(V.x, V.y);
           const M = (dx: number, dy: number): [number, number] => [vx + dx * sc, vy - dy * sc];
-          const tIn = st === 'inverse-beta' ? (fin ? 9 : ts) : 9;
-          const tPh = st === 'prompt' ? (fin ? 9 : ts) : st === 'delayed' || st === 'coincidence' || st === 'energy' ? 9 : st === 'inverse-beta' ? 0 : 0;
-          const showAfter = st === 'inverse-beta' ? clamp((tIn - 0.8) / 0.5) : 1;
+          const tIn = st === 'inverse-beta' ? tt : 99;
+          const tPh = st === 'prompt' ? tt : st === 'delayed' || st === 'coincidence' || st === 'energy' ? 99 : 0;
+          const showAfter = st === 'inverse-beta' ? clamp((tIn - 1.8) / 1.2) : 1;
           // incoming antineutrino
           const [ax, ay] = M(-0.7, 0);
-          const nuHead = st === 'inverse-beta' ? clamp(tIn / 0.8) : 1;
+          const nuHead = st === 'inverse-beta' ? clamp(tIn / 1.6) : 1;
           line(g, ax, ay, ax + (vx - ax) * nuHead, ay + (vy - ay) * nuHead, th.fg, 1, 0.7 * a, [5, 4]);
           txt(g, L('antinuE'), ax + 4, ay - 12, { color: th.fg, alpha: 0.9 * a });
           dot(g, vx, vy, 3, th.fg, a * (showAfter < 1 ? 1 : 0.9));
@@ -166,7 +170,7 @@ const mod: SceneModule = {
           line(g, vx, vy, vx + (pex - vx) * showAfter, vy + (pey - vy) * showAfter, th.accent, 2, a * dimm);
           if (st === 'inverse-beta' && showAfter > 0.9) txt(g, 'e⁺', pex - 6, pey + 14, { mono: true, color: th.accent, align: 'right', alpha: a });
           // neutron's first step (inverse-beta) or the whole walk (delayed)
-          const uWalk = st === 'delayed' ? (fin ? 1 : clamp(ts / 3)) : st === 'inverse-beta' ? 0 : st === 'prompt' ? 0 : 1;
+          const uWalk = st === 'delayed' ? clamp(tt / WALK_T) : st === 'inverse-beta' ? 0 : st === 'prompt' ? 0 : 1;
           const first = st === 'inverse-beta' ? showAfter : 0;
           if (first > 0) {
             const [n1x, n1y] = M(walk[1][0] * 1.6, walk[1][1] * 1.6);
@@ -189,13 +193,13 @@ const mod: SceneModule = {
             if (uWalk < 1) dot(g, hd[0], hd[1], 2.4, th.fg, a);
           }
           // prompt: annihilation + flash 1
-          const flash1 = st === 'prompt' ? (fin ? 1 : smooth(0, 0.5, tPh)) : st === 'delayed' ? 0.25 : 0;
+          const flash1 = st === 'prompt' ? smooth(0, 0.9, tPh) : st === 'delayed' ? 1 - 0.78 * smooth(0, 1.2, tt) : 0;
           if (flash1 > 0.01) {
             glow(g, pex, pey, 46, th.accent2, 0.85 * flash1 * a);
             const gl = 0.25 * sc;
             const g1 = M(0.015 * Math.cos(AE) + gl * Math.cos(AG) / sc, 0.015 * Math.sin(AE) + gl * Math.sin(AG) / sc);
             const g2 = M(0.015 * Math.cos(AE) - gl * Math.cos(AG) / sc, 0.015 * Math.sin(AE) - gl * Math.sin(AG) / sc);
-            const gp = st === 'prompt' ? (fin ? 1 : smooth(0.3, 1.1, tPh)) : 1;
+            const gp = st === 'prompt' ? smooth(0.7, 2.1, tPh) : 1;
             line(g, pex, pey, pex + (g1[0] - vx) * gp, pey + (g1[1] - vy) * gp, th.fg, 1, 0.8 * a * dimm);
             line(g, pex, pey, pex + (g2[0] - vx) * gp, pey + (g2[1] - vy) * gp, th.fg, 1, 0.8 * a * dimm);
             if (st === 'prompt') {
@@ -206,7 +210,7 @@ const mod: SceneModule = {
           // delayed: capture + flash 2
           if (st === 'delayed') {
             const [cx2, cy2] = M(endN[0], endN[1]);
-            const f2 = fin ? 1 : smooth(2.9, 3.6, ts);
+            const f2 = smooth(WALK_T, WALK_T + 0.9, tt);
             if (f2 > 0.01) {
               glow(g, cx2, cy2, 34, th.accent2, 0.8 * f2 * a);
               const gl = 0.28 * sc;
@@ -218,6 +222,27 @@ const mod: SceneModule = {
             const [ex1, ey1] = M(0, 0);
             line(g, ex1, ey1, cx2, cy2, th.fg, 1, 0.6 * a * f2, [2, 3]);
             txt(g, `${f0(dCap * 100)} cm`, (ex1 + cx2) / 2 - 8, (ey1 + cy2) / 2 + 12, { mono: true, color: th.fg, align: 'right', alpha: 0.9 * a * f2 });
+          }
+          // big time label: what the reader should read first
+          const bigTxt = (t: string, x: number, y: number, color: string, al: number) => {
+            g.save();
+            g.font = FONT_SANS.replace(/\d+(\.\d+)?px/, narrow ? '17px' : '22px');
+            g.fillStyle = color;
+            g.globalAlpha = al;
+            g.textAlign = 'left';
+            g.textBaseline = 'middle';
+            g.fillText(t, x, y);
+            g.restore();
+          };
+          if (st === 'prompt') {
+            bigTxt(`t = 0   ${L('tPrompt')}`, 16, 24, th.accent2, a * smooth(0, 0.6, tt));
+          }
+          if (st === 'delayed') {
+            const clk = Math.min(T_DELAY, (tt / WALK_T) * T_DELAY);
+            const late = smooth(WALK_T, WALK_T + 0.9, tt);
+            bigTxt(`t = +${f0(clk)} µs   ${late > 0.5 ? L('tDelayed') : L('tWaiting')}`, 16, 24, late > 0.5 ? th.accent2 : th.fg, a);
+            if (!narrow) txt(g, L('laterNote'), 16, 50, { color: th.fg, alpha: 0.85 * a * late });
+            if (flash1 > 0.05) txt(g, L('tPrompt'), pex - 30, pey + 40, { color: th.fg, align: 'right', alpha: 0.9 * a * Math.max(0.35, flash1) });
           }
           // scale bar and equation
           if (z > 0.9) {
@@ -250,12 +275,12 @@ const mod: SceneModule = {
             txt(g, String(e), x0 - 8, EY(e), { mono: true, color: th.fg, align: 'right', alpha: 0.6 * a });
           });
           txt(g, 'MeV', x0 - 8, EY(4) - 12, { mono: true, color: th.fg, align: 'right', alpha: 0.7 * a });
-          const p1 = st === 'prompt' ? (fin ? 1 : smooth(0.4, 0.7, ts)) : 1;
+          const p1 = st === 'prompt' ? smooth(0.5, 1.0, tt) : 1;
           line(g, TX(0), yb, TX(0), EY(E_PROMPT), th.accent, 2.5, a * p1);
           txt(g, `${f1(E_PROMPT)} MeV`, TX(0) + 8, EY(E_PROMPT) + 4, { mono: true, color: th.accent, alpha: a * p1 });
           if (st === 'delayed') {
-            const p2 = fin ? 1 : smooth(2.9, 3.4, ts);
-            const clock = fin ? T_DELAY : Math.min(T_DELAY, (ts / 3) * T_DELAY);
+            const p2 = smooth(WALK_T, WALK_T + 0.6, tt);
+            const clock = Math.min(T_DELAY, (tt / WALK_T) * T_DELAY);
             line(g, TX(T_DELAY), yb, TX(T_DELAY), EY(E_DELAY), th.accent, 2.5, a * p2);
             txt(g, `${f1(E_DELAY)} MeV`, TX(T_DELAY) + 8, EY(E_DELAY) + 4, { mono: true, color: th.accent, alpha: a * p2 });
             txt(g, `t = ${f0(clock)} µs`, x1, yb - 44, { mono: true, color: th.fg, align: 'right', alpha: 0.9 * a });
@@ -303,7 +328,7 @@ const mod: SceneModule = {
           const hh = Math.min(170, h * 0.4);
           const TX = (t: number) => x0 + ((x1 - x0) * t) / 2000;
           const EY = (e: number) => yb - (e / 4.5) * hh;
-          const reveal = fin ? 1 : smooth(0, 2.5, ts);
+          const reveal = clamp(tt / 6.5);
           // window box
           const win0 = TX(PAIR_T);
           const win1 = TX(PAIR_T + WIN);

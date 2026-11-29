@@ -46,7 +46,10 @@ export function createStage<P extends Record<string, number>>(ctx: SceneContext,
       if (Math.abs(cur[k] - tgt[k]) > 1e-3) settled = false;
       else cur[k] = tgt[k];
     }
-    ts = dt === 0 ? 1e3 : ts + dt;
+    // dt = 0 frames (resize, repaint while off-screen) must not fast-forward a timed animation: it only advances while frames
+    // are really ticking (the scene is active), and under reduced motion it is always at its final frame.
+    ts = ctx.reducedMotion ? 1e3 : ts + dt;
+    modeOf.set(g, ctx.theme.mode);
     cfg.draw(g, s, cur, { state, ts, t: s.t, reduced: ctx.reducedMotion });
     c.animate = !settled || !!cfg.loop?.includes(state) || ts < (cfg.anim?.[state] ?? 0);
   });
@@ -73,15 +76,35 @@ export function createStage<P extends Record<string, number>>(ctx: SceneContext,
   };
 }
 
-/** Additive soft light spot (scintillation / Cherenkov emission only). */
+/** Theme mode of the canvas a stage draws on (additive light only on dark ground). */
+const modeOf = new WeakMap<G, 'light' | 'dark'>();
+const isDark = (g: G) => (modeOf.get(g) ?? 'dark') === 'dark';
+const rgbCache = new Map<string, string>();
+/** Same colour with alpha 0 (so gradients fade without a grey fringe on light ground). */
+function transparent(css: string) {
+  let v = rgbCache.get(css);
+  if (!v) {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 1;
+    const c2 = cv.getContext('2d', { willReadFrequently: true })!;
+    c2.fillStyle = css;
+    c2.fillRect(0, 0, 1, 1);
+    const [r, gg, b] = c2.getImageData(0, 0, 1, 1).data;
+    v = `rgba(${r},${gg},${b},0)`;
+    rgbCache.set(css, v);
+  }
+  return v;
+}
+
+/** Soft light spot (scintillation / Cherenkov emission): additive on dark ground, plain alpha on light ground. */
 export function glow(g: G, x: number, y: number, r: number, color: string, a: number) {
   if (a <= 0.005 || r <= 0.5) return;
   g.save();
-  g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = Math.min(1, a);
+  g.globalCompositeOperation = isDark(g) ? 'lighter' : 'source-over';
+  g.globalAlpha = Math.min(1, isDark(g) ? a : a * 0.8);
   const gr = g.createRadialGradient(x, y, 0, x, y, r);
   gr.addColorStop(0, color);
-  gr.addColorStop(1, 'rgba(0,0,0,0)');
+  gr.addColorStop(1, transparent(color));
   g.fillStyle = gr;
   g.beginPath();
   g.arc(x, y, r, 0, Math.PI * 2);
@@ -89,12 +112,12 @@ export function glow(g: G, x: number, y: number, r: number, color: string, a: nu
   g.restore();
 }
 
-/** Additive thin line (a light ray). */
+/** Thin line of light (additive on dark ground, stronger plain alpha on light ground). */
 export function ray(g: G, x0: number, y0: number, x1: number, y1: number, color: string, a: number, w = 1) {
   if (a <= 0.005) return;
   g.save();
-  g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = Math.min(1, a);
+  g.globalCompositeOperation = isDark(g) ? 'lighter' : 'source-over';
+  g.globalAlpha = Math.min(1, isDark(g) ? a : a * 1.6);
   g.strokeStyle = color;
   g.lineWidth = w;
   g.beginPath();

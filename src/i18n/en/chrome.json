@@ -7,7 +7,7 @@
   "chrome.hub.mapIntro": "Each topic is a different question. Hover or focus a line to see why two topics are connected.",
   "chrome.hub.mapLabel": "Map of topics, arranged by length scale, with connections between them",
   "chrome.hub.connections": "Connected to",
-  "chrome.hub.toolNote": "Not on the scale — used by all",
+  "chrome.hub.toolNote": "Not on the scale; used by all. In order: observe, detect, turn into data.",
   "chrome.hub.heroLabel": "A charged particle track curving through a detector",
 
   "chrome.glossary.empty": "The glossary is being written. Check back soon.",

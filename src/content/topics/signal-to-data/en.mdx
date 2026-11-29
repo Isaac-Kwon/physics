@@ -53,6 +53,8 @@ draft: true
   <BigNumber value={40} unit="terabytes per second" approx caption="What a large LHC detector would have to write if it kept everything: about a megabyte per crossing, forty million crossings a second. What actually reaches storage is a few gigabytes per second." />
 
   The [Detectors](../detectors/) page shows how a particle leaves a trace in matter. This page starts where that one ends, with a small electrical pulse. Five steps turn it into physics: shape the pulse, turn it into numbers, decide whether to keep it, rebuild the particles, and store the result where thousands of people can analyse it.
+
+  <Bridge id="sig-hook-to-det-measurement" />
 </Layer>
 
 <Layer id="pulse">
@@ -87,6 +89,8 @@ draft: true
 
     For Gaussian noise of width $\sigma$, the chance that one sample exceeds $5\sigma$ is about $3\times 10^{-7}$. Even with $10^8$ channels that is only some tens of noise hits per crossing, against thousands of real ones. How the noise depends on the shaping time and the sensor capacitance is worked out on the Semiconductor Detectors page.
   </Deeper>
+
+  <Bridge id="sig-pulse-to-sc-mechanism" />
 </Layer>
 
 <Layer id="digitize">
@@ -198,6 +202,8 @@ draft: true
   </Deeper>
 
   Reconstruction is the most expensive step in computing. As collisions pile up, the number of possible hit combinations grows much faster than the number of particles, so track finding dominates the time. The same software runs on simulated events, so that the two can be compared.
+
+  <Bridge id="sig-reco-to-hi-detection" />
 </Layer>
 
 <Layer id="storage">

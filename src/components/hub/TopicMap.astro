@@ -35,7 +35,10 @@ interface Box {
 }
 const box: Partial<Record<TopicId, Box>> = {};
 for (const id of subjects) box[id] = { x: CARD_X, y: yOf(TOPICS[id].scaleLog10 as number), w: CARD_W };
-for (const id of tools) box[id] = { x: TOOL_X, y: TOP + SPAN / 2, w: TOOL_W };
+// The tools form one chain, top to bottom: observe → detect → turn into data.
+const toolY = (i: number) => TOP + 30 + (i * (SPAN - 60)) / Math.max(1, tools.length - 1);
+tools.forEach((id, i) => (box[id] = { x: TOOL_X, y: toolY(i), w: TOOL_W }));
+const toolIdx = (id: TopicId) => tools.indexOf(id);
 
 const ticks = subjects.map((id) => ({ y: yOf(TOPICS[id].scaleLog10 as number), label: `10${superscript(TOPICS[id].scaleLog10 as number)} m` }));
 
@@ -46,7 +49,16 @@ const edges = topicEdges().map((e) => {
   const sy = A.y;
   let d: string;
   let ex: number;
-  if (e.a !== e.b && TOPICS[e.b].kind === 'tool' && TOPICS[e.a].kind !== 'tool') {
+  if (TOPICS[e.a].kind === 'tool' && TOPICS[e.b].kind === 'tool') {
+    const [u, v] = toolIdx(e.a) < toolIdx(e.b) ? [A, B] : [B, A];
+    const x = TOOL_X + 12;
+    if (Math.abs(toolIdx(e.a) - toolIdx(e.b)) === 1) {
+      d = `M${x} ${u.y + CARD_H / 2 + 2} L${x} ${v.y - CARD_H / 2 - 2}`;
+    } else {
+      const xr = TOOL_X + TOOL_W + 30;
+      d = `M${TOOL_X + TOOL_W} ${u.y} C${xr} ${u.y} ${xr} ${v.y} ${TOOL_X + TOOL_W} ${v.y}`;
+    }
+  } else if (e.a !== e.b && TOPICS[e.b].kind === 'tool' && TOPICS[e.a].kind !== 'tool') {
     ex = B.x;
     const mx = (sx + ex) / 2;
     d = `M${sx} ${sy} C${mx} ${sy} ${mx} ${B.y} ${ex} ${B.y}`;
@@ -59,7 +71,8 @@ const edges = topicEdges().map((e) => {
     d = `M${sx} ${sy} C${sx + bulge} ${sy} ${sx + bulge} ${B.y} ${B.x + B.w} ${B.y}`;
   }
   const live = TOPICS[e.a].released && TOPICS[e.b].released;
-  return { ...e, d, live, reasons: e.links.map((l) => l.reason[lang]) };
+  const chain = TOPICS[e.a].kind === 'tool' && TOPICS[e.b].kind === 'tool' && Math.abs(toolIdx(e.a) - toolIdx(e.b)) === 1;
+  return { ...e, d, live, chain, reasons: e.links.map((l) => l.reason[lang]) };
 });
 
 const title = (id: TopicId) => t(`topic.${id}.title`);
@@ -69,6 +82,11 @@ const connected = (id: TopicId) => edges.filter((e) => e.a === id || e.b === id)
 <div class="map-wrap" data-topic-map>
   <p class="intro">{t('chrome.hub.mapIntro')}</p>
   <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={t('chrome.hub.mapLabel')} class="map">
+    <defs>
+      <marker id="chain-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M1 1 L8 5 L1 9" class="chain-head" />
+      </marker>
+    </defs>
     <!-- axis -->
     <text x={AXIS_X - 40} y={TOP - 36} class="axis-title">{t('hub.map.axis')}</text>
     <line x1={AXIS_X} y1={TOP - 24} x2={AXIS_X} y2={TOP + SPAN + 24} class="axis" />
@@ -88,7 +106,7 @@ const connected = (id: TopicId) => edges.filter((e) => e.a === id || e.b === id)
     {
       edges.map((e) => (
         <g class:list={['edge', { off: !e.live }]} data-a={e.a} data-b={e.b} data-edge>
-          <path d={e.d} class="line" />
+          <path d={e.d} class="line" marker-end={e.chain ? 'url(#chain-arrow)' : undefined} />
           <path
             d={e.d}
             class="hit"
@@ -135,13 +153,7 @@ const connected = (id: TopicId) => edges.filter((e) => e.a === id || e.b === id)
         );
       })
     }
-    {
-      tools.map((id) => (
-        <text x={TOOL_X + 24} y={box[id]!.y + CARD_H / 2 + 22} class="note">
-          {t('chrome.hub.toolNote')}
-        </text>
-      ))
-    }
+    <text x={TOOL_X + 24} y={toolY(tools.length - 1) + CARD_H / 2 + 28} class="note">{t('chrome.hub.toolNote')}</text>
   </svg>
   <p class="reason" data-reason aria-live="polite"></p>
 </div>
@@ -247,6 +259,11 @@ const connected = (id: TopicId) => edges.filter((e) => e.a === id || e.b === id)
   }
   .edge.off .line {
     stroke-dasharray: 4 5;
+  }
+  .chain-head {
+    fill: none;
+    stroke: var(--fg-muted);
+    stroke-width: 1.5;
   }
   .edge .hit {
     fill: none;

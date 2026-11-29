@@ -117,6 +117,103 @@ links:
       en: Where these sensors are used.
       ko: 이 센서들이 쓰이는 곳.
       it: Dove vengono usati questi sensori.
+  # --- observation / signal-to-data (wave 4) ---
+  - id: det-hook-to-obs-interaction
+    from: detectors#hook
+    to: observation#interaction
+    related: true
+    reason:
+      en: The principle behind every detector — to see a particle, it has to interact.
+      ko: 모든 검출기의 바탕 원리 — 입자를 보려면 입자가 상호작용해야 한다.
+      it: Il principio dietro ogni rivelatore — per vedere una particella, essa deve interagire.
+  - id: det-design-to-sig-trigger
+    from: detectors#design
+    to: signal-to-data#trigger
+    related: true
+    reason:
+      en: Trigger and data flow — what happens to the signal after the detector.
+      ko: 트리거와 데이터 흐름 — 검출기 다음에 신호에 일어나는 일.
+      it: Trigger e flusso dei dati — cosa succede al segnale dopo il rivelatore.
+  - id: obs-beyond-to-det-hook
+    from: observation#beyond
+    to: detectors#hook
+    related: true
+    reason:
+      en: From the principle to the instruments — how each kind of particle is caught.
+      ko: 원리에서 장비로 — 입자 종류마다 어떻게 붙잡는가.
+      it: Dal principio agli strumenti — come si cattura ogni tipo di particella.
+  - id: obs-beyond-to-sig-hook
+    from: observation#beyond
+    to: signal-to-data#hook
+    related: true
+    reason:
+      en: From a recorded interaction to a stored event.
+      ko: 기록된 상호작용에서 저장된 사건까지.
+      it: Da un'interazione registrata a un evento archiviato.
+  - id: obs-messenger-to-hi-detection
+    from: observation#messenger
+    to: heavy-ion#detection
+    related: true
+    reason:
+      en: Decay vertices and particle identification in a heavy-ion collision.
+      ko: 중이온 충돌에서의 붕괴 꼭짓점과 입자 식별.
+      it: Vertici di decadimento e identificazione delle particelle in una collisione di ioni pesanti.
+  - id: obs-beyond-to-dm-search
+    from: observation#beyond
+    to: dark-matter#search
+    related: false
+    reason:
+      en: Dark matter at a collider shows up as missing transverse momentum.
+      ko: 충돌기에서 암흑물질은 잃어버린 횡운동량으로 나타난다.
+      it: In un collisore la materia oscura appare come impulso trasverso mancante.
+  - id: obs-interaction-to-nu-ghost
+    from: observation#interaction
+    to: neutrinos#ghost
+    related: false
+    reason:
+      en: A particle that feels only the weak force — almost nothing to observe.
+      ko: 약력만 느끼는 입자 — 관측할 것이 거의 없다.
+      it: Una particella che sente solo la forza debole — quasi nulla da osservare.
+  - id: sig-hook-to-det-measurement
+    from: signal-to-data#hook
+    to: detectors#measurement
+    related: true
+    reason:
+      en: The physics that creates the signal in the first place.
+      ko: 신호가 생기는 물리.
+      it: La fisica che genera il segnale in primo luogo.
+  - id: sig-pulse-to-sc-mechanism
+    from: signal-to-data#pulse
+    to: semiconductor-detectors#mechanism
+    related: true
+    reason:
+      en: Why current flows while charges move, and where noise comes from.
+      ko: 전하가 움직이는 동안 전류가 흐르는 이유, 그리고 잡음의 출처.
+      it: Perché la corrente scorre mentre le cariche si muovono, e da dove viene il rumore.
+  - id: sig-reco-to-hi-detection
+    from: signal-to-data#reconstruction
+    to: heavy-ion#detection
+    related: true
+    reason:
+      en: Continuous readout and track reconstruction in ALICE.
+      ko: ALICE 의 연속 읽기와 궤적 재구성.
+      it: Lettura continua e ricostruzione delle tracce in ALICE.
+  - id: sc-zoo-to-sig-pulse
+    from: semiconductor-detectors#zoo
+    to: signal-to-data#pulse
+    related: false
+    reason:
+      en: After the pixel chip's amplifier and discriminator, the next stage.
+      ko: 픽셀 칩의 증폭기와 판별기 다음 단계.
+      it: Dopo l'amplificatore e il discriminatore del chip a pixel, lo stadio successivo.
+  - id: sc-mechanism-to-sig-pulse
+    from: semiconductor-detectors#mechanism
+    to: signal-to-data#pulse
+    related: false
+    reason:
+      en: What happens to the induced current once it leaves the sensor.
+      ko: 유도된 전류가 센서를 떠난 뒤에 일어나는 일.
+      it: Cosa accade alla corrente indotta una volta uscita dal sensore.
   - id: det-interactions-to-nu-ghost
     from: detectors#interactions
     to: neutrinos#ghost

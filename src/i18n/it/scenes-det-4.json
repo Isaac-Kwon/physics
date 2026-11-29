@@ -1,0 +1,21 @@
+{
+  "scene.det.sim-compare.simEvents": "eventi simulati",
+  "scene.det.sim-compare.recEvents": "eventi registrati",
+  "scene.det.sim-compare.sameReco": "stessa ricostruzione",
+  "scene.det.sim-compare.simHist": "simulati",
+  "scene.det.sim-compare.recHist": "registrati",
+  "scene.det.sim-compare.control": "campione di controllo",
+  "scene.det.sim-compare.search": "regione di ricerca",
+  "scene.det.sim-compare.mass": "massa ricostruita di una coppia (GeV)",
+  "scene.det.sim-compare.events": "eventi per intervallo",
+  "scene.det.sim-compare.ratio": "dati / simulazione",
+  "scene.det.sim-compare.knownPeak": "risonanza nota",
+  "scene.det.sim-compare.background": "fondo",
+  "scene.det.sim-compare.energyScale": "scala dell'energia",
+  "scene.det.sim-compare.syst": "incertezza sistematica",
+  "scene.det.sim-compare.window": "dove comparirebbe l'effetto",
+  "scene.det.sim-compare.hidden": "nascosto fino al termine della taratura",
+  "scene.det.sim-compare.withEffect": "con l'effetto (tratteggiata)",
+  "scene.det.sim-compare.withoutEffect": "i dati seguono «senza effetto»",
+  "scene.det.sim-compare.pseudoData": "pseudo-dati"
+}

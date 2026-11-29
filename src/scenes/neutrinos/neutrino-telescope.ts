@@ -11,12 +11,17 @@
  * Direction: a grid fit (azimuth, elevation, 2D offset) to the arrival times with 15 ns jitter added, minimising squared residuals.
  * Simplifications: no scattering of light in ice, no PMT noise, one muon, the corner strings of the real layout are idealised.
  * The last state is a not-to-scale sketch of the Earth as a filter.
+ * Controls (wave 7, direction and earth-shield): "New event" (a new random direction, track position and energy; the energy only
+ * scales the light seen, A -> A x e, so a brighter event lights more modules) and a choice up-going / down-going (the hemisphere
+ * the new event comes from). Down-going events are the atmospheric-muon background; the Earth sketch draws the chosen event, and
+ * for an up-going one the chord of Earth the neutrino crossed, 2 R_E sin(elevation). Leaving the state restores the canonical event.
  */
 import * as THREE from 'three';
 import type { SceneModule } from '../shared/types';
 import { mulberry32, gaussian, clamp } from '../shared/canvas2d';
 import { NU } from '../../data/neutrinos';
 import { createStage3D, type OrbitPose, type V3 } from '../shared/orbit';
+import { createFigureControls } from '../shared/figure-controls';
 import { interpolateViridis } from './_n2-common';
 
 const STATES = ['lattice', 'muon', 'timing', 'direction', 'earth-shield'] as const;
@@ -32,8 +37,9 @@ const DMID = (D0[0] + D0[1]) / 2;
 const SURF = DMID; // y of the ice surface (depth 0)
 const ELEV = (55 * Math.PI) / 180;
 const AZ = (28 * Math.PI) / 180;
-const DIR: V3 = [Math.cos(ELEV) * Math.cos(AZ), Math.sin(ELEV), Math.cos(ELEV) * Math.sin(AZ)];
-const Q: V3 = [-0.08, -0.04, 0.12];
+const DIR0: V3 = [Math.cos(ELEV) * Math.cos(AZ), Math.sin(ELEV), Math.cos(ELEV) * Math.sin(AZ)];
+const Q0: V3 = [-0.08, -0.04, 0.12];
+const R_EARTH_KM = 6371; // mean radius of the Earth
 const S_A = -1.15;
 const S_B = 1.05;
 const DUR = 7; // seconds of event replay
@@ -74,35 +80,61 @@ const mod: SceneModule = {
       }
     const NSTR = strings.length;
     const NDOM = NSTR * NSEN;
+    // the event: direction dirV, a point qV on the track, light scale eFac (energy). dom[i].t/.A/.on follow from them.
+    let dirV: V3 = [...DIR0];
+    let qV: V3 = [...Q0];
+    let eFac = 1;
+    let elev = ELEV;
+    let fit: { az: number; el: number; p0: V3 } | null = null;
     const dom: { p: V3; t: number; A: number; on: boolean }[] = [];
     strings.forEach(([x, z]) => {
       for (let j = 0; j < NSEN; j++) {
         const d = D0[0] + (j * (D0[1] - D0[0])) / (NSEN - 1);
-        const p: V3 = [x, DMID - d, z];
-        const r: V3 = [p[0] - Q[0], p[1] - Q[1], p[2] - Q[2]];
-        const zl = dot3(r, DIR);
-        const rho = Math.hypot(r[0] - zl * DIR[0], r[1] - zl * DIR[1], r[2] - zl * DIR[2]);
-        const A = Math.exp(-rho / 0.08) / (0.02 + rho);
-        dom.push({ p, t: (zl + rho * TANT) / C, A, on: A > A_ON });
+        dom.push({ p: [x, DMID - d, z], t: 0, A: 0, on: false });
       }
     });
-    const litIdx = dom.map((d, i) => (d.on ? i : -1)).filter((i) => i >= 0);
-    const tMin = Math.min(...litIdx.map((i) => dom[i].t));
-    const tMax = Math.max(...litIdx.map((i) => dom[i].t));
-    const aMax = Math.max(...litIdx.map((i) => dom[i].A));
-    const spanT = tMax - tMin;
-    const tcA = S_A / C;
-    const tcB = Math.max(tMax, S_B / C) + 0.3;
-    const first = dom[litIdx.reduce((m, i) => (dom[i].t < dom[m].t ? i : m), litIdx[0])];
-    const last = dom[litIdx.reduce((m, i) => (dom[i].t > dom[m].t ? i : m), litIdx[0])];
+    let litIdx: number[] = [];
+    let tMin = 0;
+    let tMax = 0;
+    let aMax = 1;
+    let spanT = 1;
+    let tcA = S_A / C;
+    let tcB = 0;
+    let first = dom[0];
+    let last = dom[0];
+    const recalc = () => {
+      for (const i of litIdx) setDom(i, R_OFF, offCol); // clear the previous event's modules
+      for (let tries = 0; tries < 12; tries++) {
+        for (const d of dom) {
+          const r: V3 = [d.p[0] - qV[0], d.p[1] - qV[1], d.p[2] - qV[2]];
+          const zl = dot3(r, dirV);
+          const rho = Math.hypot(r[0] - zl * dirV[0], r[1] - zl * dirV[1], r[2] - zl * dirV[2]);
+          d.A = (eFac * Math.exp(-rho / 0.08)) / (0.02 + rho);
+          d.t = (zl + rho * TANT) / C;
+          d.on = d.A > A_ON;
+        }
+        litIdx = dom.map((d, i) => (d.on ? i : -1)).filter((i) => i >= 0);
+        if (litIdx.length >= 6) break;
+        eFac *= 1.5; // a track too faint to light six modules is not an event: brighten it
+      }
+      tMin = Math.min(...litIdx.map((i) => dom[i].t));
+      tMax = Math.max(...litIdx.map((i) => dom[i].t));
+      aMax = Math.max(...litIdx.map((i) => dom[i].A));
+      spanT = Math.max(1e-3, tMax - tMin);
+      tcA = S_A / C;
+      tcB = Math.max(tMax, S_B / C) + 0.3;
+      first = dom[litIdx.reduce((m, i) => (dom[i].t < dom[m].t ? i : m), litIdx[0])];
+      last = dom[litIdx.reduce((m, i) => (dom[i].t > dom[m].t ? i : m), litIdx[0])];
+      fit = null;
+    };
 
     // direction fit (lazy): grid over azimuth/elevation and a 2D offset, jittered times
-    let fit: { az: number; el: number; p0: V3 } | null = null;
+    let fitRange: [number, number, number] = [25, 85, 3]; // elevation from, to (deg), azimuth step (deg)
     const doFit = () => {
       const noisy = litIdx.map((i) => dom[i].t + gaussian(rnd) * 0.015);
-      let best = { chi: 1e18, az: 0, el: 0, p0: Q };
-      for (let az = 0; az < 360; az += 3)
-        for (let el = 25; el <= 85; el += 2.5) {
+      let best = { chi: 1e18, az: 0, el: 0, p0: qV };
+      for (let az = 0; az < 360; az += fitRange[2])
+        for (let el = fitRange[0]; el <= fitRange[1]; el += 2.5) {
           const a = (az * Math.PI) / 180;
           const e = (el * Math.PI) / 180;
           const d = dirOf(a, e);
@@ -114,7 +146,7 @@ const mod: SceneModule = {
           const v: V3 = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]];
           for (let ou = -0.15; ou <= 0.151; ou += 0.05)
             for (let ov = -0.15; ov <= 0.151; ov += 0.05) {
-              const p0: V3 = [Q[0] + u[0] * ou + v[0] * ov, Q[1] + u[1] * ou + v[1] * ov, Q[2] + u[2] * ou + v[2] * ov];
+              const p0: V3 = [qV[0] + u[0] * ou + v[0] * ov, qV[1] + u[1] * ou + v[1] * ov, qV[2] + u[2] * ou + v[2] * ov];
               let mean = 0;
               const res: number[] = [];
               for (let k = 0; k < litIdx.length; k++) {
@@ -134,10 +166,14 @@ const mod: SceneModule = {
         }
       fit = { az: best.az, el: best.el, p0: best.p0 };
     };
+    recalc();
 
     // ---------- three.js ----------
     let state: St = 'lattice';
     let ts = ctx.reducedMotion ? 1e3 : 0;
+    let replay = false; // direction: the reader's new event sweeps through the array again
+    let hemi: 'up' | 'down' = 'up';
+    let custom = false; // the reader's event is on screen instead of the canonical one
     const st = await createStage3D(ctx, THREE, {
       pose: POSES.lattice,
       autoRotate: 0.07,
@@ -145,7 +181,7 @@ const mod: SceneModule = {
         ts += dt;
         const run = state === 'muon' || state === 'timing';
         updateEvent();
-        return run ? ts < DUR + 1 : state === 'direction' ? ts < 2.5 : false;
+        return run || replay ? ts < DUR + 1 : state === 'direction' ? ts < 2.5 : false;
       },
     });
     const { scene, c } = st;
@@ -208,7 +244,7 @@ const mod: SceneModule = {
     coneGeo.translate(0, -CL / 2, 0);
     const cone = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color: c.accent2, transparent: true, opacity: dark ? 0.12 : 0.16, side: THREE.DoubleSide, depthWrite: false, blending: dark ? THREE.AdditiveBlending : THREE.NormalBlending }));
     const coneW = new THREE.LineSegments(new THREE.WireframeGeometry(coneGeo), new THREE.LineBasicMaterial({ color: c.accent2, transparent: true, opacity: dark ? 0.3 : 0.4 }));
-    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...DIR));
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...dirV));
     cone.quaternion.copy(q);
     coneW.quaternion.copy(q);
     root.add(trk, head, cone, coneW);
@@ -257,6 +293,15 @@ const mod: SceneModule = {
     const xs: V3 = [-2.4, -7.6, -0.6];
     mk([xs[0] - 0.22, xs[1] - 0.22, xs[2]], [xs[0] + 0.22, xs[1] + 0.22, xs[2]], c.fg, false, false);
     mk([xs[0] - 0.22, xs[1] + 0.22, xs[2]], [xs[0] + 0.22, xs[1] - 0.22, xs[2]], c.fg, false, false);
+    // the reader's event in the sketch: a muon track (+ the neutrino that made it, if up-going)
+    const evE = new THREE.Group();
+    const eMat = new THREE.MeshBasicMaterial({ color: c.accent2 });
+    const eMu = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 8), eMat);
+    const eHead = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.36, 12), eMat);
+    const eNu = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: c.fg, dashSize: 0.3, gapSize: 0.22 }));
+    evE.add(eMu, eHead, eNu);
+    evE.visible = false;
+    earth.add(evE);
     earth.visible = false;
     scene.add(earth);
 
@@ -265,7 +310,7 @@ const mod: SceneModule = {
     const aTop = hud.anchor(`${f2(D0[0])} km`, [DX * 5.2, DMID - D0[0], 0], { mono: true, dx: 6 });
     const aBot = hud.anchor(`${f2(D0[1])} km`, [DX * 5.2, DMID - D0[1], 0], { mono: true, dx: 6 });
     const aSurf = hud.anchor(L('surface'), [0.82, SURF, 0], { dx: 6 });
-    const aMuon = hud.anchor(L('muon'), [Q[0] + DIR[0] * -0.9, Q[1] + DIR[1] * -0.9, Q[2] + DIR[2] * -0.9], { color: th.accent, dx: 10, dy: -6 });
+    const aMuon = hud.anchor(L('muon'), [qV[0] + dirV[0] * -0.9, qV[1] + dirV[1] * -0.9, qV[2] + dirV[2] * -0.9], { color: th.accent, dx: 10, dy: -6 });
     const aFirst = hud.anchor(L('first'), first.p, { dx: 10, dy: 12 });
     const aLast = hud.anchor(L('last'), last.p, { dx: 10, dy: -12 });
     const aE1 = hud.anchor(L('fromAbove'), [-3, 5, 0], { align: 'center' });
@@ -274,15 +319,88 @@ const mod: SceneModule = {
     const aE4 = hud.anchor(L('stopped'), [xs[0] - 0.3, xs[1] - 0.4, xs[2]], { align: 'right' });
     const aE5 = hud.anchor(L('detector'), [0.6, -1.1, 0.5], { color: th.accent, dx: 8 });
     const aE6 = hud.anchor(L('earth'), [4.7, -5.5, 3.6], { dx: 6 });
+    const aEv = hud.anchor('', [0, 0, 0], { color: th.accent2, dx: 10, dy: -4 }); // the reader's event in the sketch
+    const aEvN = hud.anchor('', [0, 0, 0], { dx: 8 });
     const hTitle = hud.fixed('left:14px;top:10px');
     const hClock = hud.fixed('right:14px;top:10px;text-align:right', true);
     const hNote = hud.fixed('left:14px;bottom:36px;opacity:.75;max-width:calc(100% - 170px);white-space:normal');
     const hBar = hud.fixed('right:14px;bottom:30px;width:128px;display:none');
     const grad = Array.from({ length: 10 }, (_, i) => `#${lut[Math.round((i / 9) * 63)].getHexString()}`).join(',');
-    hBar.innerHTML = `<div style="font-size:12px;margin-bottom:3px;text-align:right">${L('arrival')}</div><div style="height:8px;background:linear-gradient(90deg,${grad})"></div><div style="display:flex;justify-content:space-between;font:11px var(--font-mono,monospace);margin-top:2px"><span>0</span><span>${f1(spanT)} µs</span></div>`;
+    const setBar = () => {
+      hBar.innerHTML = `<div style="font-size:12px;margin-bottom:3px;text-align:right">${L('arrival')}</div><div style="height:8px;background:linear-gradient(90deg,${grad})"></div><div style="display:flex;justify-content:space-between;font:11px var(--font-mono,monospace);margin-top:2px"><span>0</span><span>${f1(spanT)} µs</span></div>`;
+    };
+    setBar();
+
+    // ---------- a new event: direction, track position and energy ----------
+    const Y3 = new THREE.Vector3(0, 1, 0);
+    const placeEarthEvent = () => {
+      const D: V3 = [0, -1.2, 0];
+      const up = dirV[1] > 0;
+      const at = (o: V3, k: number): V3 => [o[0] + dirV[0] * k, o[1] + dirV[1] * k, o[2] + dirV[2] * k];
+      const tail = at(D, up ? -0.85 : -3.0);
+      const tip = at(D, 0.7);
+      const len = Math.hypot(tip[0] - tail[0], tip[1] - tail[1], tip[2] - tail[2]);
+      eMu.scale.set(1, len, 1);
+      eMu.position.set((tail[0] + tip[0]) / 2, (tail[1] + tip[1]) / 2, (tail[2] + tip[2]) / 2);
+      const dv = new THREE.Vector3(...dirV);
+      eMu.quaternion.setFromUnitVectors(Y3, dv);
+      eHead.quaternion.copy(eMu.quaternion);
+      eHead.position.set(...tip).addScaledVector(dv, -0.18);
+      eNu.visible = up;
+      aEv.el.textContent = narrow() ? L(up ? 'upMuonS' : 'downMuonS') : L(up ? 'evUp' : 'evDown');
+      aEv.pos = up ? at(D, 0.7) : at(D, -2.3);
+      aEv.dx = 12;
+      aEvN.el.textContent = '';
+      if (up) {
+        // the neutrino came through the Earth: back along the track to where it leaves the sphere
+        const w: V3 = [tail[0], tail[1] - ECY, tail[2]];
+        const wd = dot3(w, dirV);
+        const t = wd + Math.sqrt(wd * wd - (dot3(w, w) - RE * RE));
+        const start = at(tail, -t);
+        eNu.geometry.dispose();
+        eNu.geometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...start), new THREE.Vector3(...tail)]);
+        eNu.computeLineDistances();
+        const km = 2 * R_EARTH_KM * Math.sin(elev);
+        aEvN.el.textContent = L('chord').replace('{km}', f0(Math.round(km / 100) * 100));
+        aEvN.pos = at(tail, -t * 0.5);
+      }
+    };
+    const applyEvent = () => {
+      recalc();
+      const q2 = new THREE.Quaternion().setFromUnitVectors(Y3, new THREE.Vector3(...dirV));
+      cone.quaternion.copy(q2);
+      coneW.quaternion.copy(q2);
+      aMuon.pos = [qV[0] - dirV[0] * 0.9, qV[1] - dirV[1] * 0.9, qV[2] - dirV[2] * 0.9];
+      aFirst.pos = first.p;
+      aLast.pos = last.p;
+      setBar();
+      placeEarthEvent();
+      lastLabelState = '';
+    };
+    const evRnd = mulberry32(31337);
+    const newEvent = () => {
+      const up = hemi === 'up';
+      elev = ((20 + 60 * evRnd()) * (up ? 1 : -1) * Math.PI) / 180;
+      dirV = dirOf(2 * Math.PI * evRnd(), elev);
+      qV = [(evRnd() - 0.5) * 0.3, (evRnd() - 0.5) * 0.2, (evRnd() - 0.5) * 0.3];
+      eFac = 0.8 * Math.pow(7.5, evRnd()); // 0.8 .. 6 times the canonical light
+      fitRange = up ? [10, 85, 4] : [-85, -10, 4];
+      custom = true;
+      applyEvent();
+    };
+    const canonicalEvent = () => {
+      dirV = [...DIR0];
+      qV = [...Q0];
+      eFac = 1;
+      elev = ELEV;
+      fitRange = [25, 85, 3];
+      custom = false;
+      applyEvent();
+    };
 
     // ---------- per-frame update ----------
     const evClock = () => {
+      if (state === 'direction' && replay) return tcA + (tcB - tcA) * clamp(ts / DUR);
       if (state !== 'muon' && state !== 'timing') return state === 'direction' ? tcB : tcA - 1;
       const u = clamp(ts / DUR);
       return tcA + (tcB - tcA) * u;
@@ -290,7 +408,8 @@ const mod: SceneModule = {
     let lastLabelState = '';
     function updateEvent() {
       const tc = evClock();
-      const ev = state === 'muon' || state === 'timing';
+      const sweep = state === 'direction' && replay && ts < DUR; // the reader's event is sweeping through again
+      const ev = state === 'muon' || state === 'timing' || sweep;
       const sNow = clamp(C * tc, S_A, S_B);
       // modules: reset the lit ones to base, then paint
       for (const i of litIdx) {
@@ -311,17 +430,18 @@ const mod: SceneModule = {
       trk.visible = head.visible = showTrk;
       (trk.material as THREE.LineBasicMaterial).opacity = state === 'muon' ? 1 : 0.35;
       cone.visible = coneW.visible = state === 'muon';
+      evE.visible = custom;
       if (showTrk) {
         const pa = trkGeo.getAttribute('position') as THREE.BufferAttribute;
-        pa.setXYZ(0, Q[0] + DIR[0] * S_A, Q[1] + DIR[1] * S_A, Q[2] + DIR[2] * S_A);
-        pa.setXYZ(1, Q[0] + DIR[0] * sNow, Q[1] + DIR[1] * sNow, Q[2] + DIR[2] * sNow);
+        pa.setXYZ(0, qV[0] + dirV[0] * S_A, qV[1] + dirV[1] * S_A, qV[2] + dirV[2] * S_A);
+        pa.setXYZ(1, qV[0] + dirV[0] * sNow, qV[1] + dirV[1] * sNow, qV[2] + dirV[2] * sNow);
         pa.needsUpdate = true;
-        head.position.set(Q[0] + DIR[0] * sNow, Q[1] + DIR[1] * sNow, Q[2] + DIR[2] * sNow);
+        head.position.set(qV[0] + dirV[0] * sNow, qV[1] + dirV[1] * sNow, qV[2] + dirV[2] * sNow);
         cone.position.copy(head.position);
         coneW.position.copy(head.position);
       }
       // fit
-      const showFit = state === 'direction';
+      const showFit = state === 'direction' && !sweep;
       arrowG.visible = ring1.visible = ring2.visible = showFit;
       if (showFit) {
         if (!fit) doFit();
@@ -341,6 +461,9 @@ const mod: SceneModule = {
       aTop.alpha = aBot.alpha = aSurf.alpha = state === 'lattice' ? 1 : 0;
       aMuon.alpha = state === 'muon' ? 1 : 0;
       aFirst.alpha = aLast.alpha = showFit ? 1 : 0;
+      const evOn = custom && state === 'earth-shield';
+      aEv.alpha = evOn ? 1 : 0;
+      aEvN.alpha = evOn && !nrw && dirV[1] > 0 ? 1 : 0;
       [aE1, aE2, aE3, aE4, aE5, aE6].forEach((a, i) => (a.alpha = state === 'earth-shield' && (!nrw || i === 0 || i === 2) ? 1 : 0));
       if (lastLabelState !== state) {
         lastLabelState = state;
@@ -348,14 +471,43 @@ const mod: SceneModule = {
         hNote.textContent = state === 'lattice' ? L('wholeNote') : state === 'direction' ? L('sizeNote') : state === 'earth-shield' ? L('sketchNote') : state === 'timing' ? L('colourNote') : L('muonNote');
         hBar.style.display = state === 'timing' || state === 'direction' ? 'block' : 'none';
       }
-      if (showFit && fit) hTitle.textContent = `${L('fitDir')}: ${f1((fit.el * 180) / Math.PI)}° ${L('aboveH')}`;
+      if (showFit && fit) {
+        const deg = (fit.el * 180) / Math.PI;
+        hTitle.textContent = `${L('fitDir')}: ${f1(Math.abs(deg))}° ${L(deg < 0 ? 'belowH' : 'aboveH')}${custom && !nrw ? `  ·  ${L('relLight')} ${f1(eFac)}×` : ''}`;
+      }
+      // the control bar sits bottom-left on wide panels: lift the caption above it
+      hNote.style.bottom = (state === 'direction' || state === 'earth-shield') && st.size.w >= 600 ? '54px' : '36px';
       hClock.textContent = ev ? `t = ${f1(Math.max(0, tc - tMin))} µs` : '';
       void f0;
     }
 
+    // ---------- in-figure controls (direction, earth-shield) ----------
+    const ui = createFigureControls(ctx, { onChange: () => st.wake() });
+    const restart = () => {
+      replay = true;
+      ts = ctx.reducedMotion ? 1e3 : 0;
+      updateEvent();
+      st.render();
+    };
+    const hemiCtl = ui.choice(L('ctl.hemi'), [{ value: 'up' as const, label: L('ctl.up') }, { value: 'down' as const, label: L('ctl.down') }], 'up', (v) => {
+      hemi = v;
+      newEvent();
+      restart();
+    });
+    const againCtl = ui.button(L('ctl.newEvent'), () => {
+      newEvent();
+      restart();
+    });
+
     const apply = (s: St, immediate: boolean) => {
       state = s;
       ts = immediate || ctx.reducedMotion ? 1e3 : 0;
+      // every step shows the canonical event of its text; the controls start from it
+      if (custom) canonicalEvent();
+      replay = false;
+      hemi = 'up';
+      hemiCtl.set('up');
+      ui.only(s === 'direction' || s === 'earth-shield' ? [hemiCtl, againCtl] : []);
       st.orbit.goTo(POSES[s], immediate);
       updateEvent();
       st.render();
@@ -369,11 +521,17 @@ const mod: SceneModule = {
       },
       resize(w, h) {
         st.resize(w, h);
+        ui.resize(w, h);
+        placeEarthEvent();
         updateEvent();
         st.render();
       },
       setActive: (a) => st.setActive(a),
-      dispose: () => st.dispose(),
+      dispose() {
+        ui.dispose();
+        eNu.geometry.dispose();
+        st.dispose();
+      },
     };
   },
 };

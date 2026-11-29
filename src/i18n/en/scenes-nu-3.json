@@ -121,5 +121,7 @@
   "scene.nu.bolometer-3d.alphaBand": "α band",
   "scene.nu.bolometer-3d.rejected": "rejected",
   "scene.nu.bolometer-3d.simulated": "Simulated example",
-  "scene.nu.bolometer-3d.rejection": "light ÷ heat separates α from β/γ: > 99.9% of α rejected (CUPID-Mo)"
+  "scene.nu.bolometer-3d.rejection": "light ÷ heat separates α from β/γ: > 99.9% of α rejected (CUPID-Mo)",
+  "scene.nu.bolometer-3d.ctl.newEvent": "New event",
+  "scene.nu.bolometer-3d.evWhere": "tower {t}, floor {f}, crystal {c}"
 }

@@ -10,12 +10,16 @@
  *   electron : 6 short sub-tracks fanned by ~20 degrees (shower) -> each makes its own ring, the sum is fuzzy (brightness = sum).
  * Ring width sigma shown is the measured spread of the lit PMTs' angles about theta, from the same data.
  * Simplifications: no scattering/absorption, no photon statistics, PMT acceptance uniform; the neutrino leaves no trace.
+ * Controls (wave 7, ring-sharpness and reconstruct): choice mu / e (reconstruct: which event the tank shows; ring-sharpness: which of
+ *   the two tanks is highlighted and replayed) and "New event" (a new random vertex and direction, same physics, ring kept on the far
+ *   wall; the whole light and the lit PMTs are recomputed). Leaving the state restores the canonical event of the step text.
  */
 import * as THREE from 'three';
 import type { SceneModule } from '../shared/types';
 import { mulberry32, gaussian, clamp } from '../shared/canvas2d';
 import { NU } from '../../data/neutrinos';
 import { createStage3D, type OrbitPose, type V3 } from '../shared/orbit';
+import { createFigureControls } from '../shared/figure-controls';
 import { interpolateViridis } from './_n2-common';
 
 const STATES = ['tank', 'interaction', 'cone', 'ring', 'reconstruct', 'ring-sharpness'] as const;
@@ -120,22 +124,21 @@ const mod: SceneModule = {
     const L = (k: string) => ctx.label(k);
     const f0 = (v: number) => ctx.formatNumber(v, { maximumFractionDigits: 0 });
     const f1 = (v: number) => ctx.formatNumber(v, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    const rnd = mulberry32(42);
-
-    // ---------- physics data ----------
-    const dMu: V = [1, 0, 0];
-    const mu: Seg[] = [{ o: [VX, 0, 0], d: dMu, len: LTRK, w: 1 }];
-    const el: Seg[] = Array.from({ length: 6 }, () => {
-      const a = gaussian(rnd) * 0.35; // ~20 degrees
-      const b = gaussian(rnd) * 0.35;
-      return { o: [VX, 0, 0] as V, d: norm([Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a)]), len: 0.3 + rnd() * 0.9, w: 0.3 + rnd() * 0.5 };
-    });
-    const pmts: Pmt[] = [];
-    const add = (p: V, n: V) => {
-      const m = light(p, mu);
-      const e = light(p, el);
-      pmts.push({ p, n, Im: m.I, Ie: e.I, tm: m.t, te: e.t });
+    // ---------- physics data (recomputable: "New event" changes vertex and direction) ----------
+    const basis = (d: V): [V, V] => {
+      const a0: V = Math.abs(d[2]) > 0.99 ? [1, 0, 0] : [0, 0, 1];
+      const u = norm(cross(a0, d));
+      return [u, cross(d, u)];
     };
+    let vtx: V = [VX, 0, 0];
+    let dMu: V = [1, 0, 0];
+    let evU: V = [0, 1, 0];
+    let evV: V = [0, 0, 1];
+    let isDefault = true;
+    let mu: Seg[] = [];
+    let el: Seg[] = [];
+    const pmts: Pmt[] = [];
+    const add = (p: V, n: V) => pmts.push({ p, n, Im: 0, Ie: 0, tm: 1e9, te: 1e9 });
     const nPhi = Math.round((2 * Math.PI * R) / PITCH);
     const nZ = Math.round((2 * H) / PITCH);
     for (let i = 0; i < nPhi; i++)
@@ -146,26 +149,28 @@ const mod: SceneModule = {
     for (const sgn of [1, -1])
       for (let x = -R; x <= R; x += PITCH)
         for (let y = -R; y <= R; y += PITCH) if (x * x + y * y < (R - 0.5) ** 2) add([x, y, sgn * H], [0, 0, sgn]);
-    const litM = pmts.map((q, i) => (q.Im > 0.5 ? i : -1)).filter((i) => i >= 0);
-    const litE = pmts.map((q, i) => (q.Ie > 0.12 ? i : -1)).filter((i) => i >= 0);
-    const nLit = litM.length;
-    const tEnd = Math.max(...litM.map((i) => pmts[i].tm)) + 4;
-    const tEndE = Math.max(...litE.map((i) => pmts[i].te)) + 4;
-    const tMinM = Math.min(...litM.map((i) => pmts[i].tm));
+    let litM: number[] = [];
+    let litE: number[] = [];
+    let nLit = 0;
+    let nLitE = 0;
+    let tEnd = 1;
+    let tEndE = 1;
+    let tMinM = 0;
+    let tMinE = 0;
+    let sigMu = 0;
+    let sigEl = 0;
     const sigma = (key: 'Im' | 'Ie', thr: number) => {
       let n = 0;
       let s = 0;
       for (const q of pmts) {
         if (q.n[2] !== 0 || q[key] < thr) continue;
-        const r: V = [q.p[0] - VX, q.p[1], q.p[2]];
-        const ang = (Math.acos(dotp(r, dMu) / Math.hypot(...r)) * 180) / Math.PI;
+        const r: V = [q.p[0] - vtx[0], q.p[1] - vtx[1], q.p[2] - vtx[2]];
+        const ang = (Math.acos(clamp(dotp(r, dMu) / Math.hypot(...r), -1, 1)) * 180) / Math.PI;
         s += (ang - THD) ** 2;
         n++;
       }
       return Math.sqrt(s / Math.max(1, n));
     };
-    const sigMu = sigma('Im', 0.5);
-    const sigEl = sigma('Ie', 0.12);
 
     // rays: [origin, direction, distance to the wall, arrival time, weight]
     interface Ray {
@@ -193,14 +198,53 @@ const mod: SceneModule = {
       }
       return out;
     };
-    const raysMu = makeRays(mu, 6, 36, 1);
-    const raysEl = makeRays(el, 2, 12, 1);
+    let raysMu: Ray[] = [];
+    let raysEl: Ray[] = [];
+    /** Vertex, direction and shower seed -> sub-tracks, light at every PMT, lit sets, rays, ring widths. */
+    const compute = (v0: V, d0: V, seed: number) => {
+      const rnd = mulberry32(seed);
+      vtx = v0;
+      dMu = d0;
+      [evU, evV] = basis(d0);
+      mu = [{ o: v0, d: d0, len: LTRK, w: 1 }];
+      el = Array.from({ length: 6 }, () => {
+        const a = gaussian(rnd) * 0.35; // ~20 degrees
+        const b = gaussian(rnd) * 0.35;
+        const dd = norm([0, 1, 2].map((k) => Math.cos(a) * Math.cos(b) * d0[k] + Math.sin(b) * evU[k] + Math.sin(a) * evV[k]) as V);
+        return { o: v0, d: dd, len: 0.3 + rnd() * 0.9, w: 0.3 + rnd() * 0.5 };
+      });
+      for (const q of pmts) {
+        const m = light(q.p, mu);
+        const e = light(q.p, el);
+        q.Im = m.I;
+        q.Ie = e.I;
+        q.tm = m.t;
+        q.te = e.t;
+      }
+      litM = pmts.map((q, i) => (q.Im > 0.5 ? i : -1)).filter((i) => i >= 0);
+      litE = pmts.map((q, i) => (q.Ie > 0.12 ? i : -1)).filter((i) => i >= 0);
+      nLit = litM.length;
+      nLitE = litE.length;
+      tEnd = (litM.length ? Math.max(...litM.map((i) => pmts[i].tm)) : 50) + 4;
+      tEndE = (litE.length ? Math.max(...litE.map((i) => pmts[i].te)) : 50) + 4;
+      tMinM = litM.length ? Math.min(...litM.map((i) => pmts[i].tm)) : 0;
+      tMinE = litE.length ? Math.min(...litE.map((i) => pmts[i].te)) : 0;
+      sigMu = sigma('Im', 0.5);
+      sigEl = sigma('Ie', 0.12);
+      raysMu = makeRays(mu, 6, 36, 1);
+      raysEl = makeRays(el, 2, 12, 1);
+    };
+    compute([VX, 0, 0], [1, 0, 0], 42);
+
 
     // ---------- three.js ----------
     let state: St = 'tank';
     let ts = ctx.reducedMotion ? 1e3 : 0;
     let sep = 0;
     let sepTarget = 0;
+    let kind: 'mu' | 'e' = 'mu';
+    let focus: 'mu' | 'e' | null = null; // ring-sharpness: the tank the reader picked (the other one is dimmed)
+    let replay = false;
     const st = await createStage3D(ctx, THREE, {
       pose: POSES.tank,
       autoRotate: 0.05,
@@ -209,7 +253,7 @@ const mod: SceneModule = {
         if (Math.abs(sep - sepTarget) > 1e-3) sep += (sepTarget - sep) * (1 - Math.exp(-dt / 0.5));
         else sep = sepTarget;
         update();
-        return state === 'cone' || state === 'ring-sharpness' ? ts < DUR + 0.5 : Math.abs(sep - sepTarget) > 1e-3;
+        return state === 'cone' || state === 'ring-sharpness' || replay ? ts < DUR + 0.5 : Math.abs(sep - sepTarget) > 1e-3;
       },
     });
     const { scene, c } = st;
@@ -226,6 +270,8 @@ const mod: SceneModule = {
       rayLines: THREE.LineSegments;
       rays: Ray[];
       tracks: THREE.Group;
+      geos: THREE.BufferGeometry[];
+      electron: boolean;
     }
     const q4 = new THREE.Quaternion();
     const m4 = new THREE.Matrix4();
@@ -262,62 +308,67 @@ const mod: SceneModule = {
       const rayLines = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: c.accent2, transparent: true, opacity: dark ? 0.28 : 0.4 }));
       rayLines.frustumCulled = false;
       g.add(rayLines);
-      // tracks
+      // tracks (rebuilt by placeEvent)
       const tracks = new THREE.Group();
-      const tmat = new THREE.MeshBasicMaterial({ color: c.accent });
+      g.add(tracks);
+      return { g, mesh, rayLines, rays, tracks, geos: [], electron };
+    };
+    const tmat = new THREE.MeshBasicMaterial({ color: c.accent });
+    const vtxMat = new THREE.MeshBasicMaterial({ color: c.fg });
+    const vtxGeo = new THREE.SphereGeometry(0.35, 12, 8);
+    const rebuildTracks = (t: Tank) => {
+      t.tracks.clear();
+      t.geos.splice(0).forEach((x) => x.dispose());
       const seg = (s: Seg, r: number) => {
-        const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, s.len, 8), tmat);
+        const geo = new THREE.CylinderGeometry(r, r, s.len, 8);
+        t.geos.push(geo);
+        const m = new THREE.Mesh(geo, tmat);
         const d = new THREE.Vector3(...P3(s.d));
         m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
-        const o = new THREE.Vector3(...P3(s.o)).addScaledVector(d, s.len / 2);
-        m.position.copy(o);
-        tracks.add(m);
+        m.position.copy(new THREE.Vector3(...P3(s.o)).addScaledVector(d, s.len / 2));
+        t.tracks.add(m);
       };
-      if (electron) el.forEach((s) => seg(s, 0.07));
+      if (t.electron) el.forEach((s) => seg(s, 0.07));
       else seg(mu[0], 0.14);
-      const vtx = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 8), new THREE.MeshBasicMaterial({ color: c.fg }));
-      vtx.position.set(...P3([VX, 0, 0]));
-      tracks.add(vtx);
-      g.add(tracks);
-      return { g, mesh, rayLines, rays, tracks };
+      const v = new THREE.Mesh(vtxGeo, vtxMat);
+      v.position.set(...P3(vtx));
+      t.tracks.add(v);
     };
     const A = buildTank(raysMu, false);
     const B = buildTank(raysEl, true);
     B.g.visible = false;
 
-    // neutrino line (dashed), reconstructed-direction arrow, ring centre cross
-    const nuStart: V = [-R - 14, -(VX + R + 14) * Math.tan((12 * Math.PI) / 180), 0];
-    const nuG = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...P3(nuStart)), new THREE.Vector3(...P3([VX, 0, 0]))]);
-    const nuLine = new THREE.Line(nuG, new THREE.LineDashedMaterial({ color: c.fg, dashSize: 1.2, gapSize: 0.9 }));
-    nuLine.computeLineDistances();
-    A.g.add(nuLine);
+    // neutrino line (dashed), reconstructed-direction arrow, ring centre cross: one group that follows tank A
+    const evG = new THREE.Group();
+    scene.add(evG);
+    const vec = (p: V) => new THREE.Vector3(...P3(p));
+    const setLine = (l: THREE.Line, a: V, b: V) => {
+      l.geometry.dispose();
+      l.geometry = new THREE.BufferGeometry().setFromPoints([vec(a), vec(b)]);
+    };
+    const nuLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: c.fg, dashSize: 1.2, gapSize: 0.9 }));
+    evG.add(nuLine);
     const arrowG = new THREE.Group();
     arrowG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 12, 0)]), new THREE.LineBasicMaterial({ color: c.accent })));
     const ah = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.6, 14), new THREE.MeshBasicMaterial({ color: c.accent }));
     ah.position.y = 12;
     arrowG.add(ah);
-    arrowG.position.set(...P3([VX, 0, 0]));
-    arrowG.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0));
-    A.g.add(arrowG);
-    // rays' ring centre on the +x wall
+    evG.add(arrowG);
+    // the ring centre: where the axis from the vertex meets the wall
     const cen = new THREE.Group();
-    const cl = (a: V, b: V) => cen.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a), new THREE.Vector3(...b)]), new THREE.LineBasicMaterial({ color: c.accent })));
-    const wallX = ((): number => {
-      // the axis from the vertex along +x meets the wall at x = R (y = z = 0)
-      return R;
-    })();
-    cl([wallX + 0.05, -1.4, 0], [wallX + 0.05, 1.4, 0]);
-    cl([wallX + 0.05, 0, -1.4], [wallX + 0.05, 0, 1.4]);
-    A.g.add(cen);
+    const cenMat = new THREE.LineBasicMaterial({ color: c.accent });
+    const cenL = [new THREE.Line(new THREE.BufferGeometry(), cenMat), new THREE.Line(new THREE.BufferGeometry(), cenMat)];
+    cen.add(...cenL);
+    evG.add(cen);
 
     // ---------- labels ----------
     const hud = st.hud;
-    const aNu = hud.anchor(L('nuLabel'), P3(nuStart), { dx: 10, dy: -4 });
-    const aMu = hud.anchor(L('muon'), P3([VX + LTRK + 0.6, 0, 1.2]), { color: th.accent, dx: 6, dy: -8 });
-    const aVtx = hud.anchor(L('vertex'), P3([VX - 1, 0, -1]), { dx: -8, dy: 14, align: 'right' });
-    const aCen = hud.anchor(L('centre'), [R + 0.05, 1.6, 0], { color: th.accent, dx: 8, dy: -6 });
-    const aDir = hud.anchor(L('direction'), P3([VX + 12.5, 0, 0]), { color: th.accent, dx: 8, dy: -8 });
-    const aTh = hud.anchor(`θ = ${f0(THD)}°`, P3([VX + 4.4, 0, 2.4]), { mono: true, dx: 6 });
+    const aNu = hud.anchor(L('nuLabel'), [0, 0, 0], { dx: 10, dy: -4 });
+    const aMu = hud.anchor(L('muon'), [0, 0, 0], { color: th.accent, dx: 6, dy: -8 });
+    const aVtx = hud.anchor(L('vertex'), [0, 0, 0], { dx: -8, dy: 14, align: 'right' });
+    const aCen = hud.anchor(L('centre'), [0, 0, 0], { color: th.accent, dx: 8, dy: -6 });
+    const aDir = hud.anchor(L('direction'), [0, 0, 0], { color: th.accent, dx: 8, dy: -8 });
+    const aTh = hud.anchor(`θ = ${f0(THD)}°`, [0, 0, 0], { mono: true, dx: 6 });
     const aMuS = hud.anchor(L('muonLike'), [0, H + 3, -SEP], { align: 'center' });
     const aElS = hud.anchor(L('electronLike'), [0, H + 3, SEP], { align: 'center' });
     const aSigM = hud.anchor(`${L('sharpRing')}  σ = ${f1(sigMu)}°`, [0, -H - 3.5, -SEP], { align: 'center', color: th.accent });
@@ -328,7 +379,63 @@ const mod: SceneModule = {
     const hNote = hud.fixed('left:14px;bottom:36px;opacity:.8;max-width:calc(100% - 170px);white-space:normal');
     const grad = Array.from({ length: 10 }, (_, i) => `#${lut[Math.round((i / 9) * 63)].getHexString()}`).join(',');
     const hBar = hud.fixed('right:14px;bottom:30px;width:128px');
-    hBar.innerHTML = `<div style="font-size:12px;margin-bottom:3px;text-align:right">${L('arrival')}</div><div style="height:8px;background:linear-gradient(90deg,${grad})"></div><div style="display:flex;justify-content:space-between;font:11px var(--font-mono,monospace);margin-top:2px"><span>0</span><span>${f0(tEnd - 4 - tMinM)} ns</span></div>`;
+    const setBar = (ns: number) => {
+      hBar.innerHTML = `<div style="font-size:12px;margin-bottom:3px;text-align:right">${L('arrival')}</div><div style="height:8px;background:linear-gradient(90deg,${grad})"></div><div style="display:flex;justify-content:space-between;font:11px var(--font-mono,monospace);margin-top:2px"><span>0</span><span>${f0(ns)} ns</span></div>`;
+    };
+    setBar(tEnd - 4 - tMinM);
+
+    // ---------- a new event: vertex, direction, light, tracks, labels ----------
+    const AX3 = new THREE.Vector3(0, 1, 0);
+    const a12 = (12 * Math.PI) / 180;
+    const along = (o: V, d: V, t: number, d2?: V, t2 = 0): V => [0, 1, 2].map((k) => o[k] + d[k] * t + (d2 ? d2[k] * t2 : 0)) as V;
+    const placeEvent = () => {
+      const nuD = norm([0, 1, 2].map((k) => dMu[k] * Math.cos(a12) + evU[k] * Math.sin(a12)) as V);
+      const nuStart = along(vtx, nuD, -(VX + R + 14) / Math.cos(a12));
+      setLine(nuLine, nuStart, vtx);
+      nuLine.computeLineDistances();
+      arrowG.position.copy(vec(vtx));
+      arrowG.quaternion.setFromUnitVectors(AX3, vec(dMu));
+      const pc = along(vtx, dMu, wallHit(vtx, dMu) + 0.05);
+      setLine(cenL[0], along(pc, evU, -1.4), along(pc, evU, 1.4));
+      setLine(cenL[1], along(pc, evV, -1.4), along(pc, evV, 1.4));
+      aNu.pos = P3(nuStart);
+      aMu.pos = P3(along(vtx, dMu, LTRK + 0.6, evV, 1.2));
+      aVtx.pos = P3(along(vtx, dMu, -1, evV, -1));
+      aCen.pos = P3(along(pc, evV, 1.6));
+      aDir.pos = P3(along(vtx, dMu, 12.5));
+      aTh.pos = P3(along(vtx, dMu, 4.4, evV, 2.4));
+      aSigM.el.textContent = `${L('sharpRing')}  σ = ${f1(sigMu)}°`;
+      aSigE.el.textContent = `${L('fuzzyRing')}  σ = ${f1(sigEl)}°`;
+      A.rays = raysMu;
+      B.rays = raysEl;
+      rebuildTracks(A);
+      rebuildTracks(B);
+      lastKey = '';
+    };
+    // seeded stream of events: ring axis kept on the side away from the camera, so the ring is on the far wall
+    const evRnd = mulberry32(2711);
+    const camAz = (POSES.reconstruct.az + POSES['ring-sharpness'].az) / 2;
+    const camDir: V = [Math.sin(camAz), Math.cos(camAz), 0];
+    const randomEvent = () => {
+      let d: V = [1, 0, 0];
+      for (let k = 0; k < 300; k++) {
+        const cz = 2 * evRnd() - 1;
+        const ph = 2 * Math.PI * evRnd();
+        const sz = Math.sqrt(1 - cz * cz);
+        d = [sz * Math.cos(ph), sz * Math.sin(ph), cz];
+        if (Math.abs(cz) <= 0.5 && dotp(d, camDir) <= -0.5) break;
+      }
+      const rr = 9 * Math.sqrt(evRnd());
+      const pp = 2 * Math.PI * evRnd();
+      compute([rr * Math.cos(pp), rr * Math.sin(pp), (2 * evRnd() - 1) * 11], d, Math.floor(evRnd() * 1e9));
+      isDefault = false;
+      placeEvent();
+    };
+    const defaultEvent = () => {
+      compute([VX, 0, 0], [1, 0, 0], 42);
+      isDefault = true;
+      placeEvent();
+    };
 
     // ---------- per-frame ----------
     const setRays = (t: Tank, clock: number, show: boolean, tEndLocal: number) => {
@@ -345,8 +452,12 @@ const mod: SceneModule = {
       pa.needsUpdate = true;
       void tEndLocal;
     };
-    const paint = (t: Tank, idx: number[], clock: number, electron: boolean, byTime: boolean) => {
+    const tmpC = new THREE.Color();
+    const paint = (t: Tank, idx: number[], clock: number, byTime: boolean, fade: number) => {
       const base = new THREE.Color();
+      const electron = t.electron;
+      const t0 = electron ? tMinE : tMinM;
+      const t1 = (electron ? tEndE : tEnd) - 4;
       for (const i of idx) {
         const q = pmts[i];
         const tt = electron ? q.te : q.tm;
@@ -354,45 +465,55 @@ const mod: SceneModule = {
           t.mesh.setColorAt(i, offCol);
           continue;
         }
-        const lit = byTime ? litTime(tt, tMinM, tEnd - 4) : base.copy(c.accent2);
-        if (electron) t.mesh.setColorAt(i, new THREE.Color().copy(offCol).lerp(lit, clamp(0.25 + 0.75 * q.Ie)));
-        else t.mesh.setColorAt(i, lit);
+        const lit = byTime ? litTime(tt, t0, t1) : base.copy(c.accent2);
+        if (electron) tmpC.copy(offCol).lerp(lit, clamp(0.25 + 0.75 * q.Ie));
+        else tmpC.copy(lit);
+        if (fade > 0) tmpC.lerp(offCol, fade);
+        t.mesh.setColorAt(i, tmpC);
       }
       if (t.mesh.instanceColor) t.mesh.instanceColor.needsUpdate = true;
     };
-    let lastState = '';
+    let lastKey = '';
     function update() {
       const cmp = state === 'ring-sharpness';
-      const play = state === 'cone' || cmp;
+      const recon = state === 'reconstruct';
+      const eOnly = recon && kind === 'e'; // the tank shows the electron event instead of the muon one
+      const play = state === 'cone' || cmp || replay;
       const frac = play ? clamp(ts / DUR) : 1;
-      const clockM = state === 'tank' || state === 'interaction' ? -1 : frac * tEnd;
-      const clockE = state === 'tank' || state === 'interaction' ? -1 : frac * tEndE;
+      const early = state === 'tank' || state === 'interaction';
+      const clockM = early ? -1 : frac * tEnd;
+      const clockE = early ? -1 : frac * tEndE;
       A.g.position.set(0, 0, -SEP * sep);
       B.g.position.set(0, 0, SEP * sep);
-      B.g.visible = sep > 0.02 || cmp;
-      const rayOn = state === 'cone' || state === 'ring' || state === 'reconstruct' || cmp;
-      setRays(A, clockM, rayOn, tEnd);
-      setRays(B, clockE, cmp, tEndE);
-      paint(A, litM, clockM, false, !cmp);
-      if (B.g.visible) paint(B, litE, clockE, true, false);
+      evG.position.copy(A.g.position);
+      A.g.visible = !eOnly;
+      B.g.visible = sep > 0.02 || cmp || eOnly;
+      const rayOn = state === 'cone' || state === 'ring' || recon || cmp;
+      setRays(A, clockM, rayOn && !eOnly, tEnd);
+      setRays(B, clockE, cmp || eOnly, tEndE);
+      if (A.g.visible) paint(A, litM, clockM, !cmp, cmp && focus === 'e' ? 0.6 : 0);
+      if (B.g.visible) paint(B, litE, clockE, eOnly, cmp && focus === 'mu' ? 0.6 : 0);
       A.mesh.instanceColor!.needsUpdate = true;
       const showMu = state !== 'tank';
       A.tracks.visible = showMu;
-      nuLine.visible = state === 'interaction' || state === 'cone' || state === 'ring' || state === 'reconstruct';
-      arrowG.visible = state === 'reconstruct';
-      cen.visible = state === 'reconstruct';
+      nuLine.visible = state === 'interaction' || state === 'cone' || state === 'ring' || recon;
+      arrowG.visible = recon;
+      cen.visible = recon;
       (A.rayLines.material as THREE.LineBasicMaterial).opacity = (dark ? 0.28 : 0.4) * (state === 'cone' || cmp ? 1 : 0.4);
+      (B.rayLines.material as THREE.LineBasicMaterial).opacity = eOnly ? (dark ? 0.28 : 0.4) * 0.4 : (dark ? 0.28 : 0.4);
       // labels
       const sm = state;
       aNu.alpha = sm === 'interaction' ? 1 : 0;
       aMu.alpha = sm === 'interaction' ? 1 : 0;
       aVtx.alpha = sm === 'interaction' ? 1 : 0;
       aTh.alpha = sm === 'cone' ? 1 : 0;
-      aCen.alpha = sm === 'reconstruct' ? 1 : 0;
-      aDir.alpha = sm === 'reconstruct' ? 1 : 0;
-      [aMuS, aElS, aSigM, aSigE].forEach((a) => (a.alpha = cmp ? 1 : 0));
-      if (lastState !== sm) {
-        lastState = sm;
+      aCen.alpha = recon ? 1 : 0;
+      aDir.alpha = recon ? 1 : 0;
+      aMuS.alpha = aSigM.alpha = cmp ? (focus === 'e' ? 0.45 : 1) : 0;
+      aElS.alpha = aSigE.alpha = cmp ? (focus === 'mu' ? 0.45 : 1) : 0;
+      const key = `${sm}|${kind}`;
+      if (lastKey !== key) {
+        lastKey = key;
         hLines.innerHTML = '';
         hRows.innerHTML = '';
         hNote.textContent = '';
@@ -405,23 +526,56 @@ const mod: SceneModule = {
           hNote.textContent = L('frontNote');
         }
         if (sm === 'ring') hNote.textContent = L('ringNote');
-        if (sm === 'reconstruct') hRows.innerHTML = `${L('dirRow')}: <b>${L('dirVal')}</b><br>${L('energyRow')}: <b>${f0(nLit)} PMT</b><br>${L('idRow')}: <b>${L('sharp')} (σ = ${f1(sigMu)}°)</b>`;
+        if (recon) hRows.innerHTML = `${L('dirRow')}: <b>${L('dirVal')}</b><br>${L('energyRow')}: <b>${f0(eOnly ? nLitE : nLit)} PMT</b><br>${L('idRow')}: <b>${eOnly ? `${L('fuzzy')} (σ = ${f1(sigEl)}°)` : `${L('sharp')} (σ = ${f1(sigMu)}°)`}</b>`;
         if (sm === 'ring-sharpness') hNote.textContent = L('sharpNote');
-        (hBar as HTMLElement).style.display = sm === 'cone' || sm === 'ring' || sm === 'reconstruct' ? 'block' : 'none';
+        (hBar as HTMLElement).style.display = sm === 'cone' || sm === 'ring' || recon ? 'block' : 'none';
+        setBar(eOnly ? tEndE - 4 - tMinE : tEnd - 4 - tMinM);
       }
-      hClock.textContent = sm === 'cone' || sm === 'ring' || sm === 'reconstruct' || cmp ? `t = ${f0(Math.max(0, Math.min(clockM, tEnd)))} ns` : '';
+      // the control bar sits bottom-left on wide panels: lift the captions above it
+      const lift = (cmp || recon) && st.size.w >= 600 ? '54px' : '36px';
+      hRows.style.bottom = lift;
+      hNote.style.bottom = lift;
+      const cl = eOnly ? clockE : clockM;
+      hClock.textContent = sm === 'cone' || sm === 'ring' || recon || cmp ? `t = ${f0(Math.max(0, Math.min(cl, eOnly ? tEndE : tEnd)))} ns` : '';
     }
+
+    // ---------- in-figure controls (ring-sharpness, reconstruct) ----------
+    const ui = createFigureControls(ctx, { onChange: () => st.wake() });
+    const restart = () => {
+      replay = true;
+      ts = ctx.reducedMotion ? 1e3 : 0;
+      update();
+      st.render();
+    };
+    const kindCtl = ui.choice(L('ctl.particle'), [{ value: 'mu' as const, label: 'μ' }, { value: 'e' as const, label: 'e' }], 'mu', (v) => {
+      kind = v;
+      if (state === 'ring-sharpness') focus = v;
+      restart();
+    });
+    const againCtl = ui.button(L('ctl.newEvent'), () => {
+      randomEvent();
+      restart();
+    });
 
     const apply = (s: St, immediate: boolean) => {
       state = s;
       ts = immediate || ctx.reducedMotion ? 1e3 : 0;
       sepTarget = s === 'ring-sharpness' ? 1 : 0;
       if (immediate || ctx.reducedMotion) sep = sepTarget;
+      // every step shows the canonical event of its text; controls start from it
+      if (!isDefault) defaultEvent();
+      kind = 'mu';
+      focus = null;
+      replay = false;
+      kindCtl.set('mu');
+      ui.only(s === 'ring-sharpness' || s === 'reconstruct' ? [kindCtl, againCtl] : []);
+      lastKey = '';
       st.orbit.goTo(POSES[s], immediate);
       update();
       st.render();
       st.wake();
     };
+    placeEvent();
     apply('tank', true);
 
     return {
@@ -434,11 +588,18 @@ const mod: SceneModule = {
         const nrw = w < 520;
         aSigM.dy = nrw ? -12 : 0;
         aSigE.dy = nrw ? -34 : 0;
+        ui.resize(w, h);
         update();
         st.render();
       },
       setActive: (a) => st.setActive(a),
-      dispose: () => st.dispose(),
+      dispose() {
+        ui.dispose();
+        discGeo.dispose();
+        vtxGeo.dispose();
+        [A, B].forEach((t) => t.geos.forEach((x) => x.dispose()));
+        st.dispose();
+      },
     };
   },
 };

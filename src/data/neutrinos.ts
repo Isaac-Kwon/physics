@@ -197,6 +197,36 @@ export const NU = {
     note: 'Typical nuclear recoil energy in CEvNS at tens of MeV neutrino energy.',
     source: 'COHERENT Collaboration, Science 357 (2017) 1123',
   },
+  COHERENT_CSI_MASS_KG: {
+    value: 14.6,
+    unit: 'kg',
+    note: 'Mass of the CsI[Na] crystal of the first COHERENT detection (14.57 kg).',
+    source: 'COHERENT Collaboration, Science 357 (2017) 1123',
+  },
+  SNS_PULSE_US: {
+    value: 0.7,
+    unit: 'µs',
+    note: 'Width used for the proton pulse (the prompt neutrinos follow it); the real pulse is a few hundred ns FWHM.',
+    source: 'COHERENT Collaboration, Science 357 (2017) 1123 (schematic width)',
+  },
+  SNS_MU_DECAY_US: {
+    value: 2.2,
+    unit: 'µs',
+    note: 'Muon lifetime: the delayed anti-muon-neutrinos and electron neutrinos follow it.',
+    source: PDG,
+  },
+  SNS_RATE_HZ: {
+    value: 60,
+    unit: 'Hz',
+    note: 'Pulse repetition rate of the Spallation Neutron Source.',
+    source: 'COHERENT Collaboration, Science 357 (2017) 1123',
+  },
+  XENONNT_TPC_M: {
+    value: [1.3, 1.5],
+    unit: 'm',
+    note: 'XENONnT time projection chamber: diameter and height (5.9 t of liquid xenon in the target, 494 PMTs in two arrays).',
+    source: 'XENONnT Collaboration, Phys. Rev. Lett. 131 (2023) 041003',
+  },
 
   /** Optics / timing */
   CHERENKOV_ANGLE_WATER_DEG: {
@@ -263,8 +293,46 @@ export const NU = {
   },
   /** Q-values of double-beta isotopes used in the schematic spectrum */
   DBD_Q_GE76_MEV: { value: 2.039, unit: 'MeV', note: 'Q-value of Ge-76 double-beta decay.', source: 'Nuclear data tables' },
+  LEGEND200_MASS_KG: {
+    value: 200,
+    unit: 'kg',
+    note: 'Enriched germanium mass of LEGEND-200, in about 100 inverted-coaxial detectors of about 2 kg each.',
+    source: 'LEGEND Collaboration, LEGEND-200 design (arXiv:2107.11462)',
+  },
+  LEGEND_LAR_M3: {
+    value: 64,
+    unit: 'm^3',
+    note: 'Liquid argon of the cryostat reused from GERDA, in a water tank of about 10 m diameter.',
+    source: 'GERDA Collaboration, Eur. Phys. J. C 73 (2013) 2330',
+  },
   DBD_Q_TE130_MEV: { value: 2.527, unit: 'MeV', note: 'Q-value of Te-130 double-beta decay.', source: 'Nuclear data tables' },
   DBD_Q_XE136_MEV: { value: 2.458, unit: 'MeV', note: 'Q-value of Xe-136 double-beta decay.', source: 'Nuclear data tables' },
+
+  /** W7-nu-a: geometry of the three 3D walkthroughs (Homestake, JUNO, DUNE) */
+  HOMESTAKE_DEPTH_M: { value: 1478, unit: 'm', note: '4,850 ft level of the Homestake mine (about 4,200 m water equivalent).', source: 'Cleveland et al., ApJ 496 (1998) 505' },
+  HOMESTAKE_TANK_D_M: { value: 6.1, unit: 'm', note: 'Diameter of the horizontal steel tank.', source: 'Cleveland et al., ApJ 496 (1998) 505' },
+  HOMESTAKE_TANK_L_M: { value: 14.6, unit: 'm', note: 'Length of the tank (380 m³, 615 t of C₂Cl₄).', source: 'Cleveland et al., ApJ 496 (1998) 505' },
+  HOMESTAKE_CAVERN_M: { value: [9.1, 18.3], unit: 'm', note: 'Davis cavern, about 30 ft wide and 60 ft long (32 ft high); approximate.', source: 'BNL / Sanford Lab history pages' },
+  HOMESTAKE_CAPTURE_PER_DAY: { value: 0.5, unit: 'd^-1', note: 'Measured 37Ar production rate in the whole tank (0.48 ± 0.04 per day).', source: 'Cleveland et al., ApJ 496 (1998) 505' },
+  HOMESTAKE_SNU: { value: [2.56, 7.6], unit: 'SNU', note: 'Measured rate (1970–1994, 108 runs) and the standard solar model prediction (Bahcall).', source: 'Cleveland et al. 1998; Bahcall & Pinsonneault 1998' },
+  HOMESTAKE_EXTRACT_EFF: { value: 0.95, unit: '', note: 'Fraction of the argon swept out by one helium purge (checked with a 36Ar / 38Ar carrier).', source: 'Cleveland et al., ApJ 496 (1998) 505' },
+  JUNO_SPHERE_R_M: { value: 17.7, unit: 'm', note: 'Inner radius of the acrylic sphere (35.4 m diameter, 12 cm thick).', source: 'JUNO, Prog. Part. Nucl. Phys. 123 (2022) 103927' },
+  JUNO_PMT_R_M: { value: 19.4, unit: 'm', note: 'Approximate radius of the PMT photocathodes on the stainless-steel truss (truss about 40 m across).', source: 'JUNO, Prog. Part. Nucl. Phys. 123 (2022) 103927' },
+  JUNO_PMT20: { value: 17612, unit: '', note: '20-inch PMTs of the central detector.', source: 'JUNO, Prog. Part. Nucl. Phys. 123 (2022) 103927' },
+  JUNO_PMT3: { value: 25600, unit: '', note: '3-inch PMTs in the gaps between the large ones.', source: 'JUNO, Prog. Part. Nucl. Phys. 123 (2022) 103927' },
+  JUNO_POOL_M: { value: [43.5, 44], unit: 'm', note: 'Water pool (Cherenkov veto): diameter and height.', source: 'JUNO, Prog. Part. Nucl. Phys. 123 (2022) 103927' },
+  JUNO_REACTOR_KM: { value: 52.5, unit: 'km', note: 'Distance to the Yangjiang and Taishan reactor cores (26.6 GW thermal in all).', source: 'JUNO, Prog. Part. Nucl. Phys. 123 (2022) 103927' },
+  JUNO_OVERBURDEN_M: { value: 650, unit: 'm', note: 'Rock above the detector (about 1,800 m water equivalent).', source: 'JUNO, Prog. Part. Nucl. Phys. 123 (2022) 103927' },
+  JUNO_PE_PER_MEV: { value: 1665, unit: 'p.e./MeV', note: 'Photoelectrons per MeV deposited, both PMT systems (gives about 3 % resolution at 1 MeV).', source: 'JUNO, Prog. Part. Nucl. Phys. 123 (2022) 103927' },
+  JUNO_IBD_PER_DAY: { value: 60, unit: 'd^-1', note: 'Reactor IBD pairs per day in the fiducial volume, order of magnitude.', source: 'JUNO Yellow Book, J. Phys. G 43 (2016) 030401' },
+  JUNO_SINGLES_HZ: { value: [2, 7.5], unit: 'Hz', note: 'Single flashes in the delayed (1.9–2.5 MeV) and prompt windows; chosen so the Yellow Book cuts (1 ms, 1.5 m, R < 17 m) give its 0.9 accidental pairs per day.', source: 'JUNO Yellow Book, J. Phys. G 43 (2016) 030401 (accidental rate)' },
+  JUNO_CAPTURE_US: { value: 200, unit: 'µs', note: 'Mean neutron capture time on hydrogen in the scintillator.', source: 'JUNO Yellow Book, J. Phys. G 43 (2016) 030401' },
+  DUNE_FD_M: { value: [62, 15.1], unit: 'm', note: 'Inner length and width of one horizontal-drift far-detector cryostat (14.0 m high).', source: 'DUNE Far Detector TDR Vol. IV, JINST 15 (2020) T08010' },
+  DUNE_FD_LAR_KT: { value: 17.5, unit: 'kt', note: 'Liquid argon in one far-detector module (about 10 kt fiducial).', source: 'DUNE Far Detector TDR Vol. IV, JINST 15 (2020) T08010' },
+  DUNE_DRIFT_M: { value: 3.5, unit: 'm', note: 'Drift length, cathode plane to anode plane (four drift volumes across the width).', source: 'DUNE Far Detector TDR Vol. IV, JINST 15 (2020) T08010' },
+  DUNE_VDRIFT_MM_US: { value: 1.6, unit: 'mm/µs', note: 'Electron drift speed at 500 V/cm (cathode at −180 kV); 2.2 ms for the full drift.', source: 'DUNE Far Detector TDR Vol. IV, JINST 15 (2020) T08010' },
+  DUNE_APA: { value: 150, unit: '', note: 'Anode plane assemblies per module, each 6 m × 2.3 m, 2,560 channels; induction wires U, V at ±35.7°, collection X vertical, pitch about 4.7 mm.', source: 'DUNE Far Detector TDR Vol. IV, JINST 15 (2020) T08010' },
+  DUNE_LIFETIME_MS: { value: 3, unit: 'ms', note: 'Required electron lifetime (≈ 0.1 ppb O2-equivalent; lifetime ≈ 0.3 ms / ppb).', source: 'DUNE Far Detector TDR Vol. IV, JINST 15 (2020) T08010' },
 } as const satisfies Record<string, NuConst>;
 
 export type NuKey = keyof typeof NU;

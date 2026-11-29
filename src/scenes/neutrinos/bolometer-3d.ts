@@ -13,11 +13,16 @@
  * Spectrum (schematic, log y): 2nu continuum of 100Mo (Primakoff-Rosen as nu.dbd-spectrum, T0 = 3034 / 511), a gamma background falling
  * with energy with lines at 1461 (40K) and 2615 keV (208Tl) and nothing above, a flat degraded-alpha continuum, and the 0nu line at 3034 keV
  * (FWHM 5 keV, drawn wider than scale). Light-heat: simulated events; beta/gamma light = 0.8 keV/MeV x E, alpha = 0.2 x that.
+ * Controls (wave 7, event and spectrum): "New event". event: the hypothetical 0nubb event happens in a random one of the two crystals
+ * of the detailed floor, with a random split of Q between the two electrons and new random tracks (drawn 3x); heat, light and the
+ * wafer follow that crystal. spectrum: one more event is drawn from the schematic spectrum (2nu + gamma + alpha, not the 0nu line) at
+ * a random tower / floor / crystal and added as a tick on the energy axis. Leaving the state restores the canonical event.
  */
 import * as THREE from 'three';
 import type { SceneModule } from '../shared/types';
 import { mulberry32, gaussian, approach, clamp, smooth } from '../shared/canvas2d';
 import { createStage3D, type OrbitPose, type V3 } from '../shared/orbit';
+import { createFigureControls } from '../shared/figure-controls';
 import { plot, type Rect } from '../shared/plot';
 import { drawRichLabel } from '../shared/math-label';
 import { dprCap } from '../../lib/device';
@@ -327,12 +332,12 @@ const mod: SceneModule = {
     const evGroup = new THREE.Group();
     detail.add(evGroup);
     const P0 = new THREE.Vector3(AX - 0.04, Y7 + 0.02, HZ + 0.02);
-    const trackPts = (seed: number, lenMeV: number): THREE.Vector3[] => {
+    const trackPts = (seed: number, lenMeV: number, o: THREE.Vector3 = P0): THREE.Vector3[] => {
       const r = mulberry32(seed);
       const total = 0.5 * lenMeV * 3 * 0.14; // ~3.5 mm per 1.7 MeV, drawn x3
       let th0 = r() * Math.PI * 2;
       let ph = Math.acos(2 * r() - 1);
-      const pts = [P0.clone()];
+      const pts = [o.clone()];
       const n = 9;
       for (let i = 0; i < n; i++) {
         th0 += gaussian(r) * 0.4;
@@ -342,19 +347,21 @@ const mod: SceneModule = {
       }
       return pts;
     };
-    const tr1 = trackPts(12, 1.71);
-    const tr2 = trackPts(31, 1.32);
+    let tr1 = trackPts(12, 1.71);
+    let tr2 = trackPts(31, 1.32);
     const trackMat = new THREE.LineBasicMaterial({ color: c.accent, transparent: true, opacity: 1 });
     const mkTrack = (pts: THREE.Vector3[]) => {
       const g = new THREE.BufferGeometry().setFromPoints(pts);
       const l = new THREE.Line(g, trackMat);
+      l.frustumCulled = false;
       evGroup.add(l);
       return { g, pts, n: pts.length };
     };
     const t1 = mkTrack(tr1);
     const t2 = mkTrack(tr2);
+    const atomGeo = new THREE.BufferGeometry().setFromPoints([P0]);
     const atomMat = new THREE.PointsMaterial({ color: c.fg, size: 6, sizeAttenuation: false, transparent: true, opacity: 1 });
-    evGroup.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints([P0]), atomMat));
+    evGroup.add(new THREE.Points(atomGeo, atomMat));
     const NPH = 30;
     const phDir: THREE.Vector3[] = [];
     const phStart: number[] = [];
@@ -374,6 +381,64 @@ const mod: SceneModule = {
     // energy anchors
     const aE1 = st.hud.anchor(L('e1'), tr1[tr1.length - 1].toArray() as V3, { dx: 6, dy: -6, mono: true, color: th.accent });
     const aE2 = st.hud.anchor(L('e2'), tr2[tr2.length - 1].toArray() as V3, { dx: -6, dy: 8, mono: true, color: th.accent, align: 'right' });
+
+    // ---------------- the reader's events (controls) ----------------
+    const evRnd = mulberry32(555);
+    let evSide: 0 | 1 = 0; // which crystal of the detailed floor holds the event
+    let custom = false;
+    const evX = () => (evSide ? BX : AX);
+    const nf2 = (v: number) => ctx.formatNumber(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const placeEvent = (side: 0 | 1, seed1: number, seed2: number, e1: number) => {
+      evSide = side;
+      P0.set(evX() - 0.04, Y7 + 0.02, HZ + 0.02);
+      const e2 = Q_MO / 1000 - e1;
+      tr1 = trackPts(seed1, e1);
+      tr2 = trackPts(seed2, e2);
+      t1.g.setFromPoints(tr1);
+      t2.g.setFromPoints(tr2);
+      atomGeo.setFromPoints([P0]);
+      for (let i = 0; i < NPH; i++) phTarget[i].set(evX() + (rnd() - 0.5) * CS * 0.9, wafY, HZ + (rnd() - 0.5) * CS * 0.9);
+      aE1.pos = tr1[tr1.length - 1].toArray() as V3;
+      aE2.pos = tr2[tr2.length - 1].toArray() as V3;
+      aE1.el.textContent = `e₁ ${nf2(e1)} MeV`;
+      aE2.el.textContent = `e₂ ${nf2(e2)} MeV`;
+    };
+    const canonicalEvent = () => {
+      placeEvent(0, 12, 31, 1.71);
+      aE1.el.textContent = L('e1');
+      aE2.el.textContent = L('e2');
+      custom = false;
+    };
+    // spectrum: events drawn from the schematic model (2nu + gamma + alpha), with a place in the array
+    interface Pick {
+      e: number;
+      tower: number;
+      floor: number;
+      crystal: number;
+    }
+    let picks: Pick[] = [];
+    const cdf = (() => {
+      const n = 400;
+      const acc: number[] = [];
+      let sum = 0;
+      for (let i = 0; i < n; i++) {
+        const E = ((i + 0.5) / n) * 4000;
+        sum += (E < Q_MO ? two_nu(E) : 0) + gammaBg(E) + ALPHA_FLAT;
+        acc.push(sum);
+      }
+      return acc.map((v) => v / sum);
+    })();
+    const drawEnergy = () => {
+      const u = evRnd();
+      let lo = 0;
+      let hi = cdf.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (cdf[mid] < u) lo = mid + 1;
+        else hi = mid;
+      }
+      return ((lo + evRnd()) / cdf.length) * 4000;
+    };
 
     // ---------------- HUD ----------------
     const hud = st.hud;
@@ -590,6 +655,24 @@ const mod: SceneModule = {
         text(narrow() ? L('geQS') : L('geQ'), xg + (narrow() ? -4 : 4), p.Y(Y_MIN * Math.pow(Y_MAX / Y_MIN, narrow() ? 0.3 : 0.04)) - (narrow() ? 0 : 24), { al: narrow() ? 'right' : 'left', a: 0.8 });
         text(L('schematic'), R.x + R.w / 2, R.y - 22, { al: 'center', a: 0.7 });
       }
+      // the reader's events: one tick each on the energy axis, the last one named
+      if (picks.length) {
+        og.save();
+        og.strokeStyle = th.accent2;
+        og.lineWidth = 1.6;
+        picks.forEach((pk, i) => {
+          og.globalAlpha = i === picks.length - 1 ? 1 : 0.55;
+          og.beginPath();
+          og.moveTo(p.X(pk.e), R.y + R.h);
+          og.lineTo(p.X(pk.e), R.y + R.h - (i === picks.length - 1 ? 22 : 12));
+          og.stroke();
+        });
+        og.restore();
+        const lp = picks[picks.length - 1];
+        const where = L('evWhere').replace('{t}', String(lp.tower)).replace('{f}', String(lp.floor)).replace('{c}', String(lp.crystal));
+        text(`E = ${nf0(lp.e)} keV`, narrow() ? R.x + 8 : R.x + 12, R.y + 12, { al: 'left', c: th.accent2, a: 1 });
+        text(where, narrow() ? R.x + 8 : R.x + 12, R.y + 28, { al: 'left', a: 0.85 });
+      }
     };
 
     const drawLightHeat = () => {
@@ -713,8 +796,9 @@ const mod: SceneModule = {
       matOthE.opacity = OP.othE * lv.oth;
       matHiF.opacity = OP.hiF * lv.hi;
       const detFace = state === 'event' ? 0.08 + 0.6 * heatNow() : OP.hiF * Math.max(lv.hi, state === 'light-heat' || state === 'crystal' ? 0.7 : 0);
-      (cA.material as THREE.MeshBasicMaterial).opacity = detFace * (state === 'event' ? 1 : 1);
-      (cB.material as THREE.MeshBasicMaterial).opacity = OP.hiF * Math.max(0.5, lv.hi) * (state === 'event' ? 0.4 : 1);
+      const quiet = OP.hiF * Math.max(0.5, lv.hi) * (state === 'event' ? 0.4 : 1);
+      (cA.material as THREE.MeshBasicMaterial).opacity = evSide === 0 || state !== 'event' ? detFace : quiet;
+      (cB.material as THREE.MeshBasicMaterial).opacity = evSide === 1 && state === 'event' ? detFace : quiet;
       matDetE.opacity = OP.hiE * Math.max(0.25, lv.hi) * (state === 'event' ? 0.8 : 1);
       matHiE.opacity = OP.hiE * lv.hi;
       shellMats.forEach((m, i) => {
@@ -728,8 +812,9 @@ const mod: SceneModule = {
       });
       extGroup.visible = lv.ext > 0.01;
       // wafers
-      const tintA = state === 'event' ? lightNow() / 0.8 : state === 'light-heat' ? 0.95 : 0;
-      const tintB = state === 'light-heat' ? 0.15 : 0;
+      const evTint = state === 'event' ? lightNow() / 0.8 : 0;
+      const tintA = state === 'light-heat' ? 0.95 : evSide === 0 ? evTint : 0;
+      const tintB = state === 'light-heat' ? 0.15 : evSide === 1 ? evTint : 0;
       const setW = (m: THREE.MeshBasicMaterial, t: number) => {
         m.color.copy(waferCol).lerp(c.accent2, clamp(t));
         m.opacity = lv.ext * (0.32 + 0.6 * clamp(t));
@@ -825,9 +910,27 @@ const mod: SceneModule = {
       return moving || timed || dt <= 0;
     };
 
+    // ---------------- in-figure control (event, spectrum) ----------------
+    const ui = createFigureControls(ctx, { onChange: () => st.wake() });
+    const againCtl = ui.button(L('ctl.newEvent'), () => {
+      if (state === 'event') {
+        const side: 0 | 1 = evRnd() < 0.5 ? 0 : 1;
+        placeEvent(side, 1 + Math.floor(evRnd() * 1e6), 1 + Math.floor(evRnd() * 1e6), (0.2 + 0.6 * evRnd()) * (Q_MO / 1000));
+        custom = true;
+        ts = ctx.reducedMotion ? 1e3 : 0; // replay: tracks, photons, heat and light
+        st.orbit.goTo({ ...POSES.event, target: [evX(), Y7 - 0.05, HZ] });
+      } else if (state === 'spectrum') {
+        picks.push({ e: drawEnergy(), tower: 1 + Math.floor(evRnd() * NTOWER), floor: 1 + Math.floor(evRnd() * NFLOOR), crystal: 1 + Math.floor(evRnd() * 2) });
+        if (picks.length > 40) picks.shift();
+      }
+    });
+
     const apply = (s: St, immediate: boolean) => {
       state = s;
       ts = immediate || ctx.reducedMotion ? 1e3 : 0;
+      if (custom) canonicalEvent();
+      picks = [];
+      ui.only(s === 'event' || s === 'spectrum' ? [againCtl] : []);
       if (immediate || ctx.reducedMotion) Object.assign(lv, TG[s]);
       st.orbit.goTo(POSES[s], immediate);
       hTop.textContent = topText[s];
@@ -848,11 +951,13 @@ const mod: SceneModule = {
       },
       resize(w, hh) {
         st.resize(w, hh);
+        ui.resize(w, hh);
         layoutNote();
         overlay();
       },
       setActive: (a) => st.setActive(a),
       dispose() {
+        ui.dispose();
         ovCanvas.remove();
         st.dispose();
       },

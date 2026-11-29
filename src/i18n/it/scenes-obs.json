@@ -6,7 +6,6 @@
   "scene.obs.hook.electron": "elettrone",
   "scene.obs.hook.click": "clic",
   "scene.obs.hook.slowed": "Ogni punto è un fotone. Luce rallentata per la figura.",
-
   "scene.obs.probe.atom": "atomo",
   "scene.obs.probe.charged": "particella carica veloce",
   "scene.obs.probe.electron": "elettrone",
@@ -24,7 +23,6 @@
   "scene.obs.probe.none": "non succede nulla",
   "scene.obs.probe.legendDots": "elettroni liberati: ciò che si può registrare",
   "scene.obs.probe.legendDash": "cammino che nessuno strumento vede",
-
   "scene.obs.lifetimes.stable": "stabili",
   "scene.obs.lifetimes.proton": "un protone",
   "scene.obs.lifetimes.atom": "un atomo",
@@ -33,7 +31,6 @@
   "scene.obs.lifetimes.productsOnly": "visti solo dai prodotti di decadimento",
   "scene.obs.lifetimes.displaced": "punto di decadimento visibile",
   "scene.obs.lifetimes.finalState": "arrivano al rivelatore: stato finale",
-
   "scene.obs.event.tracker": "tracciatore",
   "scene.obs.event.ecal": "calorimetro elettromagnetico",
   "scene.obs.event.hcal": "calorimetro adronico",
@@ -48,14 +45,14 @@
   "scene.obs.event.arrowsNote": "quantità di moto trasverse, dal punto di collisione",
   "scene.obs.event.dv": "vertice spostato",
   "scene.obs.event.pointsNowhere": "le tracce non puntano a nulla",
-
+  "scene.obs.mass-peak.xZ": "$m_{\\mu\\mu}$ (GeV)",
+  "scene.obs.mass-peak.xH": "$m_{\\gamma\\gamma}$ (GeV)",
   "scene.obs.mass-peak.y": "eventi per GeV",
   "scene.obs.mass-peak.events": "eventi",
   "scene.obs.mass-peak.oneEvent": "un evento",
   "scene.obs.mass-peak.width": "larghezza",
   "scene.obs.mass-peak.bkgZ": "coppie non da uno Z",
   "scene.obs.mass-peak.bkgH": "fondo",
-
   "scene.obs.quantities.silicon": "strati di silicio",
   "scene.obs.quantities.timing": "strati di tempo",
   "scene.obs.quantities.calorimeter": "calorimetro",

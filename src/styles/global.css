@@ -129,9 +129,21 @@ samp,
   position: absolute;
   top: 0;
   left: 0;
-  width: 0;
+  width: 100%;
   height: 0;
+  overflow-x: clip; /* a badge past the right edge must never widen the page */
   z-index: 5; /* under pinned stages (z 10 on phones) so badges of cards scrolled under a stage stay hidden */
+}
+/* Gallery cards slide sideways, so their badges live inside the card and move (and clip) with it. */
+.slides-on .gallery__item {
+  position: relative;
+}
+.slides-on .gallery__track {
+  padding-top: var(--space-8); /* room for the badge above the card; the native scroller clips overflow */
+}
+.gallery__item > .slide-badge {
+  top: 0;
+  left: 0;
 }
 .slide-badge {
   position: absolute;

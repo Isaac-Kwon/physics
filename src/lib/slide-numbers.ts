@@ -10,6 +10,8 @@ const KEY = 'physics.slides';
 let on = false;
 let layer: HTMLElement | null = null;
 let badges: { b: HTMLButtonElement; s: Slide }[] = [];
+/** Badges placed inside a gallery card (it moves sideways on its own, so document coordinates go stale). */
+let inline: HTMLButtonElement[] = [];
 let btn: HTMLButtonElement | null = null;
 
 const load = () => {
@@ -49,6 +51,8 @@ function render() {
   layer?.remove();
   layer = null;
   badges = [];
+  for (const b of inline) b.remove();
+  inline = [];
   if (!on) return;
   layer = document.createElement('div');
   layer.className = 'slide-badges';
@@ -74,6 +78,12 @@ function render() {
       navigator.clipboard?.writeText(url).then(show, () => window.prompt(copyLabel.replace('{id}', s.id), url));
       history.replaceState(null, '', `#s-${s.id.replace('.', '-')}`);
     });
+    const card = s.els[0].closest<HTMLElement>('.gallery__item');
+    if (card) {
+      card.prepend(b);
+      inline.push(b);
+      continue;
+    }
     layer.append(b);
     badges.push({ b, s });
   }

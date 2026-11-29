@@ -3,14 +3,14 @@ topic: neutrinos
 lang: en
 title: Neutrinos
 subtitle: How detectors catch the ghost particles
-description: Neutrinos pass through planets almost untouched. See how six detector designs, from chemistry to Antarctic ice, still catch them.
+description: Neutrinos pass through planets almost untouched. See how six detector designs, from chemistry to Antarctic ice, still catch them, and why every experiment is built around its own question.
 tagline: Catch the particle that passes through everything.
 layers:
   - { id: hook, title: The ghost particles }
   - { id: ghost, title: What is a neutrino? }
   - { id: sources, title: Where they come from, how they interact }
   - { id: detection, title: How do we catch one? }
-  - { id: frontier, title: The frontier }
+  - { id: frontier, title: Open questions and the experiments built for them }
 references:
   - title: "Review of Particle Physics: Neutrino Masses, Mixing, and Oscillations"
     author: "Particle Data Group — pdg.lbl.gov"
@@ -32,6 +32,13 @@ references:
   - title: "Observation of an ultra-high-energy cosmic neutrino with KM3NeT"
     author: "KM3NeT Collaboration — Nature 638 (2025) 376"
     note: "The event KM3-230213A. Technical, but the abstract and introduction are readable."
+  - title: "Direct neutrino-mass measurement based on 259 days of KATRIN data"
+    author: "KATRIN Collaboration — Science 388 (2025) 180"
+    note: "The upper limit of 0.45 eV quoted on this page."
+  - title: "CUPID pre-CDR: CUORE Upgrade with Particle IDentification"
+    author: "CUPID Interest Group — arXiv:1907.09376 (2019)"
+    url: "https://arxiv.org/abs/1907.09376"
+    note: "Design of CUPID: lithium molybdate crystals, light detectors, the CUORE cryostat. Technical."
 asOf: "2025"
 draft: true
 ---
@@ -191,7 +198,7 @@ draft: true
 
   <Walkthrough scene="nu.water-cherenkov" experiment="Super-Kamiokande" also="Hyper-Kamiokande (under construction), and the earlier Kamiokande.">
     <Step state="tank" kind="goal">
-      Goal: catch single neutrinos in real time, and find out their direction, energy and flavour. Super-Kamiokande is a tank of 50,000 tonnes of ultrapure water, 1 km below Mount Ikeno in Japan, lined with about 11,000 large light sensors.
+      Goal: catch single neutrinos in real time, and find out their direction, energy and flavour. Super-Kamiokande is a tank of 50,000 tonnes of ultrapure water, 1 km below Mount Ikeno in Japan, lined with about 11,000 large light sensors. Drag the figure to turn the tank.
     </Step>
     <Step state="interaction" kind="signal">
       A neutrino rarely hits an atom in the water. A muon neutrino produces a muon, an electron neutrino an electron. This charged particle carries most of the energy and moves almost at the speed of light.
@@ -270,7 +277,7 @@ draft: true
 
   <Walkthrough scene="nu.neutrino-telescope" experiment="IceCube" also="KM3NeT (Mediterranean Sea) and Baikal-GVD (Lake Baikal), which use water instead of ice.">
     <Step state="lattice" kind="goal">
-      Goal: catch the rare, very high energy neutrinos, so the detector must be huge. IceCube is a cubic kilometre of clear ice at the South Pole, with 86 cables each carrying 60 light sensors, hung between 1.5 and 2.5 km deep.
+      Goal: catch the rare, very high energy neutrinos, so the detector must be huge. IceCube is a cubic kilometre of clear ice at the South Pole, with 86 cables each carrying 60 light sensors, hung between 1.5 and 2.5 km deep. Drag the figure to turn the detector.
     </Step>
     <Step state="muon" kind="signal">
       A muon neutrino hits a nucleus in the ice or the rock below, and makes a muon. At high energy the muon flies on for kilometres, emitting Cherenkov light along its whole path.
@@ -315,28 +322,67 @@ draft: true
 <Layer id="frontier">
   <Scene id="nu.frontier">
     <Step state="mass-ordering">
-      **Mass ordering.** Oscillations tell us the differences between squared masses, not which neutrino is heaviest. Two options: three masses in the "normal" ordering (the third heaviest), or "inverted" (the third lightest). As of 2025 the global fits lean toward normal, but not decisively. JUNO, which uses interference of two oscillations at 50 km, aims for a first strong answer within years. DUNE, Hyper-Kamiokande and the atmospheric telescopes add independent evidence.
+      **Mass ordering.** Oscillations tell us the differences between squared masses, not which neutrino is heaviest. There are two options. In the "normal" ordering the third mass is the heaviest. In the "inverted" ordering it is the lightest. As of 2025 the global fits lean toward normal, but not decisively.
     </Step>
     <Step state="cp">
-      **CP violation.** Do neutrinos and antineutrinos oscillate in exactly the same way? If not, the difference could be one ingredient in why the universe contains matter and almost no antimatter. T2K and NOvA, as of 2025, see hints of a difference but no discovery. DUNE and Hyper-Kamiokande, both expected to begin physics in the coming years, are designed to settle it. The link to the matter surplus is a hypothesis, not a result.
+      **CP violation.** Do neutrinos and antineutrinos oscillate in exactly the same way? If not, the difference could be one ingredient in why the universe contains matter and almost no antimatter. That link is a hypothesis, not a result.
     </Step>
     <Step state="absolute-mass">
-      **Absolute mass.** The KATRIN experiment measures the electron energy spectrum in tritium beta decay near its endpoint, where a neutrino mass would shave off a little. Its 2025 result: the electron-neutrino mass is below about 0.45 eV (90% confidence). Oscillations require a sum of masses of at least about 0.06 eV. Cosmology gives model-dependent limits around 0.1 eV. The true value sits in a window of one order of magnitude.
+      **Absolute mass.** Oscillations show that the three masses add up to at least about 0.06 eV. A direct measurement (KATRIN, 2025) shows that the electron neutrino's mass is below about 0.45 eV. Cosmology, if the standard model of the universe holds, limits the sum to below about 0.07 eV (DESI with the cosmic microwave background, 2025), close to the oscillation minimum. The three methods test different combinations of the masses, so all are pursued.
     </Step>
     <Step state="majorana">
       **Is the neutrino its own antiparticle?** Every other fermion we know has a distinct antiparticle. A neutrino, with no charge, might not. Such a particle is called a Majorana particle. The test is a very rare decay: neutrinoless double-beta decay.
     </Step>
   </Scene>
 
-  <Walkthrough scene="nu.dbd-spectrum" experiment="LEGEND" also="CUORE and CUPID (tellurium crystals read as tiny thermometers), AMoRE (molybdenum, at Yemilab in Korea), KamLAND-Zen (xenon in liquid scintillator).">
+  Each of these questions needs its own experiment. What an experiment wants to learn sets three choices: where its neutrinos come from, how far they travel, and what catches them. The next figure draws eight setups on the same strip: the source on the left, the detector on the right, and the distance between them on a logarithmic scale.
+
+  <Scene id="nu.setups">
+    <Step state="reactor">
+      **Reactor, medium distance: the mass ordering.** A nuclear reactor is a free and intense source of electron antineutrinos of a few MeV. JUNO sits 52.5 km from two nuclear power plants in southern China. Its 20,000 tonnes of liquid scintillator catch the antineutrinos by inverse beta decay. JUNO counts the ones that have gone *missing*. Their energy spectrum shows a slow dip with fast ripples on top, and the ripples shift slightly with the mass ordering. Seeing that shift needs an energy resolution of about 3% at 1 MeV.
+    </Step>
+    <Step state="beam">
+      **Accelerator beam, long distance: CP violation.** An accelerator makes a beam of muon neutrinos of about 1 GeV and aims it through the Earth. A near detector, a few hundred metres from the source, measures the beam before it changes. A far detector, hundreds of kilometres away, counts how many electron neutrinos have *appeared*. Then the beam is switched to antineutrinos and the two are compared. T2K (295 km, Japan) and NOvA (810 km, USA) see hints of a difference, but no discovery, as of 2025. Hyper-Kamiokande and DUNE (1,300 km) are built to settle it. DUNE's longer path through rock also reveals the mass ordering.
+    </Step>
+    <Step state="atmospheric">
+      **Natural beams, every distance: Super-Kamiokande.** Neutrinos made in the atmosphere arrive from all directions. Those from above have travelled about 15 km. Those from below have crossed up to 13,000 km of Earth. So one large water tank samples all distances at once. In 1998 Super-Kamiokande found that about half of the muon neutrinos from below were missing: the discovery of oscillation. The same tank sees electron neutrinos from the Sun, points them back at it, and keeps watch for a supernova.
+    </Step>
+    <Step state="l-over-e">
+      **Why these distances?** An oscillation is easiest to see at its first maximum, where the ratio of distance to energy, $L/E$, has a fixed value (see "The two-flavour oscillation formula" above). Plot each experiment by distance and energy, and the oscillation experiments line up on two diagonals. One belongs to the large mass difference: beams, atmospheric neutrinos, and reactor experiments at about 1.5 km, which measured the third mixing angle in 2012 (Daya Bay, RENO). The other belongs to the small mass difference: JUNO. The distance is chosen by the question, not by convenience. A third diagonal, at short distances, is where a fourth, *sterile* neutrino would show up. Several experiments have searched there.
+    </Step>
+    <Step state="telescope">
+      **The cosmos, the longest distance: IceCube.** The most energetic neutrinos come from outside our Galaxy, some from billions of light-years away. They are so rare that only a cubic kilometre of target will do, and nature provides one: the Antarctic ice. Here the question is not how neutrinos change on the way, but where they come from. So direction matters most. IceCube reads it from the timing of the light across its sensors.
+    </Step>
+    <Step state="cevns">
+      **A pulsed source, 20 metres: testing the Standard Model.** COHERENT sits about 20 m from the Spallation Neutron Source in Tennessee. Its neutrinos come in bursts about a microsecond long, 60 times a second. Between the bursts the detector measures its own background. Because coherent scattering is fairly likely, a detector of about 15 kg was enough for the first observation. The question: do neutrinos push on nuclei exactly as the Standard Model predicts? A deviation would point to a new force, or a new kind of neutrino.
+    </Step>
+    <Step state="tritium">
+      **No neutrino detector at all: KATRIN.** To weigh the neutrino directly, KATRIN, in Karlsruhe, Germany, does not catch neutrinos. It measures the electrons from the beta decay of tritium. Tritium gas decays at one end of a 70 m beamline. At the other end, a spectrometer 10 m wide and 23 m long lets through only electrons above a set energy. Near the end of the spectrum, at 18.6 keV, a neutrino mass would remove a few of the most energetic electrons. The neutrino itself escapes unseen.
+    </Step>
+    <Step state="double-beta">
+      **No distance at all: neutrinoless double-beta decay.** The last setup has no source and no beam. The nuclei that might decay sit inside the detector: the detector *is* the source. The question is whether the neutrino is its own antiparticle. The experiments differ in the nucleus they use. KamLAND-Zen dissolves xenon-136 in liquid scintillator. LEGEND uses crystals of germanium-76. CUPID and AMoRE use molybdenum-100 in crystals that work as thermometers. The next two walkthroughs follow germanium and molybdenum.
+    </Step>
+  </Scene>
+
+  <Deeper title="A fourth, sterile neutrino?">
+    A *sterile* neutrino would be a fourth kind of neutrino that does not feel even the weak force. It could not be caught directly. It would show up only through mixing: an ordinary neutrino could oscillate into it and simply vanish from the count, or come back as a different flavour. With a mass near 1 eV, this would happen at $L/E$ near 1 km/GeV, that is, tens of metres for reactor antineutrinos or hundreds of metres for a GeV beam.
+
+    Four anomalies motivated the idea. LSND (Los Alamos, 1990s) and MiniBooNE (Fermilab, 2002–2019) saw more electron-like events in a muon-neutrino beam than expected. Reactor experiments, compared with flux predictions revised in 2011, counted about 6% fewer antineutrinos than expected, the "reactor anomaly". Gallium experiments calibrated with strong radioactive sources counted fewer neutrinos than expected, most recently BEST (2022), short by about a fifth.
+
+    The status as of 2025 is mostly against the simplest, eV-scale explanation. Short-distance reactor experiments (STEREO, PROSPECT, DANSS) looked for the oscillation pattern that should change with distance and did not find it. Newer measurements of reactor fuel suggest that the reactor deficit came mostly from the flux prediction. MicroBooNE, a liquid-argon detector in MiniBooNE's beam, found no excess of electron neutrinos and excludes much of the region that would explain LSND and MiniBooNE. KATRIN, looking for a kink in the tritium spectrum, excludes part of the region favoured by gallium. The gallium deficit itself is still unexplained. Fermilab's short-baseline programme (SBND, MicroBooNE, ICARUS) is designed to settle the beam question.
+
+    Much heavier sterile neutrinos, with masses of a few keV, are a different idea: they are a candidate for dark matter. See the Dark Matter page.
+  </Deeper>
+
+  <Walkthrough scene="nu.dbd-spectrum" experiment="LEGEND" also="GERDA (Gran Sasso) and the MAJORANA DEMONSTRATOR (South Dakota), its predecessors; KamLAND-Zen (xenon-136 dissolved in liquid scintillator).">
     <Step state="decay" kind="goal">
-      Goal: find a decay of one nucleus into another in which two electrons are emitted and no neutrinos. In ordinary double-beta decay, two neutrinos escape too. If the neutrino is its own antiparticle, the neutrino-free decay can happen, extremely rarely.
+      Goal: find a decay of one nucleus into another in which two electrons are emitted and no neutrinos. In ordinary <Term id="double-beta-decay-0nu">double-beta decay</Term>, two antineutrinos escape too. If the neutrino is its own antiparticle, the neutrino-free decay can happen, extremely rarely.
     </Step>
     <Step state="source-detector" kind="signal">
-      The unusual design: the decaying nucleus <em>is</em> the detector. LEGEND uses crystals of germanium enriched in germanium-76. The electrons stop inside the crystal and free charge there. Nothing is lost.
+      The unusual design: the decaying nucleus <em>is</em> the detector. LEGEND, at Gran Sasso in Italy, uses crystals of germanium enriched in germanium-76. The electrons stop inside the crystal and free charge there. Nothing is lost.
     </Step>
     <Step state="sum-energy" kind="signal">
-      The detector measures the total energy of the two electrons. Ordinary decay shares energy with two neutrinos, so the total is spread over a continuum. Neutrino-free decay has nothing else to carry energy, so the total is always the same: the decay energy.
+      The detector measures the total energy of the two electrons. Ordinary decay shares energy with two antineutrinos, so the total is spread over a continuum. Neutrino-free decay has nothing else to carry energy, so the total is always the same: the decay energy, $Q$.
     </Step>
     <Step state="spectrum" kind="readout">
       Readout: an energy histogram of many decays. A continuous bump from ordinary decay, and, if the process exists, one narrow peak at its very end.
@@ -348,15 +394,52 @@ draft: true
 
   <Widget name="DbdSpectrum" />
 
+  <Bridge id="nu-0vbb-to-sc-zoo" />
+
+  <Walkthrough scene="nu.bolometer-3d" experiment="AMoRE and CUPID" also="CUORE (tellurium dioxide crystals, 2017 onward, in the cryostat that CUPID will reuse) and CUPID-Mo (a 20-crystal demonstrator at Modane, France).">
+    <Step state="tower" kind="goal">
+      Goal: the same search for neutrinoless double-beta decay, with molybdenum-100 and a thermometer instead of a charge detector. AMoRE, run by the IBS Center for Underground Physics in Korea, and CUPID, an international experiment at Gran Sasso in Italy, both stack crystals of lithium molybdate in towers. The towers hang inside a cryostat cooled to about 10 mK, a hundredth of a degree above absolute zero. Drag the figure to turn the tower.
+    </Step>
+    <Step state="crystal" kind="signal">
+      Each crystal is a few centimetres across and weighs a few hundred grams. Its molybdenum is enriched to more than 95% in the isotope 100. A temperature sensor is attached to it. Beside it sits a thin germanium wafer that works as a light detector. At 10 mK the crystal holds almost no heat: its heat capacity falls as the cube of the temperature. So even a few MeV warms it measurably, by roughly a ten-thousandth of a degree. CUPID reads the warming with a germanium thermistor, whose resistance changes. AMoRE uses a metallic magnetic calorimeter (MMC), whose magnetisation changes, read by a SQUID.
+    </Step>
+    <Step state="event" kind="signal">
+      A molybdenum-100 nucleus in the crystal decays into ruthenium-100 and emits two electrons. They stop within a few millimetres. Almost all their energy becomes heat: the crystal warms, then cools again over a fraction of a second. A small part becomes a flash of scintillation light. The germanium wafer absorbs it and warms too, by a much smaller amount. One event, two signals: heat and light.
+    </Step>
+    <Step state="spectrum" kind="readout">
+      Readout: the heat gives the total energy of the two electrons, to 5–10 keV at 3 MeV, a few tenths of a per cent. Neutrinoless decay would add a narrow peak at $Q = 3034$ keV. That number is why molybdenum-100 was chosen. The strongest natural gamma ray, from thallium-208, carries 2615 keV, and above it the gamma background drops sharply. Germanium-76, with $Q = 2039$ keV, sits below that line. What remains near 3 MeV are mostly alpha particles from surface contamination, which can leave any part of their energy.
+    </Step>
+    <Step state="light-heat" kind="trick">
+      The trick: the light-to-heat ratio. For the same heat, electrons and gamma rays make about five times more light than alpha particles. Plot light against heat for every event, and the two fall on separate bands. Events on the alpha band are discarded: more than 99.9% of alphas, as CUPID-Mo showed. CUORE's tellurium crystals barely glow, so it could not do this. That is the "particle identification" in CUPID's name.
+    </Step>
+  </Walkthrough>
+
+  | | AMoRE-II | CUPID |
+  |---|---|---|
+  | Where | Yemilab, Jeongseon, Korea, about 1,000 m underground | Gran Sasso, Italy, about 1,400 m of rock overhead |
+  | Crystals | lithium molybdate, about 100 kg of molybdenum-100 | 1,596 lithium molybdate crystals in 57 towers, about 240 kg of molybdenum-100 |
+  | Heat sensor | metallic magnetic calorimeter, read by a SQUID | germanium thermistor (NTD-Ge) |
+  | Light detector | germanium wafer with its own MMC | germanium wafer with its own thermistor |
+  | Earlier stages | AMoRE-Pilot and AMoRE-I at Yangyang (700 m), with calcium and lithium molybdate crystals | CUORE (742 kg of tellurium dioxide) and CUPID-Mo |
+  | Status, as of 2025 | being installed at Yemilab in stages | in preparation, to reuse the CUORE cryostat |
+
+  <Deeper title="Why a crystal at 10 mK is a sensitive thermometer">
+    A deposit of energy $E$ raises the temperature of a body with heat capacity $C$ by $\Delta T = E/C$. For an insulating crystal far below its Debye temperature $\Theta_D$ (about 300 K here), the Debye model gives
+
+    $$C = \frac{12\pi^4}{5}\, N k_B \left(\frac{T}{\Theta_D}\right)^3,$$
+
+    with $N$ the number of atoms. For a crystal of a few hundred grams at 10 mK this is of order $10^{-9}$ J/K, so 1 MeV ($1.6\times10^{-13}$ J) gives $\Delta T$ of order 0.1 mK. The real sensors also add heat capacity, so this is an upper estimate. The energy resolution is good because the heat signal collects almost all the energy, not only a fraction that becomes charge or light.
+
+    The flip side is speed. A pulse lasts a fraction of a second. Molybdenum-100 also has the fastest ordinary double-beta decay, with a half-life of about $7\times10^{18}$ years. Two ordinary decays in the same crystal within a few milliseconds can add up to energies near $Q$. Faster sensors and pulse-shape analysis keep this "pile-up" background small.
+  </Deeper>
+
   <Deeper title="What a half-life limit means">
     If the process is mediated by the exchange of a light Majorana neutrino, the decay rate is
 
     $$\frac{1}{T_{1/2}^{0\nu}} = G^{0\nu}\,\left|M^{0\nu}\right|^2\,\frac{\langle m_{\beta\beta}\rangle^2}{m_e^2},$$
 
-    where $G^{0\nu}$ is a phase-space factor, $M^{0\nu}$ a nuclear matrix element, and $\langle m_{\beta\beta}\rangle$ the effective Majorana mass. Current limits on the half-life are above $10^{26}$ years for germanium-76 and xenon-136, millions of billions of times the age of the universe. They translate into limits of several tens to a hundred or so meV, with an uncertainty set mostly by the nuclear matrix elements. This is a hypothesis-specific limit: other mechanisms would give different numbers.
+    where $G^{0\nu}$ is a phase-space factor, $M^{0\nu}$ a nuclear matrix element, and $\langle m_{\beta\beta}\rangle$ the effective Majorana mass. Current limits on the half-life are above $10^{26}$ years for germanium-76 and xenon-136, millions of billions of times the age of the universe. They translate into limits of several tens to a hundred or so meV, with an uncertainty set mostly by the nuclear matrix elements. For molybdenum-100 the best limits so far, from much smaller detectors (CUPID-Mo, AMoRE-I), are a few times $10^{24}$ years. Its larger $Q$ gives a larger $G^{0\nu}$, so a given half-life probes a smaller mass than for germanium. This is a hypothesis-specific limit: other mechanisms would give different numbers.
   </Deeper>
-
-  <Bridge id="nu-0vbb-to-sc-zoo" />
 
   <Scene id="nu.frontier">
     <Step state="cosmic">
@@ -367,13 +450,15 @@ draft: true
     </Step>
   </Scene>
 
-  | Open question | Experiments (as of 2025) | Principle used |
+  | Question | Setup | Experiments (as of 2025) |
   |---|---|---|
-  | Mass ordering | JUNO, DUNE, Hyper-Kamiokande, KM3NeT/ORCA | liquid scintillator, liquid argon, water Cherenkov |
-  | CP violation | T2K, NOvA, DUNE, Hyper-Kamiokande | beams and far detectors |
-  | Absolute mass | KATRIN, cosmological surveys | tritium beta decay, large-scale structure |
-  | Majorana nature | LEGEND, CUORE/CUPID, KamLAND-Zen, AMoRE | germanium, bolometers, xenon scintillator |
-  | High-energy sources | IceCube, KM3NeT, Baikal-GVD | ice and water telescopes |
+  | Mass ordering | reactor at medium distance; beams and atmospheric neutrinos through the Earth | JUNO; DUNE, Hyper-Kamiokande; Super-Kamiokande, IceCube, KM3NeT/ORCA |
+  | CP violation | accelerator beam with near and far detectors | T2K, NOvA; DUNE, Hyper-Kamiokande |
+  | Absolute mass | tritium beta-decay spectrum; the large-scale structure of the universe | KATRIN; DESI and other cosmological surveys |
+  | Majorana nature | the decaying nucleus is the detector | LEGEND, KamLAND-Zen, CUPID, AMoRE |
+  | A sterile neutrino? | beams and sources at short distance | SBND, MicroBooNE, ICARUS; reactor experiments; KATRIN |
+  | Standard Model tests | coherent scattering near a pulsed source | COHERENT and reactor experiments |
+  | High-energy sources | a cubic kilometre of ice or water | IceCube, KM3NeT, Baikal-GVD |
 
   This page uses simplified pictures and no real data. For detail, start with the PDG review and the textbooks in the references below.
 </Layer>

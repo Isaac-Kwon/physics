@@ -43,7 +43,7 @@
 - ③ 몇 개가 왔는가 (방향·시간은 모름)
 - ④ 트릭: 수백 톤 속 원자 수십 개를 찾아내기 — "모래사장에서 특정 모래알 찾기" 숫자 연출
 
-**B. 물 체렌코프 — 빛의 고리** (대표: Super-Kamiokande · 같은 원리: Hyper-K)
+**B. 물 체렌코프 — 빛의 고리** (대표: Super-Kamiokande · 같은 원리: Hyper-K) — Wave 3: 3D, 끌어서 회전 (W3-nu-3d)
 - ② 중성미자가 물속 원자와 반응 → 빠른 하전 입자 생성 → 물속 빛의 속도보다 빨라 **원뿔 모양의 빛** (Primer `cherenkov`) → 벽의 광센서에 **고리** 로 찍힘
 - ③ 고리의 위치·크기 → 방향과 에너지, 고리의 모양 → 입자 종류
 - ④ 트릭: 뮤온은 **선명한 고리**, 전자는 샤워 때문에 **번진 고리** → 중성미자의 맛을 구별 — 위젯 `RingClassifier` "고리 맞히기" (탱크 전개도 위)
@@ -59,7 +59,7 @@
 - ③ 거품상자 사진처럼 세밀한 **반응 전체의 그림** — 어떤 입자들이 어디로 나갔는지
 - ④ 트릭: 아르곤이 매우 순수해야 전자가 몇 m 를 잃어버리지 않고 표류한다 — 와이어 신호(2D) → 3D 궤적으로 재구성되는 장면
 
-**E. 중성미자 망원경 — 바다와 얼음을 검출기로** (대표: KM3NeT (지중해, 시칠리아 앞바다) · 같은 원리: IceCube (남극), Baikal-GVD)
+**E. 중성미자 망원경 — 바다와 얼음을 검출기로** (대표: IceCube (남극) · 같은 원리: KM3NeT (지중해), Baikal-GVD) — Wave 3: 3D, 끌어서 회전 (W3-nu-3d)
 - ② 자연의 물·얼음 속에 광센서를 매단 줄 수백 개 → 고에너지 중성미자가 만든 뮤온이 지나가며 체렌코프 빛 → 각 센서에 빛이 도착한 **시간 순서**
 - ③ 도착 시간의 순서 → 날아온 **방향**, 빛의 총량 → 에너지
 - ④ 트릭: 지구 아래쪽에서 올라오는 뮤온만 보면 우주선 뮤온 배경이 사라진다 (지구가 방패) — 센서 격자 위 시간 색 그라데이션 애니메이션
@@ -69,22 +69,43 @@
 - ③ 되튐 에너지 (아주 작음)
 - ④ 트릭: 원자핵 전체와 "결맞게" 반응해 확률이 크게 높아짐 → 킬로그램급 검출기로도 가능. 그러나 그 작은 되튐이 암흑물질 신호와 닮았다 → Bridge: Dark Matter (neutrino fog)
 
-### 5. 최전선 — `frontier` · T4
-- 열린 질문: **질량 순서** (normal vs inverted), **CP 위반** (물질–반물질 비대칭의 열쇠?), 절대 질량 (KATRIN 의 상한), **마요라나 입자인가?**
-- **무중성미자 이중베타붕괴 (0νββ)**: 일어난다면 ν 는 자기 자신의 반입자
-  - 원리 (P9 축약판): 붕괴하는 원자핵을 **검출기 자체** 로 만든다 → 두 전자의 에너지 합을 아주 정밀하게 잰다 → 보통의 이중베타붕괴는 중성미자가 에너지를 나눠 가져 넓게 퍼진 분포, 0νββ 라면 **끝점에 뾰족한 봉우리 하나**
-  - 재는 방법 두 가지 그림: 극저온 결정의 미세한 온도 상승 (대표: CUORE/CUPID, LNGS · 같은 원리: **AMoRE, 예미랩**) / 게르마늄 반도체의 전하 (LEGEND → Bridge: Semiconductor)
-  - 스펙트럼 위젯: 연속 스펙트럼 끝의 작은 봉우리 — 에너지 분해능이 나쁘면 봉우리가 묻히는 것을 체험
-- 차세대: DUNE + Hyper-K + JUNO 의 상호보완
-- 고에너지 천체 중성미자: IceCube 의 TXS 0506+056 (2018), **KM3-230213A** (~220 PeV, 2025 Nature)
-- 초신성 조기 경보 (SNEWS)
+### 5. 열린 질문과, 그 질문을 위해 만든 실험들 — `frontier` · T4
+(Wave 3 개편: 피드백 N1 실험 세팅, N4 AMoRE/CUPID, N5 비활성 중성미자(sterile neutrino))
+
+1. **열린 질문** (`nu.frontier`: `mass-ordering`, `cp`, `absolute-mass`, `majorana`) — 질문만 짧게. 실험 이름은 다음 장면으로 옮김.
+   절대 질량에 우주론 한계 추가 (DESI + CMB 2025, Σm ≲ 0.07 eV, 모형 의존).
+2. **한 질문, 한 실험 세팅** (새 장면 `nu.setups`, 한 스텝 = 한 슬라이드, 8개):
+   모든 세팅을 같은 띠 그림 위에 그림 — 왼쪽 선원(source), 오른쪽 검출기, 그 사이 거리 (로그 축 1 m ~ 10²⁶ m), 오른쪽 끝에 표적 질량 막대, 아래에 "이 실험이 실제로 재는 것" 개략 그래프.
+   - `reactor` 원자로 · 중간 거리 52.5 km · JUNO 액체 섬광체 2만 t · 역베타붕괴 · ν̄ₑ 사라짐 스펙트럼의 잔물결 → **질량 순서**
+   - `beam` 가속기 빔 · 근거리 검출기 + 원거리 검출기 (T2K 295 km, NOvA 810 km, DUNE 1300 km) · ν_μ→νₑ 나타남, ν 와 ν̄ 비교 → **CP 위반**
+   - `atmospheric` 대기 중성미자 · 15 km ~ 13,000 km 를 한꺼번에 · Super-Kamiokande 물 5만 t · 1998 년 위에서 오는 것 대비 아래에서 오는 ν_μ 약 절반 결손 → 진동 발견, 태양·초신성
+   - `l-over-e` 요약: 거리–에너지 로그 평면에서 진동 실험이 첫 진동 극대의 대각선 두 줄 (큰 Δm², 작은 Δm²) 위에 줄 섬. 짧은 거리의 세 번째 점선 대각선 = 비활성 중성미자 탐색 영역 (LSND, MiniBooNE)
+   - `telescope` 우주 · 수십억 광년 · IceCube 얼음 1 km³ · 방향과 에너지 → **고에너지 천체 선원**
+   - `cevns` 파쇄 중성자원(SNS) 펄스 60 Hz · 20 m · CsI 15 kg · 펄스 사이에 배경 측정 → **표준모형 검증**
+   - `tritium` KATRIN · 중성미자를 잡지 않음 · 70 m 빔라인, 지름 10 m 분광기 · 18.6 keV 끝점 근처 전자 스펙트럼 → **절대 질량**
+   - `double-beta` 거리 0: 붕괴하는 원자핵 = 검출기 · ⁷⁶Ge 2039, ¹³⁶Xe 2458, ¹³⁰Te 2527, ¹⁰⁰Mo 3034 keV 와 ²⁰⁸Tl 2615 keV 감마선 → **마요라나 입자인가?**
+3. Deeper: 비활성 중성미자 — 약한 상호작용조차 없음, 섞임(mixing)으로만 드러남; LSND·MiniBooNE·원자로·갈륨 이상 현상; 2025 년 현황 (STEREO/PROSPECT/DANSS, MicroBooNE 은 eV 규모 해석에 불리, 갈륨 이상은 미해결, KATRIN 한계); keV 규모는 암흑물질 후보 (Dark Matter 페이지).
+4. **0νββ — 게르마늄** (Walkthrough `nu.dbd-spectrum`, 대표 LEGEND): 기존 그대로 (붕괴 → 원천=검출기 → 에너지 합 → 스펙트럼 → 분해능). 위젯 `DbdSpectrum`, Bridge → Semiconductor.
+5. **0νββ — 극저온 섬광 볼로미터** (새 Walkthrough `nu.bolometer-3d`, 대표 AMoRE 와 CUPID, 3D 회전 가능):
+   - `tower` 목표: ¹⁰⁰Mo, 온도계로 측정. 10 mK 희석 냉동기(cryostat) 안 결정 탑 (CUPID 기준선: 57 탑 × 14 층 × 2 = 1,596 개 Li₂¹⁰⁰MoO₄)
+   - `crystal` 결정 하나 + 얇은 Ge 광검출기 + 센서. 열용량 ∝ T³ → 수 MeV 로 약 10⁻⁴ K 상승. CUPID: NTD-Ge 서미스터 / AMoRE: 금속 자기 열량계(MMC, metallic magnetic calorimeter) + SQUID
+   - `event` 두 전자가 수 mm 안에 멈춤 → 열 펄스 (느림) + 섬광 (광검출기의 작은 열 펄스)
+   - `spectrum` 판독: 열 = 두 전자 에너지 합, 3 MeV 에서 5–10 keV. Q = 3034 keV 는 ²⁰⁸Tl 2615 keV 위 → 감마 배경이 급감, 남는 것은 표면 알파
+   - `light-heat` 트릭: 빛/열 비 — 알파는 빛이 약 1/5 → 두 띠로 분리, 알파 99.9% 이상 제거 (CUPID-Mo). CUPID 의 "PID" 
+   - 표: AMoRE-II (예미랩, 정선, 약 1000 m, ¹⁰⁰Mo 약 100 kg, MMC, 2025 년 단계적 설치 중) vs CUPID (LNGS, CUORE 냉동기 재사용, ¹⁰⁰Mo 약 240 kg, NTD-Ge, 준비 중); 이전 단계 AMoRE-Pilot·AMoRE-I (양양, 700 m, CaMoO₄·Li₂MoO₄), CUORE·CUPID-Mo (모단)
+   - Deeper: 10 mK 결정이 민감한 온도계인 이유 (디바이 모형 C ∝ T³, ΔT = E/C), 단점: 느린 펄스와 ¹⁰⁰Mo 2νββ 의 파일업(pile-up)
+6. Deeper: 반감기 한계의 의미 (¹⁰⁰Mo 한계 수 × 10²⁴ 년 추가)
+7. 고에너지 천체 중성미자 (`cosmic`), 초신성 조기 경보 SNEWS (`snews`)
+8. 요약 표: 질문 · 세팅 · 실험 (2025 기준) — 질량 순서, CP, 절대 질량, 마요라나, 비활성 중성미자, 표준모형 검증, 고에너지 선원
 
 ## 장면 / 상태
 - `nu.flux` — `sun`, `earth-transit`, `body`
 - `nu.oscillation` — 위젯 연동
 - `nu.sources` — 에너지 축 갤러리
 - `nu.radiochem`, `nu.water-cherenkov`, `nu.ibd`, `nu.lartpc`, `nu.neutrino-telescope`, `nu.cevns` — 방법별 P9 장면, 각각 `what`, `steps…`, `readout`, `trick` 상태
-- `nu.dbd-spectrum`
+- `nu.dbd-spectrum` — `decay`, `source-detector`, `sum-energy`, `spectrum`, `resolution`
+- `nu.setups` (Wave 3, 새) — `reactor`, `beam`, `atmospheric`, `l-over-e`, `telescope`, `cevns`, `tritium`, `double-beta`
+- `nu.bolometer-3d` (Wave 3, 새, 3D) — `tower`, `crystal`, `event`, `spectrum`, `light-heat`
 
 ## 위젯
 - `OscillationExplorer` (L/E, 혼합각)

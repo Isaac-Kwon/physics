@@ -1,4 +1,4 @@
-# Neutrinos — scene and widget spec (Track G → scene builders)
+# Neutrinos — scene and widget spec (Track G → scene builders; wave 3 additions at the end)
 
 Source text: `src/content/topics/neutrinos/en.mdx`. State names below are the ones used in `<Step state>` and must be the `states` array of each scene module, in this order.
 Constants: `src/data/neutrinos.ts` (`NU.*`, `NU_EXPERIMENTS`). Accent: Cherenkov blue `#3d7bff` / `#9fc0ff` (`ctx.theme.accent`, `accent2`).
@@ -128,6 +128,161 @@ States: `decay`, `source-detector`, `sum-energy`, `spectrum`, `resolution`.
 - `sum-energy`: bars: electron₁ + electron₂ energies; ordinary decay splits remaining energy with neutrinos (varies), neutrinoless always sums to Q (`NU.DBD_Q_GE76_MEV`).
 - `spectrum`: histogram of the sum energy: continuous bump ending at Q; a narrow peak at Q for neutrinoless. Both shapes from textbook-style formulas (ordinary ∝ x⁵-like phase space, schematic); label "schematic" via Figure/widget.
 - `resolution`: same, with the peak broadened (Gaussian) at three resolutions and the bump overlapping; progress sweeps resolution from sharp to blurred.
+
+---
+
+## Wave 3 additions (reader feedback N1, N4, N5 — `docs/FEEDBACK.md`)
+
+Text changes (no new states needed): `nu.frontier` steps `mass-ordering`, `cp`, `absolute-mass` were shortened to the
+question only. The experiments moved to `nu.setups`. `absolute-mass` now also quotes the cosmological limit (DESI + CMB
+2025, Σm < ~0.07 eV). The figure can stay as is, but in wave 4 add a third marker "cosmology, Σm ≲ 0.07 eV (model-dependent)"
+on its eV axis. The Super-K (`nu.water-cherenkov` `tank`) and IceCube (`nu.neutrino-telescope` `lattice`) steps now say
+"Drag the figure to turn…". That depends on W3-nu-3d making them rotatable (`src/scenes/shared/orbit.ts`).
+
+N5 (sterile neutrinos) is text only: a `<Deeper>` "A fourth, sterile neutrino?" after `nu.setups`. The dotted
+"sterile?" diagonal in `nu.setups` `l-over-e` is the only figure hook.
+
+Both new scenes are new modules for wave 4. Until then they render as labelled placeholders. Both must export
+`lightReady: true` and follow the light/dark contract in `docs/BUILD.md`. Labels go in a new
+`src/i18n/en/scenes-nu-3.json` (`scene.nu.setups.*`, `scene.nu.bolometer-3d.*`). Isotopes and symbols in labels
+(¹⁰⁰Mo, Q_ββ, ν̄ₑ, Δm²₃₁, L/E) use `mathLabel` from `src/scenes/shared/math-label.ts` or real Unicode sub/superscripts,
+never ASCII like "Q_bb" or "dm2".
+
+### `nu.setups` — P2, 2D Canvas, `lightReady`
+States, in order: `reactor`, `beam`, `atmospheric`, `l-over-e`, `telescope`, `cevns`, `tritium`, `double-beta`.
+
+The point: every experiment is the answer to one question, and the question fixes **source → distance → detector**.
+One common schematic is redrawn for each setup, so the reader compares like with like. One state is one slide. No
+sub-steps.
+
+**Common layout (all states except `l-over-e`)**
+- *Setup strip* (upper ~55% of the panel): source glyph at the left, detector glyph at the right, the neutrino path
+  between them as a dashed `fg` line at 50% alpha. The strip's drawn length is fixed. The real distance is shown
+  underneath, on a **logarithmic distance axis** from 1 m to 10²⁶ m. Ticks: 1 m, 1 km, 1000 km, "Earth" 1.27×10⁷ m,
+  "Sun" 1.5×10¹¹ m, "1 light-year" 9.5×10¹⁵ m, "1 billion light-years" 9.5×10²⁴ m. A marker (accent) sits at the
+  experiment's baseline and slides between states with `approach()` (0.8 s).
+- On state entry one neutrino dash runs once from source to detector (0.8 s). It encodes the direction of travel.
+  No loop.
+- *Target-mass bar* at the right edge: a vertical log axis from 1 kg to 1 Gt. The bar's height is the detector's target mass.
+  Values: COHERENT CsI 14.6 kg · CUPID ≈ 450 kg of crystals · JUNO 20 kt · Super-K 50 kt (22.5 kt fiducial, drawn as an
+  inner tick) · DUNE far detector ≈ 70 kt total liquid argon (4 × 17 kt) · IceCube ≈ 1 Gt (1 km³ of ice). The bar is hidden
+  for KATRIN (no neutrino target).
+- *Measurement inset* (lower ~40%): one small schematic plot of **what this setup actually measures**. Use `plot()` axes.
+  Curves come from the formulas given below, with round parameters from `NU.*`. No data points.
+- Colour: source glyph `fg`. Detector glyph and baseline marker `accent`. Inset curves `accent` (signal) and `accent2` or
+  `fg` dashed (comparison). Background components `fg` at 35% alpha.
+
+**Per state**
+- `reactor` (JUNO). Source: a reactor building (dome) labelled "two nuclear power plants". Detector: a sphere with PMT dots,
+  "20 kt liquid scintillator". Baseline 52.5 km (`NU.JUNO_BASELINE_KM`). Signal tag "ν̄ₑ + p → e⁺ + n (IBD)".
+  Inset: survival probability P(ν̄ₑ→ν̄ₑ) against E_ν from 1.8 to 8 MeV at L = 52.5 km, with the three-flavour vacuum
+  formula P = 1 − cos⁴θ₁₃ sin²2θ₁₂ sin²Δ₂₁ − sin²2θ₁₃ (cos²θ₁₂ sin²Δ₃₁ + sin²θ₁₂ sin²Δ₃₂), Δᵢⱼ = 1.267 Δm²ᵢⱼ L/E.
+  Draw two curves: normal ordering (accent, solid) and inverted (accent2, dashed), with the same |Δm²| of the larger
+  splitting. Labels "slow dip: solar Δm²₂₁", "fast ripples: Δm²₃₁ (shift with the ordering)". Optionally multiply by a
+  schematic reactor-flux × cross-section shape, peaking near 4 MeV, so the inset reads as an expected spectrum.
+- `beam` (T2K / NOvA / DUNE). Source: proton accelerator → target → decay pipe (three linked boxes), "ν_μ beam, ~1 GeV".
+  Detector: a **near detector** (small box at ~300 m, its own marker on the distance axis in `fg`) and a **far detector**.
+  The far-detector marker cycles through 295 km (T2K), 810 km (NOvA), 1300 km (DUNE): three ticks with names, the active
+  marker at 1300 km. Signal tag "ν_μ → νₑ appearance; ν and ν̄ compared". Inset: P(ν_μ→νₑ) and P(ν̄_μ→ν̄ₑ) against E
+  (0.5–5 GeV) at L = 1300 km. Use the standard first-order formula with matter effects (Cervera et al. 2000 / Freund 2001,
+  constant density 2.8 g/cm³). Curves: ν (accent) and ν̄ (accent2) for δ_CP = −90°, and both for δ_CP = 0 thin in `fg` 40%.
+  Label "the gap = CP violation (plus matter)".
+- `atmospheric` (Super-Kamiokande). Source: an arc of Earth's surface with the atmosphere as a thin shell. Cosmic-ray
+  arrows hit it from above and from the far side. Detector: a cylinder, "50 kt water". **Two** markers on the distance axis:
+  15 km ("from above") and 12,700 km ("from below"), joined by a bracket "every distance at once". Inset: number of
+  μ-like events against cos(zenith) from −1 (up-going) to +1 (down-going). Draw "no oscillation" as a dashed flat-ish line
+  and "with oscillation" (accent) dropping to about half for cos θ < 0: average of 1 − sin²2θ₂₃ sin²(1.27 Δm²₃₁ L/E) over
+  1–10 GeV, with L(θ) from the Earth's chord plus 15 km. Footnote "Super-K 1998: about half of the up-going ν_μ missing".
+- `l-over-e` (summary; the strip and mass bar fade out, the inset grows to the full panel). Log–log plot: x = neutrino
+  energy (1 MeV – 1 TeV), y = baseline (10 m – 2×10⁴ km). Three diagonal bands, each the first oscillation maximum
+  L/E = π / (2·1.267·Δm²):
+  Δm²₃₁ = 2.5×10⁻³ eV² → ≈ 500 km/GeV (solid band, accent, label "large Δm²");
+  Δm²₂₁ = 7.5×10⁻⁵ eV² → ≈ 16,500 km/GeV (solid band, accent2, label "small Δm²");
+  Δm² ≈ 1 eV² → ≈ 1.2 km/GeV (dotted, `fg`, label "a sterile neutrino?").
+  Experiments are small labelled boxes spanning their energy range: Daya Bay / RENO (1.5 km, 2–8 MeV), JUNO (52.5 km,
+  2–8 MeV), T2K (295 km, 0.3–1.2 GeV), NOvA (810 km, 1–3 GeV), DUNE (1300 km, 0.5–5 GeV), atmospheric (a large box
+  15–12,700 km × 0.1–100 GeV), IceCube DeepCore (12,700 km, 10–100 GeV), LSND (30 m, 20–53 MeV), MiniBooNE (540 m,
+  0.2–1.2 GeV), COHERENT (20 m, 10–50 MeV, `fg`: it tests scattering, not oscillation). Boxes on a band brighten in turn
+  (0.3 s stagger). This replaces any legend.
+- `telescope` (IceCube). Source: a distant galaxy with a jet (blazar), "TXS 0506+056, ~4 billion light-years". Detector:
+  a cube lattice in ice, "1 km³". Baseline marker at ~4×10²⁵ m. Inset: a small sky circle with a source marker and a
+  reconstructed-direction circle of 1° radius (to scale with the circle drawn at, e.g., 20° field of view). Below it a log
+  energy axis 1 TeV – 10 PeV with the event energy (~290 TeV for IceCube-170922A). Label "measured: direction, energy".
+- `cevns` (COHERENT). Source: Spallation Neutron Source (linac box + mercury target), "pulsed, 60 Hz". Detector: a small
+  shielded crystal, "14.6 kg CsI". Baseline 19.3 m (`NU.COHERENT_BASELINE_M`). Inset: time strip 0–12 µs after the proton
+  pulse. Prompt ν_μ arrive within the ~1 µs pulse; delayed νₑ and ν̄_μ follow the muon decay, an exponential with
+  τ = 2.2 µs. Draw the expected arrival-time density as a filled curve (accent). Beside it, a grey "beam-off" window of the
+  same length, where only background lives. Label "between pulses: measure the background".
+- `tritium` (KATRIN). Source: a horizontal tube "tritium gas", with one decay drawn: an electron (accent) leaves along
+  the beamline, and a neutrino (dashed `fg`) leaves *sideways and off the strip* with the label "not detected". Detector: the
+  spectrometer drawn as the elongated vessel (10 m × 23 m, proportions kept), then a small "electron counter". The distance
+  axis shows the 70 m beamline. Inset: the electron spectrum's last 40 eV below E₀ = 18.6 keV, with the shape
+  ∝ (E₀ − E)·√((E₀ − E)² − m²) for m = 0 (fg dashed) and m = 1 eV (accent, labelled "exaggerated: m = 1 eV"). A vertical
+  line qU marks the filter threshold, with a shaded "counted" region above it.
+- `double-beta` (0νββ). Source and detector glyphs slide together and merge into one crystal. The distance marker moves
+  off the left end of the axis to a label "0: inside the detector". Inset: a common energy axis 1.5–3.5 MeV with Q-value
+  ticks of the isotopes on the page: ⁷⁶Ge 2039 keV, ¹³⁶Xe 2458 keV, ¹³⁰Te 2527 keV, ¹⁰⁰Mo 3034 keV. Add a grey vertical
+  line at 2615 keV, "²⁰⁸Tl γ, strongest natural line". Each Q tick carries its experiment's name (LEGEND, KamLAND-Zen,
+  CUORE, CUPID / AMoRE). This prepares `nu.bolometer-3d` `spectrum`.
+
+Reduced motion: final frame of each state. No dash run, no marker slide.
+
+### `nu.bolometer-3d` — P9, three.js (`createThreeView`) + `orbit.ts`, `lightReady`
+States, in order: `tower`, `crystal`, `event`, `spectrum`, `light-heat`.
+
+Rotatable by drag, like the IceCube and Super-K figures. Use `createOrbit` from `src/scenes/shared/orbit.ts`. Each state
+calls `orbit.goTo(pose)`. The one gentle auto-rotate allowed by `orbit.ts` stops on the first drag. Text anchored to 3D
+points uses `createHud`. 2D plots (`spectrum`, `light-heat`) are drawn on a Canvas2D overlay with `plot()`. When a plot is
+on, the 3D view dims to 30% and stays rotatable behind it. Geometry follows **CUPID's baseline**, which is published in
+detail. One HUD line says so: "Geometry: CUPID baseline. AMoRE-II uses similar towers, about 100 kg of ¹⁰⁰Mo."
+
+- `tower`. The cryostat drawn as six nested, thin, semi-transparent cylinders (`fg`, 10–20% alpha, back faces culled),
+  each labelled with its temperature on the HUD: 300 K, 40 K, 4 K, 600 mK, 50 mK, 10 mK (the CUORE cryostat's stages).
+  Inside the coldest stage: **57 towers × 14 floors × 2 crystals = 1,596 cubes** (an `InstancedMesh`; 45 mm cubes at true
+  relative spacing). The towers stand on a hexagon-like grid. Crystals are `accent` at low alpha with 1 px edges. One tower
+  is highlighted (full alpha). A grey annulus between the 600 mK and 50 mK stages is the inner lead shield, labelled "lead
+  shield". The camera starts at ~30° elevation. HUD numbers: "1,596 Li₂¹⁰⁰MoO₄ crystals", "≈ 240 kg ¹⁰⁰Mo", "10 mK".
+- `crystal`. The camera flies to one floor of the highlighted tower. Show two 45 mm cubes in a copper frame (copper colour
+  derived from `fg`/`grid`, not orange decoration; PTFE clamps as small white blocks). Each cube has, on one face, a
+  **thin Ge light-detector wafer** (~0.3 mm thick, crystal-sized, drawn slightly separated) and a **sensor chip**
+  (3×3×1 mm, dark) with two gold wire bonds. A small HUD inset (2D) shows the AMoRE variant: gold film on the crystal → MMC
+  chip → SQUID, labelled "AMoRE: metallic magnetic calorimeter". The main label is "CUPID: NTD-Ge thermistor". Mono
+  numbers: "45 mm", "≈ 280 g", "> 95% ¹⁰⁰Mo". HUD text "C ∝ T³: almost no heat capacity at 10 mK".
+- `event`. Inside one crystal, a ¹⁰⁰Mo atom (dot) emits two electron tracks (accent, 1.5 px). Tracks are a few mm long and
+  slightly kinked (multiple scattering), with directions random but fixed by the seed. Energies are labelled on the HUD
+  (e.g. "e₁ 1.71 MeV", "e₂ 1.32 MeV", "sum 3.03 MeV = Q"). The crystal tint rises with the deposited heat: one fill
+  colour whose alpha follows the heat pulse, so it is a quantity, not a glow. A sparse burst of ~30 scintillation photons
+  (accent2 dots; additive only in dark mode) flies to the light-detector wafer, which tints briefly. A 2D HUD strip at the
+  bottom shows two traces on a common time axis 0–500 ms (mono ticks): **heat** A(e^(−t/τ_d) − e^(−t/τ_r)) with τ_r ≈ 10 ms,
+  τ_d ≈ 100 ms (accent), and **light** with τ_r ≈ 1 ms, τ_d ≈ 10 ms (accent2), scaled ~1000× (label "×1000"). The event
+  plays once on state entry (1.2 s for the 3D part). The traces draw progressively and then stay. Reduced motion: final
+  frame. HUD caption: "hypothetical neutrinoless event".
+- `spectrum`. The overlay plot, with the same colour roles as `nu.dbd-spectrum` (continuum `fg`, 0νββ peak `accent`,
+  background `fg` at low alpha). x = summed energy, 0–4000 keV (mono ticks at 1000, 2000, 2615, 3034). y = counts, log,
+  no tick values (schematic). Components:
+  2νββ continuum of ¹⁰⁰Mo with the same Primakoff–Rosen form as `nu.dbd-spectrum` (T₀ = 3034 keV / 511 keV);
+  a γ background falling with energy, with lines at 1461 keV (⁴⁰K) and 2615 keV (²⁰⁸Tl) and nothing above 2615 keV;
+  a flat, low α continuum from degraded surface alphas (dashed, `fg`);
+  a Gaussian at 3034 keV, FWHM 5 keV, labelled "0νββ (if it exists)".
+  A shaded region of interest of ±1 FWHM around Q. A thin tick at 2039 keV, "⁷⁶Ge Q, inside the γ background".
+  Label "Schematic, not real data".
+- `light-heat`. Overlay scatter, labelled "Simulated example". x = heat energy 0–6000 keV. y = light signal in keV of
+  light, ~0–6 keV. Dots are simulated events (≈ 2,000 × `ctx.quality`, seeded `mulberry32`):
+  the β/γ band, light = 0.8 keV/MeV × E with Gaussian spread (accent2), most below 2.6 MeV;
+  the α band, light ≈ 0.2 × the β/γ value (`fg`), with a cluster at 5.3 MeV (²¹⁰Po) and 4–6 MeV (U/Th chains) plus a
+  degraded tail reaching down through 3 MeV.
+  A vertical ROI strip at 3034 keV. α-band dots inside the strip are drawn as crosses, "rejected". The band labels sit at
+  the band ends. The 3D view behind tilts to show the wafer for a β event (bright) next to an α event (dim). Text: "light ÷
+  heat separates α from β/γ: > 99.9% of α rejected (CUPID-Mo)".
+
+Performance: one rAF loop, created via `createLoop`, which stops when nothing moves. Instanced crystals (one draw call).
+The cryostat has ≤ 64 segments per cylinder.
+
+Coordination with `nu.dbd-spectrum`: that walkthrough (germanium, LEGEND) comes first on the page and carries the generic
+idea (sum energy → peak at Q, resolution). This scene must not repeat it. Its `spectrum` state is about *where Q sits relative
+to the natural background*, and its `light-heat` state is about *particle identification*. Use the same continuum function
+and colour roles, so the two plots read as one family.
+
 
 ---
 

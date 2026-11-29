@@ -1,14 +1,17 @@
 ---
 /**
- * Footer panel for the installable site (PWA): install, check for updates, update (download with a gauge), reload.
+ * Offline copy panel on the App page (pages/[lang]/app): check for updates, update (download with a gauge), reload.
  * Shows the sizes involved: saved on this device, latest version in full, still to download, free space.
- * Nothing happens without a click. Logic: src/lib/offline.ts; serving: public/sw.js.
+ * On that page it checks once on arrival (the reader came to update); downloading still needs a click.
+ * Logic: src/lib/offline.ts; serving: public/sw.js.
  */
 import { NUMBER_LOCALE, useT, type Lang } from '../../i18n';
 interface Props {
   lang: Lang;
+  /** Check the server for a newer version as soon as the panel loads. */
+  autoCheck?: boolean;
 }
-const { lang } = Astro.props;
+const { lang, autoCheck = false } = Astro.props;
 const t = useT(lang);
 const KEYS = [
   'none',
@@ -39,8 +42,8 @@ const ROWS = [
 ] as const;
 ---
 
-<section class="offline" data-offline data-locale={NUMBER_LOCALE[lang]} data-strings={JSON.stringify(strings)} aria-labelledby="offline-title">
-  <h2 id="offline-title">{t('offline.title')}</h2>
+<section class="offline" id="offline" data-offline data-auto-check={autoCheck ? '' : undefined} data-locale={NUMBER_LOCALE[lang]} data-strings={JSON.stringify(strings)} aria-labelledby="offline-title">
+  <h2 id="offline-title">{t('offline.offlineTitle')}</h2>
   <p data-saved>{t('offline.none')}</p>
   <dl class="sizes">
     {
@@ -56,7 +59,6 @@ const ROWS = [
     <button type="button" data-check>{t('offline.check')}</button>
     <button type="button" data-update disabled>{t('offline.download')}</button>
     <button type="button" data-reload disabled>{t('offline.reload')}</button>
-    <button type="button" data-install hidden>{t('offline.install')}</button>
   </div>
   <progress data-progress max="1" value="0" hidden aria-label={t('offline.progress')}></progress>
   <p class="status" data-status role="status" aria-live="polite"></p>
@@ -66,13 +68,10 @@ const ROWS = [
   import {
     OfflineError,
     applyPending,
-    canInstall,
     download,
     fetchLatest,
     offlineSupported,
-    onInstallChange,
     planDownload,
-    promptInstall,
     readState,
     type OfflineManifest,
   } from '../../lib/offline';
@@ -88,7 +87,6 @@ const ROWS = [
     const check = $<HTMLButtonElement>('[data-check]');
     const update = $<HTMLButtonElement>('[data-update]');
     const reload = $<HTMLButtonElement>('[data-reload]');
-    const install = $<HTMLButtonElement>('[data-install]');
     const progress = $<HTMLProgressElement>('[data-progress]');
     const row = (id: 'saved' | 'total' | 'download' | 'free', text: string) => ($(`[data-size="${id}"]`).textContent = text);
 
@@ -150,19 +148,14 @@ const ROWS = [
       check.disabled = false;
     };
 
-    onInstallChange(() => (install.hidden = !canInstall()));
-    install.addEventListener('click', () => {
-      promptInstall(); // must run inside the click
-      if (supported && !latest) runCheck(); // show the sizes next to the install dialog
-    });
-
     if (!supported) {
       check.disabled = true;
       say(import.meta.env.DEV ? S.dev : S.unsupported);
       continue;
     }
 
-    showSaved();
+    if (root.hasAttribute('data-auto-check')) runCheck();
+    else showSaved();
     check.addEventListener('click', runCheck);
 
     update.addEventListener('click', async () => {
@@ -200,17 +193,16 @@ const ROWS = [
 <style>
   .offline {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--space-3);
     max-width: var(--measure);
-    margin-top: var(--space-6);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--line);
+    scroll-margin-top: calc(var(--header-h) + var(--space-4));
   }
   h2 {
     margin: 0;
+    font-size: var(--fs-lg);
+  }
+  .sizes {
     font-size: var(--fs-sm);
-    font-weight: 650;
-    color: var(--fg-muted);
   }
   p {
     margin: 0;

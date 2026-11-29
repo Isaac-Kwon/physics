@@ -7,9 +7,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const MANIFEST_NAME = 'offline-manifest.json';
-// Not saved offline: the service worker itself, this manifest, sitemaps, and the .ttf/.woff font fallbacks
+// A few bytes ({version, built, bytes}): what every page fetches, now and then, to tell whether an update exists.
+export const VERSION_NAME = 'offline-version.json';
+// Not saved offline: the service worker itself, these two files, sitemaps, and the .ttf/.woff font fallbacks
 // (every browser that runs a service worker uses the .woff2 files listed first in each @font-face).
-const SKIP = (rel) => rel === 'sw.js' || rel === MANIFEST_NAME || /\.(xml|map|ttf|woff)$/i.test(rel);
+const SKIP = (rel) => rel === 'sw.js' || rel === MANIFEST_NAME || rel === VERSION_NAME || /\.(xml|map|ttf|woff)$/i.test(rel);
 
 async function walk(dir, root = dir, out = []) {
   for (const ent of await fs.readdir(dir, { withFileTypes: true })) {
@@ -35,6 +37,7 @@ export async function writeOfflineManifest(outDir) {
     .slice(0, 12);
   const manifest = { version, built: new Date().toISOString(), bytes, files };
   await fs.writeFile(path.join(outDir, MANIFEST_NAME), JSON.stringify(manifest));
+  await fs.writeFile(path.join(outDir, VERSION_NAME), JSON.stringify({ version, built: manifest.built, bytes }));
   return manifest;
 }
 

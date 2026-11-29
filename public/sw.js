@@ -1,6 +1,6 @@
 /* Service worker for the installable site (PWA).
  *
- * It never downloads or swaps content by itself. The reader saves a copy from the footer panel
+ * It never downloads or swaps content by itself. The reader saves a copy from the App page panel
  * (src/components/ui/OfflinePanel.astro → src/lib/offline.ts), which writes the files into a cache named after
  * the build version and records it as "active" in the meta cache. This worker only serves that active copy:
  *   - no saved copy      → plain network (the site works as a normal website);

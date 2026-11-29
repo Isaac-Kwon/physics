@@ -74,7 +74,7 @@ const accentStyle = topic ? `--accent:${accentCss(topic)};--accent-2:${accent2Cs
     </main>
     {!bare && <SiteFooter lang={lang} />}
     <script>
-      // Installable site: the service worker only serves a copy the reader saved (footer → OfflinePanel).
+      // Installable site: the service worker only serves a copy the reader saved (App page → OfflinePanel).
       import { registerServiceWorker } from '../lib/offline';
       registerServiceWorker();
     </script>

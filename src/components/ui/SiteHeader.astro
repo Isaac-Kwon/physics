@@ -1,6 +1,7 @@
 ---
 import { LANGS, LANG_LABEL, LANG_SHORT, localizePath, stripLang, useT, type Lang } from '../../i18n';
 import { TOPICS, TOPIC_ORDER, type TopicId } from '../../data/topics';
+import InstallGuide from './InstallGuide.astro';
 interface Props {
   lang: Lang;
   topic?: TopicId;
@@ -17,6 +18,29 @@ const path = stripLang(Astro.url);
     </a>
 
     <nav class="nav" aria-label={t('nav.menu')}>
+      <div class="app-actions">
+        <a
+          class="app-btn app-btn--update"
+          href={localizePath(lang, '/app/')}
+          data-update-link
+          hidden
+          title={t('offline.updateLabel')}
+          data-label-available={t('offline.updateLabel')}
+          data-label-ready={t('offline.updateReadyLabel')}
+        >
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path d="M13 8a5 5 0 1 1-1.46-3.54M13 2.5v2.75h-2.75" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span>{t('offline.updateShort')}</span>
+        </a>
+        <button class="app-btn" type="button" data-install hidden aria-haspopup="dialog" title={t('offline.install')}>
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path d="M8 2v7.5M5 6.75 8 9.75l3-3M2.75 11v1.5c0 .55.45 1 1 1h8.5c.55 0 1-.45 1-1V11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span>{t('offline.installShort')}</span>
+        </button>
+      </div>
+
       <details class="topics">
         <summary>{t('chrome.topicsMenu')}</summary>
         <ul>
@@ -41,6 +65,7 @@ const path = stripLang(Astro.url);
           }
           <li class="sep"><a class="plain" href={localizePath(lang, '/glossary/')}>{t('nav.glossary')}</a></li>
           <li><a class="plain" href={localizePath(lang, '/about/')}>{t('nav.about')}</a></li>
+          <li><a class="plain" href={localizePath(lang, '/app/')}>{t('offline.pageNav')}</a></li>
         </ul>
       </details>
 
@@ -101,9 +126,25 @@ const path = stripLang(Astro.url);
       </button>
     </nav>
   </div>
+  <InstallGuide lang={lang} />
 </header>
 
 <script>
+  // "Update" appears when the copy saved on this device is older than the site, or a downloaded update awaits a reload.
+  // It only looks (offline-version.json, at most every 30 min) and links to the App page, where the reader updates.
+  import { OFFLINE_EVENT, checkUpdate } from '../../lib/offline';
+  const updateLink = document.querySelector<HTMLAnchorElement>('[data-update-link]');
+  if (updateLink) {
+    const sync = async (network: boolean) => {
+      const status = await checkUpdate({ network }).catch(() => 'none' as const);
+      updateLink.hidden = status === 'none';
+      updateLink.title = (status === 'ready' ? updateLink.dataset.labelReady : updateLink.dataset.labelAvailable) ?? '';
+    };
+    sync(true);
+    addEventListener(OFFLINE_EVENT, () => sync(false));
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && sync(true));
+  }
+
   // Light (default) ↔ dark. The saved choice is applied before first paint by BaseLayout's inline script.
   const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
   if (toggle) {
@@ -144,6 +185,60 @@ const path = stripLang(Astro.url);
 </script>
 
 <style>
+  .app-actions {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .app-actions:not(:has(> :not([hidden]))) {
+    display: none;
+  }
+  .app-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: 2rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--grid-strong);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+    font-size: var(--fs-sm);
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+  .app-btn[hidden] {
+    display: none;
+  }
+  .app-btn:hover {
+    border-color: var(--fg-muted);
+  }
+  .app-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .app-btn--update {
+    color: var(--accent);
+    border-color: color-mix(in oklab, var(--accent) 55%, transparent);
+  }
+  .app-btn--update:hover {
+    border-color: var(--accent);
+  }
+  /* Phones: one button at a time. Update wins; it leads to the App page, which has Install too. */
+  @media (max-width: 30rem) {
+    .bar .nav {
+      gap: var(--space-3);
+    }
+    .app-btn {
+      padding: 0 0.5rem;
+    }
+    .app-btn--update:not([hidden]) + .app-btn {
+      display: none;
+    }
+  }
   .slides-toggle[hidden] {
     display: none;
   }

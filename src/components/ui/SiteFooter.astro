@@ -1,6 +1,5 @@
 ---
 import { localizePath, useT, type Lang } from '../../i18n';
-import OfflinePanel from './OfflinePanel.astro';
 interface Props {
   lang: Lang;
 }
@@ -14,13 +13,13 @@ const t = useT(lang);
       <a href={localizePath(lang, '/')}>{t('nav.home')}</a>
       <a href={localizePath(lang, '/glossary/')}>{t('nav.glossary')}</a>
       <a href={localizePath(lang, '/about/')}>{t('nav.about')}</a>
+      <a href={localizePath(lang, '/app/')}>{t('offline.pageNav')}</a>
     </nav>
     <p class="credit">
       {t('footer.madeBy')}{' '}<a href="https://isaack.dev/about/" rel="author">Minjae Isaac Kwon</a>{' · '}<a href="https://isaack.dev/">isaack.dev</a>
     </p>
     <p>{t('footer.license')}</p>
     <p>{t('chrome.footer.draftNote')}</p>
-    <OfflinePanel lang={lang} />
   </div>
 </footer>
 
@@ -40,7 +39,8 @@ const t = useT(lang);
   }
   nav {
     display: flex;
-    gap: var(--space-6);
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
     margin-bottom: var(--space-3);
   }
   a {

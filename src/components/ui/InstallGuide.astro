@@ -1,0 +1,455 @@
+---
+/**
+ * "Install" buttons and the step-by-step guide for browsers without an install dialog of their own.
+ * Any `<button data-install hidden>` on the page (header, App page) becomes visible when this browser can install the
+ * site and not yet installed (src/lib/offline.ts → installMethod):
+ *   - Chromium:              the button opens the browser's own install dialog;
+ *   - Safari (iPhone, iPad): this dialog, Share → Add to Home Screen, with a drawing of the Share menu;
+ *   - Safari on a Mac:       this dialog, File → Add to Dock;
+ *   - other iOS browsers, Firefox on Android: this dialog, short steps.
+ * Rendered once per page, by SiteHeader.
+ */
+import { localizePath, useT, type Lang } from '../../i18n';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+
+const SHARE =
+  '<svg class="ig-ico" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M5.5 6H4.25a.75.75 0 0 0-.75.75v6.5c0 .41.34.75.75.75h7.5c.41 0 .75-.34.75-.75v-6.5a.75.75 0 0 0-.75-.75H10.5M8 1.5v8.25M5.5 4 8 1.5 10.5 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ADD =
+  '<svg class="ig-ico" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 5.25v5.5M5.25 8h5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+/** Strings are ours (src/i18n/<lang>/offline.json); {share}/{add} become icons, <a> the App page link. */
+const html = (key: string) =>
+  t(key)
+    .replaceAll('{share}', SHARE)
+    .replaceAll('{add}', ADD)
+    .replace('<a>', `<a href="${localizePath(lang, '/app/')}">`);
+---
+
+<dialog class="ig" data-install-guide data-modal data-lenis-prevent aria-labelledby="ig-title">
+  <div class="ig-head">
+    <h2 id="ig-title">
+      <span data-for="home">{t('guide.homeTitle')}</span>
+      <span data-for="dock" hidden>
+        {t('guide.dockTitle')}
+      </span>
+    </h2>
+    <button type="button" class="ig-close" data-modal-close aria-label={t('guide.close')}>
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+        <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div class="ig-body">
+    <!-- iPhone: the Share menu moves with the address bar (Safari settings: Top / Bottom). -->
+    <ol data-variant="iphone">
+      <li>
+        <p>{t('guide.iphone.step1')}</p>
+        <div class="ig-ways">
+          <div class="ig-way">
+            <svg class="ig-phone" viewBox="0 0 22 36" width="22" height="36" aria-hidden="true">
+              <rect
+                x="1"
+                y="1"
+                width="20"
+                height="34"
+                rx="4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              ></rect>
+              <path
+                d="M6 6h10"
+                stroke="currentColor"
+                stroke-opacity="0.35"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              ></path>
+              <path d="M6 30h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+            </svg>
+            <p>
+              <b>{t('guide.iphone.topTitle')}</b>
+              <br />
+              <Fragment set:html={html('guide.iphone.top')} />
+            </p>
+          </div>
+          <div class="ig-way">
+            <svg class="ig-phone" viewBox="0 0 22 36" width="22" height="36" aria-hidden="true">
+              <rect
+                x="1"
+                y="1"
+                width="20"
+                height="34"
+                rx="4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              ></rect>
+              <path d="M6 30h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+            </svg>
+            <p>
+              <b>{t('guide.iphone.bottomTitle')}</b>
+              <br />
+              <Fragment set:html={html('guide.iphone.bottom')} />
+            </p>
+          </div>
+        </div>
+      </li>
+      <li data-share-steps></li>
+      <li>
+        <p set:html={html('guide.step3')} />
+      </li>
+    </ol>
+
+    <ol data-variant="ipad" hidden>
+      <li>
+        <p set:html={html('guide.ipad.step1')} />
+      </li>
+      <li data-share-steps></li>
+      <li>
+        <p set:html={html('guide.step3')} />
+      </li>
+    </ol>
+
+    <ol data-variant="mac" hidden>
+      <li>
+        <p set:html={html('guide.mac.step1')} />
+      </li>
+      <li>
+        <p set:html={html('guide.mac.step2')} />
+      </li>
+    </ol>
+
+    <ol data-variant="ios-other" hidden>
+      <li>
+        <p set:html={html('guide.iosOther.step1')} />
+        <p class="ig-aside">{t('guide.iosOther.note')}</p>
+      </li>
+      <li>
+        <p set:html={html('guide.step3')} />
+      </li>
+    </ol>
+
+    <ol data-variant="android" hidden>
+      <li>
+        <p set:html={html('guide.android.step1')} />
+      </li>
+      <li>
+        <p set:html={html('guide.android.step2')} />
+      </li>
+    </ol>
+
+    <!-- Step 2 on iPhone and iPad: moved into the visible list by the script. -->
+    <template data-share-template>
+      <p set:html={html('guide.step2')} />
+      <p class="ig-aside" set:html={html('guide.step2more')} />
+      <div class="ig-sheet" aria-hidden="true">
+        <div class="ig-round">
+          <span>
+            <i></i>
+            {t('guide.sheet.copy')}
+          </span>
+          <span>
+            <i></i>
+            {t('guide.sheet.bookmark')}
+          </span>
+          <span>
+            <i></i>
+            {t('guide.sheet.reading')}
+          </span>
+          <span class="ig-more">
+            <i>
+              <svg viewBox="0 0 16 16" width="14" height="14">
+                <path
+                  d="M4.5 6.5 8 10l3.5-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+            </i>
+            {t('guide.sheet.more')}
+          </span>
+        </div>
+        <ul class="ig-list">
+          <li>
+            <svg viewBox="0 0 16 16" width="15" height="15">
+              <path
+                d="m8 2 1.8 3.8 4.1.5-3 2.9.8 4.1L8 11.3l-3.7 2 .8-4.1-3-2.9 4.1-.5Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.2"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+            {t('guide.sheet.favorites')}
+          </li>
+          <li>
+            <span class="ig-gap"></span>
+            {t('guide.sheet.find')}
+          </li>
+          <li class="ig-hit">
+            <Fragment set:html={ADD} />
+            {t('guide.sheet.home')}
+          </li>
+        </ul>
+      </div>
+    </template>
+
+    <p class="ig-note">
+      <span data-for="home">{t('guide.homeNote')}</span>
+      <span data-for="dock" hidden>
+        {t('guide.dockNote')}
+      </span>{' '}
+      <span set:html={html('guide.offlineNote')} />
+    </p>
+  </div>
+</dialog>
+
+<script>
+  import { installMethod, onInstallChange, promptInstall } from '../../lib/offline';
+  import { installModals } from '../../lib/modal';
+
+  const dlg = document.querySelector<HTMLDialogElement>('[data-install-guide]');
+  const tpl = dlg?.querySelector<HTMLTemplateElement>('[data-share-template]');
+  if (dlg && tpl) {
+    installModals(); // Esc, backdrop click and [data-modal-close]; scroll lock released on close
+    for (const li of dlg.querySelectorAll('[data-share-steps]')) li.append(tpl.content.cloneNode(true));
+
+    const buttons = () => document.querySelectorAll<HTMLButtonElement>('[data-install]');
+    onInstallChange(() => {
+      const can = installMethod() !== null;
+      for (const b of buttons()) b.hidden = !can;
+    });
+
+    const open = (method: string) => {
+      for (const ol of dlg.querySelectorAll<HTMLElement>('[data-variant]')) ol.hidden = ol.dataset.variant !== method;
+      const dock = method === 'mac';
+      for (const s of dlg.querySelectorAll<HTMLElement>('[data-for]')) s.hidden = (s.dataset.for === 'dock') !== dock;
+      dlg.showModal();
+      document.documentElement.classList.add('has-modal');
+    };
+
+    document.addEventListener('click', (e) => {
+      const b = (e.target as Element | null)?.closest?.('[data-install]');
+      if (!b) return;
+      const method = installMethod();
+      if (method === 'prompt')
+        promptInstall(); // must run inside the click
+      else if (method) open(method);
+    });
+  }
+</script>
+
+<style>
+  .ig {
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: min(88vh, 52rem);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--fg);
+    box-shadow: 0 12px 48px var(--shadow);
+    overflow: hidden;
+  }
+  .ig[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .ig::backdrop {
+    background: color-mix(in oklab, var(--bg-sunken) 55%, transparent);
+  }
+  .ig-head {
+    position: relative;
+    padding: var(--space-6) 3.5rem var(--space-2) var(--space-6);
+  }
+  h2 {
+    margin: 0;
+    font-size: var(--fs-lg);
+  }
+  .ig-close {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--fg-muted);
+    cursor: pointer;
+  }
+  .ig-close:hover {
+    color: var(--fg);
+  }
+  .ig-close:focus-visible {
+    outline: 2px solid var(--accent);
+  }
+  .ig-body {
+    padding: var(--space-2) var(--space-6) var(--space-6);
+    overflow: auto;
+    font-size: var(--fs-base);
+    line-height: 1.5;
+  }
+  @media (max-width: 30rem) {
+    .ig-head {
+      padding: var(--space-4) 3rem var(--space-1) var(--space-4);
+    }
+    .ig-close {
+      top: var(--space-2);
+      right: var(--space-2);
+    }
+    .ig-body {
+      padding: var(--space-1) var(--space-4) var(--space-4);
+      font-size: 1rem;
+    }
+    ol > li {
+      padding-left: 1.75rem;
+    }
+    .ig-way {
+      padding: var(--space-3);
+      gap: var(--space-3);
+    }
+  }
+  .ig-body p {
+    margin: 0;
+  }
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  ol > li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 2.25rem;
+    margin-top: var(--space-4);
+  }
+  ol > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-weight: 700;
+    font-size: var(--fs-lg);
+    line-height: 1.35;
+  }
+  ol > li > * + * {
+    margin-top: var(--space-2);
+  }
+  .ig-aside {
+    color: var(--fg-muted);
+  }
+  :global(.ig-ico) {
+    display: inline-block;
+    vertical-align: -0.15em;
+    margin: 0 0.1em;
+  }
+
+  /* Step 1 on iPhone: the two address-bar layouts. */
+  .ig-ways {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .ig-way {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
+  }
+  .ig-way + .ig-way {
+    border-top: 1px solid var(--line);
+  }
+  .ig-phone {
+    flex: none;
+  }
+
+  /* Drawing of Safari's Share menu (not a screenshot): round buttons, then the list. */
+  .ig-sheet {
+    padding: var(--space-4) var(--space-3) var(--space-3);
+    background: var(--bg-sunken);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+  .ig-round {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-2);
+    text-align: center;
+    color: var(--fg-muted);
+  }
+  .ig-round span {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+  }
+  .ig-round i {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--fg) 10%, transparent);
+  }
+  .ig-more {
+    color: var(--fg);
+    font-weight: 650;
+  }
+  .ig-more i {
+    background: var(--bg);
+    border: 1.5px solid var(--fg);
+  }
+  .ig-list {
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+    background: var(--bg);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 0.875rem;
+    color: var(--fg-muted);
+  }
+  .ig-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0.55rem var(--space-4);
+  }
+  .ig-list li + li {
+    border-top: 1px solid var(--line);
+  }
+  .ig-list .ig-gap {
+    width: 15px;
+  }
+  .ig-list .ig-hit {
+    background: var(--fg);
+    color: var(--bg);
+    font-weight: 650;
+  }
+  .ig-list .ig-hit :global(.ig-ico) {
+    margin: 0;
+  }
+
+  .ig-note {
+    margin-top: var(--space-6) !important;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-sm);
+    color: var(--fg-muted);
+  }
+  .ig-note :global(a) {
+    color: var(--accent);
+  }
+</style>

@@ -1,7 +1,9 @@
 /**
  * Installable site (PWA): service worker registration and the reader-driven offline copy.
  *
- * Nothing updates by itself. The reader, from the footer panel (components/ui/OfflinePanel.astro):
+ * Nothing downloads or updates by itself. Pages only look, now and then, whether a newer build exists (checkUpdate(),
+ * a few bytes from offline-version.json) so the header can show an "Update" link to the App page (pages/[lang]/app).
+ * There, in the panel (components/ui/OfflinePanel.astro), the reader:
  *   1. checks   → fetchLatest() reads offline-manifest.json (written at build time by scripts/offline-manifest.mjs);
  *   2. updates  → download() stores every listed file in a cache named after that build version, verifying hashes,
  *                 reusing unchanged files from the copy already saved, and reporting progress in bytes;
@@ -43,6 +45,12 @@ const META = `${PREFIX}meta`;
 const STATE_KEY = `${BASE}__offline/state`;
 const BYPASS = '__offline-fetch';
 const MANIFEST_URL = `${BASE}offline-manifest.json`;
+const VERSION_URL = `${BASE}offline-version.json`;
+/** localStorage: the newest build seen on the server and when ({t, version, built}). Keys on this origin start with "physics.". */
+const SEEN_KEY = 'physics.latestBuild';
+const CHECK_EVERY = 30 * 60e3;
+/** Fired on window whenever the saved copy or the newest known build changes (header Update link listens). */
+export const OFFLINE_EVENT = 'physics:offline';
 const PARALLEL = 6;
 
 const cacheName = (version: string) => `${PREFIX}v:${version}`;
@@ -58,12 +66,14 @@ export function registerServiceWorker(): void {
   navigator.serviceWorker.register(`${BASE}sw.js`, { scope: BASE, updateViaCache: 'none' }).catch(() => {});
 }
 
-// "Install app" button: Chromium browsers offer the install prompt through `beforeinstallprompt`.
-// (Safari has no such event; readers there use Share → Add to Home Screen.)
+// "Install" in the header (components/ui/InstallButton.astro).
+// Chromium browsers offer their own install dialog through `beforeinstallprompt`. Safari has no such event: on
+// iPhone/iPad it is Share → Add to Home Screen, on a Mac (Safari 17+) File → Add to Dock, so we show those steps.
 interface InstallPromptEvent extends Event {
   prompt(): Promise<void>;
 }
 let installEvent: InstallPromptEvent | null = null;
+let installed = false;
 const installListeners = new Set<() => void>();
 const installChanged = () => installListeners.forEach((f) => f());
 if (typeof window !== 'undefined') {
@@ -74,10 +84,51 @@ if (typeof window !== 'undefined') {
   });
   window.addEventListener('appinstalled', () => {
     installEvent = null;
+    installed = true;
     installChanged();
   });
 }
-export const canInstall = () => installEvent !== null;
+
+/** Running as the installed app (its own window or Home Screen), not in a browser tab. */
+export function isStandalone(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    installed ||
+    matchMedia('(display-mode: standalone), (display-mode: window-controls-overlay), (display-mode: minimal-ui)')
+      .matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true
+  );
+}
+
+/**
+ * How this browser installs the site:
+ *   prompt       Chromium: its own dialog (promptInstall)
+ *   iphone/ipad  Safari: Share → Add to Home Screen
+ *   ios-other    another iOS browser or an in-app browser: its Share menu, else Safari
+ *   mac          Safari 17+ on macOS: File → Add to Dock
+ *   android      Firefox on Android: browser menu → Install
+ *   null         installed already, or no way to install
+ */
+export type InstallMethod = 'prompt' | 'iphone' | 'ipad' | 'ios-other' | 'mac' | 'android' | null;
+export function installMethod(): InstallMethod {
+  if (typeof window === 'undefined' || isStandalone()) return null;
+  if (installEvent) return 'prompt';
+  const ua = navigator.userAgent;
+  const iPad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); // iPadOS asks for desktop pages
+  if (iPad || /iPhone|iPod/.test(ua)) {
+    const other =
+      /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|DuckDuckGo|YaBrowser|Brave|FBAN|FBAV|Instagram|Line\/|KAKAOTALK|NAVER|Whale|DaumApps/.test(
+        ua,
+      );
+    return other ? 'ios-other' : iPad ? 'ipad' : 'iphone';
+  }
+  if (/Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrome|Chromium|Edg\/|Firefox|OPR\//.test(ua)) {
+    const v = /Version\/(\d+)/.exec(ua);
+    return v && Number(v[1]) >= 17 ? 'mac' : null;
+  }
+  if (/Android/.test(ua) && /Firefox\//.test(ua)) return 'android';
+  return null; // Chromium before (or without) beforeinstallprompt, desktop Firefox
+}
 export function onInstallChange(f: () => void): void {
   installListeners.add(f);
   f();
@@ -102,8 +153,11 @@ export async function readState(): Promise<OfflineState> {
 
 async function writeState(state: OfflineState): Promise<void> {
   const body = JSON.stringify(state);
-  await (await caches.open(META)).put(STATE_KEY, new Response(body, { headers: { 'content-type': 'application/json' } }));
+  await (
+    await caches.open(META)
+  ).put(STATE_KEY, new Response(body, { headers: { 'content-type': 'application/json' } }));
   navigator.serviceWorker?.controller?.postMessage({ type: 'offline-state-changed' });
+  window.dispatchEvent(new Event(OFFLINE_EVENT));
 }
 
 /** Deletes this site's version caches except the ones named. */
@@ -123,7 +177,58 @@ export async function fetchLatest(): Promise<OfflineManifest> {
     throw new OfflineError('offline');
   }
   if (!res.ok) throw new OfflineError('failed', `offline-manifest.json: HTTP ${res.status}`);
-  return (await res.json()) as OfflineManifest;
+  const latest = (await res.json()) as OfflineManifest;
+  rememberLatest(latest);
+  return latest;
+}
+
+interface SeenBuild {
+  t: number;
+  version: string;
+  built: string;
+}
+function seenLatest(): SeenBuild | null {
+  try {
+    return JSON.parse(localStorage.getItem(SEEN_KEY) ?? 'null') as SeenBuild | null;
+  } catch {
+    return null;
+  }
+}
+function rememberLatest(m: { version: string; built: string }): void {
+  try {
+    localStorage.setItem(SEEN_KEY, JSON.stringify({ t: Date.now(), version: m.version, built: m.built }));
+  } catch {
+    /* storage unavailable: check again next time */
+  }
+  window.dispatchEvent(new Event(OFFLINE_EVENT));
+}
+
+/**
+ * Whether the reader has something to update: 'ready' = downloaded, waiting for a reload; 'available' = the server has
+ * a newer build than the copy saved on this device; 'none' otherwise, including when nothing is saved (pages then come
+ * from the network and are always current). Looks at the server at most every 30 minutes (`network: false`: never),
+ * reading only offline-version.json. Downloads nothing.
+ */
+export type UpdateStatus = 'none' | 'available' | 'ready';
+export async function checkUpdate({ network = true } = {}): Promise<UpdateStatus> {
+  if (import.meta.env.DEV || !offlineSupported()) return 'none';
+  const state = await readState();
+  if (state.pending) return 'ready';
+  if (!state.active) return 'none';
+  let seen = seenLatest();
+  if (network && navigator.onLine && (!seen || Date.now() - seen.t > CHECK_EVERY || seen.t > Date.now())) {
+    try {
+      const res = await fetch(bypass(VERSION_URL), { cache: 'no-store' });
+      if (res.ok) {
+        const v = (await res.json()) as { version: string; built: string };
+        rememberLatest(v);
+        seen = seenLatest() ?? { t: Date.now(), ...v };
+      }
+    } catch {
+      /* offline: keep what we knew */
+    }
+  }
+  return seen && seen.version !== state.active.version && seen.built > state.active.built ? 'available' : 'none';
 }
 
 /** Copies of files that already exist on the device (same path, same hash), newest copy first. */
@@ -153,7 +258,10 @@ async function sha16(buf: ArrayBuffer): Promise<string> {
 }
 
 /** Fetches one file, counting bytes as they arrive; returns the body after checking its hash. */
-async function fetchVerified(entry: FileEntry, onBytes: (n: number) => void): Promise<{ body: ArrayBuffer; type: string }> {
+async function fetchVerified(
+  entry: FileEntry,
+  onBytes: (n: number) => void,
+): Promise<{ body: ArrayBuffer; type: string }> {
   const [path, hash] = entry;
   for (const mode of ['no-cache', 'reload'] as RequestCache[]) {
     let got = 0;
@@ -199,7 +307,10 @@ async function fetchVerified(entry: FileEntry, onBytes: (n: number) => void): Pr
  * `onProgress(done, total)` is in bytes of the files fetched from the network.
  * Resumable: files stored by an interrupted attempt are kept and skipped.
  */
-export async function download(latest: OfflineManifest, onProgress: (done: number, total: number) => void): Promise<OfflineState> {
+export async function download(
+  latest: OfflineManifest,
+  onProgress: (done: number, total: number) => void,
+): Promise<OfflineState> {
   const state = await readState();
   await pruneCaches([state.active?.version, state.pending?.version, latest.version]);
   const plan = await planDownload(state, latest);
@@ -243,7 +354,9 @@ export async function download(latest: OfflineManifest, onProgress: (done: numbe
   }
 
   // 3. Record it. The very first copy is used right away; a newer one waits for the reader to reload.
-  const next: OfflineState = state.active ? { active: state.active, pending: latest } : { active: latest, pending: null };
+  const next: OfflineState = state.active
+    ? { active: state.active, pending: latest }
+    : { active: latest, pending: null };
   await writeState(next);
   await pruneCaches([next.active?.version, next.pending?.version]);
   navigator.storage?.persist?.().catch(() => {});

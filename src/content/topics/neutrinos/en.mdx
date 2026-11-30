@@ -114,29 +114,7 @@ draft: true
 
   Today oscillation is also measured with neutrinos made on purpose, where the distance and the energy are known. The next figure follows one such experiment, DUNE, from the accelerator at Fermilab near Chicago to the detector in South Dakota. Drag the figure to turn it.
 
-  <Scene id="nu.long-baseline">
-    <Step state="beamline">
-      It starts with protons. Fermilab's accelerators send pulses of 120 GeV protons, about 1.2 megawatts of beam, into a graphite rod. Each collision sprays out pions, positive and negative. Magnetic horns, pulsed with a large current, bend the pions of one charge into a parallel beam and sweep the others away. Reverse the current and you get the other charge.
-    </Step>
-    <Step state="decay">
-      The pions fly down a 194 m pipe, and many decay on the way: $\pi^+ \to \mu^+ \nu_\mu$. At the end, an absorber and then the rock stop the pions and the muons. Only the neutrinos go on. A near detector, 574 m from the target, measures the beam before it has had time to change.
-    </Step>
-    <Step state="chord">
-      Neutrinos need no tunnel. The beam is aimed 5.8° below the horizon, along a straight line through the Earth to a detector 1,300 km away. Because the Earth is so large, the path dips only about 32 km below the surface at its deepest. Light covers it in 4.3 milliseconds. The far detector waits 1.5 km underground: choose "Far end" to see it.
-    </Step>
-    <Step state="along">
-      Along the way the flavour changes. The beam starts as muon neutrinos. The share that would still be found as muon neutrinos falls, and tau neutrinos and a few electron neutrinos appear. For 2.6 GeV neutrinos the first dip, the first oscillation maximum, falls right at 1,300 km. That is why the detector is there. Change the energy and watch the dip move.
-    </Step>
-    <Step state="matter">
-      The rock adds a twist. It is full of electrons, and electron neutrinos feel them in a way the other flavours do not. Over 1,300 km this raises the appearance of electron neutrinos by about 40% and lowers it for antineutrinos by a similar amount, or the other way round. Which way depends on whether the third neutrino mass is the heaviest or the lightest, the <strong>mass ordering</strong>.
-    </Step>
-    <Step state="cp">
-      A phase in the mixing, $\delta_{CP}$, can also make neutrinos and antineutrinos behave differently, even without matter. That would be <strong>CP violation</strong>. Each value of the phase gives one pair of rates, for neutrinos and for antineutrinos. As the phase goes round, the pairs trace an ellipse, one for each ordering. At DUNE the two ellipses do not overlap, so measuring both rates answers both questions.
-    </Step>
-    <Step state="compare">
-      Distance is what makes this work. T2K in Japan sends 0.6 GeV neutrinos 295 km, and NOvA sends 2 GeV neutrinos 810 km from Fermilab to Minnesota. Both sit near the first maximum too, but their paths cross less rock, so the matter effect is smaller and the two ellipses overlap. With a longer path, the ordering and the phase can be told apart.
-    </Step>
-  </Scene>
+  <Explainer id="long-baseline" />
 </Layer>
 
 <Layer id="sources">
@@ -289,38 +267,7 @@ draft: true
     Much heavier sterile neutrinos, with masses of a few keV, are a different idea: they are a candidate for dark matter (see [the Dark Matter page](../dark-matter/#candidates)). KATRIN's next phase, with a new detector called TRISTAN, will search the whole tritium spectrum for them.
   </Deeper>
 
-  <Walkthrough scene="nu.katrin" experiment="KATRIN" also="the Mainz and Troitsk tritium experiments (1990s–2000s), which introduced this kind of filter. Successors in development: Project 8 (measures each electron's energy from its cyclotron radiation) and KATRIN++.">
-    <Step state="beamline" kind="goal">
-      Weigh the neutrino without catching it. In beta decay, a tritium nucleus turns into helium-3 and emits an electron and an antineutrino, which share 18.6 keV of energy. If the neutrino has a mass, that much energy is always locked up in it, so no electron can quite reach the top. KATRIN, in Karlsruhe, Germany, measures the electrons along a 70 m beamline: tritium at one end, a detector at the other. Drag the figure to turn it.
-    </Step>
-    <Step state="source" kind="signal">
-      The source is a tube 10 m long and 9 cm across, with tritium gas flowing through it at 30 K. It has no window, because crossing one would cost the electrons energy. About $10^{11}$ nuclei decay in it every second. Superconducting magnets fill the tube with a 2.5 T magnetic field, and each electron spirals along a field line toward the far end.
-    </Step>
-    <Step state="transport" kind="signal">
-      The tritium must not follow the electrons: in the spectrometer it would decay and add background. So the beam tube zigzags. The electrons, being charged, follow the magnetic field round the bends. The neutral molecules fly straight into the walls, where turbo pumps remove them, and then a wall at about 3 K, coated with argon frost, freezes the rest. In all, the flow drops by a factor of about $10^{14}$.
-    </Step>
-    <Step state="mac-e" kind="signal">
-      The main spectrometer, 23 m long and 10 m wide, is a filter. A voltage sets a barrier, and only electrons with more energy than the barrier get through. But the barrier pushes only on motion along the field, not on circling. So the magnetic field falls from 4.2 T at the entrance to 0.6 mT in the middle. As it weakens, the electron's circling unwinds into forward motion (its magnetic moment stays constant), and at the barrier almost all its energy is forward. This is a MAC-E filter. Its sharpness is $\Delta E / E = B_\mathrm{min}/B_\mathrm{max}$, about 2.8 eV at 18.6 keV.
-    </Step>
-    <Step state="spectrum" kind="readout">
-      A count, not an energy. The detector at the end, a silicon wafer divided into 148 pixels, simply counts the electrons that got over the barrier. The barrier is moved a step at a time, and at each step the electrons are counted for minutes. The counts against the barrier height form the integral spectrum: the higher the barrier, the fewer electrons pass. Move the barrier to add points.
-    </Step>
-    <Step state="endpoint" kind="trick">
-      Look only at the very end. A neutrino mass changes the spectrum only in its last few eV, by an amount that grows as $m_\nu^2$. But only about 2 in $10^{13}$ decays give an electron in the last eV. That is why KATRIN needs such an intense source and such a large, sharp filter. Compare 0, 0.45 and 1 eV: even 1 eV changes the count by only about a percent. The 2025 result, from 259 days and 36 million electrons, is $m_\nu < 0.45$ eV. Data taking ended in 2025 after about 1,000 days, and the final analysis aims below 0.3 eV.
-    </Step>
-    <Step state="sterile-ev">
-      **The same spectrum can tell more.** Suppose the electron neutrino is partly a fourth, *sterile* neutrino with a larger mass $m_4$. A small share of decays, $|U_{e4}|^2$, would then have to give the neutrino at least $m_4$. Near the endpoint the count is lower by that share; from $m_4$ below the endpoint those decays come back. The spectrum gets a kink at $E_0 - m_4$. KATRIN's last 40 eV can show a kink for masses up to about 30 eV. Try a mass and a mixing.
-    </Step>
-    <Step state="sterile-plane">
-      No kink was found. On a map of the mass splitting, $\Delta m^2_{41} \approx m_4^2$, against the mixing, KATRIN (2025) excludes mixings above a few percent over a wide range of masses. That covers much of the region favoured by the gallium anomaly, including its best-fit point, and the claim of the Neutrino-4 reactor experiment. KATRIN tests the shape of a spectrum, not a missing count, so it does not depend on the reactor flux predictions behind the reactor anomaly.
-    </Step>
-    <Step state="sterile-kev">
-      A sterile neutrino of a few keV would be a candidate for dark matter (see [the Dark Matter page](../dark-matter/#candidates)). Its kink would lie keV below the endpoint, deep in the spectrum, where electrons are plentiful. To see it, KATRIN gets a new detector, TRISTAN: nine silicon modules of 166 pixels each, which measure the energy of every electron, so the whole spectrum is recorded at once instead of the count above a barrier. It is planned to run from 2026. A short first run already limited the mixing to a few $10^{-4}$ for masses below 1 keV.
-    </Step>
-    <Step state="relic">
-      The endpoint answers two more questions. The Big Bang left a sea of relic neutrinos, about 336 per cubic centimetre. Tritium can capture one without any energy cost, and the electron then leaves with a little *more* than the endpoint energy, as a small line just above it. KATRIN sees no line: near Earth the relic neutrinos are at most about $10^{11}$ times denser than expected (2022). And if space had a preferred direction, breaking Lorentz symmetry, the endpoint would wobble as the Earth turns each sidereal day. It does not.
-    </Step>
-  </Walkthrough>
+  <Explainer id="katrin" />
 
   <Explainer id="legend" />
 

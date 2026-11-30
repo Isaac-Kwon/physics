@@ -1,33 +1,30 @@
 # Wave 7 — real experiments as interactive 3D figures
 
-## Status (2026-11-30, paused for budget; resume from here)
-Wave 8 (2026-11-30) built the three missing figures (HGTD, JUNO, DUNE), the ko/it labels for all wave 7/8 keys and the
-testbeam step-2 sentence. Still open: the review items below (left for a human look, see docs/review-wave8.md).
-All tracks were stopped mid-way and what existed was committed as is (build passes, check-content 0 errors), one commit
-per track (the nine "… (wave 7 …)" commits after `804e78e`). Only obs, sc-b and det-b got a lead review (screenshots); the rest are **unreviewed**.
-| Track | State | Still to do |
-|---|---|---|
-| obs (`obs.event`) | 3D done | review fixes sent, maybe partly applied: in `displaced` fade the tracker wireframe and put "tracks point back to nothing" on the dashed lines with the miss distance; light theme: edges instead of grey filled shells, hit chambers in accent in `pair`; muon chambers at real size (~2.5 m); confirm `ui.dispose()` |
-| sc-b (its3-heavyflavour, testbeam) | 3D done | review fixes maybe partly applied: `vertex` teal wash (camera inside layers), raw TeX "hits ($\sigma \approx 3$ µm)" in testbeam HUD, σ(d₀) ITS2/ITS3 ratio 1.4 vs "about two" in the Deeper text (check model vs ITS3 TDR, else fix text), phone layout, walk the page |
-| sc-c (its3, cbm-silicon) | 3D done | review |
-| sc-a (hybrid, maps, lgad) | hybrid, maps, lgad 3D | lgad done in wave 8 (9e43d29); review maps |
-| det-a (calorimeter, rich) | 3D done | review; radii consistent with det.hook CMS barrel |
-| det-b (muon, cloud-chamber) | 3D done | muon-trick: e/γ/hadron stops render as a blob, draw labelled tracks; cloud chamber: trails nearly invisible, need dense white droplet trails on a dark plate, fewer vapour dots, camera looking down, inset curve labels (fix may be partly applied) |
-| dm (xenon-tpc, axion-cavity) | 3D done | review |
-| hi (collider, fixed-target) | 3D done | review |
-| nu-a (radiochem, ibd, lartpc) | all 3D | ibd (JUNO, aa499ac) and lartpc (DUNE, 363b1ca) done in wave 8 |
-| nu-b (cevns, dbd-spectrum, retrofit) | done or nearly | review; was adding constants to `src/data/neutrinos.ts` when stopped |
-Then for everything: walk each page with `?slides=1` on desktop + Pixel 7; ko/it labels for the new `scene.*` keys (Haiku,
-KPS glossary); MDX fix in en/ko/it for testbeam step 2 ("The cluster size tells about charge sharing": the simulation has
-no charge sharing); remove unused keys reported by tracks; move the FEEDBACK.md item to 해결됨. Session `-52` separately
-builds `det.walkthrough-dual-readout` and `det.walkthrough-bic` (its own files, not part of these commits).
-
 Goal (reader, 2026-11-29): every experiment that really exists — built, running, under construction, or with published
 results — shows its **observation process** as a 3D figure the reader can operate. Already done this way: Super-Kamiokande
 (`nu.water-cherenkov`), IceCube (`nu.neutrino-telescope`), AMoRE/CUPID (`nu.bolometer-3d`). They are the reference.
 
-Starts after session `-2c`'s wave 6 (phone labels + detailed big structures) is committed: it owns all topic scene folders
-until then. Only new files exist so far: this plan and `src/scenes/shared/figure-controls.ts`.
+## Status (2026-11-30)
+Every figure in the inventory below is 3D (wave 7, finished in wave 8). Nothing is left to build; what is open is review.
+Only obs, sc-b and det-b got a lead review (screenshots); the rest are **unreviewed**. Human-look list: `docs/review-wave8.md`.
+Finished work is collected under **Done** at the end of this file.
+
+## Open
+| Track | Still to do |
+|---|---|
+| obs (`obs.event`) | review fixes sent, maybe partly applied: in `displaced` fade the tracker wireframe and put "tracks point back to nothing" on the dashed lines with the miss distance; light theme: edges instead of grey filled shells, hit chambers in accent in `pair`; muon chambers at real size (~2.5 m); confirm `ui.dispose()` |
+| sc-b (its3-heavyflavour, testbeam) | review fixes maybe partly applied: `vertex` teal wash (camera inside layers), raw TeX "hits ($\sigma \approx 3$ µm)" in testbeam HUD, σ(d₀) ITS2/ITS3 ratio 1.4 vs "about two" in the Deeper text (check model vs ITS3 TDR, else fix text), phone layout, walk the page |
+| sc-c (its3, cbm-silicon) | review |
+| sc-a (hybrid, maps, lgad) | review maps |
+| det-a (calorimeter, rich) | review; radii consistent with det.hook CMS barrel |
+| det-b (muon, cloud-chamber) | muon-trick: e/γ/hadron stops render as a blob, draw labelled tracks; cloud chamber: trails nearly invisible, need dense white droplet trails on a dark plate, fewer vapour dots, camera looking down, inset curve labels (fix may be partly applied) |
+| dm (xenon-tpc, axion-cavity) | review |
+| hi (collider, fixed-target) | review |
+| nu-b (cevns, dbd-spectrum, retrofit) | review; was adding constants to `src/data/neutrinos.ts` when stopped |
+
+For everything: walk each page with `?slides=1` on desktop + Pixel 7; remove unused en keys reported by tracks (ko/it
+stale keys were removed in `2b0e268`, `78d9bb9`; e.g. old 2D `sc.walkthrough-lgad` keys in `scenes-sc-2.json`, see
+`docs/review-wave8.md`).
 
 ## The standard (every converted figure)
 1. **3D stage**: `createStage3D` from `src/scenes/shared/orbit.ts` (shared renderer, drag / arrow-key orbit, HUD labels, a loop
@@ -54,7 +51,22 @@ until then. Only new files exist so far: this plan and `src/scenes/shared/figure
 8. **Performance**: `InstancedMesh` for anything over a few hundred pieces, `ctx.quality` scales counts, dispose everything.
    Scene module chunk ≲ 60 kB.
 
-## Inventory
+
+## Done
+- All tracks built their figures in 3D. Wave 7 was stopped mid-way and what existed was committed as is (build passes,
+  check-content 0 errors), one commit per track (the nine "… (wave 7 …)" commits after `804e78e`).
+- Wave 8 (2026-11-30) built the three missing figures: `sc.walkthrough-lgad` ATLAS HGTD (`9e43d29`), `nu.ibd` JUNO
+  (`aa499ac`), `nu.lartpc` DUNE (`363b1ca`). With that, sc-a (hybrid, maps, lgad) and nu-a (radiochem, ibd, lartpc) are
+  all 3D.
+- ko/it labels for all wave 7/8 `scene.*` keys (KPS glossary): `2b0e268` (ko), `78d9bb9` (it).
+- MDX fix in en/ko/it for testbeam step 2 ("The cluster size tells about charge sharing": the simulation has no charge
+  sharing): `af500c1`.
+- FEEDBACK.md item moved to 해결됨 (2026-11-30).
+- Session `-52` built `det.walkthrough-dual-readout` and `det.walkthrough-bic` (`56005ca`).
+- Later figures in the same standard: KATRIN (wave 9, `1517f80`), DarkSide-20k/-50 and KNO (wave 11, `0c2fabd`, `186c50a`).
+- Start condition (met): began after session `-2c`'s wave 6 (phone labels + detailed big structures) was committed.
+
+### Inventory (all 3D)
 | Topic | Scene | Experiment | Now | Wave 7 |
 |---|---|---|---|---|
 | nu | `nu.water-cherenkov` | Super-Kamiokande | 3D | add controls: μ / e, new event |
@@ -89,7 +101,7 @@ until then. Only new files exist so far: this plan and `src/scenes/shared/figure
 
 Not in scope: results plots (exclusion curves, phase diagram, mass peak), concept figures, timelines, overview galleries.
 
-## Tracks (Sonnet, parallel; write ONLY inside your paths)
+### Tracks (wave 7, finished; Sonnet, parallel; write ONLY inside your paths)
 | Track | Scenes | Also may edit |
 |---|---|---|
 | W7-obs | obs.event | `src/scenes/observation/event.ts` (+ new `_obs7-*.ts`), `src/i18n/en/scenes-obs.json` (own keys) |

@@ -32,8 +32,32 @@ export const HI = {
   T_C_MEV: {
     value: [155, 160],
     unit: 'MeV',
-    note: 'Crossover temperature at near-zero baryon density from lattice QCD; depends on the observable used.',
-    source: 'HotQCD (2019) and Wuppertal–Budapest (2020) lattice results, summarised in ' + BZDAK,
+    note: 'Crossover temperature at μ_B = 0 from lattice QCD: HotQCD 156.5 ± 1.5 MeV, Wuppertal–Budapest 158.0 ± 0.6 MeV (chiral observables; the value depends on the observable used). The figures draw T_0 = 158 MeV.',
+    source: 'HotQCD, Phys. Lett. B 795 (2019) 15; Borsányi et al., Phys. Rev. Lett. 125 (2020) 052001',
+  },
+  TC_CURVATURE: {
+    value: 0.0153,
+    unit: '',
+    note: 'κ2 in T_c(μ_B) = T_0[1 − κ2 (μ_B/T_0)² − κ4 (μ_B/T_0)⁴]: κ2 = 0.0153(18), κ4 = 0.00032(67) (HotQCD: κ2 = 0.012(4)). Reliable up to μ_B ≈ 300 MeV. The figures use κ4 = 0.0006 (inside the error) so the extrapolated line meets the model critical-point region.',
+    source: 'Borsányi et al., Phys. Rev. Lett. 125 (2020) 052001; HotQCD, Phys. Lett. B 795 (2019) 15',
+  },
+  CP_MODEL_REGION: {
+    value: [450, 670],
+    unit: 'MeV (μ_B)',
+    note: 'Where a critical point is placed by recent calculations, drawn as a dashed region at μ_B ≈ 450–670 MeV, T ≈ 100–125 MeV: functional QCD ≈ (T, μ_B) = (107, 635) MeV and (117, 600) MeV; holographic Bayesian fit T ≈ 101–108 MeV, μ_B ≈ 550–630 MeV. Lattice QCD (entropy contours) excludes a critical point below μ_B ≈ 450 MeV at 2σ (method disputed, Lacey 2026). Not a measurement.',
+    source: 'Fu, Pawlowski & Rennecke, Phys. Rev. D 101 (2020) 054032; Gunkel & Fischer, Phys. Rev. D 104 (2021) 054022; Hippert et al., arXiv:2309.00579; Borsányi et al., Phys. Rev. D 112 (2025) L111505 (arXiv:2502.10267)',
+  },
+  FREEZEOUT_PARAM: {
+    value: [158.4, 1307.5],
+    unit: 'MeV',
+    note: 'Smooth fit to statistical-hadronization freeze-out points: T_ch = 158.4 MeV / (1 + exp(2.60 − ln(√s_NN/GeV)/0.45)), μ_B = 1307.5 MeV / (1 + 0.288 √s_NN/GeV). Gives (μ_B, T) ≈ (1, 158) at 5 TeV, (22, 158) at 200 GeV, (406, 138) at 7.7 GeV, (701, 73) at 3 GeV. Replaces the older Cleymans et al. (2006) fit, whose T → 166 MeV at μ_B = 0.',
+    source: 'Andronic, Braun-Munzinger, Redlich & Stachel, Nature 561 (2018) 321 (arXiv:1710.09425), Fig. 3',
+  },
+  MU_B_NUCLEAR_MEV: {
+    value: 923,
+    unit: 'MeV',
+    note: 'Baryon chemical potential of cold nuclear matter at saturation: nucleon mass minus the 16 MeV binding energy per nucleon.',
+    source: 'Nuclear physics textbook (semi-empirical mass formula); ' + BZDAK,
   },
   T_C_K: {
     value: 1.8e12,
@@ -44,14 +68,14 @@ export const HI = {
   T_CHEM_LHC_MEV: {
     value: 156,
     unit: 'MeV',
-    note: 'Chemical freeze-out temperature from statistical-hadronization fits at the LHC.',
+    note: 'Chemical freeze-out temperature from statistical-hadronization fits at the LHC: 156.5 ± 1.5 MeV, μ_B = 0.7 ± 3.8 MeV (central Pb–Pb, 2.76 TeV).',
     source: 'Andronic et al., Nature 561 (2018) 321',
   },
   T_LIQUID_GAS_CRIT_MEV: {
-    value: [10, 20],
+    value: 17.9,
     unit: 'MeV',
-    note: 'Order of the critical temperature of the nuclear liquid–gas transition.',
-    source: BZDAK + ' (qualitative); nuclear physics textbooks',
+    note: 'Critical temperature of the nuclear liquid–gas transition for symmetric nuclear matter, 17.9 ± 0.4 MeV (critical density 0.06 fm^-3); finite-nucleus studies give 17–20 MeV. Its μ_B (≈ 910 MeV) is drawn approximately.',
+    source: 'Elliott, Lake, Moretto & Phair, Phys. Rev. C 87 (2013) 054622 (arXiv:1203.5132)',
   },
   EPSILON_NUCLEAR_GEV_FM3: {
     value: 0.15,
@@ -133,13 +157,13 @@ export const HI = {
   SQRT_SNN_SPS_GEV: {
     value: [6.3, 17.3],
     unit: 'GeV',
-    note: 'CERN SPS fixed-target heavy-ion programme (NA61/SHINE, earlier NA49).',
+    note: 'CERN SPS fixed-target Pb+Pb, NA49 at 20A–158A GeV (√s_NN = 6.3–17.3 GeV); NA61/SHINE continues the scan (13A–150A GeV/c, √s_NN ≈ 5.1–16.8 GeV, several nuclei).',
     source: BZDAK,
   },
   SQRT_SNN_FAIR_GEV: {
     value: [2.7, 4.9],
     unit: 'GeV',
-    note: 'Approximate range for Au+Au at SIS100 (CBM). HADES at SIS18 reaches about 2.4 GeV.',
+    note: 'Au+Au at SIS100 (CBM), 2A–11A GeV kinetic beam energy: √s_NN ≈ 2.7–4.9 GeV.',
     source: 'CBM Collaboration, Eur. Phys. J. A 53 (2017) 60',
   },
   SQRT_SNN_NICA_GEV: {
@@ -169,14 +193,20 @@ export const HI = {
   },
 
   /** Baryon chemical potential at chemical freeze-out */
-  MU_B_LHC_MEV: { value: 1, unit: 'MeV', note: 'Essentially zero (a few MeV at most).', source: BZDAK },
-  MU_B_RHIC_200_MEV: { value: 25, unit: 'MeV', note: 'Au–Au at 200 GeV.', source: BZDAK },
-  MU_B_RHIC_7_7_MEV: { value: 420, unit: 'MeV', note: 'Au–Au at 7.7 GeV.', source: BZDAK },
+  MU_B_LHC_MEV: { value: 1, unit: 'MeV', note: 'Essentially zero: 0.7 ± 3.8 MeV in central Pb–Pb at 2.76 TeV.', source: 'Andronic et al., Nature 561 (2018) 321' },
+  MU_B_RHIC_200_MEV: { value: 22, unit: 'MeV', note: 'Au–Au at 200 GeV, from the freeze-out parametrisation (HI.FREEZEOUT_PARAM); STAR fits give 20–30 MeV.', source: 'Andronic et al., Nature 561 (2018) 321; STAR, Phys. Rev. C 96 (2017) 044904' },
+  MU_B_RHIC_7_7_MEV: { value: 406, unit: 'MeV', note: 'Au–Au at 7.7 GeV, from the parametrisation; STAR grand-canonical fit 398 ± 16 MeV.', source: 'Andronic et al., Nature 561 (2018) 321; STAR, Phys. Rev. C 96 (2017) 044904' },
   MU_B_FIXED_TARGET_MAX_MEV: {
-    value: 720,
+    value: 701,
     unit: 'MeV',
-    note: 'Au–Au at the lowest energy of the RHIC fixed-target programme (3 GeV), order of magnitude.',
-    source: 'STAR Collaboration fixed-target results; ' + BZDAK,
+    note: 'Au–Au at √s_NN = 3 GeV (lowest RHIC fixed-target energy), from the parametrisation (T ≈ 73 MeV). Order of magnitude; the STAR fit at this energy was not checked.',
+    source: 'Andronic et al., Nature 561 (2018) 321 (parametrisation)',
+  },
+  SQRT_SNN_HADES_GEV: {
+    value: [2.42, 2.55],
+    unit: 'GeV',
+    note: 'HADES heavy-ion runs at SIS18: Au+Au at 1.23A GeV (√s_NN = 2.42 GeV) and Ag+Ag at 1.58A GeV (2.55 GeV); √s_NN from s = 2m_N² + 2m_N E_lab.',
+    source: 'HADES collaboration pages; derived from the beam energies',
   },
   N0_FM3: {
     value: 0.16,
@@ -270,6 +300,44 @@ export const HI = {
     unit: 'ħ/k_B',
     note: 'Conjectured lower bound 1/(4π) ≈ 0.08 from a holographic (strongly coupled) calculation; the plasma is within a small factor of it.',
     source: 'Kovtun, Son & Starinets, PRL 94 (2005) 111601; ' + BUSZA,
+  },
+  /** Strangeness enhancement (wave 8, B7) */
+  STRANGENESS_PROPOSAL: {
+    value: 1982,
+    unit: 'year',
+    note: 'Rafelski and Müller: in a plasma, gluon fusion gg → ss̄ makes strange quarks fast enough to approach equilibrium within the plasma lifetime; a hadron gas is much slower, so abundant strange (especially multi-strange anti-)baryons signal the plasma.',
+    source: 'J. Rafelski & B. Müller, Phys. Rev. Lett. 48 (1982) 1066',
+  },
+  STRANGENESS_SPS_OMEGA: {
+    value: 20,
+    unit: '×',
+    note: 'Hyperon yields per participant in Pb–Pb at 158A GeV/c relative to p–Be: the enhancement grows with centrality and with strangeness content (Λ < Ξ < Ω), reaching about 20 for the Ω in central Pb–Pb. WA97 (1999) first, NA57 final.',
+    source: 'WA97, Phys. Lett. B 449 (1999) 401; NA57, J. Phys. G 32 (2006) 427 (arXiv:nucl-ex/0601021)',
+  },
+  STRANGENESS_ALICE_PP: {
+    value: 2017,
+    unit: 'year',
+    note: 'Strange and multi-strange hadron yields relative to pions rise smoothly with charged-particle multiplicity in pp at 7 TeV, agree with p–Pb at the same multiplicity and approach Pb–Pb values in the highest-multiplicity events; the rise is larger for higher strangeness content.',
+    source: 'ALICE, Nature Physics 13 (2017) 535 (arXiv:1606.07424)',
+  },
+  DNCH_DETA_RANGES: {
+    value: [2.5, 1950],
+    unit: '',
+    note: 'Approximate dNch/dη ranges drawn under the strangeness plot: pp ≈ 2.5–25 (multiplicity classes, 7–13 TeV), p–Pb ≈ 4–45, Pb–Pb ≈ 20–1950 (peripheral to 0–5 % at 5.02 TeV). Order of magnitude only.',
+    source: 'ALICE, Nature Physics 13 (2017) 535; ALICE, Phys. Rev. Lett. 116 (2016) 222302',
+  },
+  CANONICAL_SUPPRESSION: {
+    value: 1,
+    unit: '',
+    note: 'Schematic curve: a hadron with strangeness s in a small, strangeness-neutral volume is suppressed by F_s = I_s(x)/I_0(x) (modified Bessel functions; x grows with the volume). The figure takes x = dNch/dη. The shape, not the scale, is the point.',
+    source: 'Hamieh, Redlich & Tounsi, Phys. Lett. B 486 (2000) 61; Vovchenko, Dönigus & Stöcker, Phys. Rev. C 100 (2019) 054906',
+  },
+  /** NA49 "horn" (wave 8, B8) */
+  NA49_HORN_SQRTS_GEV: {
+    value: 7.6,
+    unit: 'GeV',
+    note: 'The K⁺/π⁺ ratio in central Pb+Pb has a sharp maximum near 30A GeV beam energy (√s_NN ≈ 7.6 GeV) that p+p does not show; the inverse slope of the kaon m_T spectra stops rising there ("step"). NA49 interpreted this as the onset of deconfinement (Gaździcki–Gorenstein statistical model of the early stage). Debated: a statistical-hadronization model with a more complete hadron spectrum describes the horn without a phase transition (Andronic et al. 2009). RHIC BES (STAR) and NA61/SHINE confirm the structure in Au+Au/Pb+Pb.',
+    source: 'NA49, Phys. Rev. C 77 (2008) 024903 (arXiv:0710.0118); M. Gaździcki & M. Gorenstein, Acta Phys. Pol. B 30 (1999) 2705; Andronic, Braun-Munzinger & Stachel, Phys. Lett. B 673 (2009) 142; STAR, Phys. Rev. C 96 (2017) 044904',
   },
   STRING_TENSION_GEV_FM: {
     value: 1,

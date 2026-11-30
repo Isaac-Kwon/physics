@@ -724,6 +724,13 @@ const mod: SceneModule = {
 
       // labels
       const show = (a: (typeof allAnch)[number], on: boolean) => (a.alpha = on ? 0.95 : 0);
+      // phones: the figure is small and track bundles run behind the labels (Cherenkov ring, pixel stations); an opaque
+      // plate in the stage colour keeps them readable (desktop keeps the plain halo)
+      const plate = nar ? `color-mix(in srgb, ${th.bg} 88%, transparent)` : '';
+      for (const a of allAnch) {
+        a.el.style.background = plate;
+        a.el.style.padding = nar ? '0 3px' : '';
+      }
       show(aTarget, s === 'cone' && !nar);
       show(aSi, s === 'cone');
       show(aRich, s === 'cone' || s === 'time-stamp');

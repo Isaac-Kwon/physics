@@ -36,32 +36,38 @@ States: `qgp`, `hadrons`, `nuclei`, `atoms`. Log-time axis (1e-6 s … 1e13 s, i
 Labels: epoch names; time axis in s with powers of ten.
 
 ### `hi.phase-diagram` — P1 `scrub` (collision-to-phase layer) and P2 `steps` (why, last block)
-Axes: vertical T (0–200 MeV), horizontal μ_B (0–~1000 MeV). Light amber glow in the QGP region, red family for high density.
-States in order: `axes`, `early-universe`, `crossover`, `nuclear-matter`, `liquid-gas`, `neutron-star`, `unknown-region`, `first-order`, `critical-point`, `energy-scan`, `freezeout-curve`, `experiments`.
+Axes: vertical T (0–200 MeV), horizontal μ_B (0–1200 MeV). Light amber glow in the QGP region, red family for high density.
+States in order: `axes`, `early-universe`, `crossover`, `nuclear-matter`, `liquid-gas`, `neutron-star`, `unknown-region`, `first-order`, `horn`, `critical-point`, `energy-scan`, `freezeout-curve`, `experiments`.
+Model (wave 8, B6; shared with `hi.frontier` and the `EnergyScan` widget): `src/scenes/heavy-ion/_hi8-phase.ts`, values and sources in
+`src/data/heavy-ion.ts` (`T_C_MEV`, `TC_CURVATURE`, `CP_MODEL_REGION`, `FREEZEOUT_PARAM`, `MU_B_NUCLEAR_MEV`, `T_LIQUID_GAS_CRIT_MEV`).
+Crossover T_c(μ_B) = T_0[1 − κ2 (μ_B/T_0)² − κ4 (μ_B/T_0)⁴], T_0 = 158 MeV, κ2 = 0.0153 (lattice), κ4 = 0.0006 (inside the lattice
+error): solid to μ_B = 300 MeV, extrapolated beyond. Freeze-out: Andronic et al. (2018) fit, T → 158.4 MeV, μ_B = 1307.5/(1 + 0.288 √s).
 - `axes`: empty axes with tick labels; (in the `why` layer only this state is shown, with the water-like regions faintly sketched).
 - `early-universe`: marker at (μ_B≈0, T high) labelled "early universe · LHC".
-- `crossover`: smooth band (not a line) from (0, ~157 MeV) bending down slowly to the right; label "crossover" and Tc ≈ 155–160 MeV at μ_B ≈ 0 (`HI.T_C_MEV`).
-- `nuclear-matter`: marker near (μ_B ≈ 920 MeV [nuclear matter ~ nucleon mass minus binding], T≈0) labelled "ordinary nuclei, n₀ ≈ 0.16 fm⁻³".
-- `liquid-gas`: short line near the bottom ending at a small dot, T_c ~ 10–20 MeV (`HI.T_LIQUID_GAS_CRIT_MEV`), labelled "liquid–gas".
-- `neutron-star`: region bottom right labelled "neutron stars"; a faint hot patch above it labelled "mergers".
+- `crossover`: smooth ±9 MeV band (not a line) from (0, 158 MeV) bending down to the right, fading beyond μ_B = 300 MeV; label "crossover" and T_c ≈ 155–160 MeV at μ_B ≈ 0 (`HI.T_C_MEV`).
+- `nuclear-matter`: marker at (μ_B = 923 MeV [nucleon mass minus binding], T = 0) labelled "ordinary nuclei, n₀ ≈ 0.16 fm⁻³".
+- `liquid-gas`: short line from (923, 0) to the critical dot at (≈ 910, 17.9 MeV) (`HI.T_LIQUID_GAS_CRIT_MEV`), labelled "liquid–gas, T_c ≈ 18 MeV".
+- `neutron-star`: cold region from μ_B ≈ 975 MeV to beyond the axis end, labelled "neutron stars"; a faint hot patch above it (T ≈ 40–85 MeV) labelled "mergers".
 - `unknown-region`: hatched/dimmed mid-right region with "?".
 - `first-order`: dashed line hypothesised, labelled "first-order? (hypothesis)".
-- `critical-point`: endpoint dot with "?" label "critical point?" — no coordinates beyond a loose "somewhere here".
-- `energy-scan`: collision paths: bold arrows from the top left going down-right as √s_NN lowers; scrub progress sweeps √s_NN from 5000 GeV to ~3 GeV (log scale), marker moves along the freeze-out curve.
-- `freezeout-curve`: curve of freeze-out points T_ch(μ_B) from (1 MeV, 156) via (25, ~160) at 200 GeV, (420, ~140) at 7.7 GeV to (720, ~?) at 3 GeV — **qualitative shape only** (flat then falling), see `HI.MU_B_*`.
+- `horn` (B8): temporary inset (lower left; phones: lower two thirds) sketching K⁺/π⁺ against √s_NN (log 2–6000 GeV): central A+A with a sharp maximum at 7.6 GeV (NA49, 30A GeV), p+p rising smoothly (dashed). Shape only, no y numbers. A dotted leader joins the peak to the freeze-out point of 7.6 GeV on the map (μ_B ≈ 410 MeV, T ≈ 138 MeV). Gone again in the next state.
+- `critical-point`: endpoint dot on the line at μ_B = 560 MeV (T ≈ 112 MeV), with a dashed region μ_B 450–670 MeV, T 100–125 MeV = range of model estimates; labels "critical point?" and "where models put it". Lattice disfavours μ_B < 450 MeV (2σ).
+- `energy-scan`: collision paths: bold arrows from the top left going down-right as √s_NN lowers; scrub progress sweeps √s_NN from 5020 GeV to 3 GeV (log scale), marker moves along the freeze-out curve.
+- `freezeout-curve`: the fit's freeze-out points, (1, 158) at 5 TeV, (22, 158) at 200 GeV, (406, 138) at 7.7 GeV, (701, 73) at 3 GeV, see `HI.FREEZEOUT_PARAM` and `HI.MU_B_*`. A smooth fit to data, not data points.
 - `experiments` (HI3): one lane per experiment (staircase, highest energy on top), each a bar spanning that experiment's μ_B range with a thick segment on the freeze-out curve and a dotted connector to the bar. Encoding without a legend: collider = solid bar in the accent, fixed target = hollow outlined bar in the second colour, planned = hollow dashed bar. Every lane is labelled at its bar: name, kind and the √s range (as much as fits; TeV above 1000 GeV).
 Setprogress (scrub): in `energy-scan` and `freezeout-curve` only.
 
 ### `hi.collision` — P1 `scrub` and P2 `steps`
 States: `approach`, `lorentz`, `impact`, `initial`, `preeq`, `qgp`, `hadronization`, `freezeout`, `free-stream`.
 Layout: side view (beam axis horizontal), plus a clock "t = … fm/c" (1 fm/c ≈ 3.3×10⁻²⁴ s). The first three states (steps) are static/eased; the last six are a continuous scrub with progress driving t.
-- `approach`: two spheres of 14 fm diameter (round, nucleon dots visible) approach. Quantities: scale bar "14 fm".
+- `approach`: two spheres of 14 fm diameter (round, nucleon dots visible) approach. Quantities: scale bar "14 fm". Nucleons (B5): Woods–Saxon (R = 6.62 fm, a = 0.546 fm) with a 1.3 fm minimum spacing so the sphere reads as evenly filled with a diffuse edge; opaque dots drawn back to front with a slight depth shade (no alpha build-up where dots overlap or the nucleus flattens).
 - `lorentz`: spheres squeeze into pancakes along the beam axis. Label γ ≈ 2700, thickness ≈ 0.005 fm × (not to scale: draw ≥ 2 px thick and say "not to scale").
 - `impact`: pancakes offset by b (end view inset): overlap lens, participants coloured, spectators grey and flying on.
-- `initial` (t = 0): pancakes overlap; a thin, very bright slab appears. progress: t from 0 to ~0.3 fm/c.
-- `preeq`: disordered tracks/lines inside slab; becomes smooth glow. progress: t 0.3→1 fm/c.
-- `qgp`: expanding ellipsoid; colour = temperature, falling amber-white → amber. Draw flow arrows with length ∝ local velocity. progress: t 1→10 fm/c; colour from several×Tc to Tc.
-- `hadronization`: the surface layer turns into hadrons (small coloured blobs), interior continues; at the end all hadrons. t≈10 fm/c, T = Tc ≈ 2×10¹² K label.
+- Early stage follows Bjorken (wave 8, B4): the pancakes recede at ±c (participants dimmed, still on the light cone); between them a slab |z| < 0.9 t spanning the whole overlap (|x| < R − b/2 = 4 fm), a superellipse "cylinder", uniform along z (boost invariance; τ ≈ t across the drawn slab), temperature profile only across the beam. Space–time inset (top left, from `initial` to hadronization): light cone with the two nuclei, worldlines z = v t (so v_z = z/t), the hyperbola τ = 10 fm/c, and the present time as a line between the nuclei.
+- `initial` (t = 0): pancakes pass; a thin, very bright slab appears. progress: t from 0 to ~0.3 fm/c.
+- `preeq`: velocity arrows on both faces of the slab at six heights across the overlap (v_z = ±0.9 c, no sideways motion yet; reference arrow 0.5 c). progress: t 0.3→1 fm/c.
+- `qgp`: the slab grows along the beam and slowly sideways (v_T → 0.55 c); colour = temperature, falling from ~2 T_c to T_c (T ∝ t^(−1/3)). Grid of 5 × 3 flow arrows: v_z = z/t, v_x = v_T(t) x/x_edge. progress: t 1→10 fm/c.
+- `hadronization`: hadronization from the transverse surface inward (the same at every z); hadron dots fill the slab uniformly. t≈10 fm/c, T = Tc ≈ 2×10¹² K label.
 - `freezeout`: hadrons scatter (short flashes) then stop scattering; t 10→20 fm/c.
 - `free-stream`: arrows leave the picture; text "→ detector, ~10¹⁶ fm/c ≈ 30 ns later".
 Quantities: t (fm/c), T (qualitative), Lorentz contraction factor, participant fraction. Bjorken ε is not drawn.
@@ -91,9 +97,11 @@ States: `bound`, `screening`, `melt-sequence`.
 - `screening`: coloured charges surround the pair, shielding the line between them; the line fades as the screening length drops (draw a circle of radius λ_D).
 - `melt-sequence`: temperature axis T/Tc with states ordered by binding: Υ(1S) melts last, J/ψ, Υ(2S), Υ(3S) earlier (qualitative). Optionally a small box "regeneration (LHC)" with c and c̄ from different origins combining.
 
-### `hi.thermometers` — P2
-States: `strangeness`, `photons`, `hadron-ratios`.
-- `strangeness`: two pie/bar pairs: pp-like vs heavy-ion central, with the strange share larger in the latter (qualitative, no numbers).
+### `hi.thermometers` — P2 (+ Figure for the two strangeness plot states)
+States: `strangeness`, `strange-hierarchy`, `strange-multiplicity`, `photons`, `hadron-ratios`.
+- `strangeness`: two pie/bar pairs: pp-like vs heavy-ion central, with the strange share larger in the latter (qualitative, no numbers); Boltzmann factor e^(−m/T) at two temperatures (Rafelski–Müller 1982 argument in the text).
+- `strange-hierarchy` (B7, schematic): strange hadrons per pion (large system = 1) against dNch/dη (log 1–3000) for s = 1, 2, 3 (Λ, Ξ, Ω) from the canonical-suppression formula F_s = I_s(x)/I_0(x), x = dNch/dη. Dashed verticals at a p–Be-like small system (2) and central SPS Pb–Pb (400); arrows from each curve at the small system up to 1, longer for larger s; note "SPS, NA57: Ω about 20 times more per participant" (`HI.STRANGENESS_SPS_OMEGA`).
+- `strange-multiplicity` (B7, schematic): same curves; bars above them for the approximate dNch/dη reach of pp (2.5–25), p–Pb (4–45), Pb–Pb (20–1950) (`HI.DNCH_DETA_RANGES`); note "ALICE: one smooth rise, whatever the system" (`HI.STRANGENESS_ALICE_PP`).
 - `photons`: fireball cross-section with photons and e⁺e⁻ pairs leaving from every depth, unattenuated; hadrons are absorbed/scattered at the surface. Small exponential spectrum with a slope → "temperature".
 - `hadron-ratios`: bar chart of several particle ratios with a model line (one T, one μ_B). Schematic.
 
@@ -146,7 +154,7 @@ Do not plot data points with error bars.
 
 ### `hi.frontier` — P2
 States: `bes-next`, `small-systems`, `shapes`, `future`, `astro`.
-- `bes-next`: the `hi.phase-diagram` map with the highest-density region highlighted and the energy scan arrows.
+- `bes-next`: the `hi.phase-diagram` map (same model, `_hi8-phase.ts`: lattice crossover, hypothetical critical point with its model region, first-order line to T = 0 at ≈ 1070 MeV, freeze-out curve with the LHC / 200 / 7.7 / 3 GeV points) with the highest-density region (μ_B ≥ 400 MeV) highlighted and the energy-scan arrow.
 - `small-systems`: three droplets of increasing size (pp, p–Pb, Pb–Pb) with flow arrows; "?" at the smallest.
 - `shapes`: round O-16 vs elongated Ne-20 (end view) → the overlap shape in a collision → stronger/weaker elliptic anisotropy (schematic arrows).
 - `future`: timeline 2025–2040 with ALICE 3, EIC, CBM first physics (dates "as of 2025": use words like "late 2020s", "2030s").
@@ -175,9 +183,8 @@ Gallery (P6) in the same layer uses text only; images optional (CERN CDS CC-BY c
 
 ### `EnergyScan`
 - Input: slider √s_NN, log 3–5020 GeV; marks at 3, 7.7, 19.6, 62.4, 200, 5020 GeV.
-- Model: μ_B(√s) = 1.308 GeV / (1 + 0.273 √s_NN[GeV]) (a common parametrisation of freeze-out fits, Cleymans et al.; clearly shown as "typical fit"); T_ch(μ_B) = 0.166 − 0.139 μ_B² − 0.053 μ_B⁴ (GeV; same source). Both are drawn **as schematic**; do not label them as data. √s_NN → (μ_B, T) is a point on the `hi.phase-diagram` map.
+- Model (wave 8): Andronic, Braun-Munzinger, Redlich, Stachel, Nature 561 (2018) 321: T_ch = 158.4 MeV / (1 + exp(2.60 − ln(√s_NN/GeV)/0.45)), μ_B = 1307.5 MeV / (1 + 0.288 √s_NN/GeV) (replaces Cleymans et al. 2006, whose T → 166 MeV at μ_B = 0). Crossover band and critical-point region from `_hi8-phase.ts`. A fit, not data points. √s_NN → (μ_B, T) is a point on the `hi.phase-diagram` map.
 - Output: the map with the crossover band, the freeze-out curve, the current point, and the band for each experiment (from `experiments` state); readouts √s_NN, μ_B, T.
-- (Check these two formulas against Cleymans et al., Phys. Rev. C 73 (2006) 034905 before shipping.)
 
 ### `BetheBloch` (owned by another track — heavy-ion usage)
 - Used as `<Widget name="BetheBloch" mode="pid" />`. Expected behaviour: fixed momentum slider, particle selector (e, π, K, p), shows dE/dx band curves and the selected particle's point; optional read-out of β, TOF delay over 4 m. Formula: simplified Bethe–Bloch in the Deeper box, arbitrary units. If the widget does not know `mode="pid"`, falling back to its default mode is acceptable.

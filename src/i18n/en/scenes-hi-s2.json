@@ -69,5 +69,8 @@
   "scene.hi.event-replay.tof": "time-of-flight wall",
   "scene.hi.event-replay.target": "target",
   "scene.hi.event-replay.sim": "Simulated example",
-  "scene.hi.event-replay.ptKey": "$p_T$ (GeV/$c$)"
+  "scene.hi.event-replay.ptKey": "$p_T$ (GeV/$c$)",
+  "scene.hi.collision.st.title": "Space–time: every piece leaves the collision point",
+  "scene.hi.collision.st.law": "each line: $v_z = z/t$",
+  "scene.hi.collision.st.tau": "$\\tau = 10$ fm/c"
 }

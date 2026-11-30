@@ -1,6 +1,10 @@
 /**
  * hi.thermometers — three ways the fireball reports its temperature.
- *  strangeness: share of strange quarks (qualitative) and the Boltzmann factor exp(-m/T) behind it.
+ *  strangeness: share of strange quarks (qualitative) and the Boltzmann factor exp(-m/T) behind it (Rafelski–Müller 1982).
+ *  strange-hierarchy / strange-multiplicity (wave 8, B7): strange hadrons per pion against charged-particle multiplicity, drawn
+ *    from the canonical-suppression formula F_s = I_s(x)/I_0(x) with x = dNch/dη (schematic scale; HI.CANONICAL_SUPPRESSION).
+ *    hierarchy: small vs large system, the gain grows with the strangeness s of the hadron (WA97/NA57 at the SPS, Ω ≈ ×20).
+ *    multiplicity: the dNch/dη ranges of pp, p–Pb and Pb–Pb on one axis (ALICE 2017): one smooth rise.
  *  photons: hadrons are absorbed, photons and lepton pairs leave from every depth; thermal spectrum ∝ exp(-pT/T).
  *  hadron-ratios: Boltzmann plot ln[yield/(g m^{3/2})] = const - m/T: one temperature puts all species on one line.
  * Everything is a textbook formula; no data points.
@@ -10,13 +14,44 @@ import { mulberry32, smooth } from '../shared/canvas2d';
 import { plot } from '../shared/plot';
 import { createStage, drawFireball, makeLayer, splitLayout, txt, type G } from './_s3-common';
 
-const STATES = ['strangeness', 'photons', 'hadron-ratios'] as const;
-type P = { s: number; p: number; r: number };
+const STATES = ['strangeness', 'strange-hierarchy', 'strange-multiplicity', 'photons', 'hadron-ratios'] as const;
+type P = { s: number; c: number; hi: number; mu: number; p: number; r: number };
 const TARGETS: Record<string, P> = {
-  strangeness: { s: 1, p: 0, r: 0 },
-  photons: { s: 0, p: 1, r: 0 },
-  'hadron-ratios': { s: 0, p: 0, r: 1 },
+  strangeness: { s: 1, c: 0, hi: 0, mu: 0, p: 0, r: 0 },
+  'strange-hierarchy': { s: 0, c: 1, hi: 1, mu: 0, p: 0, r: 0 },
+  'strange-multiplicity': { s: 0, c: 1, hi: 0, mu: 1, p: 0, r: 0 },
+  photons: { s: 0, c: 0, hi: 0, mu: 0, p: 1, r: 0 },
+  'hadron-ratios': { s: 0, c: 0, hi: 0, mu: 0, p: 0, r: 1 },
 };
+
+/** Modified Bessel function ratio I_s(x)/I_0(x): series for small x, two-term asymptotic expansion for large x. */
+function besselRatio(sv: number, x: number): number {
+  if (x > 40) {
+    const t = (nu: number) => 1 - (4 * nu * nu - 1) / (8 * x) + ((4 * nu * nu - 1) * (4 * nu * nu - 9)) / (2 * (8 * x) ** 2);
+    return t(sv) / t(0);
+  }
+  const I = (n: number) => {
+    let term = Math.pow(x / 2, n);
+    for (let k = 1; k <= n; k++) term /= k;
+    let sum = term;
+    for (let k = 1; k < 200; k++) {
+      term *= (x / 2) ** 2 / (k * (k + n));
+      sum += term;
+      if (term < sum * 1e-12) break;
+    }
+    return sum;
+  };
+  return I(sv) / I(0);
+}
+/** Canonical suppression of a hadron with strangeness s at multiplicity dN (x = dNch/dη: schematic scale). */
+const supp = (sv: number, dN: number) => besselRatio(sv, dN);
+const DN_SMALL = 2; // a p–Be-like small system
+const DN_SPS = 400; // central Pb–Pb at the SPS, order of magnitude
+const SYSTEMS = [
+  { key: 'sysPP', lo: 2.5, hi: 25 },
+  { key: 'sysPPb', lo: 4, hi: 45 },
+  { key: 'sysPbPb', lo: 20, hi: 1950 },
+] as const;
 
 const M_S = 0.095; // GeV
 const SPECIES = [
@@ -43,6 +78,7 @@ const mod: SceneModule = {
     const LA = makeLayer();
     const LB = makeLayer();
     const LC = makeLayer();
+    const LD = makeLayer();
     const L = (k: string) => ctx.label(k);
     const { accent, accent2, fg } = ctx.theme;
 
@@ -83,6 +119,84 @@ const mod: SceneModule = {
       pl.text(0.15, 0.2, L('cooler'), { align: 'left', alpha: 0.8 });
       pl.dot(M_S, Math.exp(-M_S / 0.16), 3.5, accent);
       pl.dot(M_S, Math.exp(-M_S / 0.07), 3.5, fg);
+    };
+
+    const STR = [
+      { sv: 1, key: 'cs1', col: fg, width: 1.4, dash: [4, 3] as number[] },
+      { sv: 2, key: 'cs2', col: accent2, width: 1.6, dash: [] as number[] },
+      { sv: 3, key: 'cs3', col: accent, width: 2, dash: [] as number[] },
+    ];
+    const drawCanonical = (g: G, w: number, h: number, hiK: number, muK: number) => {
+      const narrow = w < 520;
+      const r = { x: narrow ? 46 : 64, y: 40, w: Math.max(40, w - (narrow ? 46 : 64) - (narrow ? 18 : 40)), h: h - 40 - 62 };
+      const pl = plot(
+        g,
+        ctx,
+        r,
+        { min: 1, max: 3000, log: true, label: L('csX'), ticks: [1, 10, 100, 1000].map((v) => ({ v, label: ctx.formatNumber(v, { useGrouping: false }) })) },
+        { min: 0, max: 1.42, label: L('csY'), ticks: [{ v: 0, label: '0' }, { v: 1, label: '1' }] },
+      );
+      pl.axes();
+      pl.hline(1, { color: fg, alpha: 0.3, dash: [2, 4] });
+      for (const c of STR) pl.curve((x) => supp(c.sv, x), { color: c.col, width: c.width, dash: c.dash, alpha: 0.95 }, 260);
+      // curve labels at the small-system end, where the three curves are furthest apart
+      const xl = narrow ? 5.5 : 4.2;
+      STR.forEach((c, i) => {
+        const yv = supp(c.sv, xl);
+        pl.text(xl * 1.12, yv + (i === 0 ? 0.03 : -0.02), L(c.key), { color: c.col, alpha: 1, align: 'left' });
+      });
+      if (hiK > 0.01) {
+        // small system vs large system: arrows from the small-system value up to the large-system level, one per strangeness
+        g.save();
+        g.globalAlpha = hiK;
+        pl.vline(DN_SMALL, { color: fg, alpha: 0.35 * hiK, dash: [2, 3] });
+        pl.vline(DN_SPS, { color: fg, alpha: 0.35 * hiK, dash: [2, 3] });
+        pl.text(DN_SMALL, 1.3, L('pBe'), { align: 'center', alpha: 0.85 * hiK });
+        pl.text(DN_SPS, 1.3, L('pbpbSps'), { align: 'center', alpha: 0.85 * hiK });
+        STR.forEach((c, i) => {
+          const xa = DN_SMALL * Math.pow(1.17, i + 1);
+          const y0 = supp(c.sv, xa);
+          pl.dot(xa, y0, 3, c.col);
+          g.save();
+          g.strokeStyle = c.col;
+          g.fillStyle = c.col;
+          g.globalAlpha = 0.95 * hiK;
+          g.lineWidth = 1.4;
+          g.beginPath();
+          g.moveTo(pl.X(xa), pl.Y(y0) - 5);
+          g.lineTo(pl.X(xa), pl.Y(1) + 6);
+          g.stroke();
+          g.beginPath();
+          g.moveTo(pl.X(xa), pl.Y(1));
+          g.lineTo(pl.X(xa) - 3.5, pl.Y(1) + 7);
+          g.lineTo(pl.X(xa) + 3.5, pl.Y(1) + 7);
+          g.closePath();
+          g.fill();
+          g.restore();
+        });
+        g.restore();
+        pl.text(narrow ? 3.2 : 3.6, 1.15, L('enhance'), { alpha: 0.9 * hiK });
+        txt(g, L('omega20'), r.x + r.w, r.y + r.h - 16, { align: 'right', color: accent, alpha: hiK });
+      }
+      if (muK > 0.01) {
+        // the multiplicity reach of each collision system (approximate), stacked above the curves
+        SYSTEMS.forEach((sy, i) => {
+          const yv = 1.12 + i * 0.1;
+          g.save();
+          g.globalAlpha = 0.85 * muK;
+          g.strokeStyle = i === 2 ? accent : i === 1 ? accent2 : fg;
+          g.lineWidth = 5;
+          g.lineCap = 'butt';
+          g.beginPath();
+          g.moveTo(pl.X(sy.lo), pl.Y(yv));
+          g.lineTo(pl.X(sy.hi), pl.Y(yv));
+          g.stroke();
+          g.restore();
+          if (i === 2) pl.text(sy.lo / 1.12, yv, L(sy.key), { align: 'right', alpha: muK });
+          else pl.text(sy.hi * 1.12, yv, L(sy.key), { align: 'left', alpha: muK });
+        });
+        txt(g, L('smooth'), r.x + r.w, r.y + r.h - 16, { align: 'right', color: accent, alpha: muK });
+      }
     };
 
     const drawPhotons = (g: G, w: number, h: number, t: number, final: boolean) => {
@@ -198,6 +312,7 @@ const mod: SceneModule = {
       loop: ['photons'],
       draw: (g, s, p, e) => {
         LA(g, s.w, s.h, p.s, (g2) => drawStrange(g2, s.w, s.h));
+        LD(g, s.w, s.h, p.c, (g2) => drawCanonical(g2, s.w, s.h, p.hi, p.mu));
         LB(g, s.w, s.h, p.p, (g2) => drawPhotons(g2, s.w, s.h, e.t, e.reduced));
         LC(g, s.w, s.h, p.r, (g2) => drawRatios(g2, s.w, s.h));
       },

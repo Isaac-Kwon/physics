@@ -1,37 +1,43 @@
 /**
- * hi.phase-diagram — Canvas2D. The QCD phase diagram, T (MeV) against μ_B (MeV). Shapes are QUALITATIVE (schematic).
- * States are cumulative: each state adds a feature and keeps the earlier ones.
- *   axes · early-universe · crossover · nuclear-matter · liquid-gas · neutron-star · unknown-region · first-order ·
+ * hi.phase-diagram — Canvas2D. The QCD phase diagram, T (MeV) against μ_B (MeV).
+ * States are cumulative: each state adds a feature and keeps the earlier ones (except `horn`, a temporary inset).
+ *   axes · early-universe · crossover · nuclear-matter · liquid-gas · neutron-star · unknown-region · first-order · horn ·
  *   critical-point · energy-scan (scrub: √s_NN 5020 → 3 GeV) · freezeout-curve (scrub) · experiments
- * Textbook ingredients:
- *   crossover  T_c(μ) = T_0 [1 − κ (μ/T_0)²], T_0 = 157 MeV, κ ≈ 0.015 (lattice curvature, small), drawn as a band, solid where
- *              lattice QCD is reliable (μ_B ≲ 400 MeV) and fading beyond
- *   freeze-out μ_B(√s) = 1.308 GeV / (1 + 0.273 √s_NN/GeV)  (Cleymans et al. parametrisation), T_ch(μ) falls like a constant
- *              minus μ² and μ⁴ terms, normalised to 156 MeV at μ_B = 0 (HI.T_CHEM_LHC_MEV) → flat then falling. Not data.
- *   first-order line, critical point, unexplored region: hypothetical, dashed and marked "?".
+ * Ingredients (model and sources in ./_hi8-phase.ts and src/data/heavy-ion.ts; checked in wave 8, B6):
+ *   crossover  lattice T_c(μ_B) = T_0[1 − κ2 (μ_B/T_0)² − κ4 (μ_B/T_0)⁴], T_0 = 158 MeV, κ2 = 0.0153: a ±9 MeV band, solid where
+ *              lattice QCD applies (μ_B ≲ 300 MeV), fading and dotted beyond (extrapolation)
+ *   freeze-out Andronic et al. (2018) parametrisation of statistical-hadronization fits (T → 158.4 MeV, μ_B = 1307.5/(1+0.288√s))
+ *   nuclear matter (923, 0); nuclear liquid–gas critical point T = 17.9 MeV (Elliott et al. 2013)
+ *   critical point: hypothetical; dashed region = range of model estimates, lattice disfavours μ_B < 450 MeV
+ *   first-order line, unexplored region: hypothetical, dashed and marked "?"
+ *   horn (B8): inset sketch of NA49's K⁺/π⁺ maximum at √s_NN ≈ 7.6 GeV (shape only), linked to its freeze-out point.
  * `axes` in the "why" layer (not inside section#phase-diagram) additionally shows a very faint sketch of the regions.
  */
 import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
+import { color as d3color } from 'd3';
 import { approach, clamp, createCanvas2D, smooth } from '../shared/canvas2d';
 import { fillTextMath } from '../shared/math-label';
 import { FONT_MONO, FONT_SANS, plot, plotRect } from '../shared/plot';
 import { HI } from '../../data/heavy-ion';
 import { arrowHead } from './_s1-common';
+import { CP, CP_REGION, LG_CP, MU_LATTICE, MU_NUC, firstOrderT, muOfS, tChem, tOfS, tcOf } from './_hi8-phase';
 
-const STATES = ['axes', 'early-universe', 'crossover', 'nuclear-matter', 'liquid-gas', 'neutron-star', 'unknown-region', 'first-order', 'critical-point', 'energy-scan', 'freezeout-curve', 'experiments'] as const;
+const STATES = ['axes', 'early-universe', 'crossover', 'nuclear-matter', 'liquid-gas', 'neutron-star', 'unknown-region', 'first-order', 'horn', 'critical-point', 'energy-scan', 'freezeout-curve', 'experiments'] as const;
 const IX = Object.fromEntries(STATES.map((s, i) => [s, i])) as Record<(typeof STATES)[number], number>;
 
 const MU_MAX = 1200;
 const T_MAX = 200;
-const T0 = 157;
-const tcOf = (mu: number) => T0 * (1 - 0.015 * (mu / T0) ** 2);
-const CP = { mu: 550, T: tcOf(550) }; // critical point: "somewhere here"
-const foLine = (mu: number) => (mu <= CP.mu ? tcOf(mu) : CP.T * (1 - Math.min(1, ((mu - CP.mu) / 510) ** 1.3)));
-const muOf = (sqrtS: number) => 1308 / (1 + 0.273 * sqrtS);
-const tChem = (mu: number) => {
-  const m = mu / 1000;
-  return HI.T_CHEM_LHC_MEV.value - 130.6 * m * m - 49.8 * m ** 4;
+const foLine = firstOrderT;
+const muOf = muOfS;
+const HORN_S = HI.NA49_HORN_SQRTS_GEV.value as number; // 7.6 GeV (30A GeV Pb beam)
+/** Schematic K⁺/π⁺ shapes against √s_NN (GeV): central A+A with a sharp maximum at 7.6 GeV, p+p rising smoothly. Shape only. */
+const hornAA = (s: number) => {
+  const u = Math.log(s);
+  const u0 = Math.log(HORN_S);
+  if (s <= HORN_S) return 0.02 + 0.2 * Math.pow(clamp((u - Math.log(2.2)) / (u0 - Math.log(2.2))), 0.9);
+  return 0.16 + 0.06 * Math.exp(-(((u - u0) / 0.6) ** 2));
 };
+const hornPP = (s: number) => 0.02 + 0.1 * (1 - Math.exp(-Math.max(0, Math.log(s) - Math.log(2.2)) / 2));
 const S_LIST = [5020, 200, 62.4, 19.6, 7.7, 3];
 const S_HI = 5020;
 const S_LO = 3;
@@ -39,7 +45,7 @@ const fracOf = (s: number) => Math.log(S_HI / s) / Math.log(S_HI / S_LO);
 const sOf = (f: number) => S_HI * Math.pow(S_LO / S_HI, f);
 const foPoint = (f: number) => {
   const mu = muOf(sOf(f));
-  return { mu, T: tChem(mu), s: sOf(f) };
+  return { mu, T: tOfS(sOf(f)), s: sOf(f) };
 };
 
 interface Exp {
@@ -55,7 +61,7 @@ const EXPS: Exp[] = [
   { key: 'expSps', lo: 6.3, hi: 17.3, collider: false },
   { key: 'expNica', lo: 4, hi: 11, collider: true },
   { key: 'expCbm', lo: 2.7, hi: 4.9, collider: false },
-  { key: 'expHades', lo: 2.3, hi: 2.5, collider: false },
+  { key: 'expHades', lo: 2.42, hi: 2.55, collider: false },
   { key: 'expJparc', lo: 2, hi: 6.2, collider: false, planned: true },
 ];
 
@@ -76,7 +82,7 @@ const mod: SceneModule = {
       let moving = false;
       for (let i = 0; i < a.length; i++) {
         let tgt = idx >= i ? 1 : 0;
-        if (i === IX['energy-scan']) tgt = idx >= i ? 1 : 0;
+        if (i === IX.horn) tgt = idx === i ? 1 : 0; // the horn inset is shown only in its own step
         a[i] = approach(a[i], tgt, s.dt, 0.3);
         if (Math.abs(a[i] - tgt) > 0.003) moving = true;
         else a[i] = tgt;
@@ -133,20 +139,30 @@ const mod: SceneModule = {
       if (aCross > 0.01) {
         // plasma: above the boundary, amber; fades beyond the lattice-reliable range until the first-order line is drawn
         const aFO = a[IX['first-order']];
+        // one path under the boundary curve with a horizontal alpha gradient (per-column rectangles left visible seams)
         g.save();
         g.beginPath();
         g.rect(r.x, r.y, r.w, r.h);
         g.clip();
-        const steps = 90;
-        for (let i = 0; i < steps; i++) {
-          const m0 = (i / steps) * MU_MAX;
-          const m1 = ((i + 1) / steps) * MU_MAX;
-          const al = (0.1 * aCross * (1 - smooth(380, 600, m0) * (1 - aFO))) ;
-          if (al < 0.003 || foLine(m1) <= 0.5) continue;
-          g.fillStyle = acc;
-          g.globalAlpha = al;
-          g.fillRect(X(m0), r.y, X(m1) - X(m0) + 0.6, Math.max(0, Y(Math.min(foLine(m0), foLine(m1))) - r.y));
+        const muEnd = foLine(MU_MAX) > 0.5 ? MU_MAX : 1070;
+        const grad = g.createLinearGradient(X(0), 0, X(muEnd), 0);
+        for (let k = 0; k <= 12; k++) {
+          const m = (k / 12) * muEnd;
+          const al = 0.1 * aCross * (1 - smooth(MU_LATTICE + 80, 600, m) * (1 - aFO));
+          const col = d3color(acc);
+          if (col) {
+            col.opacity = Math.max(0, al);
+            grad.addColorStop(k / 12, col.formatRgb());
+          }
         }
+        g.fillStyle = grad;
+        g.beginPath();
+        g.moveTo(X(0), r.y);
+        for (let m = 0; m <= muEnd; m += 10) g.lineTo(X(m), Y(Math.max(0, foLine(m))));
+        g.lineTo(X(muEnd), Y(0));
+        g.lineTo(X(muEnd), r.y);
+        g.closePath();
+        g.fill();
         g.restore();
       }
       // hatched unexplored region
@@ -179,7 +195,7 @@ const mod: SceneModule = {
         g.globalAlpha = 0.3 * aUnk;
         g.strokeRect(X(400), Y(188), X(980) - X(400), Y(22) - Y(188));
         g.restore();
-        txt('?', narrow ? 760 : 690, narrow ? 125 : 112, { a: 0.55 * aUnk, align: 'center', size: narrow ? 32 : 44 });
+        txt('?', narrow ? 760 : 770, narrow ? 125 : 140, { a: 0.55 * aUnk, align: 'center', size: narrow ? 32 : 44 });
         txt(L('unexplored'), narrow ? 590 : 690, narrow ? 62 : 78, { a: 0.8 * aUnk, align: 'center', italic: true });
       }
       // ---- dense regions (deep red family)
@@ -189,9 +205,15 @@ const mod: SceneModule = {
         g.save();
         g.fillStyle = '#b3402f';
         g.globalAlpha = 0.45 * aNS;
+        // cold: from just above nuclear matter to beyond the axis end (cores reach well above 1 GeV); clipped at the plot edge
+        g.save();
         g.beginPath();
-        g.ellipse(X(1105), Y(0), X(1105) - X(985), Y(0) - Y(15), 0, Math.PI, 0);
+        g.rect(r.x, r.y, r.w, r.h);
+        g.clip();
+        g.beginPath();
+        g.ellipse(X(1230), Y(0), X(1230) - X(975), Y(0) - Y(12), 0, Math.PI, 0);
         g.fill();
+        g.restore();
         // hot patch: merger remnants (dense and hot)
         g.fillStyle = '#d96a3a';
         g.globalAlpha = 0.17 * aNS;
@@ -199,7 +221,7 @@ const mod: SceneModule = {
         g.ellipse(X(1070), Y(62), X(1060) - X(980), Y(55) - Y(80), 0, 0, Math.PI * 2);
         g.fill();
         g.restore();
-        txt(L('neutronStars'), 1105, 24, { align: 'center', a: 0.9 * aNS });
+        txt(L('neutronStars'), narrow ? 1120 : 1110, 22, { align: 'center', a: 0.9 * aNS });
         txt(L('mergers'), 1070, 90, { align: 'center', a: 0.8 * aNS });
         // little arrow from stars up to the hot patch is deliberately omitted: mergers are a separate (transient) population
       }
@@ -211,7 +233,7 @@ const mod: SceneModule = {
         for (let i = 0; i < n; i++) {
           const m0 = (i / n) * 620;
           const m1 = ((i + 1) / n) * 620;
-          const al = (0.32 - 0.22 * smooth(380, 620, m0)) * aCross * (1 - 0.0);
+          const al = (0.32 - 0.22 * smooth(MU_LATTICE, 620, m0)) * aCross;
           g.fillStyle = acc;
           g.globalAlpha = al;
           g.beginPath();
@@ -228,8 +250,8 @@ const mod: SceneModule = {
         g.globalAlpha = 0.55 * aCross;
         g.lineWidth = 1.2;
         g.beginPath();
-        for (let mu = 380; mu <= CP.mu; mu += 10) {
-          mu === 380 ? g.moveTo(X(mu), Y(tcOf(mu))) : g.lineTo(X(mu), Y(tcOf(mu)));
+        for (let mu = MU_LATTICE; mu <= CP.mu; mu += 10) {
+          mu === MU_LATTICE ? g.moveTo(X(mu), Y(tcOf(mu))) : g.lineTo(X(mu), Y(tcOf(mu)));
         }
         g.stroke();
         g.restore();
@@ -238,7 +260,7 @@ const mod: SceneModule = {
         txt(L('plasma'), narrow ? 880 : 330, narrow ? 192 : 182, { align: 'center', a: hi * aCross });
         txt(L('hadronGas'), 200, 70, { align: 'center', a: hi * aCross });
         // phones: once the freeze-out curve / scan arrow are drawn, this label sits under them, so it is dropped
-        if (!(narrow && idx >= IX['energy-scan'])) txt(L('crossover'), narrow ? 520 : 235, tcOf(narrow ? 520 : 235) - 22, { align: 'center', a: hi * aCross });
+        if (!(narrow && idx >= IX['energy-scan'])) txt(L('crossover'), narrow ? 330 : 235, tcOf(narrow ? 330 : 235) - 22, { align: 'center', a: hi * aCross });
         txt(L('tcRange'), 14, tcOf(14) - 24, { mono: true, a: 0.85 * aCross });
       }
       // ---- early universe / LHC marker
@@ -267,14 +289,14 @@ const mod: SceneModule = {
         g.lineWidth = 1.5;
         g.beginPath();
         for (let i = 0; i <= 20; i++) {
-          const T = (i / 20) * 16;
-          const mu = 923 - 18 * (T / 16) ** 1.6;
+          const T = (i / 20) * LG_CP.T;
+          const mu = MU_NUC - (MU_NUC - LG_CP.mu) * (T / LG_CP.T) ** 1.6;
           i ? g.lineTo(X(mu), Y(T)) : g.moveTo(X(mu), Y(T));
         }
         g.stroke();
         g.fillStyle = '#e4684f';
         g.beginPath();
-        g.arc(X(905), Y(16), 3.2, 0, Math.PI * 2);
+        g.arc(X(LG_CP.mu), Y(LG_CP.T), 3.2, 0, Math.PI * 2);
         g.fill();
         g.restore();
         txt(L('liquidGas'), 893, 46, { align: 'right', a: 0.9 * aLG });
@@ -286,7 +308,7 @@ const mod: SceneModule = {
         g.globalAlpha = aNM;
         g.fillStyle = '#e4684f';
         g.beginPath();
-        g.arc(X(923), Y(0), 4.5, 0, Math.PI * 2);
+        g.arc(X(MU_NUC), Y(0), 4.5, 0, Math.PI * 2);
         g.fill();
         g.restore();
         txt(L('nuclei'), 896, 21, { align: 'right', a: 0.92 * aNM });
@@ -318,7 +340,8 @@ const mod: SceneModule = {
         g.lineWidth = 1;
         g.setLineDash([3, 3]);
         g.beginPath();
-        g.ellipse(X(CP.mu), Y(CP.T), X(CP.mu + 85) - X(CP.mu), Y(CP.T - 22) - Y(CP.T), 0, 0, Math.PI * 2);
+        // range of model estimates (not an error ellipse); lattice QCD disfavours the part left of 450 MeV
+        g.ellipse(X(CP_REGION.mu), Y(CP_REGION.T), X(CP_REGION.mu + CP_REGION.rMu) - X(CP_REGION.mu), Y(CP_REGION.T - CP_REGION.rT) - Y(CP_REGION.T), 0, 0, Math.PI * 2);
         g.stroke();
         g.setLineDash([]);
         g.fillStyle = ctx.theme.bg;
@@ -329,9 +352,13 @@ const mod: SceneModule = {
         g.lineWidth = 1.8;
         g.stroke();
         g.restore();
-        txt(L('criticalPoint'), CP.mu, CP.T + 34, { align: 'center', a: 0.95 * aC });
-        if (!narrow) txt(L('somewhere'), CP.mu, CP.T - 34, { align: 'center', a: 0.7 * aC, italic: true }); // phones: collides with the crossover label
+        // phones: the label goes below the region, clear of the crossover band and its label; the model note is dropped
+        txt(L('criticalPoint'), CP.mu, narrow ? CP_REGION.T - CP_REGION.rT - 9 : CP.T + 34, { align: 'center', a: 0.95 * aC });
+        if (!narrow) txt(L('somewhere'), CP.mu, CP_REGION.T - CP_REGION.rT - 10, { align: 'center', a: 0.7 * aC, italic: true });
       }
+      // ---- horn (B8): NA49's K⁺/π⁺ maximum, as an inset over the hadron-gas corner, linked to its freeze-out point
+      const aH = a[IX.horn];
+      if (aH > 0.01) drawHorn(g, r, X, Y, aH, narrow);
       // ---- freeze-out curve, beam-energy scan
       const iScan = IX['energy-scan'];
       const iCurve = IX['freezeout-curve'];
@@ -538,11 +565,126 @@ const mod: SceneModule = {
       }
     }
 
+    function drawHorn(g: CanvasRenderingContext2D, r: { x: number; y: number; w: number; h: number }, X: (v: number) => number, Y: (v: number) => number, k: number, narrow: boolean) {
+      const fg = ctx.theme.fg;
+      const acc = ctx.theme.accent;
+      // where 30A GeV lands on the map: its chemical freeze-out point
+      const muH = muOf(HORN_S);
+      const TH = tOfS(HORN_S);
+      // inset box: lower-left (hadron gas) on desktop; on phones it takes the lower two thirds of the plot
+      const bx = r.x + (narrow ? 4 : r.w * 0.035);
+      const bw = narrow ? r.w - 8 : r.w * 0.36;
+      const by = narrow ? r.y + r.h * 0.34 : Y(122);
+      const bh = r.y + r.h - by - (narrow ? 4 : 10);
+      g.save();
+      g.globalAlpha = 0.95 * k;
+      g.fillStyle = ctx.theme.bg;
+      g.fillRect(bx, by, bw, bh);
+      g.globalAlpha = 0.35 * k;
+      g.strokeStyle = fg;
+      g.lineWidth = 1;
+      g.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+      g.restore();
+      // leader from the freeze-out point to the inset's peak
+      const ir = { x: bx + 44, y: by + 40, w: bw - 44 - 16, h: bh - 40 - 40 };
+      const sLo = 2;
+      const sHi = 6000;
+      const xi = (sv: number) => ir.x + ((Math.log(sv) - Math.log(sLo)) / (Math.log(sHi) - Math.log(sLo))) * ir.w;
+      const yi = (v: number) => ir.y + ir.h - (v / 0.25) * ir.h;
+      g.save();
+      g.globalAlpha = 0.9 * k;
+      g.fillStyle = acc;
+      g.strokeStyle = ctx.theme.bg;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(X(muH), Y(TH), 5, 0, Math.PI * 2);
+      g.stroke();
+      g.fill();
+      g.strokeStyle = acc;
+      g.lineWidth = 1;
+      g.setLineDash([2, 3]);
+      g.globalAlpha = 0.7 * k;
+      g.beginPath();
+      g.moveTo(X(muH) - 4, Y(TH) + 4);
+      g.lineTo(xi(HORN_S) + 4, yi(hornAA(HORN_S)) - 8);
+      g.stroke();
+      g.restore();
+      // title and axes of the sketch
+      g.save();
+      g.globalAlpha = k;
+      g.font = FONT_SANS;
+      g.fillStyle = fg;
+      g.textAlign = 'left';
+      g.textBaseline = 'alphabetic';
+      g.globalAlpha = 0.95 * k;
+      fillTextMath(g, L('hornTitle'), bx + 10, by + 20);
+      g.strokeStyle = fg;
+      g.lineWidth = 1;
+      g.globalAlpha = 0.45 * k;
+      g.beginPath();
+      g.moveTo(ir.x, ir.y);
+      g.lineTo(ir.x, ir.y + ir.h);
+      g.lineTo(ir.x + ir.w, ir.y + ir.h);
+      g.stroke();
+      g.font = FONT_MONO;
+      g.fillStyle = fg;
+      g.globalAlpha = 0.6 * k;
+      g.textAlign = 'center';
+      g.textBaseline = 'top';
+      for (const t of [3, 10, 100, 1000]) {
+        g.beginPath();
+        g.moveTo(xi(t), ir.y + ir.h);
+        g.lineTo(xi(t), ir.y + ir.h + 4);
+        g.stroke();
+        g.fillText(t >= 1000 ? '1000' : String(t), xi(t), ir.y + ir.h + 6);
+      }
+      g.textAlign = 'right';
+      g.font = FONT_SANS;
+      g.globalAlpha = 0.85 * k;
+      fillTextMath(g, L('hornX'), ir.x + ir.w, ir.y + ir.h + 20);
+      g.textAlign = 'left';
+      g.textBaseline = 'bottom';
+      fillTextMath(g, L('hornY'), ir.x - 36, ir.y - 4);
+      g.restore();
+      // curves: A+A with the maximum, p+p smooth (dashed)
+      const curve = (f: (sv: number) => number, col: string, width: number, dash: number[], al: number) => {
+        g.save();
+        g.strokeStyle = col;
+        g.lineWidth = width;
+        g.setLineDash(dash);
+        g.globalAlpha = al * k;
+        g.beginPath();
+        for (let i = 0; i <= 160; i++) {
+          const sv = sLo * Math.pow(sHi / sLo, i / 160);
+          i ? g.lineTo(xi(sv), yi(f(sv))) : g.moveTo(xi(sv), yi(f(sv)));
+        }
+        g.stroke();
+        g.restore();
+      };
+      curve(hornPP, fg, 1.25, [4, 4], 0.6);
+      curve(hornAA, acc, 1.9, [], 1);
+      const lab = (str: string, x: number, y: number, o: { align?: CanvasTextAlign; color?: string; al?: number; mono?: boolean } = {}) => {
+        g.save();
+        g.font = o.mono ? FONT_MONO : FONT_SANS;
+        g.fillStyle = o.color ?? fg;
+        g.globalAlpha = (o.al ?? 0.9) * k;
+        g.textAlign = o.align ?? 'left';
+        g.textBaseline = 'middle';
+        fillTextMath(g, str, x, y);
+        g.restore();
+      };
+      lab(L('hornAA'), xi(400), yi(hornAA(400)) - 12, { align: 'center', color: acc, al: 1 });
+      lab(L('hornPP'), xi(400), yi(hornPP(400)) + 14, { align: 'center', al: 0.75 });
+      // both labels above the curve, right of the peak (the curve falls slowly there and would run through them)
+      lab(L('hornPeak'), xi(HORN_S) + 8, yi(hornAA(HORN_S)) - 20, { al: 0.95 });
+      lab(L('hornS'), xi(HORN_S) + 8, yi(hornAA(HORN_S)) - 6, { mono: true, al: 0.75 });
+    }
+
     const apply = (i: number, p: number, imm: boolean) => {
       idx = i;
       prog = clamp(p);
       if (imm || ctx.reducedMotion) {
-        for (let k = 0; k < a.length; k++) a[k] = idx >= k ? 1 : 0;
+        for (let k = 0; k < a.length; k++) a[k] = k === IX.horn ? (idx === k ? 1 : 0) : idx >= k ? 1 : 0;
         progD = prog;
         if (sketchOn === null) sketchOn = !ctx.container.closest('#phase-diagram');
         sketch = idx === 0 && sketchOn ? 1 : 0;

@@ -258,8 +258,12 @@ const mod: SceneModule = {
         g.restore();
         if (wide) txt(g, label, (x1 + x2) / 2, bandY, { align: 'center', a: i === active ? 0.95 : 0.55 });
         else if (i === active || W > 520) {
+          // the rotated label of the band holding the cursor sits beside the dashed cursor line, not on it (phones)
+          let lx = (x1 + x2) / 2 + 1;
+          const xc = p.X(tcur);
+          if (Math.abs(lx - xc) < 11) lx = xc + (xc + 22 < W - 8 ? 11 : -11);
           g.save();
-          g.translate((x1 + x2) / 2 + 1, bandY - 4);
+          g.translate(lx, bandY - 4);
           g.rotate(Math.PI / 2);
           g.font = FONT_SANS;
           // room above the t / T readout at the bottom; shrink to 10 px, then truncate

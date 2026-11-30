@@ -690,6 +690,7 @@ const mod: SceneModule = {
         g.restore();
       };
       const species = (pl: ReturnType<typeof plot>, f: (p: number, m: number) => number, hl: Sp | null, isDedx: boolean) => {
+        const labs: { s: Sp; x: number; y: number; on: boolean }[] = [];
         SPS.forEach((s) => {
           const on = hl === s;
           pl.curve((p) => f(p, M[s]), { color: on ? th.accent : th.fg, alpha: on ? 0.95 : 0.55, width: on ? 1.6 : 1.1 });
@@ -697,8 +698,15 @@ const mod: SceneModule = {
           let lx = 0.21;
           if (isDedx) while (lx < 2.9 && f(lx, M[s]) > 7) lx *= 1.03;
           const y = f(lx, M[s]);
-          pl.text(lx * 1.04, isDedx ? y * 1.12 : y + 0.045, spLab[s], { color: on ? th.accent : th.fg, align: 'left' });
+          labs.push({ s, x: pl.X(lx * 1.04), y: pl.Y(isDedx ? y * 1.12 : y + 0.045), on });
         });
+        // labels that start at the same place (e and π at the left edge) are pushed apart to at least 12 px (small phone insets)
+        labs.sort((u, v) => u.y - v.y);
+        for (let i = 1; i < labs.length; i++) {
+          const prev = labs[i - 1];
+          if (Math.abs(labs[i].x - prev.x) < 24 && labs[i].y - prev.y < 12) labs[i].y = prev.y + 12;
+        }
+        for (const l of labs) drawRichLabel(g, spLab[l.s], l.x, l.y, { size: 12, color: l.on ? th.accent : th.fg, baseline: 'middle' });
       };
       if (state === 'identity') {
         // dE/dx vs p
@@ -763,10 +771,17 @@ const mod: SceneModule = {
         g.restore();
         drawRichLabel(g, L('tofTime'), r.x, r.y + 2, { size: 12, color: th.fg, baseline: 'middle' });
         const clock = ctx.reducedMotion ? 1e9 : ts * 8;
+        // arrival marks that fall close together (e and π at high momentum) get their labels stacked, not overprinted
+        const lift = new Map<Sp, number>();
+        [...SPS].sort((u, v) => tOf(u) - tOf(v)).forEach((s, i, arr) => {
+          const prev = i ? arr[i - 1] : null;
+          lift.set(s, prev && Math.abs(X(tOf(s)) - X(tOf(prev))) < 14 ? (lift.get(prev) ?? 0) + 13 : 0);
+        });
         SPS.forEach((s) => {
           const on = s === A.sp;
           const t = tOf(s);
           const x = X(t);
+          const up = lift.get(s) ?? 0;
           g.save();
           g.globalAlpha = (on ? 1 : 0.55) * a;
           g.strokeStyle = on ? th.accent : th.fg;
@@ -776,8 +791,8 @@ const mod: SceneModule = {
           g.lineTo(x, y0);
           g.stroke();
           g.restore();
-          drawRichLabel(g, spLab[s], x, y0 - (on ? 26 : 18), { size: 12, align: 'center', color: on ? th.accent : th.fg, baseline: 'middle' });
-          if (on && clock >= t) drawRichLabel(g, `$\\Delta t = ${f1(t, 1)}\\,\\mathrm{ns}$`, x, y0 - 44, { size: 12, align: 'center', color: th.accent, baseline: 'middle' });
+          drawRichLabel(g, spLab[s], x, y0 - (on ? 26 : 18) - up, { size: 12, align: 'center', color: on ? th.accent : th.fg, baseline: 'middle' });
+          if (on && clock >= t) drawRichLabel(g, `$\\Delta t = ${f1(t, 1)}\\,\\mathrm{ns}$`, x, y0 - 44 - up, { size: 12, align: 'center', color: th.accent, baseline: 'middle' });
         });
         if (!nar) drawRichLabel(g, L('trick'), R.a.x - 30, 14, { size: 12, color: th.accent, baseline: 'middle' });
       }

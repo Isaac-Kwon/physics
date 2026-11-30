@@ -109,7 +109,7 @@ const mod: SceneModule = {
       g.beginPath();
       g.arc(cx + 1.75 * s - 14, cy + 1.45 * s, 1.2, 0, Math.PI * 2);
       g.fill();
-      label(g, `B = ${fmt(B_BARREL)} T`, cx + 1.75 * s - 22, cy + 1.45 * s + 4, th.fg, { mono: true, align: 'right', alpha: a * 0.8 });
+      label(g, `B = ${fmt(B_BARREL)} T`, cx + 1.75 * s - 22, cy + 1.45 * s + 4, th.fg, { mono: true, align: 'right', alpha: a * 0.8, plate: th.bg });
       label(g, lab('endView'), cx - 1.75 * s, cy + 1.75 * s + 14, th.fg, { alpha: a * 0.6 });
       if (strip) {
         const ss = Math.min((pw - 30) / 5.2, 110 / 3.0);
@@ -174,8 +174,8 @@ const mod: SceneModule = {
       g.globalAlpha = 1;
       label(g, 'B = 1 T', bx + 10, by + 4, th.fg, { mono: true, alpha: a * 0.8, plate: th.bg });
       label(g, lab('dipole'), ox + 1.4 * s, oy - 0.8 * s - 7, th.fg, { align: 'center', alpha: a * 0.75, plate: th.bg });
-      label(g, lab('tof'), ox + 4.0 * s, oy - 1.7 * s - 7, th.fg, { align: 'right', alpha: a * 0.75 });
-      label(g, lab('target'), ox, oy + 0.3 * s + 14, th.fg, { align: 'center', alpha: a * 0.75 });
+      label(g, lab('tof'), ox + 4.0 * s, oy - 1.7 * s - 7, th.fg, { align: 'right', alpha: a * 0.75, plate: th.bg });
+      label(g, lab('target'), ox, oy + 0.3 * s + 14, th.fg, { align: 'center', alpha: a * 0.75, plate: th.bg });
       g.restore();
     }
 

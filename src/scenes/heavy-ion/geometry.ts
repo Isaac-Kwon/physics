@@ -198,7 +198,7 @@ const mod: SceneModule = {
       g.globalAlpha = 1;
       arrow(g, ox - 0.7 * sc, oy, ox - 0.12 * sc, oy, th.fg, 1.4, a * 0.9);
       label(g, lab('beam'), ox - 0.4 * sc, oy - 8, th.fg, { align: 'center', alpha: a * 0.8 });
-      label(g, lab('target'), ox, oy + 0.35 * sc + 14, th.fg, { align: 'center', alpha: a * 0.8 });
+      label(g, lab('target'), ox, oy + 0.35 * sc + 14, th.fg, { align: 'center', alpha: a * 0.8, plate: th.bg });
       if (!compact) label(g, lab('siStations'), ox + 0.3 * sc, oy - 0.62 * sc, th.fg, { align: 'center', alpha: a * 0.75 });
       if (!compact) label(g, lab('dipole'), ox + 1.4 * sc, oy - 0.8 * sc - 7, th.fg, { align: 'center', alpha: a * 0.8 });
       if (!compact) label(g, lab('stations2'), ox + 2.8 * sc, oy - 1.2 * sc - 8, th.fg, { align: 'center', alpha: a * 0.75 });

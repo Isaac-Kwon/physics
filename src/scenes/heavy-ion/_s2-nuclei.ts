@@ -17,21 +17,30 @@ export const WS = { A: 208, R: 6.62, a: 0.546 } as const;
 /** Inelastic NN cross-section ~7 fm² (70 mb, LHC-like) → interaction distance d = sqrt(σ/π) ≈ 1.5 fm. */
 export const D_NN = Math.sqrt(7 / Math.PI);
 
+/**
+ * Minimum distance between nucleon centres in the picture (fm). Nuclear matter at saturation (0.16 fm⁻³) has a mean spacing of
+ * (1/0.16)^(1/3) ≈ 1.8 fm and a short-range repulsion below ~0.8–1 fm; 1.3 fm (packing fraction ≈ 0.2, far from jamming) makes the
+ * sample look like an evenly filled liquid instead of random clumps and gaps (wave 8, B5). Real Glauber codes use ~0.4–0.9 fm.
+ */
+const D_MIN = 1.3;
+
 export function sampleNucleus(seed: number, A: number = WS.A): Nucleon[] {
   const rnd = mulberry32(seed);
   const rmax = WS.R + 7 * WS.a;
   const out: Nucleon[] = [];
   let guard = 0;
-  while (out.length < A && guard++ < 200000) {
+  let d2 = D_MIN * D_MIN;
+  while (out.length < A && guard++ < 400000) {
+    // relax the exclusion if the random sequential filling ever gets stuck (it does not for Pb at 1.3 fm)
+    if (guard === 200000) d2 = 0.36;
     const r = rmax * Math.cbrt(rnd());
-    // accept with probability rho(r) (volume-uniform proposal)
+    // accept with probability rho(r) (volume-uniform proposal): Woods–Saxon density, uniform inside, diffuse edge
     if (rnd() > 1 / (1 + Math.exp((r - WS.R) / WS.a))) continue;
     const c = 2 * rnd() - 1;
     const s = Math.sqrt(1 - c * c);
     const ph = 2 * Math.PI * rnd();
     const n: Nucleon = { x: r * s * Math.cos(ph), y: r * s * Math.sin(ph), z: r * c, part: false };
-    // hard-core exclusion (0.6 fm) keeps the picture from overlapping dots
-    if (out.some((o) => (o.x - n.x) ** 2 + (o.y - n.y) ** 2 + (o.z - n.z) ** 2 < 0.36) && guard < 100000) continue;
+    if (out.some((o) => (o.x - n.x) ** 2 + (o.y - n.y) ** 2 + (o.z - n.z) ** 2 < d2)) continue;
     out.push(n);
   }
   return out;

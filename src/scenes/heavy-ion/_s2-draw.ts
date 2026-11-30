@@ -44,7 +44,9 @@ export function label(
     const al = o.align ?? 'left';
     const x0 = al === 'center' ? x - tw / 2 : al === 'right' ? x - tw : x;
     const sz = o.size ?? (o.mono ? 11 : 12);
-    g.globalAlpha = 0.72 * (o.alpha ?? 0.85) / 0.85;
+    // phones: the figure is small and the bundles dense, so the plate is nearly opaque there
+    const cssW = (g.canvas as HTMLCanvasElement).clientWidth || 1000;
+    g.globalAlpha = (cssW < 520 ? 0.94 : 0.72) * (o.alpha ?? 0.85) / 0.85;
     g.fillStyle = o.plate;
     g.fillRect(x0 - 3, y - sz + 1, tw + 6, sz + 4);
   }

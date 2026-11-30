@@ -6,11 +6,17 @@
  *   initial 0→0.3 · preeq 0.3→1 · qgp 1→10 · hadronization 10→13 · freezeout 13→20 · free-stream 20→50.
  * The first three states (approach, lorentz, impact) are eased steps at t = −18, −12, −2 fm/c.
  *
- * Simplifications (all schematic): Bjorken-like longitudinal growth |z| < 0.9 t, transverse half-width 4 fm → ~12 fm with a
- * saturating radial flow v_T → 0.55 c; ideal-fluid cooling T = T_c (10 fm/c / t)^(1/3) (so T = 2.2 T_c at 1 fm/c, T_c at 10 fm/c);
- * smooth crossover through T_c (no mixed phase), ~0.8 T_c at kinetic freeze-out (20 fm/c). Colour = temperature (inferno).
+ * Early stage = Bjorken's boost-invariant picture (wave 8, B4): after the pancakes pass, matter fills the whole overlap
+ * (|x| < R − b/2 = 4 fm, every transverse position) between them, and every piece moves along the beam with v_z = z/t (it left
+ * z = 0 at t = 0). Drawn: a slab |z| < 0.9 t (a cylinder in Bjorken's estimate), uniform along z (boost invariance; we take
+ * the proper time τ ≈ t across the drawn slab and ignore the time dilation of the fast ends), with the colour profile only
+ * across the beam. Early velocity arrows sit on the two faces of the thin slab (v_z = ±0.9 c, no sideways motion yet), later a
+ * grid inside (v_z = z/t). A space–time inset shows the light cone, the worldlines z = v t and the hyperbola τ = 10 fm/c.
+ * Transverse expansion starts slowly: v_T → 0.55 c.
+ * Cooling: ideal 1-D (Bjorken) law T = T_c (10 fm/c / t)^(1/3) (T = 2.2 T_c at 1 fm/c, T_c at 10 fm/c), smooth crossover,
+ * ~0.8 T_c at kinetic freeze-out (20 fm/c). Hadronization proceeds from the transverse surface inward. Colour = temperature.
  */
-import { interpolateInferno } from 'd3';
+import { interpolateInferno, interpolateRgb } from 'd3';
 import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
 import { approach, clamp, createCanvas2D, gaussian, lerp, mulberry32, smooth } from '../shared/canvas2d';
 import { fillTextMath } from '../shared/math-label';
@@ -70,24 +76,36 @@ const mod: SceneModule = {
     const th = ctx.theme;
 
     // --- seeded content ---
-    const nucA = sampleNucleus(11);
-    const nucB = sampleNucleus(29);
+    // back to front (viewer on the +y side) so nearer nucleons are drawn over farther ones
+    const nucA = sampleNucleus(11).sort((p, q) => p.y - q.y);
+    const nucB = sampleNucleus(29).sort((p, q) => p.y - q.y);
     const nPart = markParticipants(nucA, nucB, B_FM);
+    const colCache = new Map<string, string>();
+    /** Opaque mix of two colours (k = weight of b), quantised and cached. */
+    const mixCol = (a: string, b: string, k: number) => {
+      const q = Math.round(clamp(k) * 32);
+      const key = a + '|' + b + '|' + q;
+      let v = colCache.get(key);
+      if (!v) {
+        v = interpolateRgb(a, b)(q / 32);
+        colCache.set(key, v);
+      }
+      return v;
+    };
     const nTot = nucA.length + nucB.length;
     const rnd = mulberry32(5);
     const nH = Math.round(520 * ctx.quality);
+    // hadrons fill the slab uniformly (boost invariance along z); 'rho' = transverse depth, the order of hadronization
     const hadrons = Array.from({ length: nH }, () => {
-      const rho = Math.sqrt(rnd());
-      const ph = 2 * Math.PI * rnd();
+      let rz = 2 * rnd() - 1;
+      let rx = 2 * rnd() - 1;
+      while (rz ** 4 + rx ** 4 > 1) {
+        rz = 2 * rnd() - 1;
+        rx = 2 * rnd() - 1;
+      }
       const m = Math.hypot(gaussian(rnd), gaussian(rnd)) * 0.3;
       const a = 2 * Math.PI * rnd();
-      return { rz: rho * Math.cos(ph), rx: rho * Math.sin(ph), rho, thz: m * Math.cos(a), thx: m * Math.sin(a) };
-    });
-    const nSeg = Math.round(170 * ctx.quality);
-    const segs = Array.from({ length: nSeg }, () => {
-      const rho = Math.sqrt(rnd());
-      const ph = 2 * Math.PI * rnd();
-      return { rz: rho * Math.cos(ph), rx: rho * Math.sin(ph), g: gaussian(rnd), flip: rnd() < 0.5 ? 1 : -1 };
+      return { rz, rx, rho: Math.abs(rx), thz: m * Math.cos(a), thx: m * Math.sin(a) };
     });
     const nFlash = Math.round(120 * ctx.quality);
     const flashes = Array.from({ length: nFlash }, () => ({
@@ -207,7 +225,9 @@ const mod: SceneModule = {
 
       // ---------- nuclei (before and during the collision) ----------
       const tPos = t; // centre of nucleus A is at z = t (left, moving right), B at −t
-      const fadeParts = 1 - smooth(0.0, 0.25, t); // participants merge into the matter after t = 0
+      // participants: at LHC energy the nucleons themselves keep going near the light cone (transparency), dimmed: the new matter
+      // between the receding pancakes is what the figure is about
+      const fadeParts = 1 - 0.62 * smooth(0.0, 0.25, t);
       const drawNuc = (nuc: Nucleon[], sign: 1 | -1) => {
         // sign +1: nucleus A (up, moves +z), −1: nucleus B (down, moves −z)
         const zc = sign * tPos;
@@ -225,35 +245,17 @@ const mod: SceneModule = {
           g.stroke();
           g.globalAlpha = 1;
         }
+        // B5: opaque dots (colour pre-mixed with the ground) drawn back to front, nearer nucleons a little stronger: overlapping
+        // dots no longer add up to darker spots that pulse while the nucleus moves or flattens, and the sphere reads in depth.
+        const partCol = mixCol(th.fg, th.accent, partsK);
         for (const n of nuc) {
-          const spect = !n.part;
-          let aFg = 0.78;
-          let aAcc = 0;
-          if (n.part) {
-            aFg = 0.78 * (1 - partsK);
-            aAcc = partsK;
-          } else aFg = lerp(0.78, 0.38, partsK);
-          if (n.part) {
-            aFg *= fadeParts;
-            aAcc *= fadeParts;
-          }
-          const x = px(n);
-          const y = py(n);
-          if (aFg > 0.01) {
-            g.globalAlpha = aFg;
-            g.fillStyle = th.fg;
-            g.beginPath();
-            g.arc(x, y, dotR, 0, Math.PI * 2);
-            g.fill();
-          }
-          if (aAcc > 0.01) {
-            g.globalAlpha = aAcc;
-            g.fillStyle = th.accent;
-            g.beginPath();
-            g.arc(x, y, dotR, 0, Math.PI * 2);
-            g.fill();
-          }
-          void spect;
+          const depth = 0.62 + 0.38 * clamp((n.y + R) / (2 * R));
+          const k = n.part ? (0.78 * (1 - partsK) + partsK) * fadeParts : lerp(0.78, 0.38, partsK);
+          if (k * depth < 0.02) continue;
+          g.fillStyle = mixCol(th.bg, n.part ? partCol : th.fg, k * depth);
+          g.beginPath();
+          g.arc(px(n), py(n), dotR, 0, Math.PI * 2);
+          g.fill();
         }
         g.globalAlpha = 1;
         // velocity arrow (before the collision)
@@ -340,6 +342,9 @@ const mod: SceneModule = {
 
       // ---------- end-view inset (impact) ----------
       if (inset > 0.02) drawInset(g, w, h, inset);
+      // ---------- space–time inset (Bjorken picture), from the impact to hadronization ----------
+      const stA = (st === 'impact' ? 0 : smooth(-0.3, 0.05, t)) * (1 - smooth(13, 16, t));
+      if (stA > 0.02) drawSpacetime(g, w, stA);
 
       // ---------- clock, phase, key, timeline ----------
       drawClock(g, w);
@@ -358,6 +363,20 @@ const mod: SceneModule = {
       }
     }
 
+    /** Outline of the slab: a superellipse |z/hz|⁴ + |x/hx|⁴ = 1 (a cylinder with softened corners). */
+    function slabPath(g: CanvasRenderingContext2D, cx: number, cy: number, hz: number, hx: number) {
+      g.beginPath();
+      for (let i = 0; i <= 96; i++) {
+        const a = (i / 96) * Math.PI * 2;
+        const c = Math.cos(a);
+        const sn = Math.sin(a);
+        const x = cx + hz * Math.sign(c) * Math.sqrt(Math.abs(c));
+        const y = cy - hx * Math.sign(sn) * Math.sqrt(Math.abs(sn));
+        i ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+      g.closePath();
+    }
+
     function drawFireball(g: CanvasRenderingContext2D, cx: number, cy: number, sc: number) {
       const ax = axOf(t);
       const az = azOf(t);
@@ -366,59 +385,43 @@ const mod: SceneModule = {
       const rhoC = 1 - h; // QGP core radius in units of the ellipse
       const rz = Math.max(2.2, az * sc);
       const rx = ax * sc;
-      // glow strength: bright slab at first, thermal glow takes over from the pre-equilibrium lines
-      const glow = t < 0.3 ? 1 : 0.55 + 0.45 * smooth(0.3, 1, t);
-      const coreA = glow;
+      // glow strength: bright slab at first, thermal glow takes over from the pre-equilibrium marks
+      const coreA = t < 0.3 ? 1 : 0.55 + 0.45 * smooth(0.3, 1, t);
       if (rhoC > 0.01) {
+        // boost-invariant slab: the same along z, temperature profile only across the beam (hot centre, cooler rim)
+        const hx = rx * rhoC;
+        const gr = g.createLinearGradient(0, cy - hx, 0, cy + hx);
+        const prof = (u: number) => (t >= 10 ? 1 : T * (1.3 - 0.3 * u * u));
+        for (const u of [-1, -0.7, -0.35, 0, 0.35, 0.7, 1]) gr.addColorStop((u + 1) / 2, tColor(prof(u)));
         g.save();
-        g.translate(cx, cy);
-        g.scale(rz * rhoC, rx * rhoC);
-        const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-        const prof = (r: number) => T * (1.3 - 0.3 * r * r);
-        const prof2 = (r: number) => (t >= 10 ? 1 : prof(r));
-        for (const r of [0, 0.35, 0.7, 0.93]) gr.addColorStop(r, tColor(prof2(r)));
-        gr.addColorStop(0.97, tColor(prof2(1)));
-        gr.addColorStop(1, 'rgba(0,0,0,0)');
         g.globalAlpha = coreA;
         g.fillStyle = gr;
-        g.beginPath();
-        g.arc(0, 0, 1, 0, Math.PI * 2);
+        slabPath(g, cx, cy, rz, hx);
         g.fill();
         g.restore();
-        g.globalAlpha = 1;
       }
 
-      // pre-equilibrium: disordered, mostly transverse lines inside the slab
-      const segA = t < 0.3 ? 0 : 0.9 * (1 - smooth(0.45, 1, t));
-      if (segA > 0.02 && t < 1.05) {
-        const sigma = 0.25 + 3 * smooth(0.3, 1, t);
-        const q = Math.floor(t * 40);
-        g.lineWidth = 1;
-        g.strokeStyle = 'rgba(12,10,14,0.9)';
-        g.globalAlpha = segA;
-        g.beginPath();
-        for (let i = 0; i < segs.length; i++) {
-          const sg = segs[i];
-          const r2 = mulberry32(i * 977 + q);
-          const ang = Math.PI / 2 + sigma * (sg.g * 0.6 + (r2() - 0.5) * 1.2) * sg.flip;
-          const x0 = cx + sg.rz * rz;
-          const y0 = cy - sg.rx * rx;
-          const L = 3 + 5 * r2();
-          g.moveTo(x0 - Math.cos(ang) * L, y0 - Math.sin(ang) * L);
-          g.lineTo(x0 + Math.cos(ang) * L, y0 + Math.sin(ang) * L);
+      // velocity arrows, length ∝ local velocity on one scale (reference arrow bottom left). Early (t < ~1.5 fm/c): the slab
+      // is still thin, so the arrows sit at its two faces at every height of the overlap: each face moves out at v_z = 0.9 c
+      // while nothing moves sideways yet. Later: a grid inside, v_z = z/t (= 0.9 · z/z_edge) and v_x = v_T(t) · x/x_edge.
+      const KV = Math.min(40, 3.4 * sc);
+      const edgeA = smooth(0.02, 0.12, t) * (1 - smooth(1.1, 1.7, t));
+      const arrA = smooth(1.1, 1.7, t) * (1 - smooth(9, 11, t));
+      if (edgeA > 0.02) {
+        g.globalAlpha = 0.9 * edgeA;
+        for (const gx of [-0.8, -0.48, -0.16, 0.16, 0.48, 0.8]) {
+          const y0 = cy - gx * rx;
+          for (const sgn of [-1, 1]) {
+            const x0 = cx + sgn * (rz + 2);
+            arrow(g, x0, y0, x0 + sgn * 0.9 * KV, y0 - vxOf(t) * gx * KV, th.fg, 1.1);
+          }
         }
-        g.stroke();
         g.globalAlpha = 1;
       }
-
-      // flow arrows (length ∝ local velocity: v_z = z/t, v_x = v_T(t) · x/x_edge)
-      const arrA = smooth(1, 1.6, t) * (1 - smooth(9, 11, t));
       if (arrA > 0.02) {
-        const KV = Math.min(40, 3.4 * sc);
-        for (const gz of [-0.62, 0, 0.62]) {
-          for (const gx of [-0.62, 0, 0.62]) {
+        for (const gz of [-0.75, -0.4, 0, 0.4, 0.75]) {
+          for (const gx of [-0.6, 0, 0.6]) {
             if (gz === 0 && gx === 0) continue;
-            if (gz * gz + gx * gx > 0.85) continue;
             const x0 = cx + gz * rz;
             const y0 = cy - gx * rx;
             const vz = 0.9 * gz;
@@ -429,8 +432,9 @@ const mod: SceneModule = {
           }
         }
         g.globalAlpha = 1;
-        // reference arrow
-        const ra = arrA * 0.9;
+      }
+      const ra = Math.max(edgeA, arrA) * 0.9;
+      if (ra > 0.02) {
         g.globalAlpha = ra;
         arrow(g, 16, h0(), 16 + 0.5 * KV, h0(), th.fg, 1.2);
         g.globalAlpha = 1;
@@ -520,10 +524,7 @@ const mod: SceneModule = {
     let lh = 1;
     const w0 = () => lw;
     const h0 = () => lh - 62 - 22;
-    const prof3 = (gz: number, gx: number) => {
-      const r2 = gz * gz + gx * gx;
-      return tempOf(t) * (1.3 - 0.3 * r2);
-    };
+    const prof3 = (_gz: number, gx: number) => tempOf(t) * (1.3 - 0.3 * gx * gx);
 
     function drawInset(g: CanvasRenderingContext2D, w: number, h: number, k: number) {
       const S = clamp(Math.min(w * 0.3, h * 0.42), 96, 170);
@@ -576,6 +577,101 @@ const mod: SceneModule = {
       g.fill();
       text(g, `${lab('spectators')} ${fmt(nTot - nPart)}`, ix - S / 2 + 12, ly + 16, { alpha: 0.85 * k });
       g.globalAlpha = 1;
+    }
+
+    /**
+     * Minkowski diagram (z across, t up, c = 1): the receding nuclei on the light cone t = |z|, fluid worldlines z = v t from the
+     * collision point (so v_z = z/t), the hyperbola of constant proper time τ = √(t² − z²) = 10 fm/c, and the present time t
+     * as a horizontal line between the nuclei: that line is the slab drawn in the main view.
+     */
+    function drawSpacetime(g: CanvasRenderingContext2D, w: number, k: number) {
+      const narrow = w < 520;
+      const W = narrow ? 128 : 196;
+      const H = narrow ? 92 : 132;
+      const x0 = narrow ? 12 : 18;
+      const y0 = narrow ? 30 : 34;
+      const TM = 12;
+      const s = Math.min(W / (2 * TM), H / TM);
+      const ox = x0 + W / 2;
+      const oy = y0 + H;
+      const P = (z: number, tt: number): [number, number] => [ox + z * s, oy - tt * s];
+      const ink = th.fg;
+      g.save();
+      g.globalAlpha = k;
+      text(g, lab('st.title'), x0, y0 - 16, { alpha: 0.85 * k });
+      // axes
+      g.strokeStyle = ink;
+      g.lineWidth = 1;
+      g.globalAlpha = 0.45 * k;
+      g.beginPath();
+      g.moveTo(...P(-TM, 0));
+      g.lineTo(...P(TM, 0));
+      g.moveTo(...P(0, 0));
+      g.lineTo(...P(0, TM));
+      g.stroke();
+      text(g, '$z$', P(TM, 0)[0] + 4, oy + 4, { alpha: 0.7 * k });
+      text(g, '$t$', ox + 4, y0 + 6, { alpha: 0.7 * k });
+      // light cone: where the two nuclei are
+      g.globalAlpha = 0.6 * k;
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.moveTo(...P(-TM, TM));
+      g.lineTo(...P(0, 0));
+      g.lineTo(...P(TM, TM));
+      g.stroke();
+      // fluid worldlines z = v t
+      g.strokeStyle = th.accent;
+      g.lineWidth = 1;
+      g.globalAlpha = 0.55 * k;
+      g.beginPath();
+      for (const v of [-0.75, -0.5, -0.25, 0.25, 0.5, 0.75]) {
+        g.moveTo(...P(0, 0));
+        g.lineTo(...P(v * TM, TM));
+      }
+      g.stroke();
+      // constant proper time
+      g.strokeStyle = ink;
+      g.setLineDash([2, 3]);
+      g.globalAlpha = 0.6 * k;
+      for (const tau of [10]) {
+        g.beginPath();
+        let started = false;
+        for (let zz = -TM; zz <= TM + 1e-6; zz += 0.25) {
+          const tt = Math.sqrt(tau * tau + zz * zz);
+          if (tt > TM) {
+            started = false;
+            continue;
+          }
+          const [px, py] = P(zz, tt);
+          if (!started) {
+            g.moveTo(px, py);
+            started = true;
+          } else g.lineTo(px, py);
+        }
+        g.stroke();
+      }
+      g.setLineDash([]);
+      // label left of the t axis, just under the vertex of the hyperbola
+      if (!narrow) text(g, lab('st.tau'), ox - 5, P(0, 10)[1] + 12, { alpha: 0.7 * k, align: 'right', size: 11 });
+      // now: the slab between the two nuclei
+      const tn = clamp(t, 0, TM);
+      g.strokeStyle = th.accent;
+      g.lineWidth = 2;
+      g.globalAlpha = 0.95 * k;
+      g.beginPath();
+      g.moveTo(...P(-0.9 * tn, tn));
+      g.lineTo(...P(0.9 * tn, tn));
+      g.stroke();
+      g.fillStyle = ink;
+      for (const sg of [-1, 1]) {
+        const [px, py] = P(sg * tn, tn);
+        g.beginPath();
+        g.arc(px, py, 2.2, 0, Math.PI * 2);
+        g.fill();
+      }
+      // below the z axis: the rule every line obeys
+      text(g, lab('st.law'), ox, oy + 17, { alpha: 0.9 * k, color: th.accent, align: 'center' });
+      g.restore();
     }
 
     function phaseOf(tt: number): string {

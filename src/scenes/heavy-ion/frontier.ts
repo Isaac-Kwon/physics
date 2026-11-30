@@ -1,7 +1,9 @@
 /**
  * hi.frontier — P2 figure with five pages (one per state), cross-faded:
- *   bes-next      : phase-diagram map (T versus baryon chemical potential), freeze-out curve from the Cleymans et al. fit used by the
- *                   EnergyScan widget, energy-scan arrow and the highest-density region; the critical point is hypothetical ("?").
+ *   bes-next      : phase-diagram map (T versus baryon chemical potential) with the same model as hi.phase-diagram (./_hi8-phase.ts):
+ *                   lattice crossover (solid to 300 MeV, dotted beyond), hypothetical critical point and first-order line, the
+ *                   chemical freeze-out curve (Andronic et al. 2018 fit, also used by the EnergyScan widget), energy-scan arrow and
+ *                   the highest-density region.
  *   small-systems : three droplets drawn with their physical size (pp ~1 fm, p-Pb ~2 fm, Pb-Pb 7 fm radius), outward flow arrows;
  *                   dashed = whether this is flow is still debated.
  *   shapes        : round O-16 vs elongated Ne-20 (projected along the beam), seeded nucleon positions, participant zone, and the elliptic
@@ -14,22 +16,22 @@ import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/type
 import { createCanvas2D, approach, mulberry32 } from '../shared/canvas2d';
 import { plot, plotRect, FONT_SANS } from '../shared/plot';
 import { HI } from '../../data/heavy-ion';
-import { Tch } from '../../components/widgets/_physics';
+import { CP, CP_REGION, MU_FO_END, MU_LATTICE, MU_NUC as MU_NUC_M, firstOrderT, tChem, tcOf } from './_hi8-phase';
 import { arrow, dot, line, ring, txt } from '../common/_draw';
 
 const STATES = ['bes-next', 'small-systems', 'shapes', 'future', 'astro'] as const;
 type St = (typeof STATES)[number];
 const PAGE: Record<St, string> = { 'bes-next': 'bes', 'small-systems': 'small', shapes: 'shapes', future: 'future', astro: 'astro' };
 
-const MU_CP = 400; // MeV, hypothetical critical point position (schematic)
-const MU_NUC = 923; // MeV, nuclear matter at T = 0
+const MU_CP = CP.mu; // MeV, hypothetical critical point (inside the model-estimate region)
+const MU_NUC = MU_NUC_M; // MeV, nuclear matter at T = 0
+const MU_DENSE = 400; // MeV, left edge of the 'highest densities' highlight (BES-II fixed target, FAIR, NICA)
 const T_MAX = 200;
 const MU_MAX = 1250;
-/** Freeze-out / crossover curve T(mu) in MeV. */
-const Tfo = (mu: number) => 1000 * Tch(mu / 1000);
-/** First-order line (hypothetical): from the critical point down to nuclear matter at T = 0. */
-const T_CP = Tfo(MU_CP);
-const Tfirst = (mu: number) => T_CP * (1 - ((mu - MU_CP) / (MU_NUC - MU_CP)) ** 1.5);
+/** Chemical freeze-out curve T(mu) in MeV. */
+const Tfo = tChem;
+const T_CP = CP.T;
+const Tfirst = firstOrderT;
 
 interface Nuc {
   pts: [number, number][];
@@ -120,7 +122,7 @@ const mod: SceneModule = {
       g.fillStyle = th.accent2;
       if (hiBes > 0.02) {
         g.globalAlpha = 0.06 * hiBes * a;
-        g.fillRect(pl.X(MU_CP), pl.Y(T_MAX), pl.X(850) - pl.X(MU_CP), pl.Y(0) - pl.Y(T_MAX));
+        g.fillRect(pl.X(MU_DENSE), pl.Y(T_MAX), pl.X(850) - pl.X(MU_DENSE), pl.Y(0) - pl.Y(T_MAX));
       }
       if (hiAstro > 0.02) {
         g.globalAlpha = 0.08 * hiAstro * a;
@@ -131,32 +133,44 @@ const mod: SceneModule = {
       // regions
       txt(g, L('qgp'), pl.X(w < 520 ? 10 : 60), pl.Y(194), { color: th.fg, alpha: 0.75 * a });
       txt(g, L('hadrons'), pl.X(150), pl.Y(40), { color: th.fg, alpha: 0.75 * a });
-      // crossover (solid) and hypothetical first-order line (dashed)
+      // crossover: lattice QCD (solid) to 300 MeV, extrapolated (dotted) to the hypothetical critical point; first-order line dashed
+      const pathT = (f: (mu: number) => number, m0: number, m1: number) => {
+        g.beginPath();
+        for (let i = 0; i <= 60; i++) {
+          const mu = m0 + ((m1 - m0) * i) / 60;
+          i ? g.lineTo(pl.X(mu), pl.Y(Math.max(0, f(mu)))) : g.moveTo(pl.X(mu), pl.Y(f(mu)));
+        }
+        g.stroke();
+      };
       g.save();
       g.globalAlpha = a;
       g.strokeStyle = th.fg;
       g.lineWidth = 1.5;
-      g.beginPath();
-      for (let i = 0; i <= 60; i++) {
-        const mu = (MU_CP * i) / 60;
-        const x = pl.X(mu);
-        const y = pl.Y(Tfo(mu));
-        i ? g.lineTo(x, y) : g.moveTo(x, y);
-      }
-      g.stroke();
+      pathT(tcOf, 0, MU_LATTICE);
+      g.setLineDash([1.5, 4]);
+      pathT(tcOf, MU_LATTICE, MU_CP);
       g.setLineDash([5, 4]);
+      pathT(Tfirst, MU_CP, MU_FO_END);
+      g.restore();
+      // freeze-out curve (accent), where the collision points sit
+      g.save();
+      g.globalAlpha = 0.9 * a;
+      g.strokeStyle = th.accent;
+      g.lineWidth = 1.25;
+      pathT(Tfo, 1, 760);
+      g.restore();
+      // critical point (hypothetical): model-estimate region and a ring on the line
+      g.save();
+      g.globalAlpha = 0.5 * a;
+      g.strokeStyle = th.accent;
+      g.lineWidth = 1;
+      g.setLineDash([3, 3]);
       g.beginPath();
-      for (let i = 0; i <= 60; i++) {
-        const mu = MU_CP + ((MU_NUC - MU_CP) * i) / 60;
-        const x = pl.X(mu);
-        const y = pl.Y(Tfirst(mu));
-        i ? g.lineTo(x, y) : g.moveTo(x, y);
-      }
+      g.ellipse(pl.X(CP_REGION.mu), pl.Y(CP_REGION.T), pl.X(CP_REGION.mu + CP_REGION.rMu) - pl.X(CP_REGION.mu), pl.Y(CP_REGION.T - CP_REGION.rT) - pl.Y(CP_REGION.T), 0, 0, Math.PI * 2);
       g.stroke();
       g.restore();
-      // critical point (hypothetical) and nuclear matter
       ring(g, pl.X(MU_CP), pl.Y(T_CP), 6, th.accent, 1.3, a);
-      txt(g, L('cp'), pl.X(MU_CP) + 10, pl.Y(T_CP) - 10, { color: th.accent, alpha: a });
+      txt(g, L('cp'), pl.X(MU_CP + CP_REGION.rMu) + 4, pl.Y(T_CP) - 4, { color: th.accent, alpha: a });
       dot(g, pl.X(MU_NUC), pl.Y(0), 3, th.fg, 0.9 * a);
       // narrow: the dashed line arrives from the upper left, so the label sits to the right of the dot (clamped inside the canvas)
       if (narrowMap) {
@@ -200,8 +214,8 @@ const mod: SceneModule = {
         g.restore();
         arrow(g, pl.X(m1 - 25), pl.Y(Tfo(m1 - 25)) + 8, pl.X(m1), pl.Y(Tfo(m1)) + 8, th.accent, 1.4, hiBes * a, 7);
         // narrow: below-left of the scan arrow (to the right it runs through the arrow and the 7.7 point)
-        txt(g, L('lowerE'), narrowMap ? pl.X(110) : pl.X(400), narrowMap ? pl.Y(78) : pl.Y(Tfo(400) - 30), { color: th.accent, alpha: hiBes * a });
-        txt(g, L('densest'), pl.X(MU_CP) + 8, pl.Y(T_MAX) + 14, { color: th.accent2, alpha: hiBes * a });
+        txt(g, L('lowerE'), narrowMap ? pl.X(110) : pl.X(170), narrowMap ? pl.Y(78) : pl.Y(Tfo(170) - 34), { color: th.accent, alpha: hiBes * a });
+        txt(g, L('densest'), pl.X(MU_DENSE) + 8, pl.Y(T_MAX) + 14, { color: th.accent2, alpha: hiBes * a });
       }
       if (hiAstro > 0.02) {
         txt(g, L('ns'), Math.min(pl.X(850) + 6, w - 6 - (g.font = FONT_SANS, g.measureText(L('ns')).width)), pl.Y(80) - 10, { color: th.accent2, alpha: hiAstro * a });
@@ -227,7 +241,7 @@ const mod: SceneModule = {
         g.stroke();
         g.restore();
         txt(g, L('merger'), cx, cy + 22, { color: th.accent2, align: 'center', alpha: hiAstro * a });
-        arrow(g, pl.X(HI.MU_B_FIXED_TARGET_MAX_MEV.value as number) + 10, pl.Y(Tfo(720)) + 4, pl.X(850) - 4, pl.Y(45), th.fg, 1, 0.6 * hiAstro * a, 6);
+        arrow(g, pl.X(HI.MU_B_FIXED_TARGET_MAX_MEV.value as number) + 10, pl.Y(Tfo(HI.MU_B_FIXED_TARGET_MAX_MEV.value as number)) + 4, pl.X(850) - 4, pl.Y(45), th.fg, 1, 0.6 * hiAstro * a, 6);
         txt(g, L('samedensity'), pl.X(560), pl.Y(14), { color: th.fg, align: 'center', alpha: 0.75 * hiAstro * a });
       }
       g.restore();

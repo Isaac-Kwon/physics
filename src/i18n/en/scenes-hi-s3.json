@@ -40,7 +40,7 @@
   "scene.hi.thermometers.aa": "central heavy-ion",
   "scene.hi.thermometers.strangeShare": "Share of strange quarks among those produced (schematic)",
   "scene.hi.thermometers.mAxis": "quark mass (GeV)",
-  "scene.hi.thermometers.boltzAxis": "exp(−m/T)",
+  "scene.hi.thermometers.boltzAxis": "$e^{-m/T}$",
   "scene.hi.thermometers.sQuark": "strange",
   "scene.hi.thermometers.hot": "hot plasma",
   "scene.hi.thermometers.cooler": "cooler",
@@ -84,5 +84,18 @@
   "scene.hi.bes-signals.yield": "yield",
   "scene.hi.bes-signals.continuum": "thermal radiation",
   "scene.hi.bes-signals.vacuum": "in vacuum",
-  "scene.hi.bes-signals.inMedium": "in hot matter: ρ broadened"
+  "scene.hi.bes-signals.inMedium": "in hot matter: ρ broadened",
+  "scene.hi.thermometers.csX": "charged particles per unit of $\\eta$, $dN_{ch}/d\\eta$",
+  "scene.hi.thermometers.csY": "strange hadrons per pion (large system = 1)",
+  "scene.hi.thermometers.cs1": "Λ: one strange quark",
+  "scene.hi.thermometers.cs2": "Ξ: two",
+  "scene.hi.thermometers.cs3": "Ω: three",
+  "scene.hi.thermometers.pBe": "p–Be",
+  "scene.hi.thermometers.pbpbSps": "central Pb–Pb",
+  "scene.hi.thermometers.enhance": "gain grows with strangeness",
+  "scene.hi.thermometers.omega20": "SPS, NA57: Ω about 20 times more per participant",
+  "scene.hi.thermometers.sysPP": "pp",
+  "scene.hi.thermometers.sysPPb": "p–Pb",
+  "scene.hi.thermometers.sysPbPb": "Pb–Pb",
+  "scene.hi.thermometers.smooth": "ALICE: one smooth rise, whatever the system"
 }

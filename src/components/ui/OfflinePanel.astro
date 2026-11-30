@@ -103,7 +103,14 @@ const ROWS = [
       return new Intl.NumberFormat(locale, { style: 'unit', unit, maximumFractionDigits: digits }).format(n);
     };
     const say = (s: string) => (status.textContent = s);
-    const fail = (e: unknown) => say(S[e instanceof OfflineError ? e.kind : 'failed'] ?? S.failed);
+    const fail = (e: unknown) => {
+      const kind = e instanceof OfflineError ? e.kind : 'failed';
+      // The cause (HTTP status and file, or the browser's storage error) is shown after the message, so a report says what failed.
+      const detail =
+        e instanceof OfflineError ? (e.message !== kind ? e.message : '') : e instanceof Error ? `${e.name}: ${e.message}` : String(e);
+      console.error('[offline]', e);
+      say(`${S[kind] ?? S.failed}${detail ? ` (${detail})` : ''}`);
+    };
     const showFree = async () => {
       const est = await navigator.storage?.estimate?.().catch(() => null);
       if (est?.quota != null) row('free', size(Math.max(0, est.quota - (est.usage ?? 0))));

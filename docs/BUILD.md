@@ -238,3 +238,32 @@ Nobody edits ko/it files in wave 4 (translation is wave 5, after en settles — 
 Verify with `node scripts/build.mjs .build-<track>`, `node scripts/check-content.mjs` (ko/it lag errors are expected),
 serve on your port (det 4501 · nu-new 4502 · nu 4503 · hi 4504 · dm 4505 · sc 4506 · hub 4507), `scripts/dev/shoot.mjs`.
 No git commits — the lead commits each track after review.
+
+---
+
+# Wave 8 — backlog fixes and the remaining wave 7 figures (2026-11-30)
+
+Source of each item: `docs/PLAN.md` §10 (B-ids), `docs/plan-3d-experiments.md` (Status table, "Inventory", "The standard"),
+`docs/FEEDBACK.md` 「해결되지 않음 › 모바일 대응」 (the listed overlaps). Review-only items (unreviewed wave 7 tracks,
+`docs/review-d7c-calorimeters.md`) are **not** in this wave.
+
+| Track | Model | Items | Paths (write ONLY here) | Port |
+|---|---|---|---|---|
+| W8-hi | Opus | B4, B5, B6, B7, B8 + heavy-ion phone overlaps | `src/scenes/heavy-ion/**`, `src/i18n/en/scenes-hi-*.json`, heavy-ion widgets, `src/content/topics/heavy-ion/en.mdx`, `src/data/heavy-ion.ts`, `docs/scenes/heavy-ion.md` | 4611 |
+| W8-sc | Opus | B17 (ALICE 3 opening) + testbeam step-2 sentence + semiconductor phone overlaps | `src/scenes/semiconductor-detectors/**` except `walkthrough-lgad.ts`/`_sc8l-*`, `src/i18n/en/scenes-sc-*.json` (own keys), `src/content/topics/semiconductor-detectors/en.mdx`, `src/data/semiconductor.ts`, `docs/scenes/semiconductor-detectors.md` | 4612 |
+| W8-lgad | Sonnet | `sc.walkthrough-lgad` (ATLAS HGTD) → 3D (wave 7 standard) | `src/scenes/semiconductor-detectors/walkthrough-lgad.ts` (+ new `_sc8l-*.ts`), `scenes-sc-*.json` (own keys), `src/data/semiconductor.ts` (small Edits) | 4613 |
+| W8-dune | Opus | B10 = `nu.lartpc` (DUNE far detector) → 3D, and B13 (slide 4.34) | `src/scenes/neutrinos/lartpc.ts` (+ new `_n8d-*.ts`), whatever scene B13 turns out to be, `scenes-nu-*.json` (own keys), `src/data/neutrinos.ts` (small Edits), neutrinos `en.mdx` (only the steps of your scenes) | 4614 |
+| W8-juno | Sonnet | `nu.ibd` (JUNO) → 3D + neutrino phone overlaps (setups, interactions, water-cherenkov) | `src/scenes/neutrinos/{ibd,setups,interactions,water-cherenkov}.ts` (+ new `_n8j-*.ts`), `scenes-nu-*.json` (own keys), `src/data/neutrinos.ts` (small Edits), neutrinos `en.mdx` (only the steps of your scenes) | 4615 |
+| W8-dmdet | Sonnet | dark-matter + detectors phone overlaps, incl. the figures listed as not yet checked on phones | `src/scenes/dark-matter/**`, `src/scenes/detectors/**` except `walkthrough-{dual-readout,bic}.ts` and `_d7c-*`, their `scenes-dm-*`/`scenes-det-*` en keys | 4616 |
+| W8-pwa | Sonnet | B3 (update notice late, check interval invisible) | `src/lib/offline.ts`, `src/components/ui/{SiteHeader,OfflinePanel}.astro`, `src/pages/[lang]/app/**`, `scripts/offline-manifest.mjs`, `public/sw*.js` if any, `src/i18n/en/{offline,chrome}.json` (own keys) | 4617 |
+
+Rules (all tracks):
+- Shared json/data/MDX files: small targeted Edits only; on "file modified", re-read and retry. Never rewrite a whole shared file.
+- en only. Nobody edits ko/it (the lead runs a Haiku translation pass after the tracks, KPS glossary rules above).
+- Nobody edits `src/scenes/shared/**` (orbit.ts, figure-controls.ts, canvas2d.ts …) — ask the lead.
+- Numbers, dates and design facts: check against a primary source (TDR, collaboration paper, official page) and put the value
+  with its source in `src/data/<topic>.ts`. If a source can't be reached, say so in the report instead of guessing.
+- Check your work as in "Check your work (required)" above, with `.build-<track>` and your port; screenshots light, `--dark`,
+  `--mobile`. `node scripts/check-content.mjs` must report 0 errors. Never `astro preview --force`, never port 4321.
+- No git commits. Report: files changed, what you verified (with screenshot paths), what you could not verify, and any
+  step text in the MDX that no longer matches a figure.

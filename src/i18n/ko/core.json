@@ -61,5 +61,6 @@
   "theme.dark": "어두운 테마로 전환",
   "gauge.prev": "이전 단계",
   "gauge.next": "다음 단계",
-  "gauge.step": "단계"
+  "gauge.step": "단계",
+  "nav.footer": "바닥글"
 }

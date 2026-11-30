@@ -28,6 +28,10 @@ body {
 main {
   overflow-x: clip;
 }
+/* The skip link lands here; no focus ring for a programmatic focus on the container. */
+main:focus {
+  outline: none;
+}
 
 :lang(ko) {
   word-break: keep-all;
@@ -49,7 +53,7 @@ p {
 }
 
 a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-underline-offset: 0.2em;
 }
 
@@ -84,6 +88,19 @@ samp,
   border-radius: var(--radius-sm);
 }
 
+/* Reduced motion (WCAG 2.3.3): nothing may keep moving or ease on its own. Scenes get ctx.reducedMotion; this catches
+   the CSS side (hover fades, popovers, spinners) whatever its own timing. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 .visually-hidden {
   position: absolute !important;
   width: 1px;
@@ -112,6 +129,13 @@ samp,
 
 .katex {
   font-size: 1.05em;
+}
+
+/* Windows high contrast / forced colours: keep the focus ring visible. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
 }
 
 /* Reduced motion (no Lenis): native proximity snapping to step text boxes, same behaviour as the Lenis snap. */
@@ -166,5 +190,5 @@ samp,
 }
 .slide-badge.is-copied {
   font-family: var(--font-sans);
-  color: var(--accent);
+  color: var(--accent-text);
 }

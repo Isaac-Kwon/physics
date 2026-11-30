@@ -2,7 +2,7 @@
   "scrolly.scene.missing": "Scena non ancora realizzata.",
   "scrolly.scene.missingHint": "Il testo accanto è completo.",
   "scrolly.scene.error": "Non è stato possibile avviare questa animazione su questo dispositivo.",
-  "scrolly.scene.label": "Figura interattiva: {id}",
+  "scrolly.scene.label": "Figura interattiva",
   "scrolly.widget.missing": "L'interattivo «{name}» non è ancora realizzato.",
   "scrolly.widget.loading": "Caricamento dell'interattivo…",
   "scrolly.widget.error": "Non è stato possibile caricare l'interattivo.",
@@ -24,5 +24,9 @@
   "scrolly.slides.show": "Mostra i numeri delle slide (N)",
   "scrolly.slides.hide": "Nascondi i numeri delle slide (N)",
   "scrolly.slides.copy": "Copia il link alla slide {id}",
-  "scrolly.slides.copied": "Link copiato"
+  "scrolly.slides.copied": "Link copiato",
+  "scrolly.scene.labelNear": "Figura interattiva: {title}",
+  "scrolly.orbit.keys": "I tasti freccia ruotano la vista.",
+  "scrolly.controls.label": "Controlli della figura",
+  "scrolly.live.slide": "{layer}, passo {id}: {name}"
 }

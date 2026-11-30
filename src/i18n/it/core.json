@@ -61,5 +61,6 @@
   "theme.dark": "Passa al tema scuro",
   "gauge.prev": "Passo precedente",
   "gauge.next": "Passo successivo",
-  "gauge.step": "Passo"
+  "gauge.step": "Passo",
+  "nav.footer": "Piè di pagina"
 }

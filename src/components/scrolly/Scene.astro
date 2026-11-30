@@ -62,7 +62,14 @@ const stageTheme = !missing && isLightReady(id) ? 'theme-page' : 'theme-dark';
   <div class="scene__pin">
     <div class={`scene__stage ${stageTheme}`}>
       <div class="scene__zoom">
-        <div class="scene__canvas" data-scene-canvas role="img" aria-label={label ?? t('scrolly.scene.label', { id })}>
+        <div
+          class="scene__canvas"
+          data-scene-canvas
+          role="group"
+          aria-label={label ?? t('scrolly.scene.label')}
+          data-label-auto={label ? undefined : ''}
+          data-label-near={t('scrolly.scene.labelNear', { title: '{title}' })}
+        >
           {
             missing && (
               <div class="scene__placeholder">
@@ -75,11 +82,38 @@ const stageTheme = !missing && isLightReady(id) ? 'theme-page' : 'theme-dark';
           }
         </div>
       </div>
-      {to && <a class="scene__continue" href={`#${to}`}>{t('scrolly.portal.continue')} ↓</a>}
+      {to && <a class="scene__continue" href={`#${to}`}>{t('scrolly.portal.continue')} <span aria-hidden="true">↓</span></a>}
     </div>
   </div>
   {hasSteps && <div class="scene__steps"><slot /></div>}
 </div>
+
+<script>
+  // Accessibility of the figure panel (WCAG 1.1.1, 2.1.1, 4.1.2):
+  //  - a figure without an explicit label is named after the heading it sits under (never the internal scene id);
+  //  - the panel is a labelled group, not an image, so the figure's own buttons / sliders / 3D canvas stay operable and
+  //    exposed to assistive technology;
+  //  - arrow keys used on a focused 3D canvas (orbit) rotate the view only — they must not also page the slides.
+  const headings = () => [...document.querySelectorAll<HTMLElement>('main h1, main h2, main h3')];
+  document.querySelectorAll<HTMLElement>('[data-scene-canvas][data-label-auto]').forEach((el) => {
+    const root = el.closest<HTMLElement>('[data-scene-root]');
+    if (!root) return;
+    let near: HTMLElement | null = null;
+    for (const h of headings()) {
+      if (h.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING) near = h;
+      else break;
+    }
+    const title = near?.textContent?.replace(/\s+/g, ' ').trim();
+    const pattern = el.dataset.labelNear;
+    if (title && pattern) el.setAttribute('aria-label', pattern.replace('{title}', title));
+  });
+  document.querySelectorAll<HTMLElement>('[data-scene-canvas]').forEach((el) => {
+    el.addEventListener('keydown', (e) => {
+      const t = e.target as HTMLElement;
+      if (t !== el && /^(ArrowUp|ArrowDown|ArrowLeft|ArrowRight|PageUp|PageDown)$/.test(e.key) && t.matches('canvas, [tabindex]')) e.stopPropagation();
+    });
+  });
+</script>
 
 <style is:global>
   .scene {
@@ -277,8 +311,12 @@ const stageTheme = !missing && isLightReady(id) ? 'theme-page' : 'theme-dark';
   }
   /* Fade only the text of inactive steps — the card's backdrop must stay opaque so text over a scene stays legible. */
   .scrolly-on .scene .step__card > * {
-    opacity: 0.4;
+    opacity: 0.7; /* inactive steps: plain text stays >= 4.5:1 (WCAG 1.4.3); was 0.4 = 2.6:1. Links inside an inactive card stay lower. */
     transition: opacity var(--dur-fast) var(--ease-out);
+  }
+  /* the muted kind label would fall below 4.5:1 once faded; fade it from the full text colour instead */
+  .scrolly-on .scene .step:not(.is-active) .step__kind {
+    color: var(--fg);
   }
   .scrolly-on .scene .step.is-active .step__card > * {
     opacity: 1;

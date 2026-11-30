@@ -91,6 +91,7 @@ const path = stripLang(Astro.url);
                     aria-current={l === lang ? 'true' : undefined}
                   >
                     {LANG_SHORT[l]}
+                    <span class="visually-hidden"> {LANG_LABEL[l]}</span>
                   </a>
                 ))
               }
@@ -111,6 +112,7 @@ const path = stripLang(Astro.url);
                 aria-current={l === lang ? 'true' : undefined}
               >
                 {LANG_SHORT[l]}
+                <span class="visually-hidden"> {LANG_LABEL[l]}</span>
               </a>
             </li>
           ))
@@ -256,11 +258,11 @@ const path = stripLang(Astro.url);
     outline-offset: 2px;
   }
   .app-btn--update {
-    color: var(--accent);
+    color: var(--accent-text);
     border-color: color-mix(in oklab, var(--accent) 55%, transparent);
   }
   .app-btn--update:hover {
-    border-color: var(--accent);
+    border-color: var(--accent-text);
   }
   /* Phones: one button at a time. Update wins; it leads to the App page, which has Install too. */
   @media (max-width: 30rem) {
@@ -502,15 +504,18 @@ const path = stripLang(Astro.url);
   }
   .langs {
     display: flex;
-    gap: var(--space-3);
+    gap: var(--space-1);
     margin: 0;
     padding: 0;
     list-style: none;
     font-size: var(--fs-sm);
   }
+  /* WCAG 2.5.8: each language link is at least 24 px wide (was 12–18 px). */
   .langs a {
     display: block;
-    padding: var(--space-2) 0;
+    min-width: 1.75rem;
+    text-align: center;
+    padding: var(--space-2) var(--space-1);
     color: var(--fg-muted);
     text-decoration: none;
   }

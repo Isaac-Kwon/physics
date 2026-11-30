@@ -80,6 +80,21 @@ const tipId = `term-${id}-${Math.random().toString(36).slice(2, 8)}`;
   .term:focus-within .term__tip {
     visibility: visible;
     opacity: 1;
+    pointer-events: auto; /* WCAG 1.4.13: hoverable — the pointer can move onto the tip without it vanishing */
+  }
+  /* bridge the 6 px gap between the term and its tip so the pointer can cross it */
+  .term__tip::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 8px;
+  }
+  /* WCAG 1.4.13: dismissable with Esc without moving focus */
+  .term.is-dismissed .term__tip {
+    visibility: hidden !important;
+    opacity: 0 !important;
   }
   .abbr {
     color: var(--fg-muted);
@@ -102,3 +117,16 @@ const tipId = `term-${id}-${Math.random().toString(36).slice(2, 8)}`;
     color: var(--fg-muted);
   }
 </style>
+
+<script>
+  // Esc hides the open definition (it comes back on the next hover or focus).
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const term = (document.activeElement as HTMLElement | null)?.closest('.term') ?? document.querySelector('.term:hover');
+    if (!term) return;
+    term.classList.add('is-dismissed');
+    const undo = () => term.classList.remove('is-dismissed');
+    term.addEventListener('blur', undo, { once: true });
+    term.addEventListener('mouseleave', undo, { once: true });
+  });
+</script>

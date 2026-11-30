@@ -61,5 +61,6 @@
   "theme.dark": "Switch to dark theme",
   "gauge.prev": "Previous step",
   "gauge.next": "Next step",
-  "gauge.step": "Step"
+  "gauge.step": "Step",
+  "nav.footer": "Footer"
 }

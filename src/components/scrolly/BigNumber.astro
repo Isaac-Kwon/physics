@@ -15,7 +15,7 @@ const text = formatSci(lang, value);
 ---
 
 <figure class="bignum" data-bignumber data-value={value} data-lang={lang} data-approx={approx ? '' : undefined}>
-  <div class="bignum__row" aria-label={`${approx ? '~' : ''}${text} ${unit ?? ''}`}>
+  <div class="bignum__row" role="img" aria-label={`${approx ? '~' : ''}${text} ${unit ?? ''}`}>
     {approx && <span class="bignum__approx" aria-hidden="true">~</span>}
     <span class="bignum__value" aria-hidden="true" data-bignumber-text>{text}</span>
     {unit && <span class="bignum__unit" aria-hidden="true">{unit}</span>}

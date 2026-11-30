@@ -121,6 +121,7 @@ const t = useT(getLangFromUrl(Astro.url));
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'gauge__sub';
+        b.tabIndex = -1; // roving tabindex: one Tab stop for all ticks (set in mark()); arrow keys move between them
         b.setAttribute('aria-label', `${chapterLink?.dataset.title ?? ''}, ${stepLabel} ${s.id}: ${name}`);
         b.addEventListener('click', () => go(i));
         const label = document.createElement('span');
@@ -159,6 +160,9 @@ const t = useT(getLangFromUrl(Astro.url));
     };
     const mark = (i: number) => {
       subs.forEach((b, j) => (j === i ? b?.setAttribute('aria-current', 'step') : b?.removeAttribute('aria-current')));
+      // WCAG 2.4.3 / 2.1.1: the ~100 ticks used to be 100 Tab stops before the text; now only the current one is.
+      const stop = subs[i] ?? subs.find(Boolean);
+      subs.forEach((b) => b && (b.tabIndex = b === stop ? 0 : -1));
       if (i >= 0 && layerOf[i]) setLayer(layerOf[i]);
     };
 
@@ -300,6 +304,17 @@ const t = useT(getLangFromUrl(Astro.url));
 
     // ---- keyboard: arrow keys move focus between layer links ----
     gauge.addEventListener('keydown', (e) => {
+      // slide ticks: ↑/↓ (←/→) step through them, Home/End jump to the first/last
+      const ticks = subs.filter(Boolean);
+      const k = ticks.indexOf(document.activeElement as HTMLButtonElement);
+      if (k >= 0) {
+        const m =
+          e.key === 'ArrowDown' || e.key === 'ArrowRight' ? k + 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? k - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? ticks.length - 1 : null;
+        if (m === null) return;
+        e.preventDefault();
+        ticks[Math.max(0, Math.min(ticks.length - 1, m))].focus();
+        return;
+      }
       const i = links.indexOf(document.activeElement as HTMLAnchorElement);
       if (i < 0) return;
       const n = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? i - 1 : null;
@@ -392,7 +407,7 @@ const t = useT(getLangFromUrl(Astro.url));
     color: var(--fg);
   }
   .gauge__link[aria-current] {
-    color: var(--accent);
+    color: var(--accent-text);
   }
   .gauge__link[aria-current] .gauge__tick {
     background: var(--accent);
@@ -490,7 +505,7 @@ const t = useT(getLangFromUrl(Astro.url));
     color: var(--fg);
   }
   .gauge.is-zoom .gauge__steps :global(.gauge__sub[aria-current] .gauge__label) {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 
   /* Styled tooltip for keyboard focus (fast, unlike native title=). */

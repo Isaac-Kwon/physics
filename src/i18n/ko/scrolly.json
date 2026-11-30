@@ -2,7 +2,7 @@
   "scrolly.scene.missing": "이 장면은 아직 만들어지지 않았습니다.",
   "scrolly.scene.missingHint": "옆의 글은 완성되어 있습니다.",
   "scrolly.scene.error": "사용 중인 기기에서 이 애니메이션을 시작할 수 없습니다.",
-  "scrolly.scene.label": "인터랙티브 그림: {id}",
+  "scrolly.scene.label": "인터랙티브 그림",
   "scrolly.widget.missing": "인터랙티브 “{name}”은(는) 아직 만들어지지 않았습니다.",
   "scrolly.widget.loading": "인터랙티브를 불러오는 중…",
   "scrolly.widget.error": "인터랙티브를 불러오지 못했습니다.",
@@ -24,5 +24,9 @@
   "scrolly.slides.show": "슬라이드 번호 보기 (N)",
   "scrolly.slides.hide": "슬라이드 번호 숨기기 (N)",
   "scrolly.slides.copy": "슬라이드 {id} 링크 복사",
-  "scrolly.slides.copied": "링크를 복사했습니다"
+  "scrolly.slides.copied": "링크를 복사했습니다",
+  "scrolly.scene.labelNear": "인터랙티브 그림: {title}",
+  "scrolly.orbit.keys": "화살표 키로 시점을 돌릴 수 있습니다.",
+  "scrolly.controls.label": "그림 조작",
+  "scrolly.live.slide": "{layer}, {id}단계: {name}"
 }

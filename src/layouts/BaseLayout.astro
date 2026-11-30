@@ -69,7 +69,7 @@ const accentStyle = topic ? `--accent:${accentCss(topic)};--accent-2:${accent2Cs
   <body>
     <a class="skip-link" href="#main">{t('nav.skip')}</a>
     {!bare && <SiteHeader lang={lang} topic={topic} />}
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     {!bare && <SiteFooter lang={lang} />}

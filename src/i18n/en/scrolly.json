@@ -2,7 +2,7 @@
   "scrolly.scene.missing": "Scene not built yet.",
   "scrolly.scene.missingHint": "The text next to it is complete.",
   "scrolly.scene.error": "This animation could not be started on your device.",
-  "scrolly.scene.label": "Interactive figure: {id}",
+  "scrolly.scene.label": "Interactive figure",
   "scrolly.widget.missing": "Interactive “{name}” is not built yet.",
   "scrolly.widget.loading": "Loading interactive…",
   "scrolly.widget.error": "The interactive could not be loaded.",
@@ -24,5 +24,9 @@
   "scrolly.slides.show": "Show slide numbers (N)",
   "scrolly.slides.hide": "Hide slide numbers (N)",
   "scrolly.slides.copy": "Copy link to slide {id}",
-  "scrolly.slides.copied": "Link copied"
+  "scrolly.slides.copied": "Link copied",
+  "scrolly.scene.labelNear": "Interactive figure: {title}",
+  "scrolly.orbit.keys": "Arrow keys rotate the view.",
+  "scrolly.controls.label": "Figure controls",
+  "scrolly.live.slide": "{layer}, step {id}: {name}"
 }

@@ -36,6 +36,7 @@ const meta = [minutes ? t('card.readingTime', { min: minutes }) : null, entry?.d
   </header>
   <DepthGauge layers={layers} />
   <StepNav />
+  <p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-slide-live data-pattern={t('scrolly.live.slide', { layer: '{layer}', id: '{id}', name: '{name}' })}></p>
   <article class="topic__content">
     <slot />
   </article>
@@ -43,6 +44,30 @@ const meta = [minutes ? t('card.readingTime', { min: minutes }) : null, entry?.d
   <script>
     import { initScrolly } from '../lib/scroll';
     initScrolly();
+  </script>
+  <script>
+    // Step changes are announced politely (WCAG 4.1.3): "<layer>, step 3.4: <what the slide is about>". Debounced, so
+    // wheel/touch scrolling that passes many slides says only where it stopped. The first slide is not announced.
+    import { list, currentIndex, slideName } from '../lib/checkpoints';
+    const live = document.querySelector<HTMLElement>('[data-slide-live]');
+    if (live) {
+      let timer = 0;
+      let first = true;
+      document.addEventListener('checkpoint:change', () => {
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          const s = list()[currentIndex()];
+          if (!s) return;
+          if (first) {
+            first = false;
+            return;
+          }
+          const layer = document.querySelector<HTMLElement>(`[data-gauge-link="${s.layerId}"]`)?.dataset.title ?? '';
+          const text = (live.dataset.pattern ?? '').replace('{layer}', layer).replace('{id}', s.id).replace('{name}', slideName(s));
+          live.textContent = text;
+        }, 900);
+      });
+    }
   </script>
 </BaseLayout>
 

@@ -9,7 +9,7 @@ const t = useT(lang);
 
 <footer class="site-footer">
   <div class="inner">
-    <nav aria-label={t('nav.menu')}>
+    <nav aria-label={t('nav.footer')}>
       <a href={localizePath(lang, '/')}>{t('nav.home')}</a>
       <a href={localizePath(lang, '/glossary/')}>{t('nav.glossary')}</a>
       <a href={localizePath(lang, '/about/')}>{t('nav.about')}</a>
@@ -50,6 +50,15 @@ const t = useT(lang);
   a:hover {
     color: var(--fg);
     text-decoration: underline;
+  }
+  /* WCAG 2.5.8: footer links are at least 24 px tall; links inside the credit sentence are underlined (1.4.1). */
+  nav a {
+    display: inline-block;
+    padding-block: var(--space-1);
+  }
+  .credit a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
   p {
     margin: 0;

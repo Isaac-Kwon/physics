@@ -20,6 +20,7 @@ export interface SceneController {
   setProgress(p: number): void;
 }
 
+let noteUid = 0;
 const controllers = new WeakMap<HTMLElement, SceneController>();
 const remounters = new Set<() => void>();
 export const getController = (root: HTMLElement) => controllers.get(root);
@@ -87,6 +88,19 @@ function createController(root: HTMLElement): SceneController {
     quality: qualityHint(),
   });
 
+  /** A3 (WCAG 2.1.1): a focusable 3D canvas (orbit.ts) turns with the arrow keys — say so, in the page language. */
+  function describeKeyboardCanvases() {
+    container.querySelectorAll<HTMLElement>('canvas[tabindex]').forEach((cv, i) => {
+      if (cv.hasAttribute('aria-describedby')) return;
+      const note = document.createElement('span');
+      note.id = `orbit-keys-${id.replace(/\W/g, '-')}-${i}-${++noteUid}`;
+      note.className = 'visually-hidden';
+      note.textContent = t('scrolly.orbit.keys');
+      container.appendChild(note);
+      cv.setAttribute('aria-describedby', note.id);
+    });
+  }
+
   async function mountInstance() {
     if (!mod) return;
     const gen = ++generation;
@@ -97,6 +111,7 @@ function createController(root: HTMLElement): SceneController {
     }
     instance = inst;
     root.dataset.sceneReady = '';
+    describeKeyboardCanvases();
     const r = container.getBoundingClientRect();
     inst.resize(r.width, r.height);
     const state = lastState ?? mod.states[0];
@@ -123,6 +138,7 @@ function createController(root: HTMLElement): SceneController {
       console.warn(`[scene ${id}]`, err);
       const msg = document.createElement('p');
       msg.className = 'scene__error';
+      msg.setAttribute('role', 'status');
       msg.textContent = t('scrolly.scene.error');
       container.appendChild(msg);
     }

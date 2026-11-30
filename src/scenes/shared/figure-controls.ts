@@ -16,6 +16,7 @@
  */
 
 import type { SceneContext } from './types';
+import { useT } from '../../i18n';
 
 export interface Ctl {
   readonly el: HTMLElement;
@@ -63,6 +64,7 @@ export function createFigureControls(ctx: SceneContext, o: FigureControlOptions 
   const root = document.createElement('div');
   root.className = id;
   root.setAttribute('role', 'group');
+  root.setAttribute('aria-label', useT(ctx.lang)('scrolly.controls.label')); // WCAG 4.1.2: the bar is a named group
   root.style.cssText =
     'position:absolute;left:14px;bottom:14px;z-index:3;display:none;flex-wrap:wrap;gap:6px 10px;align-items:center;max-width:calc(100% - 28px);' +
     `font:12px/1.3 var(--font-sans,system-ui,sans-serif);color:${th.fg};pointer-events:auto`;
@@ -125,6 +127,7 @@ export function createFigureControls(ctx: SceneContext, o: FigureControlOptions 
       g.setAttribute('aria-label', label);
       const lab = document.createElement('span');
       lab.className = 'lab';
+      lab.setAttribute('aria-hidden', 'true'); // the group's aria-label already says it
       lab.textContent = label;
       g.appendChild(lab);
       let cur = value;
@@ -167,6 +170,7 @@ export function createFigureControls(ctx: SceneContext, o: FigureControlOptions 
       inp.step = String(s.step);
       inp.value = String(s.value);
       const out = document.createElement('output');
+      out.setAttribute('aria-live', 'off'); // <output> is a live region by default; the slider's aria-valuetext already speaks
       const fmt = s.format ?? ((v: number) => ctx.formatNumber(v));
       const show = () => {
         out.textContent = fmt(Number(inp.value));

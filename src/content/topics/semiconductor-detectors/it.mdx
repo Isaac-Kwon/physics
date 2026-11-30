@@ -383,7 +383,7 @@ draft: true
       Un «telescopio di fascio» è una fila di piani di pixel di precisione con il dispositivo da collaudare (DUT) nel mezzo. Un fascio di particelle li attraversa tutti. Ogni piano fornisce un punto, e una retta passante per i piani di riferimento prevede dove la particella dovrebbe colpire il DUT.
     </Step>
     <Step state="track">
-      Un software collega gli hit in una traccia, la estrapola fino al DUT e verifica se anche il DUT si è acceso. La frazione di volte in cui è successo è l'efficienza. La dimensione del cluster dice qualcosa sulla condivisione di carica.
+      Un software collega gli hit in una traccia, la estrapola fino al DUT e verifica se anche il DUT si è acceso. La frazione di volte in cui è successo è l'efficienza. In questa figura ogni hit sul DUT accende un singolo pixel; in un sensore reale la carica è spesso condivisa da alcuni pixel vicini, e la dimensione di quel cluster viene registrata anch'essa.
     </Step>
     <Step state="residual">
       La distanza tra il punto previsto e quello misurato è il residuo. Raccogliendone molti, i residui formano un istogramma a campana. La sua larghezza dà la risoluzione di posizione, una volta sottratta l'incertezza del telescopio stesso.
@@ -500,7 +500,7 @@ draft: true
       **Quattro dimensioni.** I tracciatori di oggi forniscono tre coordinate spaziali per ogni hit. Sensori che danno anche un tempo con precisione di decine di picosecondi, come gli LGAD e i MAPS veloci, ne aggiungerebbero una quarta. Alle frequenze più alte, il tempo è il modo per distinguere collisioni sovrapposte.
     </Step>
     <Step state="alice3">
-      **ALICE 3.** Un esperimento di ioni pesanti di prossima generazione proposto per gli anni 2030, costruito quasi interamente in silicio. Gli strati più interni starebbero dentro il vuoto del tubo del fascio, a pochi millimetri dal fascio, ritratti durante l'iniezione. Al 2025 è in fase di progetto.
+      **ALICE 3.** Un esperimento di ioni pesanti di prossima generazione proposto per gli anni 2030, costruito quasi interamente in silicio. Il suo rivelatore di vertice sarebbe dentro il tubo del fascio, diviso in quattro petali, ciascuno con un quarto di tre strati nel proprio contenitore sottile sotto vuoto. Durante l'iniezione del fascio servono circa 15 mm di spazio, quindi i petali scorrono verso l'esterno come le lamelle di un diaframma di fotocamera; una volta stabili i fasci, si richiudono e il primo strato è a soli 5 mm dal fascio. Nel 2025 il progetto è ancora allo stadio di progettazione.
     </Step>
     <Step state="fcc">
       **Futuri collider.** Proposte come il collisore elettrone-positrone FCC-ee richiedono rivelatori di vertice con ancora meno materiale e una risoluzione di pochi micrometri, che i sensori monolitici sono i candidati principali a fornire.

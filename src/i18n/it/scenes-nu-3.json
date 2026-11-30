@@ -46,6 +46,7 @@
   "scene.nu.setups.telDet": "IceCube, 1 km³ di ghiaccio",
   "scene.nu.setups.sky": "cielo, 20° di ampiezza",
   "scene.nu.setups.errCircle": "direzione ricostruita, circa 1°",
+  "scene.nu.setups.errCircleS": "direzione, circa 1°",
   "scene.nu.setups.srcDot": "il blazar",
   "scene.nu.setups.eventName": "IceCube-170922A",
   "scene.nu.setups.energyLbl": "energia del neutrino",
@@ -120,5 +121,7 @@
   "scene.nu.bolometer-3d.alphaBand": "banda α",
   "scene.nu.bolometer-3d.rejected": "scartati",
   "scene.nu.bolometer-3d.simulated": "Esempio simulato",
-  "scene.nu.bolometer-3d.rejection": "luce ÷ calore separa α da β/γ: > 99,9% degli α scartati (CUPID-Mo)"
+  "scene.nu.bolometer-3d.rejection": "luce ÷ calore separa α da β/γ: > 99,9% degli α scartati (CUPID-Mo)",
+  "scene.nu.bolometer-3d.ctl.newEvent": "Nuovo evento",
+  "scene.nu.bolometer-3d.evWhere": "torre {t}, piano {f}, cristallo {c}"
 }

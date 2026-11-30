@@ -37,7 +37,7 @@
   "scene.hi.thermometers.aa": "ioni pesanti centrali",
   "scene.hi.thermometers.strangeShare": "Quota di quark strange tra quelli prodotti (schematico)",
   "scene.hi.thermometers.mAxis": "massa del quark (GeV)",
-  "scene.hi.thermometers.boltzAxis": "exp(−m/T)",
+  "scene.hi.thermometers.boltzAxis": "$e^{-m/T}$",
   "scene.hi.thermometers.sQuark": "strange",
   "scene.hi.thermometers.hot": "plasma caldo",
   "scene.hi.thermometers.cooler": "più freddo",
@@ -80,5 +80,18 @@
   "scene.hi.bes-signals.yield": "resa",
   "scene.hi.bes-signals.continuum": "radiazione termica",
   "scene.hi.bes-signals.vacuum": "nel vuoto",
-  "scene.hi.bes-signals.inMedium": "in materia calda: ρ allargato"
+  "scene.hi.bes-signals.inMedium": "in materia calda: ρ allargato",
+  "scene.hi.thermometers.csX": "particelle cariche per unità di $\\eta$, $dN_{ch}/d\\eta$",
+  "scene.hi.thermometers.csY": "adroni con stranezza per pione (sistema grande = 1)",
+  "scene.hi.thermometers.cs1": "Λ: un quark strano",
+  "scene.hi.thermometers.cs2": "Ξ: due",
+  "scene.hi.thermometers.cs3": "Ω: tre",
+  "scene.hi.thermometers.pBe": "p–Be",
+  "scene.hi.thermometers.pbpbSps": "Pb–Pb centrali",
+  "scene.hi.thermometers.enhance": "il guadagno cresce con la stranezza",
+  "scene.hi.thermometers.omega20": "SPS, NA57: Ω circa 20 volte di più per partecipante",
+  "scene.hi.thermometers.sysPP": "pp",
+  "scene.hi.thermometers.sysPPb": "p–Pb",
+  "scene.hi.thermometers.sysPbPb": "Pb–Pb",
+  "scene.hi.thermometers.smooth": "ALICE: un'unica salita regolare, qualunque sia il sistema"
 }

@@ -71,4 +71,28 @@ const glossary = defineCollection({
   }),
 });
 
-export const collections = { topics, primers, glossary };
+/**
+ * Explainers (PLAN §1.1 "one story at a time", §10 B1): one 3D experiment/detector block per folder,
+ * src/content/explainers/<slug>/<lang>.mdx → id "<slug>/<lang>". The body is the block itself (<Walkthrough> or <Scene>),
+ * written once: the topic page renders it in place with <Explainer id="slug" />, and /<lang>/<topic>/<slug>/ renders it
+ * on its own page. `layer` = the topic layer holding the <Explainer> (checked by scripts/check-content.mjs).
+ */
+const explainers = defineCollection({
+  loader: glob({ pattern: '*/*.mdx', base: './src/content/explainers' }),
+  schema: z.object({
+    explainer: z.string().regex(kebab),
+    lang: z.enum(LANGS),
+    topic: z.enum(TOPIC_IDS),
+    layer: z.string().regex(kebab),
+    /** Scene id of the block (<Walkthrough scene> / <Scene id>). */
+    scene: z.string(),
+    /** Title (h1) of the standalone page and of the index entry. */
+    title: z.string(),
+    /** One line under the title; also the meta description. */
+    summary: z.string().max(200),
+    /** The block opens its layer: the layer anchor is its place (no separate anchor before it). */
+    leading: z.boolean().default(false),
+  }),
+});
+
+export const collections = { topics, primers, glossary, explainers };

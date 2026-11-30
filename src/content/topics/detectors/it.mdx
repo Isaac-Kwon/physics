@@ -76,17 +76,7 @@ draft: true
     </Step>
   </Scene>
 
-  <Scene id="det.cloud-chamber">
-    <Step state="vapour">
-      Si può costruire una camera a nebbia in casa: una scatola sigillata con il fondo freddo e vapore d'alcol sopra. Il vapore diventa sovrasaturo, pronto a condensare.
-    </Step>
-    <Step state="track">
-      Una particella carica veloce ionizza il vapore lungo il suo percorso. Gli ioni sono i semi delle goccioline. Compare una sottile linea bianca di nebbia, che svanisce dopo un secondo.
-    </Step>
-    <Step state="muons">
-      Gran parte delle linee dritte che si vedono sono muoni dei raggi cosmici, circa uno al minuto per centimetro quadrato: più di uno al secondo attraverso una mano. Le tracce corte e spesse sono particelle alfa.
-    </Step>
-  </Scene>
+  <Explainer id="cloud-chamber" />
 
   Lo stesso trucco, la ionizzazione che fa nascere un cambiamento visibile, ritorna in tutti i rivelatori che seguono. È cambiata soltanto la lettura: dagli occhi, alla pellicola, all'elettronica.
 </Layer>
@@ -240,26 +230,7 @@ draft: true
   <Bridge id="det-measurement-to-dm-direct" />
   <Bridge id="det-measurement-to-hi-detection" />
 
-  <Walkthrough scene="det.walkthrough-calorimeter" experiment="il calorimetro elettromagnetico di CMS" also="ATLAS (argon liquido tra lastre di piombo), PHOS di ALICE e ogni calorimetro di collider o a bersaglio fisso.">
-    <Step state="goal" kind="goal">
-      Misurare l'energia di un singolo elettrone o fotone fermandolo completamente in un blocco di cristallo scintillante denso.
-    </Step>
-    <Step state="shower" kind="signal">
-      La particella entra in un cristallo di tungstato di piombo, la cui lunghezza di radiazione è inferiore al centimetro. Avvia uno sciame entro pochi centimetri, e lo sciame riempie circa 25 lunghezze di radiazione, un cristallo profondo circa 23 cm. Nessuna energia sfugge dal retro.
-    </Step>
-    <Step state="light" kind="signal">
-      Le particelle cariche dello sciame eccitano il cristallo, che scintilla. La quantità di luce è proporzionale all'energia depositata, quindi la luce totale è proporzionale all'energia della particella incidente.
-    </Step>
-    <Step state="photosensor" kind="signal">
-      Un fotosensore incollato sul retro del cristallo converte la luce in carica. Il cristallo è largo alcuni centimetri, quindi ciascuno legge una piccola parte del profilo trasversale dello sciame, circa il 90 % del quale sta dentro un raggio di Molière di 2 cm.
-    </Step>
-    <Step state="sum" kind="readout">
-      I segnali dei cristalli attorno allo sciame vengono sommati. La somma dà l'energia; il baricentro della configurazione dà la posizione, con una precisione migliore di un cristallo.
-    </Step>
-    <Step state="containment" kind="trick">
-      Lo sciame è assorbito per intero, quindi a più energia corrispondono più particelle. La precisione relativa migliora perciò con l'energia, perché le fluttuazioni statistiche di un numero maggiore di particelle sono relativamente più piccole.
-    </Step>
-  </Walkthrough>
+  <Explainer id="cms-ecal" />
 
   <Figure kind="schematic" caption="Schema: risoluzione relativa in energia di un calorimetro in funzione dell'energia. Tre termini con diversa dipendenza dall'energia, e la loro somma in quadratura.">
     <Scene id="det.energy-resolution">
@@ -292,23 +263,7 @@ draft: true
 
   <Primer id="particle-id" />
 
-  <Walkthrough scene="det.walkthrough-rich" experiment="il rivelatore Čerenkov a immagine d'anello di LHCb" also="Belle II (i contatori ARICH e TOP), HMPID di ALICE e gli esperimenti sui neutrini che riprendono anelli nell'acqua.">
-    <Step state="goal" kind="goal">
-      Distinguere un kaone da un pione allo stesso impulso, con un impulso misurato di decine di GeV/c.
-    </Step>
-    <Step state="cone" kind="signal">
-      La particella attraversa un radiatore, un gas o un blocco di aerogel, con indice di rifrazione di poco superiore a uno. Viaggia più veloce della luce in quel materiale ed emette un cono di luce Čerenkov.
-    </Step>
-    <Step state="ring" kind="signal">
-      Uno specchio sferico focalizza il cono su un piano di rivelatori di fotoni. Qualunque sia il punto del percorso in cui un fotone è stato emesso, arriva su una circonferenza. I fotoni formano un anello.
-    </Step>
-    <Step state="radius" kind="readout">
-      Il raggio dell'anello dà l'angolo di apertura $\theta_c$, e l'angolo dà la velocità tramite $\cos\theta_c = 1/(n\beta)$. Con l'impulso misurato dal tracciatore se ne ricava la massa. Un pione produce un anello più grande di un kaone con lo stesso impulso.
-    </Step>
-    <Step state="focus" kind="trick">
-      Lo specchio trasforma l'angolo in raggio, quindi l'anello non si sfoca quando il punto di emissione si sposta lungo la traccia. Due radiatori con indici diversi coprono un ampio intervallo di impulsi, perché ciascuno è cieco sotto la propria soglia.
-    </Step>
-  </Walkthrough>
+  <Explainer id="lhcb-rich" />
 
   <Widget name="BetheBloch" mode="pid" />
 
@@ -383,23 +338,7 @@ draft: true
 
   <Widget name="ParticleSignatures" />
 
-  <Walkthrough scene="det.walkthrough-muon" experiment="lo spettrometro per muoni di ATLAS" also="CMS (tubi a deriva e camere a piani resistivi) e i telescopi per muoni dei raggi cosmici.">
-    <Step state="goal" kind="goal">
-      Misurare il percorso e l'impulso di un muone che ha appena attraversato l'intero rivelatore, metri di assorbitore.
-    </Step>
-    <Step state="drift-tube" kind="signal">
-      Il muone attraversa lunghi tubi pieni di gas, ciascuno con un sottile filo lungo il proprio asse. Ionizza il gas, e gli elettroni liberati derivano verso il filo.
-    </Step>
-    <Step state="circles" kind="signal">
-      Il tempo che gli elettroni impiegano a raggiungere il filo dà la distanza della traccia da quel filo, ma non la direzione: una circonferenza attorno al filo. Più strati di tubi danno più circonferenze.
-    </Step>
-    <Step state="fit" kind="readout">
-      La traccia è la retta tangente a tutte le circonferenze. La sua curvatura in un grande campo magnetico toroidale dà l'impulso, misurato meglio di 100 micrometri in ogni tubo, su alcuni metri.
-    </Step>
-    <Step state="muon-trick" kind="trick">
-      Il sistema dei muoni sta dietro a tutto l'assorbitore. Adroni, elettroni e fotoni sono fermati molto prima, quindi qualunque cosa lasci una traccia qui può essere identificata come un muone con poca ambiguità.
-    </Step>
-  </Walkthrough>
+  <Explainer id="atlas-muon" />
 
   Lo stesso stack, nello stesso ordine, si ritrova in quasi tutti gli esperimenti sui collider. Nell'ultimo strato ci chiediamo quanto costi costruirne uno, e come sappiamo che funziona.
 </Layer>
@@ -442,47 +381,9 @@ draft: true
 
   Due calorimetri costruiti negli ultimi vent'anni mostrano come un progetto discenda dalla domanda a cui deve rispondere. Entrambi fermano le particelle in materia densa, come il calorimetro a cristalli qui sopra. Ciascuno aggiunge un'idea rivolta a un'unica debolezza, e il resto del progetto ne discende.
 
-  <Walkthrough scene="det.walkthrough-dual-readout" experiment="i calorimetri a fibre a doppia lettura DREAM e RD52" also="HiDRa, un prototipo di 2,5 m per il rivelatore IDEA proposto per FCC-ee, e progetti simili per CEPC.">
-    <Step state="goal" kind="goal">
-      Misurare l'energia di un pione, o di un getto di adroni, quasi con la stessa precisione con cui si misura quella di un elettrone. Un futuro collider elettrone–positrone vuole distinguere un bosone W da uno Z dalla massa dei loro due getti, distanti circa 10 GeV. Serve una risoluzione adronica di circa 30 %/√E, contro il 50 %–100 % circa dei calorimetri adronici attuali.
-    </Step>
-    <Step state="problem" kind="signal">
-      La difficoltà sta dentro lo sciame adronico. Una parte è elettromagnetica: i pioni neutri decadono subito in due fotoni, che sciamano come un elettrone. Il resto spezza i nuclei, e l'energia spesa per separarli non lascia alcun segnale. La frazione elettromagnetica cambia da un evento all'altro, quindi la stessa energia del pione dà segnali molto diversi.
-    </Step>
-    <Step state="fibres" kind="signal">
-      La risposta è misurare quella frazione in ogni evento. Un blocco di rame lungo 2 m, cioè circa dieci lunghezze di interazione nucleare, è attraversato da due tipi di fibra, affiancati in fori distanti 4 mm. Le fibre scintillanti danno luce per ogni particella carica che deposita energia. Le fibre trasparenti danno solo luce Čerenkov, emessa da particelle più veloci della luce nella plastica: nello sciame adronico sono quasi solo gli elettroni e i positroni della parte elettromagnetica.
-    </Step>
-    <Step state="signals" kind="signal">
-      Quindi ogni evento dà due numeri, S dalle fibre scintillanti e C da quelle trasparenti. Per un elettrone coincidono. Per un pione C è inferiore a S, e la differenza indica la frazione elettromagnetica: uno sciame prevalentemente elettromagnetico dà un C vicino a S, uno sciame fatto soprattutto di frammenti nucleari dà un C molto più piccolo.
-    </Step>
-    <Step state="readout" kind="readout">
-      Ogni famiglia di fibre va ai propri fotosensori sul retro del modulo: fotomoltiplicatori in DREAM e RD52, un fotomoltiplicatore al silicio per fibra nei prototipi più recenti. Confrontati tra loro, gli eventi di pioni cadono su una retta tra il punto dell'elettrone, dove C = S, e il punto di uno sciame puramente nucleare.
-    </Step>
-    <Step state="correct" kind="trick">
-      Seguendo la retta fino a C = S si ottiene l'energia, qualunque sia la frazione elettromagnetica: $E = (S-\chi C)/(1-\chi)$, con $\chi \approx 0.3$ per il rame, fissato dalla pendenza della retta. La larghezza dovuta alla frazione fluttuante scompare, e resta soprattutto il numero di fotoni Čerenkov e l'energia che sfugge dai lati.
-    </Step>
-  </Walkthrough>
+  <Explainer id="dual-readout" />
 
-  <Walkthrough scene="det.walkthrough-bic" experiment="il calorimetro barrel per l'imaging di ePIC all'Electron-Ion Collider" also="il calorimetro barrel di GlueX, costruito con gli stessi strati di piombo e fibre scintillanti, e i calorimetri a immagini al silicio di CALICE e l'upgrade dell'endcap di CMS.">
-    <Step state="goal" kind="goal">
-      Trovare l'elettrone diffuso tra molti pioni in più, e distinguere un singolo fotone dai due fotoni del decadimento di un pione neutro, nello stretto spazio lasciato tra il tracciatore e il magnete.
-    </Step>
-    <Step state="layers" kind="signal">
-      Il barrel è formato da 48 settori attorno al fascio, lungo 4,35 m, a partire da 82 cm dalla linea del fascio. Ogni settore è una pila di 12 strati di piombo con fibre scintillanti, per circa 17 lunghezze di radiazione in totale. Nella prima metà della pila entrano sottili strati di silicio: quattro piani di sensori AstroPix con pixel da 0,5 mm, collocati tra i primi cinque strati di piombo.
-    </Step>
-    <Step state="electron" kind="signal">
-      Un elettrone inizia a sciamare nei primi strati di piombo. I piani di silicio registrano lo sciame mentre cresce: pochi pixel nel primo piano, un nucleo stretto di molti pixel in quello successivo. Le fibre raccolgono la luce di scintillazione dall'energia depositata negli strati di piombo, cioè quasi tutta l'energia dell'elettrone.
-    </Step>
-    <Step state="pion" kind="signal">
-      Negli strati di silicio, un pione dello stesso impulso di solito lascia solo una traccia sottile, un pixel per piano, come un muone. Se interagisce, lo sciame inizia più tardi e si allarga in modo più ampio e irregolare. Un pione neutro decade in due fotoni distanti pochi centimetri al calorimetro, circa la dimensione di una cella di fibra; il silicio mostra due addensamenti dove le celle di fibra vedono un'unica macchia.
-    </Step>
-    <Step state="readout" kind="readout">
-      Ogni strato di fibre è letto ai due estremi da fotomoltiplicatori al silicio, cinque celle in larghezza. La somma delle due estremità dà l'energia, e il loro rapporto e la differenza di tempo danno la posizione lungo il barrel. Ogni pixel riporta la sua posizione, il suo tempo e, attraverso il tempo in cui l'impulso resta sopra soglia, la carica raccolta.
-    </Step>
-    <Step state="image" kind="trick">
-      Energia e immagine insieme prendono la decisione. Per un elettrone l'energia corrisponde all'impulso misurato dal tracciatore, e l'immagine mostra uno sciame che inizia presto e resta stretto. Ciascun test da solo lascia passare qualche pione; insieme ne respingono molti di più. Come nel passo precedente, la stessa immagine separa un fotone da due. La risoluzione in energia, circa 5 %/√E dalle fibre, non è ciò a cui serve il silicio.
-    </Step>
-  </Walkthrough>
+  <Explainer id="epic-bic" />
 
   <Scene id="det.trigger">
     <Step state="rate">

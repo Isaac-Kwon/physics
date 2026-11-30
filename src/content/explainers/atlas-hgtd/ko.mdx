@@ -1,0 +1,30 @@
+---
+explainer: atlas-hgtd
+lang: ko
+topic: semiconductor-detectors
+layer: zoo
+scene: sc.walkthrough-lgad
+title: "ATLAS HGTD(고세분 시간 검출기)"
+summary: "LGAD 센서로 입자마다 수십 피코초 단위로 시간 재기"
+---
+
+<Walkthrough scene="sc.walkthrough-lgad" experiment="ATLAS High-Granularity Timing Detector (HGTD)" also="같은 원리: CMS 끝뚜껑 타이밍 층(ETL). 타이밍 층은 궤적 측정에 시계를 더합니다.">
+  <Step state="goal" kind="goal">
+    입자의 도착 시각을 수십 피코초 정밀도로 찍어, 공간에서는 겹치지만 시간에서는 겹치지 않는 충돌들의 입자를 가려냅니다.
+  </Step>
+  <Step state="drift" kind="signal">
+    두께가 약 50 마이크로미터에 불과한 얇은 실리콘 센서가 평소처럼 쌍을 만듭니다. 얇으면 표류 거리가 짧고 펄스도 짧습니다.
+  </Step>
+  <Step state="gain-layer" kind="signal">
+    전극 근처에는 전기장이 센, 특별히 도핑한 추가 층이 있습니다. 이 층을 지나는 전자는 더 많은 쌍을 떼어 낼 만큼 에너지를 얻습니다. 눈사태(avalanche)입니다. 신호는 약 10배에서 30배로 증폭됩니다.
+  </Step>
+  <Step state="fast-edge" kind="signal">
+    펄스가 클수록 상승 모서리가 가팔라지고, 가파른 모서리는 펄스 폭의 작은 일부 정밀도로 시각을 잴 수 있습니다. 얇은 센서는 모서리를 날카롭게 유지합니다.
+  </Step>
+  <Step state="timestamp" kind="readout">
+    전자회로는 모서리가 문턱을 넘는 순간을 기록합니다. 대략 30에서 50 피코초 정밀도의 도착 시각이 신호와 함께 저장됩니다. 이것이 타임스탬프입니다.
+  </Step>
+  <Step state="trick" kind="trick">
+    이득을 낮게, 약 20으로 둡니다. 가이거 계수관의 수천 배가 아닙니다. 모서리를 잡음 위로 띄우기에 딱 충분한 정도이고, 펄스는 원래 전하에 비례한 채로 남습니다.
+  </Step>
+</Walkthrough>

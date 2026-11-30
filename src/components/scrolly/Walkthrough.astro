@@ -1,21 +1,49 @@
 ---
-/** <Walkthrough scene experiment also> + <Step state kind> — P9 Detection Walkthrough (PLAN §3.5). */
+/**
+ * <Walkthrough scene experiment also> + <Step state kind> — P9 Detection Walkthrough (PLAN §3.5).
+ * Walkthroughs live in src/content/explainers/<slug>/ (PLAN §10 B1) and are rendered twice from that one source:
+ *  - on the topic page, the walkthrough carries the anchor id <slug> and a small "Open on its own page" link in its head;
+ *  - on the standalone page (/<lang>/<topic>/<slug>/), the page title names the experiment, so the head keeps only
+ *    the "same principle" line.
+ */
+import { getCollection } from 'astro:content';
 import Scene from './Scene.astro';
 import { getLangFromUrl, useT } from '../../i18n';
+import { explainerHref, pageKind } from '../../lib/explainers';
 interface Props {
   scene: string;
   experiment: string;
   also?: string;
 }
 const { scene, experiment, also } = Astro.props;
-const t = useT(getLangFromUrl(Astro.url));
+const lang = getLangFromUrl(Astro.url);
+const t = useT(lang);
+const where = pageKind(Astro.url);
+const standalone = where.kind === 'explainer';
+const own =
+  where.kind === 'topic'
+    ? (await getCollection('explainers', (e) => e.data.topic === where.topic && e.data.scene === scene)).sort((a, b) => Number(b.data.lang === lang) - Number(a.data.lang === lang))[0]
+    : undefined;
 ---
 
-<div class="walkthrough">
+<div class="walkthrough" id={own?.data.explainer}>
   <header class="walkthrough__head">
-    <p class="walkthrough__lab">{t('scrolly.walkthrough.experiment')}</p>
-    <h3>{experiment}</h3>
+    {
+      !standalone && (
+        <>
+          <p class="walkthrough__lab">{t('scrolly.walkthrough.experiment')}</p>
+          <h3>{experiment}</h3>
+        </>
+      )
+    }
     {also && <p class="walkthrough__also"><span class="walkthrough__lab">{t('scrolly.walkthrough.also')}</span>: {also}</p>}
+    {
+      own && (
+        <p class="walkthrough__own">
+          <a href={explainerHref(lang, own)}>{t('chrome.explainer.openOwn')}</a>
+        </p>
+      )
+    }
   </header>
   <Scene id={scene} mode="steps"><slot /></Scene>
 </div>
@@ -41,5 +69,22 @@ const t = useT(getLangFromUrl(Astro.url));
   .walkthrough__also {
     color: var(--fg-muted);
     font-size: var(--fs-sm);
+  }
+  .walkthrough {
+    scroll-margin-top: calc(var(--header-h) + var(--space-4));
+  }
+  .walkthrough__own {
+    margin: 0;
+    font-size: var(--fs-sm);
+  }
+  .walkthrough__own a {
+    color: var(--fg-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 0.2em;
+  }
+  .walkthrough__own a:hover {
+    color: var(--fg);
+    text-decoration-color: currentColor;
   }
 </style>

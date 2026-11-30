@@ -221,68 +221,11 @@ draft: true
     </Step>
   </Scene>
 
-  <Walkthrough scene="sc.walkthrough-hybrid" experiment="ATLAS pixel detector" also="같은 원리: CMS 픽셀, LHCb VELO, 의료와 우주에서 쓰는 Timepix 칩.">
-    <Step state="goal" kind="goal">
-      매초 수백만 개의 다른 입자가 들어오는 중에도, 입자 하나가 지나간 위치를 2차원으로 정확히 찍습니다.
-    </Step>
-    <Step state="drift" kind="signal">
-      입자가 완전히 공핍된 고저항 실리콘 센서에서 쌍을 만듭니다. 전하는 폭 약 50 마이크로미터의 작은 픽셀 전극 격자로 표류합니다.
-    </Step>
-    <Step state="bump" kind="signal">
-      모든 픽셀 아래에는 "범프"라 부르는 작은 땜납 알갱이가 있습니다. 이것이 픽셀을 센서 아래에 마주 보게 놓인 별도의 읽기 칩 속 자기 전용 증폭기에 연결합니다.
-    </Step>
-    <Step state="amplify" kind="signal">
-      증폭기가 전자 약 1만 2천 개(150 µm 두께 센서를 지나는 최소 이온화 입자: µm당 약 80쌍 × 150 µm)를 전압 펄스로 바꿉니다. 이어서 판별기가 펄스를 문턱값과 비교합니다. 문턱을 넘으면 이 픽셀이 반응한 것입니다.
-    </Step>
-    <Step state="readout" kind="readout">
-      칩은 어느 픽셀이 반응했는지, 종종 펄스 높이까지 기록합니다. 반응한 픽셀의 무리가 입자 하나의 통과이고, 그 무게 중심이 위치입니다.
-    </Step>
-    <Step state="trick" kind="trick">
-      센서와 전자회로를 따로 만들되, 각각에 가장 알맞은 공정으로 만듭니다. 센서는 방사선에 잘 견디도록, 칩은 속도가 빠르도록 최적화합니다. 둘을 픽셀 하나하나 이어 주는 것이 범프입니다.
-    </Step>
-  </Walkthrough>
+  <Explainer id="atlas-pixel" />
 
-  <Walkthrough scene="sc.walkthrough-maps" experiment="ALICE ITS2 (ALPIDE chip)" also="같은 원리: STAR의 MAPS 꼭짓점 검출기, CBM 마이크로 꼭짓점 검출기, ALICE의 차세대 ITS3.">
-    <Step state="goal" kind="goal">
-      아주 얇고 아주 가벼운 궤적 검출기를 만들어, 입자가 나갈 때 거의 방해받지 않게 하면서도 수 제곱미터를 싼값에 덮습니다.
-    </Step>
-    <Step state="epi-layer" kind="signal">
-      센서는 실리콘 칩 위에 키운 얇고 도핑이 낮은 층으로, 두께가 약 25 마이크로미터입니다. 입자는 이 층 안에서 쌍을 만듭니다.
-    </Step>
-    <Step state="collect" kind="signal">
-      층의 일부에는 약한 전기장만 있습니다. 쌍은 작은 수집 전극에 닿을 때까지 확산으로 퍼진 뒤 모입니다. 표류보다 느리지만 이 용도에는 충분히 빠릅니다.
-    </Step>
-    <Step state="in-pixel" kind="signal">
-      같은 칩의 같은 픽셀 안에 증폭기, 판별기, 기억 소자가 함께 있습니다. 회로는 깊은 우물로 전하로부터 보호되므로 전하를 빼앗지 않습니다.
-    </Step>
-    <Step state="readout" kind="readout">
-      반응한 픽셀의 주소만 칩을 떠납니다. 그 밖에는 아무것도 보내지 않으므로, 면적당 전력이 낮아 공기나 약간의 물로 식힐 수 있습니다.
-    </Step>
-    <Step state="trick" kind="trick">
-      센서와 전자회로가 같은 실리콘 한 조각이며 표준 칩 공장에서 만들어집니다. 범프 접합이 없으므로 칩을 약 50 마이크로미터까지 얇게 깎을 수 있고, 검출기 전체의 값이 훨씬 내려갑니다.
-    </Step>
-  </Walkthrough>
+  <Explainer id="alice-its2" />
 
-  <Walkthrough scene="sc.walkthrough-lgad" experiment="ATLAS High-Granularity Timing Detector (HGTD)" also="같은 원리: CMS 끝뚜껑 타이밍 층(ETL). 타이밍 층은 궤적 측정에 시계를 더합니다.">
-    <Step state="goal" kind="goal">
-      입자의 도착 시각을 수십 피코초 정밀도로 찍어, 공간에서는 겹치지만 시간에서는 겹치지 않는 충돌들의 입자를 가려냅니다.
-    </Step>
-    <Step state="drift" kind="signal">
-      두께가 약 50 마이크로미터에 불과한 얇은 실리콘 센서가 평소처럼 쌍을 만듭니다. 얇으면 표류 거리가 짧고 펄스도 짧습니다.
-    </Step>
-    <Step state="gain-layer" kind="signal">
-      전극 근처에는 전기장이 센, 특별히 도핑한 추가 층이 있습니다. 이 층을 지나는 전자는 더 많은 쌍을 떼어 낼 만큼 에너지를 얻습니다. 눈사태(avalanche)입니다. 신호는 약 10배에서 30배로 증폭됩니다.
-    </Step>
-    <Step state="fast-edge" kind="signal">
-      펄스가 클수록 상승 모서리가 가팔라지고, 가파른 모서리는 펄스 폭의 작은 일부 정밀도로 시각을 잴 수 있습니다. 얇은 센서는 모서리를 날카롭게 유지합니다.
-    </Step>
-    <Step state="timestamp" kind="readout">
-      전자회로는 모서리가 문턱을 넘는 순간을 기록합니다. 대략 30에서 50 피코초 정밀도의 도착 시각이 신호와 함께 저장됩니다. 이것이 타임스탬프입니다.
-    </Step>
-    <Step state="trick" kind="trick">
-      이득을 낮게, 약 20으로 둡니다. 가이거 계수관의 수천 배가 아닙니다. 모서리를 잡음 위로 띄우기에 딱 충분한 정도이고, 펄스는 원래 전하에 비례한 채로 남습니다.
-    </Step>
-  </Walkthrough>
+  <Explainer id="atlas-hgtd" />
 
   <Deeper title="시간 분해능이 이득, 잡음, 두께에 따라 달라지는 이유">
     문턱 통과 시각의 떨림(지터)은 잡음을 신호의 기울기로 나눈 값입니다. $\sigma_t \approx \sigma_n / (dV/dt)$. 이득은 전자회로 잡음을 높이지 않고 $dV/dt$만 올리므로 $\sigma_t$가 줄어듭니다. 얇은 센서는 펄스를 짧고 가파르게 만들지만 전하도 줄이므로, 이득을 씁니다. 두 번째 항은 궤적을 따라 전하가 어디에 얼마나 쌓이는지의 요동(란다우 요동)에서 오며, 두께가 약 50 µm보다 두꺼운 센서에서는 수십 피코초의 하한을 정합니다.
@@ -378,17 +321,7 @@ draft: true
 
   <Primer id="magnetic-tracking" />
 
-  <Scene id="sc.testbeam">
-    <Step state="telescope">
-      "빔 망원경"은 정밀한 픽셀 평면을 한 줄로 세우고 가운데에 시험 대상 소자(device under test, DUT)를 놓은 것입니다. 입자 빔이 모두를 지나갑니다. 평면마다 점 하나씩을 주고, 기준 평면을 지나는 직선이 입자가 DUT 어디를 맞혀야 하는지 예측합니다.
-    </Step>
-    <Step state="track">
-      소프트웨어가 반응을 이어 궤적을 만들고, DUT까지 연장해 DUT도 반응했는지 묻습니다. 반응한 비율이 효율입니다. 이 그림에서 DUT 히트 하나는 픽셀 하나만 반응시킵니다. 실제 센서에서는 전하가 이웃한 픽셀 몇 개에 나뉘는 경우가 많고, 그 무리의 크기도 함께 기록합니다.
-    </Step>
-    <Step state="residual">
-      예측한 점과 측정한 점의 거리가 잔차입니다. 많이 모으면 잔차는 종 모양 히스토그램을 이룹니다. 망원경 자체의 불확도를 빼고 나면, 그 폭이 위치 분해능을 줍니다.
-    </Step>
-  </Scene>
+  <Explainer id="testbeam" />
 
   <Widget name="TestbeamResiduals" />
 
@@ -428,26 +361,7 @@ draft: true
 </Layer>
 
 <Layer id="case-its3">
-  <Scene id="sc.its3" mode="scrub">
-    <Step state="its2">
-      ALICE의 현재 안쪽 궤적 검출기(2021년부터 가동 중인 ITS2)는 빔 파이프를 감싸는 MAPS 원통형 층 일곱 겹으로 이루어져 있습니다. 가장 안쪽 층은 충돌 지점에서 약 2.2 센티미터 떨어져 있고, 안쪽 세 층은 각각 복사 길이의 약 0.35 % 두께입니다.
-    </Step>
-    <Step state="limits">
-      이제 두 가지가 한계를 정합니다. 안쪽 층은 지지대 위에 놓인 많은 평평한 칩으로 만들어져 있고, 지지대, 냉각관, 케이블이 실리콘 자체보다 훨씬 많은 물질을 더합니다. 그리고 빔 파이프가 얼마나 가까이 갈 수 있는지를 정합니다.
-    </Step>
-    <Step state="flat-wafer">
-      ITS3의 발상은 웨이퍼 전체를 칩 하나로 쓰는 것입니다. 큰 칩을 만드는 공정과 같은 스티칭으로 똑같은 블록을 나란히 놓으면 길이 약 26 센티미터의 센서가 됩니다. 그런 다음 수십 마이크로미터까지 얇게 깎습니다.
-    </Step>
-    <Step state="bending">
-      이렇게 얇은 실리콘은 종이처럼 휘어집니다. 그러니 구부립니다.
-    </Step>
-    <Step state="cylinder">
-      반원통 두 개가 층 하나를 이룹니다. 센서가 곧 구조물입니다. 가벼운 발포체로만 받치고 공기 흐름으로 식히므로, 실리콘 외에는 물질이 거의 없습니다. 가장 안쪽 층은 약 2 센티미터까지 들어옵니다.
-    </Step>
-    <Step state="material">
-      층당 물질은 복사 길이의 약 0.07 %로, 이전보다 몇 배 줄어듭니다. 입자가 덜 산란하며, 궤적이 충돌점을 비껴가는 거리인 충돌 매개변수(impact parameter)는 설계 연구에 따르면 전체 운동량 범위에서 약 두 배 정밀하게 측정됩니다.
-    </Step>
-  </Scene>
+  <Explainer id="its2-to-its3" />
 
   <Figure kind="schematic" caption="개념도: 평평한 웨이퍼 크기의 센서가 반원통으로 휘어집니다. 축척은 맞지 않습니다.">
     <Scene id="sc.its3-bending">
@@ -456,23 +370,7 @@ draft: true
     </Scene>
   </Figure>
 
-  <Walkthrough scene="sc.walkthrough-its3-heavyflavour" experiment="ALICE ITS3" also="같은 원리: 모든 꼭짓점 검출기. 첫 층이 가깝고 얇을수록 꼭짓점 분해능이 좋아집니다.">
-    <Step state="goal" kind="goal">
-      1 밀리미터의 몇 분의 일을 가서 붕괴하는 c 쿼크 입자(맵시 입자)를, 충돌점에서 바로 만들어진 수많은 입자와 가려냅니다.
-    </Step>
-    <Step state="vertex" kind="signal">
-      첫째 층은 충돌에 아주 가까운 한 점을 재고, 둘째 층은 또 다른 점을 잽니다. 두 점이 꼭짓점(vertex)으로 거슬러 가는 직선을 정합니다.
-    </Step>
-    <Step state="extrapolate" kind="signal">
-      직선을 충돌점까지 연장합니다. 첫째 점이 가까우므로 위치 오차와, 빔 파이프와 첫째 층에서의 산란이 조금만 영향을 줍니다.
-    </Step>
-    <Step state="displaced" kind="readout">
-      1차 꼭짓점을 수십 마이크로미터 비껴가는 궤적은 아래쪽에서 일어난 붕괴에서 온 것입니다. 수명이 약 1 피코초인 c 쿼크와 b 쿼크 강입자가 바로 그런 궤적을 만듭니다.
-    </Step>
-    <Step state="trick" kind="trick">
-      비껴간 거리의 분해능은 센서 오차와 산란 오차를 제곱합으로 더한 값이며, 둘 다 첫 층이 얼마나 가까운지에 따라 커지거나 작아집니다. 물질이 적고 반지름이 작을수록 둘 다 좋아집니다.
-    </Step>
-  </Walkthrough>
+  <Explainer id="alice-its3" />
 
   <Deeper title="충돌 매개변수 분해능">
     반지름 $r_1 < r_2$인 두 층의 위치 분해능이 $\sigma_1,\sigma_2$이고 산란을 무시하면, 꼭짓점에서의 외삽 오차는 다음과 같습니다.
@@ -486,14 +384,7 @@ draft: true
 
   <Bridge id="sc-its3-to-hi-detection" />
 
-  <Scene id="sc.cbm-silicon">
-    <Step state="mvd">
-      다른 실험에서도 같은 발상을 씁니다. FAIR의 CBM은 가장 높은 바리온 밀도의 물질을 연구합니다. 마이크로 꼭짓점 검출기는 표적 바로 뒤 진공 속에 MAPS 스테이션을 두어, s 쿼크나 c 쿼크가 든 수명이 짧은 입자를 찾습니다.
-    </Step>
-    <Step state="sts">
-      그 뒤에는 쌍극 자석 안에 양면 실리콘 스트립 스테이션이 있습니다. 궤적마다 휘어짐을, 곧 운동량을 매초 수백만 번의 충돌에 대해 잽니다. 검출기는 연속으로 읽으며, 모든 신호에 타임스탬프를 붙입니다. 2025년 기준으로 이번 10년 말에 데이터 수집을 시작할 계획입니다.
-    </Step>
-  </Scene>
+  <Explainer id="cbm-silicon" />
 
   <Scene id="sc.future">
     <Step state="timing-4d">

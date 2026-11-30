@@ -1,0 +1,30 @@
+---
+explainer: dune
+lang: it
+topic: neutrinos
+layer: detection
+scene: nu.lartpc
+title: "DUNE"
+summary: "Una camera a proiezione temporale ad argon liquido"
+---
+
+<Walkthrough scene="nu.lartpc" experiment="DUNE" also="ICARUS (l'idea di Carlo Rubbia, al Gran Sasso), MicroBooNE e SBND al Fermilab.">
+  <Step state="argon" kind="goal">
+    Una fotografia completa di una singola interazione di neutrino. DUNE invierà un fascio dal Fermilab, vicino a Chicago, attraverso 1.300 km di Terra, fino a cisterne con decine di migliaia di tonnellate di argon liquido, a 1,5 km di profondità nel Sud Dakota.
+  </Step>
+  <Step state="ionize" kind="signal">
+    Un neutrino da GeV colpisce un nucleo di argon. Le particelle cariche che ne escono, un muone, protoni, pioni, ionizzano l'argon lungo i loro percorsi e lasciano scie di elettroni liberi.
+  </Step>
+  <Step state="drift" kind="signal">
+    Un campo elettrico attira gli elettroni verso la parete del rivelatore, per alcuni metri di deriva attraverso il liquido. È una <Term id="tpc">camera a proiezione temporale</Term> (TPC) su grande scala.
+  </Step>
+  <Step state="wires" kind="signal">
+    Piani di fili registrano quando, e su quali fili, arriva la carica. Due o tre piani con i fili orientati ad angoli diversi danno due coordinate. Il tempo di arrivo dà la terza.
+  </Step>
+  <Step state="event" kind="readout">
+    Un'immagine tridimensionale dell'intera interazione, con dettagli più fini di un centimetro. Ogni traccia mostra la sua direzione, la sua lunghezza (e quindi la sua energia) e quanto densamente ionizza, il che dice di che particella si tratta: il muone lascia una traccia sottile, un protone che si ferma ne lascia una densa.
+  </Step>
+  <Step state="purity" kind="trick">
+    La purezza. Gli elettroni che derivano per metri si perdono se è presente un po' di ossigeno o di acqua, che li cattura. Per questo l'argon viene purificato ben al di sotto di una parte per miliardo. Un argon più puro consente una deriva più lunga, e un rivelatore più grande.
+  </Step>
+</Walkthrough>

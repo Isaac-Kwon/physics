@@ -1,0 +1,27 @@
+---
+explainer: alice-its3
+lang: en
+topic: semiconductor-detectors
+layer: case-its3
+scene: sc.walkthrough-its3-heavyflavour
+title: "ALICE ITS3"
+summary: "Finding charm decays a fraction of a millimetre from the collision"
+---
+
+<Walkthrough scene="sc.walkthrough-its3-heavyflavour" experiment="ALICE ITS3" also="Same principle: any vertex detector. The closer and thinner the first layer, the better the vertex resolution.">
+  <Step state="goal" kind="goal">
+    Tell apart a charm particle that decays after a fraction of a millimetre from the many particles produced at the collision point itself.
+  </Step>
+  <Step state="vertex" kind="signal">
+    The first layer measures a point very close to the collision, and the second layer a second one. The two define a line back to the vertex.
+  </Step>
+  <Step state="extrapolate" kind="signal">
+    Extrapolate the line to the collision point. Because the first point is close, errors in position, and scattering in the beam pipe and first layer, count only a little.
+  </Step>
+  <Step state="displaced" kind="readout">
+    A track that misses the primary vertex by tens of micrometres comes from a decay downstream. Charm and beauty hadrons, which live about a picosecond, make exactly such tracks.
+  </Step>
+  <Step state="trick" kind="trick">
+    The resolution of the miss distance combines, in quadrature, the sensor error and the scattering error, both scaled by how close the first layer is. Less material and a smaller radius improve both.
+  </Step>
+</Walkthrough>

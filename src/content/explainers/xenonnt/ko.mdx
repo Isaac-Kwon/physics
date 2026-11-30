@@ -1,0 +1,33 @@
+---
+explainer: xenonnt
+lang: ko
+topic: dark-matter
+layer: direct-detection
+scene: dm.xenon-tpc
+title: "XENONnT"
+summary: "이중상 액체 제논 시간 투영 상자"
+---
+
+<Walkthrough scene="dm.xenon-tpc" experiment="XENONnT" also="LZ와 PandaX-4T(모두 이중상 액체 제논 시간 투영 상자).">
+  <Step state="cutaway" kind="goal">
+    암흑물질 입자가 제논 원자핵 하나를 아주 조금 걷어차는 순간을 잡는 것입니다. 검출기는 깊은 지하에 있는, 액체 제논 수 톤이 든 키 큰 원통이며, 위에는 얇은 제논 기체 층이, 위아래에는 광센서 배열이 있습니다.
+  </Step>
+  <Step state="recoil" kind="signal">
+    암흑물질 입자가 제논 원자핵에 부딪히면 핵은 수 keV에서 수십 keV의 에너지로 되튑니다. 이것이 <Term id="nuclear-recoil">핵 되튐</Term>(nuclear recoil)입니다. 원자핵이 멈추기 전까지 액체 속을 수십 나노미터 움직입니다.
+  </Step>
+  <Step state="s1" kind="signal">
+    되튀는 원자핵은 아주 짧은 경로를 따라 제논 원자를 들뜨게 하고 이온화합니다. 들뜬 원자는 몇 나노초 안에 자외선 섬광을 냅니다. 센서는 수십 개의 광자로 이루어진 짧은 섬광을 봅니다. 이것이 첫 번째 신호인 S1입니다.
+  </Step>
+  <Step state="drift" kind="signal">
+    그 사이 풀려난 전자 일부는 재결합을 피합니다. 1 cm당 수백 볼트의 전기장이 이 전자들을 마이크로초당 수 밀리미터의 속도로 액체 속에서 위로 끌어올립니다. 꼭대기에 닿기까지 최대 약 1밀리초가 걸립니다.
+  </Step>
+  <Step state="s2" kind="signal">
+    표면에서 전자들은 기체 속으로 끌려 나가고, 훨씬 강한 전기장이 이들을 가속하여 기체 원자를 들뜨게 합니다. 이렇게 더 밝고 더 긴 섬광 S2가 생기며, 추출된 전자 하나가 검출되는 광자 수십 개를 만듭니다. 그래서 전자 하나만으로도 볼 수 있습니다.
+  </Step>
+  <Step state="reconstruct" kind="readout">
+    위쪽 센서는 S2가 어디서 켜지는지, 곧 수평 위치를 봅니다. S1과 S2 사이의 지연이 깊이를 줍니다. 둘을 합치면 1 cm 안팎의 3차원 위치를 얻습니다. 벽 가까운 사건은 버립니다. 제논이 스스로 중심부를 차폐합니다. S1과 S2의 크기가 에너지를 줍니다.
+  </Step>
+  <Step state="s2-s1-ratio" kind="trick">
+    비결은 S2/S1 비율입니다. 핵 되튐(신호)은 에너지를 아주 작은 궤적에 몰아넣으므로 많은 전자가 재결합하여 빛이 더 많고 전하는 더 적습니다. 전자 되튐(electron recoil, 주된 배경인 방사능에서 나옴)은 상대적으로 전하가 더 많습니다. 둘은 서로 다른 띠에 놓입니다. 직접 사건을 분류해 보세요.
+  </Step>
+</Walkthrough>

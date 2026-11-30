@@ -1,0 +1,30 @@
+---
+explainer: homestake
+lang: ko
+topic: neutrinos
+layer: detection
+scene: nu.radiochem
+title: "홈스테이크"
+summary: "태양 중성미자를 원자 하나씩 세기"
+---
+
+<Walkthrough scene="nu.radiochem" experiment="Homestake" also="염소 대신 갈륨을 쓰는 GALLEX/GNO(그란사소)와 SAGE(바크산).">
+  <Step state="tank" kind="goal">
+    태양 중성미자를 원자 하나씩 세는 것입니다. 1960년대에 레이먼드 데이비스 주니어는 세정액인 퍼클로로에틸렌 약 600톤이 든 탱크를, 사우스다코타의 홈스테이크 금광 1.5 km 아래에 설치했습니다.
+  </Step>
+  <Step state="capture" kind="signal">
+    이따금 중성미자가 염소-37 원자핵에 부딪혀 방사성 아르곤-37로 바꿉니다. $\nu_e + {}^{37}\mathrm{Cl} \to {}^{37}\mathrm{Ar} + e^-$. 탱크 전체에서 이틀에 한 번쯤 일어나는 일입니다.
+  </Step>
+  <Step state="extract" kind="signal">
+    몇 주마다 탱크에 헬륨을 불어 넣습니다. 비활성 기체인 아르곤은 어디에도 달라붙지 않고 쓸려 나옵니다. 작은 포집기(trap)에 수십 개의 원자가 모입니다.
+  </Step>
+  <Step state="count" kind="signal">
+    아르곤-37은 반감기 35일의 방사성 원소입니다. 포집기를 작은 계수기에 넣고, 원자가 붕괴하며 아주 작은 전자 다발을 내놓을 때마다 하나씩 셉니다.
+  </Step>
+  <Step state="rate" kind="readout">
+    몇 주에 걸쳐 평균 낸, 도착한 중성미자의 수입니다. 방향이나 도착 시각, 맛깔은 전혀 알 수 없습니다. 예측의 약 3분의 1이라는 답이 태양 중성미자 문제의 시작이었습니다.
+  </Step>
+  <Step state="needle" kind="trick">
+    가려내는 일은 화학이 합니다. 약 $10^{30}$개의 염소 원자 속에서 아르곤 원자 수십 개를 찾는 일은 불가능해 보이지만, 비활성 기체는 거의 완전히 쓸어 낼 수 있고 탱크 안의 다른 어떤 것도 아르곤으로 바뀌지 않습니다.
+  </Step>
+</Walkthrough>

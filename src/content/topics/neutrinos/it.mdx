@@ -173,49 +173,11 @@ draft: true
 
   Seguono sei modi per catturare i neutrini. Ciascuno è una risposta diversa a una sola domanda: qual è l'unico segnale che solo un neutrino può produrre?
 
-  <Walkthrough scene="nu.radiochem" experiment="Homestake" also="GALLEX/GNO (Gran Sasso) e SAGE (Baksan), che usano il gallio al posto del cloro.">
-    <Step state="tank" kind="goal">
-      Contare i neutrini solari, un atomo alla volta. Negli anni Sessanta Raymond Davis Jr. collocò una cisterna di circa 600 tonnellate di liquido per la pulizia, il percloroetilene, a 1,5 km di profondità nella miniera d'oro di Homestake, nel Sud Dakota.
-    </Step>
-    <Step state="capture" kind="signal">
-      Di tanto in tanto un neutrino colpisce un nucleo di cloro-37 e lo trasforma in argon-37 radioattivo: $\nu_e + {}^{37}\mathrm{Cl} \to {}^{37}\mathrm{Ar} + e^-$. Succede circa una volta ogni un paio di giorni nell'intera cisterna.
-    </Step>
-    <Step state="extract" kind="signal">
-      Ogni poche settimane si fa gorgogliare elio attraverso la cisterna. L'argon, un gas nobile, non si attacca a nulla e viene portato via. Alcune decine di atomi si raccolgono in una piccola trappola.
-    </Step>
-    <Step state="count" kind="signal">
-      L'argon-37 è radioattivo, con un tempo di dimezzamento di 35 giorni. La trappola viene collocata in un piccolo contatore, e ogni atomo viene contato quando decade ed emette un minuscolo sbuffo di elettroni.
-    </Step>
-    <Step state="rate" kind="readout">
-      Quanti neutrini sono arrivati, mediati su settimane. Niente sulla direzione, sul tempo di arrivo o sul sapore. La risposta, circa un terzo della previsione, diede inizio al problema dei neutrini solari.
-    </Step>
-    <Step state="needle" kind="trick">
-      È la chimica a fare la selezione. Trovare alcune decine di atomi di argon tra circa $10^{30}$ atomi di cloro sembra impossibile, ma un gas nobile può essere spazzato via quasi completamente, e nient'altro nella cisterna si trasforma in argon.
-    </Step>
-  </Walkthrough>
+  <Explainer id="homestake" />
 
   <Primer id="cherenkov" />
 
-  <Walkthrough scene="nu.water-cherenkov" experiment="Super-Kamiokande" also="Hyper-Kamiokande (in costruzione) e il precedente Kamiokande.">
-    <Step state="tank" kind="goal">
-      Catturare singoli neutrini in tempo reale e ricavarne direzione, energia e sapore. Super-Kamiokande è una cisterna di 50.000 tonnellate di acqua ultrapura, 1 km sotto il monte Ikeno in Giappone, rivestita da circa 11.000 grandi sensori di luce. Trascina la figura per ruotare la cisterna.
-    </Step>
-    <Step state="interaction" kind="signal">
-      Raramente un neutrino colpisce un atomo dell'acqua. Un neutrino muonico produce un muone, un neutrino elettronico un elettrone. Questa particella carica porta con sé la maggior parte dell'energia e si muove quasi alla velocità della luce.
-    </Step>
-    <Step state="cone" kind="signal">
-      Nell'acqua la luce viaggia ad appena il 75% della sua velocità nel vuoto, quindi la particella la supera. Lascia un cono di <Term id="cherenkov-radiation">luce Čerenkov</Term>, con apertura di circa 41° rispetto alla sua traiettoria.
-    </Step>
-    <Step state="ring" kind="signal">
-      Il cono raggiunge la parete della cisterna come un anello di <Term id="photomultiplier">fotomoltiplicatori</Term> accesi. Il centro dell'anello indica la direzione della traiettoria della particella, e la luce totale cresce con la sua energia.
-    </Step>
-    <Step state="reconstruct" kind="readout">
-      La direzione e l'energia della particella, e un primo indizio sulla sua identità, tutto dal disegno dei sensori accesi, evento per evento. La direzione del neutrino si ricava da quella della particella carica.
-    </Step>
-    <Step state="ring-sharpness" kind="trick">
-      Un muone vola in linea retta, quindi il suo anello è nitido. Un elettrone produce un piccolo <Term id="shower">sciame</Term> di elettroni e fotoni, ciascuno con il proprio cono, quindi l'anello è sfocato. Un anello nitido indica un neutrino muonico, uno sfocato un neutrino elettronico. Provaci.
-    </Step>
-  </Walkthrough>
+  <Explainer id="super-kamiokande" />
 
   <Widget name="RingClassifier" />
 
@@ -227,26 +189,7 @@ draft: true
 
   <Primer id="scintillation" />
 
-  <Walkthrough scene="nu.ibd" experiment="JUNO" also="RENO (Corea), Daya Bay e Double Chooz, che usano allo stesso modo gli antineutrini da reattore; KamLAND in Giappone.">
-    <Step state="reactor" kind="goal">
-      Catturare gli antineutrini elettronici dei reattori nucleari a circa 50 km di distanza e misurarne con precisione l'energia. JUNO, nella Cina meridionale, contiene 20.000 tonnellate di <Term id="scintillator">scintillatore</Term> liquido in una sfera trasparente, osservata da decine di migliaia di sensori di luce. Ha iniziato a prendere dati nel 2025.
-    </Step>
-    <Step state="inverse-beta" kind="signal">
-      Un antineutrino colpisce un protone, un nucleo di idrogeno del liquido. È il <Term id="inverse-beta-decay">decadimento beta inverso</Term>: $\bar\nu_e + p \to e^+ + n$. Richiede almeno 1,8 MeV, e i reattori ne producono in abbondanza sopra questa soglia.
-    </Step>
-    <Step state="prompt" kind="signal">
-      Il positrone si ferma entro pochi centimetri e annichila con un elettrone. Il liquido lampeggia: un primo impulso di luce. La sua intensità corrisponde all'energia dell'antineutrino, meno circa 0,8 MeV.
-    </Step>
-    <Step state="delayed" kind="signal">
-      Nel frattempo il neutrone vaga e rallenta. Dopo decine o centinaia di microsecondi viene catturato da un nucleo di idrogeno, che emette un raggio gamma da 2,2 MeV: un secondo lampo, più debole, a qualche decina di centimetri di distanza.
-    </Step>
-    <Step state="energy" kind="readout">
-      Il primo lampo dà l'energia dell'antineutrino con una precisione di pochi per cento. Se ne raccolgono molti e lo spettro mostra quanti ne mancano a ciascuna energia. Quelli mancanti hanno oscillato.
-    </Step>
-    <Step state="coincidence" kind="trick">
-      La coincidenza ritardata. Contano solo due lampi quasi nello stesso punto e a breve distanza di tempo, con le energie giuste. La radioattività naturale lampeggia ovunque, ma raramente in coppie simili. Si restringe la finestra temporale e il fondo scompare.
-    </Step>
-  </Walkthrough>
+  <Explainer id="juno" />
 
   <Widget name="IbdCoincidence" />
 
@@ -254,65 +197,11 @@ draft: true
 
   <Primer id="tpc" />
 
-  <Walkthrough scene="nu.lartpc" experiment="DUNE" also="ICARUS (l'idea di Carlo Rubbia, al Gran Sasso), MicroBooNE e SBND al Fermilab.">
-    <Step state="argon" kind="goal">
-      Una fotografia completa di una singola interazione di neutrino. DUNE invierà un fascio dal Fermilab, vicino a Chicago, attraverso 1.300 km di Terra, fino a cisterne con decine di migliaia di tonnellate di argon liquido, a 1,5 km di profondità nel Sud Dakota.
-    </Step>
-    <Step state="ionize" kind="signal">
-      Un neutrino da GeV colpisce un nucleo di argon. Le particelle cariche che ne escono, un muone, protoni, pioni, ionizzano l'argon lungo i loro percorsi e lasciano scie di elettroni liberi.
-    </Step>
-    <Step state="drift" kind="signal">
-      Un campo elettrico attira gli elettroni verso la parete del rivelatore, per alcuni metri di deriva attraverso il liquido. È una <Term id="tpc">camera a proiezione temporale</Term> (TPC) su grande scala.
-    </Step>
-    <Step state="wires" kind="signal">
-      Piani di fili registrano quando, e su quali fili, arriva la carica. Due o tre piani con i fili orientati ad angoli diversi danno due coordinate. Il tempo di arrivo dà la terza.
-    </Step>
-    <Step state="event" kind="readout">
-      Un'immagine tridimensionale dell'intera interazione, con dettagli più fini di un centimetro. Ogni traccia mostra la sua direzione, la sua lunghezza (e quindi la sua energia) e quanto densamente ionizza, il che dice di che particella si tratta: il muone lascia una traccia sottile, un protone che si ferma ne lascia una densa.
-    </Step>
-    <Step state="purity" kind="trick">
-      La purezza. Gli elettroni che derivano per metri si perdono se è presente un po' di ossigeno o di acqua, che li cattura. Per questo l'argon viene purificato ben al di sotto di una parte per miliardo. Un argon più puro consente una deriva più lunga, e un rivelatore più grande.
-    </Step>
-  </Walkthrough>
+  <Explainer id="dune" />
 
-  <Walkthrough scene="nu.neutrino-telescope" experiment="IceCube" also="KM3NeT (mar Mediterraneo) e Baikal-GVD (lago Bajkal), che usano acqua invece del ghiaccio.">
-    <Step state="lattice" kind="goal">
-      Catturare i neutrini rari e di altissima energia, quindi il rivelatore deve essere enorme. IceCube è un chilometro cubo di ghiaccio limpido al Polo Sud, con 86 cavi che portano ciascuno 60 sensori di luce, appesi tra 1,5 e 2,5 km di profondità. Trascina la figura per ruotare il rivelatore.
-    </Step>
-    <Step state="muon" kind="signal">
-      Un neutrino muonico colpisce un nucleo nel ghiaccio o nella roccia sottostante e produce un muone. Ad alta energia il muone prosegue per chilometri, emettendo luce Čerenkov lungo tutto il suo percorso.
-    </Step>
-    <Step state="timing" kind="signal">
-      Ogni sensore registra quando la luce lo raggiunge. Il cono di luce attraversa i sensori uno dopo l'altro, come un'ola in uno stadio.
-    </Step>
-    <Step state="direction" kind="readout">
-      L'ordine dei tempi di arrivo dà la direzione del muone, con una precisione di circa un grado o meglio alle energie più alte. La quantità totale di luce ne dà l'energia.
-    </Step>
-    <Step state="earth-shield" kind="trick">
-      Guardare in basso. I muoni prodotti dai raggi cosmici nell'atmosfera inondano il rivelatore dall'alto. La Terra li ferma. Un muone che sale attraverso il pianeta può essere stato prodotto soltanto da un neutrino.
-    </Step>
-  </Walkthrough>
+  <Explainer id="icecube" />
 
-  <Walkthrough scene="nu.cevns" experiment="COHERENT" also="CONUS+ e altri esperimenti ai reattori con rivelatori a soglia bassissima.">
-    <Step state="goal" kind="goal">
-      Vedere un neutrino diffondersi su un nucleo intero in un colpo solo. Il processo, la diffusione coerente elastica neutrino-nucleo (CEvNS), fu previsto nel 1974 e osservato per la prima volta nel 2017 da COHERENT, alla Spallation Neutron Source di Oak Ridge, in Tennessee.
-    </Step>
-    <Step state="target" kind="signal">
-      Neutrini di alcune decine di MeV arrivano in brevi impulsi dalla sorgente di neutroni e attraversano un cristallo di ioduro di cesio di circa 15 kg, a circa 20 m di distanza.
-    </Step>
-    <Step state="coherent" kind="signal">
-      A questa energia la lunghezza d'onda del neutrino è maggiore del nucleo, quindi non vede i singoli protoni e neutroni. Spinge il nucleo intero. I contributi di tutti i neutroni si sommano, e la probabilità cresce circa come il quadrato del loro numero.
-    </Step>
-    <Step state="recoil" kind="signal">
-      Il nucleo rincula con un'energia minuscola, pochi keV: una spintarella. Nel cristallo produce una manciata di fotoni, raccolti da un fotomoltiplicatore.
-    </Step>
-    <Step state="rate" kind="readout">
-      Il tasso e l'energia dei rinculi, confrontati con la previsione del Modello Standard. Il segnale è solo di pochi fotoni, quindi la soglia del rivelatore deve essere bassissima e il suo rumore piccolissimo.
-    </Step>
-    <Step state="fog" kind="trick">
-      La coerenza rende l'interazione così probabile che basta un rivelatore da circa 15 kg. Ma il rinculo nucleare assomiglia anche al segnale di una particella di materia oscura. I grandi rivelatori di materia oscura a xeno hanno riportato nel 2024 i primi indizi di neutrini solari visti in questo modo, e la prossima generazione ne vedrà molti: la «nebbia di neutrini».
-    </Step>
-  </Walkthrough>
+  <Explainer id="coherent" />
 
   <Bridge id="nu-cevns-to-dm-frontier" />
 
@@ -374,45 +263,13 @@ draft: true
     I neutrini sterili molto più pesanti, con masse di alcuni keV, sono un'altra idea: sono un candidato per la materia oscura. Si veda la pagina sulla materia oscura.
   </Deeper>
 
-  <Walkthrough scene="nu.dbd-spectrum" experiment="LEGEND" also="GERDA (Gran Sasso) e il MAJORANA DEMONSTRATOR (Sud Dakota), i suoi predecessori; KamLAND-Zen (xeno-136 sciolto in scintillatore liquido).">
-    <Step state="decay" kind="goal">
-      Trovare un decadimento di un nucleo in un altro in cui vengono emessi due elettroni e nessun neutrino. Nel doppio decadimento beta ordinario sfuggono anche due antineutrini. Se il neutrino è la propria antiparticella, il decadimento senza neutrini può avvenire, con una probabilità estremamente bassa.
-    </Step>
-    <Step state="source-detector" kind="signal">
-      Il progetto insolito: il nucleo che decade <em>è</em> il rivelatore. LEGEND, al Gran Sasso in Italia, usa cristalli di germanio arricchito in germanio-76. Gli elettroni si fermano dentro il cristallo e liberano lì la loro carica. Nulla va perso.
-    </Step>
-    <Step state="sum-energy" kind="signal">
-      Il rivelatore misura l'energia totale dei due elettroni. Il decadimento ordinario condivide l'energia con due antineutrini, quindi il totale è distribuito su un continuo. Il decadimento senza neutrini non ha nient'altro che porti via energia, quindi il totale è sempre lo stesso: l'energia del decadimento, $Q$.
-    </Step>
-    <Step state="spectrum" kind="readout">
-      Un istogramma di energia di molti decadimenti. Una gobba continua dal decadimento ordinario e, se il processo esiste, un picco stretto proprio alla sua fine.
-    </Step>
-    <Step state="resolution" kind="trick">
-      Risoluzione e silenzio. Il picco è visibile solo se la risoluzione in energia del rivelatore è molto più stretta del bordo della gobba, e se la radioattività di fondo è quasi nulla. Per questo questi esperimenti stanno in profondità sottoterra, nei materiali più puliti. Prova a peggiorare la risoluzione.
-    </Step>
-  </Walkthrough>
+  <Explainer id="legend" />
 
   <Widget name="DbdSpectrum" />
 
   <Bridge id="nu-0vbb-to-sc-zoo" />
 
-  <Walkthrough scene="nu.bolometer-3d" experiment="AMoRE e CUPID" also="CUORE (cristalli di biossido di tellurio, dal 2017, nel criostato che CUPID riutilizzerà) e CUPID-Mo (un dimostratore da 20 cristalli a Modane, in Francia).">
-    <Step state="tower" kind="goal">
-      La stessa ricerca del doppio decadimento beta senza neutrini, con molibdeno-100 e un termometro al posto di un rivelatore di carica. AMoRE, gestito dall'IBS Center for Underground Physics in Corea, e CUPID, un esperimento internazionale al Gran Sasso in Italia, impilano cristalli di molibdato di litio in torri. Le torri sono sospese all'interno di un criostato raffreddato a circa 10 mK, un centesimo di grado sopra lo zero assoluto. Trascina la figura per ruotare la torre.
-    </Step>
-    <Step state="crystal" kind="signal">
-      Ogni cristallo è largo alcuni centimetri e pesa alcune centinaia di grammi. Il suo molibdeno è arricchito oltre il 95% nell'isotopo 100. Gli è attaccato un sensore di temperatura. Accanto c'è un sottile wafer di germanio che funziona da rivelatore di luce. A 10 mK il cristallo contiene pochissimo calore: la sua capacità termica scende come il cubo della temperatura. Quindi anche pochi MeV lo riscaldano in modo misurabile, di circa un decimilionesimo di grado. CUPID legge il riscaldamento con un termistore di germanio, la cui resistenza cambia. AMoRE usa un calorimetro magnetico metallico (MMC), la cui magnetizzazione cambia, letta da un SQUID.
-    </Step>
-    <Step state="event" kind="signal">
-      Un nucleo di molibdeno-100 nel cristallo decade in rutenio-100 ed emette due elettroni. Si fermano entro pochi millimetri. Quasi tutta la loro energia diventa calore: il cristallo si scalda, poi si raffredda di nuovo in una frazione di secondo. Una piccola parte diventa un lampo di luce di scintillazione. Il wafer di germanio la assorbe e si scalda anche lui, di molto meno. Un evento, due segnali: calore e luce.
-    </Step>
-    <Step state="spectrum" kind="readout">
-      Il calore dà l'energia totale dei due elettroni, con una precisione di 5–10 keV a 3 MeV, pari a qualche decimo di percento. Il decadimento senza neutrini aggiungerebbe un picco stretto a $Q = 3034$ keV. Questo numero è il motivo per cui è stato scelto il molibdeno-100. Il raggio gamma naturale più intenso, dal tallio-208, porta 2615 keV, e sopra quella soglia il fondo gamma cala bruscamente. Il germanio-76, con $Q = 2039$ keV, sta al di sotto di quella linea. Ciò che resta vicino a 3 MeV sono soprattutto particelle alfa da contaminazione superficiale, che possono lasciare una parte qualsiasi della loro energia.
-    </Step>
-    <Step state="light-heat" kind="trick">
-      Il rapporto tra luce e calore. A parità di calore, elettroni e raggi gamma producono circa cinque volte più luce delle particelle alfa. Riportando la luce in funzione del calore per ogni evento, i due tipi cadono su bande separate. Gli eventi sulla banda alfa vengono scartati: più del 99,9% delle alfa, come mostrò CUPID-Mo. I cristalli di tellurio di CUORE brillano appena, quindi non avrebbero potuto farlo. È questa la «identificazione delle particelle» nel nome di CUPID.
-    </Step>
-  </Walkthrough>
+  <Explainer id="amore-cupid" />
 
   | | AMoRE-II | CUPID |
   |---|---|---|

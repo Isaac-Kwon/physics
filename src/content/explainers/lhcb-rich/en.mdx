@@ -1,0 +1,27 @@
+---
+explainer: lhcb-rich
+lang: en
+topic: detectors
+layer: measurement
+scene: det.walkthrough-rich
+title: "The LHCb RICH detectors"
+summary: "Telling kaons from pions by rings of Cherenkov light"
+---
+
+<Walkthrough scene="det.walkthrough-rich" experiment="LHCb's ring-imaging Cherenkov detector" also="Belle II (its ARICH and TOP counters), ALICE HMPID, and neutrino experiments that image rings in water.">
+  <Step state="goal" kind="goal">
+    Tell a kaon from a pion at the same momentum, with a measured momentum of tens of GeV/c.
+  </Step>
+  <Step state="cone" kind="signal">
+    The particle crosses a radiator, a gas or a block of aerogel, with refractive index only slightly above one. It travels faster than light does in that material and emits a cone of Cherenkov light.
+  </Step>
+  <Step state="ring" kind="signal">
+    A spherical mirror focuses the cone onto a plane of photon detectors. Wherever along its path a photon was emitted, it lands on a circle. The photons form a ring.
+  </Step>
+  <Step state="radius" kind="readout">
+    The radius of the ring gives the opening angle $\theta_c$, and the angle gives the speed through $\cos\theta_c = 1/(n\beta)$. With the momentum from the tracker, the mass follows. A pion makes a larger ring than a kaon of the same momentum.
+  </Step>
+  <Step state="focus" kind="trick">
+    The mirror turns angle into radius, so the ring does not blur when the emission point moves along the track. Two radiators with different indices cover a wide momentum range, since each is blind below its own threshold.
+  </Step>
+</Walkthrough>

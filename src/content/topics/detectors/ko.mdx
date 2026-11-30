@@ -76,17 +76,7 @@ draft: true
     </Step>
   </Scene>
 
-  <Scene id="det.cloud-chamber">
-    <Step state="vapour">
-      안개 상자는 집에서도 만들 수 있습니다. 바닥이 차가운 밀폐 상자에 알코올 증기를 채웁니다. 증기가 과포화되어 곧 응결할 준비가 됩니다.
-    </Step>
-    <Step state="track">
-      빠른 하전 입자가 지나가며 증기를 이온화합니다. 이온이 물방울의 씨앗이 됩니다. 안개의 가는 흰 선이 나타났다가 1초쯤 뒤에 사라집니다.
-    </Step>
-    <Step state="muons">
-      보이는 곧은 선의 대부분은 우주선 뮤온으로, 1제곱센티미터에 1분마다 하나꼴로, 손바닥에는 1초에 하나 넘게 지나갑니다. 짧고 굵은 궤적은 알파 입자입니다.
-    </Step>
-  </Scene>
+  <Explainer id="cloud-chamber" />
 
   같은 요령, 곧 이온화가 눈에 보이는 변화의 씨앗이 된다는 것이 아래의 모든 검출기에 흐르고 있습니다. 바뀐 것은 읽는 방법뿐입니다. 눈에서 필름으로, 다시 전자회로로 왔습니다.
 </Layer>
@@ -241,26 +231,7 @@ draft: true
   <Bridge id="det-measurement-to-dm-direct" />
   <Bridge id="det-measurement-to-hi-detection" />
 
-  <Walkthrough scene="det.walkthrough-calorimeter" experiment="the CMS electromagnetic calorimeter" also="ATLAS(납판 사이의 액체 아르곤), ALICE PHOS, 그리고 모든 충돌기와 고정 표적 실험의 열량계.">
-    <Step state="goal" kind="goal">
-      밀도 높은 섬광 결정 덩어리 안에서 전자 하나나 광자 하나를 완전히 멈춰 세워 그 에너지를 잽니다.
-    </Step>
-    <Step state="shower" kind="signal">
-      입자는 복사 길이가 1 센티미터도 안 되는 텅스텐산 납 결정으로 들어갑니다. 몇 센티미터 안에 샤워가 시작되고, 샤워는 복사 길이 약 25개, 곧 깊이 약 23 cm의 결정을 채웁니다. 뒤로 빠져나가는 에너지는 없습니다.
-    </Step>
-    <Step state="light" kind="signal">
-      샤워의 하전 입자들이 결정을 들뜨게 하고, 결정은 섬광을 냅니다. 빛의 양은 쌓인 에너지에 비례하므로, 전체 빛은 들어온 입자의 에너지에 비례합니다.
-    </Step>
-    <Step state="photosensor" kind="signal">
-      결정 뒷면에 붙인 광센서가 빛을 전하로 바꿉니다. 결정의 폭은 몇 센티미터이므로 결정 하나는 샤워의 가로 방향 분포 가운데 작은 부분을 읽으며, 그 약 90 %가 반지름 2 cm의 몰리에르 반지름 안에 들어옵니다.
-    </Step>
-    <Step state="sum" kind="readout">
-      샤워 둘레 결정들의 신호를 더합니다. 합이 에너지를 주고, 분포의 무게 중심이 결정 하나보다 정밀하게 위치를 줍니다.
-    </Step>
-    <Step state="containment" kind="trick">
-      샤워가 통째로 흡수되므로 에너지가 클수록 입자가 많습니다. 그래서 통계적 요동이 더 많은 입자 수에 대해 상대적으로 작아지므로 에너지가 클수록 상대 정밀도가 좋아집니다.
-    </Step>
-  </Walkthrough>
+  <Explainer id="cms-ecal" />
 
   <Figure kind="schematic" caption="개념도: 에너지에 따른 열량계의 상대 에너지 분해능. 에너지 의존성이 서로 다른 세 항과 그 제곱합.">
     <Scene id="det.energy-resolution">
@@ -293,23 +264,7 @@ draft: true
 
   <Primer id="particle-id" />
 
-  <Walkthrough scene="det.walkthrough-rich" experiment="LHCb's ring-imaging Cherenkov detector" also="Belle II(ARICH와 TOP 계수기), ALICE HMPID, 그리고 물에서 고리를 영상화하는 중성미자 실험.">
-    <Step state="goal" kind="goal">
-      같은 운동량의 케이온과 파이온을 구별합니다. 운동량은 수십 GeV/c로 측정되어 있습니다.
-    </Step>
-    <Step state="cone" kind="signal">
-      입자는 굴절률이 1보다 아주 조금 큰 기체나 에어로젤 덩어리, 곧 방사체를 지납니다. 그 물질 속에서 빛보다 빠르게 움직이므로 체렌코프 빛의 원뿔을 냅니다.
-    </Step>
-    <Step state="ring" kind="signal">
-      구면 거울이 원뿔을 광검출기 평면 위에 모읍니다. 경로의 어느 지점에서 광자가 나왔든 원 위에 떨어집니다. 광자들이 고리를 이룹니다.
-    </Step>
-    <Step state="radius" kind="readout">
-      고리의 반지름이 열린각 $\theta_c$를 주고, 열린각이 $\cos\theta_c = 1/(n\beta)$를 통해 속도를 줍니다. 궤적 검출기가 준 운동량과 합치면 질량이 나옵니다. 같은 운동량이면 파이온이 케이온보다 큰 고리를 만듭니다.
-    </Step>
-    <Step state="focus" kind="trick">
-      거울이 각도를 반지름으로 바꾸므로, 방출 지점이 궤적을 따라 움직여도 고리가 흐려지지 않습니다. 굴절률이 다른 두 방사체는 넓은 운동량 범위를 덮습니다. 각각이 자기 문턱 아래에서는 보지 못하기 때문입니다.
-    </Step>
-  </Walkthrough>
+  <Explainer id="lhcb-rich" />
 
   <Widget name="BetheBloch" mode="pid" />
 
@@ -384,23 +339,7 @@ draft: true
 
   <Widget name="ParticleSignatures" />
 
-  <Walkthrough scene="det.walkthrough-muon" experiment="the ATLAS muon spectrometer" also="CMS(표류관과 저항판 상자), 그리고 우주선 뮤온 망원경.">
-    <Step state="goal" kind="goal">
-      검출기 전체, 곧 수 미터의 흡수체를 막 통과해 나온 뮤온의 경로와 운동량을 잽니다.
-    </Step>
-    <Step state="drift-tube" kind="signal">
-      뮤온은 축을 따라 가는 철사가 달린, 기체로 채운 긴 관을 지납니다. 기체를 이온화하고, 떨어져 나온 전자는 철사 쪽으로 표류합니다.
-    </Step>
-    <Step state="circles" kind="signal">
-      전자가 철사에 닿는 데 걸린 시간은 궤적이 그 철사에서 얼마나 떨어져 있는지는 알려 주지만 방향은 알려 주지 않습니다. 철사 둘레의 원이 됩니다. 관을 여러 층으로 두면 원이 여럿 나옵니다.
-    </Step>
-    <Step state="fit" kind="readout">
-      궤적은 모든 원에 접하는 직선입니다. 큰 토로이드 자기장 속에서 휘어진 정도가 운동량을 주며, 수 미터에 걸쳐 관마다 100 마이크로미터보다 정밀하게 측정됩니다.
-    </Step>
-    <Step state="muon-trick" kind="trick">
-      뮤온 시스템은 모든 흡수체의 뒤에 있습니다. 강입자, 전자, 광자는 훨씬 앞에서 멈추므로, 여기에 궤적을 남긴 것은 모호함이 거의 없이 뮤온으로 식별할 수 있습니다.
-    </Step>
-  </Walkthrough>
+  <Explainer id="atlas-muon" />
 
   거의 모든 충돌기 실험에서 같은 순서로 같은 층이 쌓여 있습니다. 마지막 층에서는 이런 검출기를 만드는 데 무엇이 드는지, 그리고 제대로 작동하는지 어떻게 아는지를 묻습니다.
 </Layer>
@@ -443,47 +382,9 @@ draft: true
 
   지난 20년 동안 지어진 두 열량계는 설계가 풀어야 할 질문에서 어떻게 정해지는지를 보여 줍니다. 둘 다 위의 결정 열량계처럼 밀도 높은 물질에서 입자를 멈춥니다. 각각은 하나의 약점을 겨냥한 아이디어를 하나씩 더하고, 설계의 나머지는 거기서 따라 나옵니다.
 
-  <Walkthrough scene="det.walkthrough-dual-readout" experiment="the DREAM and RD52 dual-readout fibre calorimeters" also="HiDRa, FCC-ee용으로 제안된 IDEA 검출기의 2.5 m 시제품, 그리고 CEPC의 비슷한 설계들.">
-    <Step state="goal" kind="goal">
-      파이온이나 강입자 제트의 에너지를 전자의 에너지에 가까운 정밀도로 잽니다. 미래의 전자–양전자 충돌기는 두 제트의 질량으로 W 보손과 Z 보손을 구별하려 하는데, 두 질량은 약 10 GeV 떨어져 있습니다. 이를 위해서는 강입자 분해능이 약 30 %/√E 정도여야 하지만, 오늘날의 강입자 열량계는 약 50 %에서 100 %입니다.
-    </Step>
-    <Step state="problem" kind="signal">
-      어려움은 강입자 샤워 안에 있습니다. 샤워의 일부는 전자기적입니다. 중성 파이온은 곧바로 광자 둘로 붕괴하고, 이 광자들은 전자처럼 샤워를 만듭니다. 나머지는 원자핵을 깨뜨리는데, 원자핵을 풀어 헤치는 데 쓰인 에너지는 신호를 남기지 않습니다. 전자기 성분의 비율은 사건마다 달라지므로, 같은 파이온 에너지에서도 신호가 크게 다르게 나옵니다.
-    </Step>
-    <Step state="fibres" kind="signal">
-      답은 사건마다 그 비율을 재는 것입니다. 길이 2 m, 곧 핵 상호작용 길이 약 10개에 해당하는 구리 블록에 4 mm 간격으로 뚫린 구멍마다 두 종류의 섬유가 나란히 꿰어져 있습니다. 섬광 섬유는 에너지를 남기는 모든 하전 입자에 대해 빛을 냅니다. 투명 섬유는 플라스틱 속 빛의 속도보다 빠른 입자가 내는 체렌코프 빛만 냅니다. 강입자 샤워에서 이런 입자는 거의 전자기 성분의 전자와 양전자뿐입니다.
-    </Step>
-    <Step state="signals" kind="signal">
-      그래서 사건마다 두 숫자가 나옵니다. 섬광 섬유에서 나온 S와 투명 섬유에서 나온 C입니다. 전자에서는 둘이 일치합니다. 파이온에서는 C가 S에 못 미치며, 그 차이가 전자기 성분의 비율을 알려 줍니다. 대부분 전자기적인 샤워는 C가 S에 가깝고, 대부분 원자핵 파편으로 이루어진 샤워는 C가 훨씬 작습니다.
-    </Step>
-    <Step state="readout" kind="readout">
-      각 섬유 종류는 모듈 뒤쪽의 각자의 광센서로 갑니다. DREAM과 RD52에서는 광전자 증배관을 쓰고, 최근 시제품에서는 섬유마다 실리콘 광전자 증배관 하나씩을 씁니다. 두 값을 서로 대 놓고 그리면, 파이온 사건들은 전자의 점(C = S)과 순수 원자핵 샤워의 점을 잇는 직선 위에 떨어집니다.
-    </Step>
-    <Step state="correct" kind="trick">
-      이 직선을 C = S까지 거슬러 올라가면, 전자기 성분의 비율과 관계없이 에너지가 나옵니다. $E = (S-\chi C)/(1-\chi)$, 여기서 구리에 대해 $\chi \approx 0.3$이며, 이 값은 직선의 기울기로 정해집니다. 전자기 성분의 요동이 만든 폭은 사라지고, 남는 것은 주로 체렌코프 광자의 수와 옆으로 새는 에너지입니다.
-    </Step>
-  </Walkthrough>
+  <Explainer id="dual-readout" />
 
-  <Walkthrough scene="det.walkthrough-bic" experiment="the barrel imaging calorimeter of ePIC at the Electron-Ion Collider" also="GlueX 배럴 열량계(같은 납과 섬광 섬유 층으로 만들어짐), 그리고 CALICE의 실리콘 영상 열량계와 CMS 엔드캡 업그레이드.">
-    <Step state="goal" kind="goal">
-      많은 파이온 사이에서 산란된 전자를 찾고, 궤적 검출기와 자석 사이에 남은 좁은 공간에서 하나의 광자와 중성 파이온 붕괴의 두 광자를 구별합니다.
-    </Step>
-    <Step state="layers" kind="signal">
-      배럴은 빔 둘레의 48개 섹터로 되어 있고, 길이는 4.35 m이며, 빔선에서 82 cm 떨어진 곳에서 시작합니다. 각 섹터는 섬광 섬유가 든 납 층 12겹이 쌓인 것으로, 모두 합쳐 약 17 복사 길이입니다. 스택의 앞쪽 절반에는 얇은 실리콘 층이 들어갑니다. 첫 다섯 납 층 사이에 0.5 mm 픽셀을 가진 AstroPix 센서 네 평면을 둡니다.
-    </Step>
-    <Step state="electron" kind="signal">
-      전자는 첫 납 층에서 샤워를 시작합니다. 실리콘 평면들은 샤워가 자라는 모습을 기록합니다. 첫 평면에서는 픽셀 몇 개, 다음 평면에서는 많은 픽셀이 모인 좁은 중심부가 보입니다. 섬유는 납 층에 쌓인 에너지에서 나오는 섬광을 모으는데, 이는 거의 전자 에너지 전부입니다.
-    </Step>
-    <Step state="pion" kind="signal">
-      실리콘 층에서 같은 운동량의 파이온은 보통 얇은 궤적만 남깁니다. 뮤온처럼 평면마다 픽셀 하나씩입니다. 만약 상호작용하면 샤워는 더 늦게 시작되고, 더 넓고 더 불규칙하게 퍼집니다. 중성 파이온은 광자 둘로 붕괴하고, 두 광자는 열량계에 닿을 때 몇 센티미터, 곧 섬유 셀 하나 크기 정도 떨어져 있습니다. 섬유 셀에는 한 덩어리로 보이는 것이 실리콘에서는 두 중심부로 보입니다.
-    </Step>
-    <Step state="readout" kind="readout">
-      각 섬유 층은 양 끝에서 실리콘 광전자 증배관으로 읽히며, 폭 방향으로 다섯 셀로 나뉩니다. 두 끝의 합은 에너지를 주고, 그 비율과 시간차는 배럴을 따라 위치를 줍니다. 각 픽셀은 자신의 위치, 시각, 그리고 펄스가 문턱 위에 머무는 시간을 통해 모은 전하를 보고합니다.
-    </Step>
-    <Step state="image" kind="trick">
-      에너지와 영상이 함께 판단을 내립니다. 전자의 경우 에너지는 궤적 검출기가 잰 운동량과 맞고, 영상은 일찍 시작해 좁게 머무는 샤워를 보여 줍니다. 각각의 검사만으로는 일부 파이온이 빠져나가지만, 함께 쓰면 훨씬 많이 걸러냅니다. 앞 단계에서 본 것처럼, 같은 그림으로 광자 하나와 광자 둘을 구별합니다. 약 5 %/√E인 에너지 분해능은 섬유가 정하며, 실리콘은 그것을 위한 것이 아닙니다.
-    </Step>
-  </Walkthrough>
+  <Explainer id="epic-bic" />
 
   <Scene id="det.trigger">
     <Step state="rate">

@@ -1,0 +1,30 @@
+---
+explainer: super-kamiokande
+lang: it
+topic: neutrinos
+layer: detection
+scene: nu.water-cherenkov
+title: "Super-Kamiokande"
+summary: "Un rivelatore Čerenkov ad acqua"
+---
+
+<Walkthrough scene="nu.water-cherenkov" experiment="Super-Kamiokande" also="Hyper-Kamiokande (in costruzione) e il precedente Kamiokande.">
+  <Step state="tank" kind="goal">
+    Catturare singoli neutrini in tempo reale e ricavarne direzione, energia e sapore. Super-Kamiokande è una cisterna di 50.000 tonnellate di acqua ultrapura, 1 km sotto il monte Ikeno in Giappone, rivestita da circa 11.000 grandi sensori di luce. Trascina la figura per ruotare la cisterna.
+  </Step>
+  <Step state="interaction" kind="signal">
+    Raramente un neutrino colpisce un atomo dell'acqua. Un neutrino muonico produce un muone, un neutrino elettronico un elettrone. Questa particella carica porta con sé la maggior parte dell'energia e si muove quasi alla velocità della luce.
+  </Step>
+  <Step state="cone" kind="signal">
+    Nell'acqua la luce viaggia ad appena il 75% della sua velocità nel vuoto, quindi la particella la supera. Lascia un cono di <Term id="cherenkov-radiation">luce Čerenkov</Term>, con apertura di circa 41° rispetto alla sua traiettoria.
+  </Step>
+  <Step state="ring" kind="signal">
+    Il cono raggiunge la parete della cisterna come un anello di <Term id="photomultiplier">fotomoltiplicatori</Term> accesi. Il centro dell'anello indica la direzione della traiettoria della particella, e la luce totale cresce con la sua energia.
+  </Step>
+  <Step state="reconstruct" kind="readout">
+    La direzione e l'energia della particella, e un primo indizio sulla sua identità, tutto dal disegno dei sensori accesi, evento per evento. La direzione del neutrino si ricava da quella della particella carica.
+  </Step>
+  <Step state="ring-sharpness" kind="trick">
+    Un muone vola in linea retta, quindi il suo anello è nitido. Un elettrone produce un piccolo <Term id="shower">sciame</Term> di elettroni e fotoni, ciascuno con il proprio cono, quindi l'anello è sfocato. Un anello nitido indica un neutrino muonico, uno sfocato un neutrino elettronico. Provaci.
+  </Step>
+</Walkthrough>

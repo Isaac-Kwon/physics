@@ -1,0 +1,30 @@
+---
+explainer: cbm
+lang: en
+topic: heavy-ion
+layer: detection
+scene: hi.walkthrough-fixed-target
+title: "CBM"
+summary: "A fixed-target experiment at FAIR"
+---
+
+<Walkthrough scene="hi.walkthrough-fixed-target" experiment="CBM" also="HADES, NA61/SHINE, and STAR in its fixed-target mode.">
+  <Step state="cone" kind="goal">
+    Measure rare probes, such as electron pairs and particles with strange or charm quarks, in gold-on-target collisions at a few GeV per nucleon, up to ten million collisions every second. Particles come out in a forward cone.
+  </Step>
+  <Step state="silicon-stations" kind="signal">
+    The tracking is done by stations of silicon detectors, stacked along the beam in the forward cone. Pixel layers (MAPS) sit closest to the target, strip layers further out.
+  </Step>
+  <Step state="bend" kind="signal">
+    The stations sit inside a dipole magnet. The tracks curve in the horizontal plane, and their curvature gives momentum and charge, just as in the barrel case.
+  </Step>
+  <Step state="time-stamp" kind="signal">
+    Outer detectors identify the particles: time-of-flight walls measure speed, and a Cherenkov detector separates the fastest electrons from pions. Every hit comes with a time stamp.
+  </Step>
+  <Step state="reconstruct" kind="readout">
+    Software collects hits and assigns them to tracks. Tracks are grouped into events, and events are searched for rare signals such as electron pairs.
+  </Step>
+  <Step state="free-streaming" kind="trick">
+    The collisions come too fast to select one at a time. So every detector streams all hits, each with a time stamp, without a trigger. A computer sorts them into collisions afterwards, using time and position.
+  </Step>
+</Walkthrough>

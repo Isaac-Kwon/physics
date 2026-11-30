@@ -1,0 +1,66 @@
+---
+/**
+ * <Explainer id> — used in topic MDX in place of a 3D experiment/detector block. Renders the block from
+ * src/content/explainers/<id>/<lang>.mdx exactly as if it were written inline, so the topic page, its figure numbers
+ * and its slides stay as they were. The same entry is rendered alone by src/pages/[lang]/[topic]/[explainer].astro.
+ *
+ * Links between the two reading modes (PLAN §1.1):
+ *  - <Walkthrough> blocks: the walkthrough itself carries the anchor id and an "Open on its own page" link in its head
+ *    (Walkthrough.astro looks the explainer up by scene id).
+ *  - bare <Scene> blocks: a zero-height anchor before the block (skipped by the slide list) and the link in the gap
+ *    below it (zero-height box, the link hangs into the scene's bottom margin). A block that opens its layer gets no
+ *    anchor before it (that would stop the layer title moving into the scene's text pane); its place is the layer.
+ */
+import { getEntry, render } from 'astro:content';
+import components from '../scrolly/mdx-components';
+import { getLangFromUrl, useT } from '../../i18n';
+import { explainerHref, isWalkthrough } from '../../lib/explainers';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const t = useT(lang);
+const entry = (await getEntry('explainers', `${id}/${lang}`)) ?? (await getEntry('explainers', `${id}/en`));
+if (!entry) throw new Error(`<Explainer id="${id}">: no src/content/explainers/${id}/en.mdx`);
+const { Content } = await render(entry);
+const walk = isWalkthrough(entry);
+---
+
+{!walk && !entry.data.leading && <div class="explainer-mark" id={id} data-explainer-mark></div>}
+<Content components={components} />
+{
+  !walk && (
+    <div class="explainer-own">
+      <a href={explainerHref(lang, entry)}>{t('chrome.explainer.openOwn')}</a>
+    </div>
+  )
+}
+
+<style is:global>
+  .explainer-mark {
+    scroll-margin-top: calc(var(--header-h) + var(--space-4));
+  }
+  .explainer-own {
+    position: relative;
+    height: 0;
+    max-width: var(--measure);
+    margin-inline: auto;
+  }
+  .explainer-own > a {
+    position: absolute;
+    right: 0;
+    bottom: var(--space-3);
+    font-size: var(--fs-sm);
+    color: var(--fg-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 0.2em;
+    padding-block: var(--space-1);
+  }
+  .explainer-own > a:hover {
+    color: var(--fg);
+    text-decoration-color: currentColor;
+  }
+</style>

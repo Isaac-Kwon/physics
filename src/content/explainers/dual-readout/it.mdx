@@ -1,0 +1,30 @@
+---
+explainer: dual-readout
+lang: it
+topic: detectors
+layer: design
+scene: det.walkthrough-dual-readout
+title: "Calorimetria a doppia lettura"
+summary: "DREAM e RD52: due segnali da uno sciame adronico"
+---
+
+<Walkthrough scene="det.walkthrough-dual-readout" experiment="i calorimetri a fibre a doppia lettura DREAM e RD52" also="HiDRa, un prototipo di 2,5 m per il rivelatore IDEA proposto per FCC-ee, e progetti simili per CEPC.">
+  <Step state="goal" kind="goal">
+    Misurare l'energia di un pione, o di un getto di adroni, quasi con la stessa precisione con cui si misura quella di un elettrone. Un futuro collider elettrone–positrone vuole distinguere un bosone W da uno Z dalla massa dei loro due getti, distanti circa 10 GeV. Serve una risoluzione adronica di circa 30 %/√E, contro il 50 %–100 % circa dei calorimetri adronici attuali.
+  </Step>
+  <Step state="problem" kind="signal">
+    La difficoltà sta dentro lo sciame adronico. Una parte è elettromagnetica: i pioni neutri decadono subito in due fotoni, che sciamano come un elettrone. Il resto spezza i nuclei, e l'energia spesa per separarli non lascia alcun segnale. La frazione elettromagnetica cambia da un evento all'altro, quindi la stessa energia del pione dà segnali molto diversi.
+  </Step>
+  <Step state="fibres" kind="signal">
+    La risposta è misurare quella frazione in ogni evento. Un blocco di rame lungo 2 m, cioè circa dieci lunghezze di interazione nucleare, è attraversato da due tipi di fibra, affiancati in fori distanti 4 mm. Le fibre scintillanti danno luce per ogni particella carica che deposita energia. Le fibre trasparenti danno solo luce Čerenkov, emessa da particelle più veloci della luce nella plastica: nello sciame adronico sono quasi solo gli elettroni e i positroni della parte elettromagnetica.
+  </Step>
+  <Step state="signals" kind="signal">
+    Quindi ogni evento dà due numeri, S dalle fibre scintillanti e C da quelle trasparenti. Per un elettrone coincidono. Per un pione C è inferiore a S, e la differenza indica la frazione elettromagnetica: uno sciame prevalentemente elettromagnetico dà un C vicino a S, uno sciame fatto soprattutto di frammenti nucleari dà un C molto più piccolo.
+  </Step>
+  <Step state="readout" kind="readout">
+    Ogni famiglia di fibre va ai propri fotosensori sul retro del modulo: fotomoltiplicatori in DREAM e RD52, un fotomoltiplicatore al silicio per fibra nei prototipi più recenti. Confrontati tra loro, gli eventi di pioni cadono su una retta tra il punto dell'elettrone, dove C = S, e il punto di uno sciame puramente nucleare.
+  </Step>
+  <Step state="correct" kind="trick">
+    Seguendo la retta fino a C = S si ottiene l'energia, qualunque sia la frazione elettromagnetica: $E = (S-\chi C)/(1-\chi)$, con $\chi \approx 0.3$ per il rame, fissato dalla pendenza della retta. La larghezza dovuta alla frazione fluttuante scompare, e resta soprattutto il numero di fotoni Čerenkov e l'energia che sfugge dai lati.
+  </Step>
+</Walkthrough>

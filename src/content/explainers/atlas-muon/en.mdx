@@ -1,0 +1,27 @@
+---
+explainer: atlas-muon
+lang: en
+topic: detectors
+layer: stack
+scene: det.walkthrough-muon
+title: "The ATLAS muon spectrometer"
+summary: "Measuring muon momentum in a toroidal magnetic field"
+---
+
+<Walkthrough scene="det.walkthrough-muon" experiment="the ATLAS muon spectrometer" also="CMS (drift tubes and resistive plate chambers), and cosmic-ray muon telescopes.">
+  <Step state="goal" kind="goal">
+    Measure the path and momentum of a muon that has just come through the whole detector, metres of absorber.
+  </Step>
+  <Step state="drift-tube" kind="signal">
+    The muon crosses long tubes filled with gas, each with a thin wire along its axis. It ionizes the gas, and the freed electrons drift toward the wire.
+  </Step>
+  <Step state="circles" kind="signal">
+    The time the electrons take to reach the wire gives the distance of the track from that wire, but not the direction: a circle around the wire. Several layers of tubes give several circles.
+  </Step>
+  <Step state="fit" kind="readout">
+    The track is the line tangent to all the circles. Its bend in a large toroidal magnetic field gives the momentum, measured to better than 100 micrometres in each tube, over several metres.
+  </Step>
+  <Step state="muon-trick" kind="trick">
+    The muon system sits behind all the absorber. Hadrons, electrons and photons are stopped long before, so whatever leaves a track here can be identified as a muon with little ambiguity.
+  </Step>
+</Walkthrough>

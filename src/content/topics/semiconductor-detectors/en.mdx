@@ -221,68 +221,11 @@ draft: true
     </Step>
   </Scene>
 
-  <Walkthrough scene="sc.walkthrough-hybrid" experiment="ATLAS pixel detector" also="Same principle: CMS pixels, LHCb VELO, and Timepix chips used in medicine and in space.">
-    <Step state="goal" kind="goal">
-      Mark exactly where one particle passed, in two dimensions, even when millions of other particles arrive each second.
-    </Step>
-    <Step state="drift" kind="signal">
-      The particle frees pairs in a sensor of high-resistivity silicon, fully depleted. The charge drifts to a grid of small pixel electrodes, each about 50 micrometres wide.
-    </Step>
-    <Step state="bump" kind="signal">
-      Below every pixel sits a tiny solder ball, a "bump". It joins the pixel to its own amplifier in a separate readout chip, laid face to face under the sensor.
-    </Step>
-    <Step state="amplify" kind="signal">
-      The amplifier turns about twelve thousand electrons (a minimum-ionising particle in a 150 µm sensor: about 80 pairs per µm × 150 µm) into a voltage pulse. A discriminator then compares the pulse with a threshold. Above it: this pixel was hit.
-    </Step>
-    <Step state="readout" kind="readout">
-      The chip records which pixels fired, often with the pulse height too. A cluster of fired pixels is one particle crossing, and its centre of gravity is the position.
-    </Step>
-    <Step state="trick" kind="trick">
-      Sensor and electronics are made separately, each in the process that suits it best. The sensor is optimised for radiation hardness and the chip for speed. The bumps are what connect them, pixel by pixel.
-    </Step>
-  </Walkthrough>
+  <Explainer id="atlas-pixel" />
 
-  <Walkthrough scene="sc.walkthrough-maps" experiment="ALICE ITS2 (ALPIDE chip)" also="Same principle: STAR's MAPS vertex detector, the CBM micro-vertex detector, and ALICE's next-generation ITS3.">
-    <Step state="goal" kind="goal">
-      Make a very thin, very light tracker, so that particles are barely disturbed on their way out, for a low price over many square metres.
-    </Step>
-    <Step state="epi-layer" kind="signal">
-      The sensor is a thin, lightly doped layer grown on top of a silicon chip, about 25 micrometres thick. Particles make pairs inside that layer.
-    </Step>
-    <Step state="collect" kind="signal">
-      Part of the layer has only a weak field. The pairs spread by diffusion until they reach the small collection electrode, and are then collected. It is slower than drift, but plenty fast for this use.
-    </Step>
-    <Step state="in-pixel" kind="signal">
-      On the same chip, in the same pixel, are an amplifier, a discriminator and a memory cell. The circuits are protected from the charge by a deep well, so they do not steal it.
-    </Step>
-    <Step state="readout" kind="readout">
-      Only the addresses of the pixels that fired leave the chip. Nothing else is sent, so the power per area stays low enough to cool with air or a little water.
-    </Step>
-    <Step state="trick" kind="trick">
-      Sensor and electronics are the same piece of silicon, made in a standard chip factory. No bump bonds, so the chip can be thinned to about 50 micrometres, and a whole detector costs far less.
-    </Step>
-  </Walkthrough>
+  <Explainer id="alice-its2" />
 
-  <Walkthrough scene="sc.walkthrough-lgad" experiment="ATLAS High-Granularity Timing Detector (HGTD)" also="Same principle: CMS endcap timing layer (ETL). Timing layers add a clock to tracking.">
-    <Step state="goal" kind="goal">
-      Stamp the time of a particle's arrival to a few tens of picoseconds, so we can tell apart particles from collisions that overlap in space but not in time.
-    </Step>
-    <Step state="drift" kind="signal">
-      A thin silicon sensor, only about 50 micrometres thick, makes pairs as usual. Thin means a short drift and a short pulse.
-    </Step>
-    <Step state="gain-layer" kind="signal">
-      Near the electrode sits an extra, specially doped layer with a strong field. Electrons crossing it gain enough energy to knock out more pairs: an avalanche. The signal is multiplied about ten to thirty times.
-    </Step>
-    <Step state="fast-edge" kind="signal">
-      A bigger pulse has a steeper rising edge, and a steeper edge can be timed to a small fraction of the pulse width. The thin sensor keeps the edge sharp.
-    </Step>
-    <Step state="timestamp" kind="readout">
-      The electronics note the moment the edge crosses a threshold. The time of arrival, good to roughly 30 to 50 picoseconds, is saved with the hit.
-    </Step>
-    <Step state="trick" kind="trick">
-      The gain is kept low, about 20, not the thousands of a Geiger counter. It is just enough to lift the edge above the noise, and the pulse stays proportional to the original charge.
-    </Step>
-  </Walkthrough>
+  <Explainer id="atlas-hgtd" />
 
   <Deeper title="Why time resolution depends on gain, noise and thickness">
     The jitter of a threshold crossing is the noise divided by the slope of the signal: $\sigma_t \approx \sigma_n / (dV/dt)$. Gain raises $dV/dt$ without raising the electronics noise, so $\sigma_t$ falls. Thin sensors make the pulse short and its slope high, but also reduce the charge, hence the use of gain. A second term, from fluctuations in where and how the charge is deposited along the track (Landau fluctuations), puts a floor of a few tens of picoseconds for sensors thicker than about 50 µm.
@@ -378,17 +321,7 @@ draft: true
 
   <Primer id="magnetic-tracking" />
 
-  <Scene id="sc.testbeam">
-    <Step state="telescope">
-      A "beam telescope" is a row of precise pixel planes with the device under test (DUT) in the middle. A beam of particles passes through all of them. Each plane gives one point, and a straight line through the reference planes predicts where the particle should hit the DUT.
-    </Step>
-    <Step state="track">
-      Software links hits into a track, extrapolates it to the DUT and asks whether the DUT also fired. The fraction that did is the efficiency. In this figure each DUT hit fires a single pixel; in a real sensor the charge is often shared by a few neighbouring pixels, and the size of that cluster is recorded as well.
-    </Step>
-    <Step state="residual">
-      The distance between the predicted point and the measured one is the residual. Collect many, and the residuals form a bell-shaped histogram. Its width gives the position resolution, once the telescope's own uncertainty is taken out.
-    </Step>
-  </Scene>
+  <Explainer id="testbeam" />
 
   <Widget name="TestbeamResiduals" />
 
@@ -428,26 +361,7 @@ draft: true
 </Layer>
 
 <Layer id="case-its3">
-  <Scene id="sc.its3" mode="scrub">
-    <Step state="its2">
-      ALICE's current inner tracker (ITS2, running since 2021) has seven cylindrical layers of MAPS around the beam pipe. The innermost layer is about 2.2 centimetres from the collision, and each of the three inner layers is about 0.35 % of a radiation length thick.
-    </Step>
-    <Step state="limits">
-      Two things now limit it. The inner layers are made of many flat chips on a support, and the supports, cooling pipes and cables add much more material than the silicon. And the beam pipe sets how close it can go.
-    </Step>
-    <Step state="flat-wafer">
-      The ITS3 idea: use a whole wafer as one chip. Stitching, the same step that builds large chips, can place identical blocks side by side to make a sensor about 26 centimetres long. Then thin it to tens of micrometres.
-    </Step>
-    <Step state="bending">
-      Silicon this thin is flexible, like paper. Bend it.
-    </Step>
-    <Step state="cylinder">
-      Two half-cylinders form each layer. The sensor is its own structure. Supported only by light foam, cooled by a stream of air, there is almost no material other than the silicon. The innermost layer moves in to about 2 centimetres.
-    </Step>
-    <Step state="material">
-      The material per layer falls to about 0.07 % of a radiation length, a few times lower than before. Particles scatter less, and the impact parameter, the distance by which a track misses the collision point, is measured about twice as precisely, over the whole momentum range according to the design studies.
-    </Step>
-  </Scene>
+  <Explainer id="its2-to-its3" />
 
   <Figure kind="schematic" caption="Schematic: a flat wafer-scale sensor bends into a half-cylinder. Not to scale.">
     <Scene id="sc.its3-bending">
@@ -456,23 +370,7 @@ draft: true
     </Scene>
   </Figure>
 
-  <Walkthrough scene="sc.walkthrough-its3-heavyflavour" experiment="ALICE ITS3" also="Same principle: any vertex detector. The closer and thinner the first layer, the better the vertex resolution.">
-    <Step state="goal" kind="goal">
-      Tell apart a charm particle that decays after a fraction of a millimetre from the many particles produced at the collision point itself.
-    </Step>
-    <Step state="vertex" kind="signal">
-      The first layer measures a point very close to the collision, and the second layer a second one. The two define a line back to the vertex.
-    </Step>
-    <Step state="extrapolate" kind="signal">
-      Extrapolate the line to the collision point. Because the first point is close, errors in position, and scattering in the beam pipe and first layer, count only a little.
-    </Step>
-    <Step state="displaced" kind="readout">
-      A track that misses the primary vertex by tens of micrometres comes from a decay downstream. Charm and beauty hadrons, which live about a picosecond, make exactly such tracks.
-    </Step>
-    <Step state="trick" kind="trick">
-      The resolution of the miss distance combines, in quadrature, the sensor error and the scattering error, both scaled by how close the first layer is. Less material and a smaller radius improve both.
-    </Step>
-  </Walkthrough>
+  <Explainer id="alice-its3" />
 
   <Deeper title="Impact parameter resolution">
     For two layers at radii $r_1 < r_2$, with position resolution $\sigma_1,\sigma_2$, and ignoring scattering, the extrapolation error at the vertex is
@@ -486,14 +384,7 @@ draft: true
 
   <Bridge id="sc-its3-to-hi-detection" />
 
-  <Scene id="sc.cbm-silicon">
-    <Step state="mvd">
-      The same idea in another experiment. CBM, at FAIR, studies matter at the highest baryon density. Its micro-vertex detector places MAPS stations just downstream of the target, in vacuum, to find the short-lived particles with strange or charm quarks.
-    </Step>
-    <Step state="sts">
-      Behind it, stations of double-sided silicon strips sit inside a dipole magnet. They measure the curvature of each track, and so the momentum, for millions of collisions every second. The detector reads out continuously, with a time stamp on every hit. It is planned to start taking data late in the decade, as of 2025.
-    </Step>
-  </Scene>
+  <Explainer id="cbm-silicon" />
 
   <Scene id="sc.future">
     <Step state="timing-4d">

@@ -1,6 +1,7 @@
 ---
 /**
  * Topic page shell: title block, Depth Gauge, content slot, then "after" slot (related topics, references). Also used by the lab page.
+ * Slot "meta" replaces the reading-time line under the title (standalone explainer pages, PLAN §10 B1).
  * No hero figure (O7): the T0 hook scene that opens the content is the big full-width, full-height opener.
  */
 import 'katex/dist/katex.min.css';
@@ -32,7 +33,7 @@ const meta = [minutes ? t('card.readingTime', { min: minutes }) : null, entry?.d
   <header class="hero">
     <h1>{title}</h1>
     {subtitle && <p class="hero__sub">{subtitle}</p>}
-    {meta && <p class="hero__meta">{meta}</p>}
+    {Astro.slots.has('meta') ? <p class="hero__meta"><slot name="meta" /></p> : meta && <p class="hero__meta">{meta}</p>}
   </header>
   <DepthGauge layers={layers} />
   <StepNav />

@@ -1,0 +1,27 @@
+---
+explainer: atlas-muon
+lang: it
+topic: detectors
+layer: stack
+scene: det.walkthrough-muon
+title: "Lo spettrometro per muoni di ATLAS"
+summary: "Misurare l'impulso dei muoni in un campo magnetico toroidale"
+---
+
+<Walkthrough scene="det.walkthrough-muon" experiment="lo spettrometro per muoni di ATLAS" also="CMS (tubi a deriva e camere a piani resistivi) e i telescopi per muoni dei raggi cosmici.">
+  <Step state="goal" kind="goal">
+    Misurare il percorso e l'impulso di un muone che ha appena attraversato l'intero rivelatore, metri di assorbitore.
+  </Step>
+  <Step state="drift-tube" kind="signal">
+    Il muone attraversa lunghi tubi pieni di gas, ciascuno con un sottile filo lungo il proprio asse. Ionizza il gas, e gli elettroni liberati derivano verso il filo.
+  </Step>
+  <Step state="circles" kind="signal">
+    Il tempo che gli elettroni impiegano a raggiungere il filo dà la distanza della traccia da quel filo, ma non la direzione: una circonferenza attorno al filo. Più strati di tubi danno più circonferenze.
+  </Step>
+  <Step state="fit" kind="readout">
+    La traccia è la retta tangente a tutte le circonferenze. La sua curvatura in un grande campo magnetico toroidale dà l'impulso, misurato meglio di 100 micrometri in ogni tubo, su alcuni metri.
+  </Step>
+  <Step state="muon-trick" kind="trick">
+    Il sistema dei muoni sta dietro a tutto l'assorbitore. Adroni, elettroni e fotoni sono fermati molto prima, quindi qualunque cosa lasci una traccia qui può essere identificata come un muone con poca ambiguità.
+  </Step>
+</Walkthrough>

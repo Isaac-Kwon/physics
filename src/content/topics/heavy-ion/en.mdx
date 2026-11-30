@@ -412,29 +412,7 @@ draft: true
   <Primer id="ionization" />
   <Primer id="tpc" />
 
-  <Walkthrough scene="hi.walkthrough-collider" experiment="ALICE" also="STAR (with a time projection chamber and solenoid), sPHENIX, MPD.">
-    <Step state="birth" kind="goal">
-      Take one charged particle from the fireball and find out where it was born, how much momentum it carries and what kind of particle it is.
-    </Step>
-    <Step state="pixels" kind="signal">
-      First, thin layers of silicon pixels just outside the beam pipe record a few points on the track. Extending these points back gives the birth vertex. A particle born slightly away from it comes from the decay of a heavier, short-lived particle.
-    </Step>
-    <Step state="curvature" kind="signal">
-      A solenoid magnet bends the track into an arc. The radius gives the momentum; the direction of the bend gives the sign of the charge.
-    </Step>
-    <Step state="tpc-drift" kind="signal">
-      The track passes through the large gas volume of a time projection chamber. It ionizes the gas, and the freed electrons drift to the end plates. Arrival position gives two coordinates, arrival time the third. The amount of charge gives the energy loss dE/dx.
-    </Step>
-    <Step state="tof" kind="signal">
-      Outside the chamber, a time-of-flight layer records the particle's arrival time to tens of picoseconds. Flight time over the known path length gives its speed.
-    </Step>
-    <Step state="identity" kind="readout">
-      Momentum together with speed (from dE/dx or time of flight) gives the mass, so the particle is identified: pion, kaon, proton, and so on. Do this for thousands of tracks per event.
-    </Step>
-    <Step state="pid-trick" kind="trick">
-      At the same momentum, a heavier particle is slower and ionizes more. So at fixed momentum, each type of particle leaves a different signal. Try it.
-    </Step>
-  </Walkthrough>
+  <Explainer id="alice" />
 
   <Widget name="BetheBloch" mode="pid" />
 
@@ -454,26 +432,7 @@ draft: true
 
   The same questions, a different geometry: how does a fixed-target experiment work?
 
-  <Walkthrough scene="hi.walkthrough-fixed-target" experiment="CBM" also="HADES, NA61/SHINE, and STAR in its fixed-target mode.">
-    <Step state="cone" kind="goal">
-      Measure rare probes, such as electron pairs and particles with strange or charm quarks, in gold-on-target collisions at a few GeV per nucleon, up to ten million collisions every second. Particles come out in a forward cone.
-    </Step>
-    <Step state="silicon-stations" kind="signal">
-      The tracking is done by stations of silicon detectors, stacked along the beam in the forward cone. Pixel layers (MAPS) sit closest to the target, strip layers further out.
-    </Step>
-    <Step state="bend" kind="signal">
-      The stations sit inside a dipole magnet. The tracks curve in the horizontal plane, and their curvature gives momentum and charge, just as in the barrel case.
-    </Step>
-    <Step state="time-stamp" kind="signal">
-      Outer detectors identify the particles: time-of-flight walls measure speed, and a Cherenkov detector separates the fastest electrons from pions. Every hit comes with a time stamp.
-    </Step>
-    <Step state="reconstruct" kind="readout">
-      Software collects hits and assigns them to tracks. Tracks are grouped into events, and events are searched for rare signals such as electron pairs.
-    </Step>
-    <Step state="free-streaming" kind="trick">
-      The collisions come too fast to select one at a time. So every detector streams all hits, each with a time stamp, without a trigger. A computer sorts them into collisions afterwards, using time and position.
-    </Step>
-  </Walkthrough>
+  <Explainer id="cbm" />
 
   <Primer id="cherenkov" />
 

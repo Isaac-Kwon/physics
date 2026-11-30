@@ -1,0 +1,30 @@
+---
+explainer: atlas-pixel
+lang: it
+topic: semiconductor-detectors
+layer: zoo
+scene: sc.walkthrough-hybrid
+title: "Il rivelatore a pixel di ATLAS"
+summary: "Pixel ibridi: un sensore saldato a bump su un chip di lettura"
+---
+
+<Walkthrough scene="sc.walkthrough-hybrid" experiment="ATLAS pixel detector" also="Lo stesso principio: i pixel di CMS, il VELO di LHCb e i chip Timepix usati in medicina e nello spazio.">
+  <Step state="goal" kind="goal">
+    Segnare con esattezza dove è passata una particella, in due dimensioni, anche quando ogni secondo ne arrivano milioni di altre.
+  </Step>
+  <Step state="drift" kind="signal">
+    La particella libera coppie in un sensore di silicio ad alta resistività, completamente svuotato. La carica deriva verso una griglia di piccoli elettrodi di pixel, larghi circa 50 micrometri ciascuno.
+  </Step>
+  <Step state="bump" kind="signal">
+    Sotto ogni pixel c'è una minuscola sfera di saldatura, un «bump». Collega il pixel al suo amplificatore in un chip di lettura separato, posato faccia a faccia sotto il sensore.
+  </Step>
+  <Step state="amplify" kind="signal">
+    L'amplificatore trasforma circa dodicimila elettroni (una particella al minimo di ionizzazione in un sensore da 150 µm: circa 80 coppie per µm × 150 µm) in un impulso di tensione. Un discriminatore confronta poi l'impulso con una soglia. Se la supera: questo pixel è stato colpito.
+  </Step>
+  <Step state="readout" kind="readout">
+    Il chip registra quali pixel si sono accesi, spesso anche con l'altezza dell'impulso. Un gruppo di pixel accesi è il passaggio di una particella, e il suo baricentro è la posizione.
+  </Step>
+  <Step state="trick" kind="trick">
+    Sensore ed elettronica sono fabbricati separatamente, ciascuno con il processo che gli si addice di più. Il sensore è ottimizzato per la resistenza alle radiazioni, il chip per la velocità. I bump li collegano, pixel per pixel.
+  </Step>
+</Walkthrough>

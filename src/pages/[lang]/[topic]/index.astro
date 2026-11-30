@@ -4,6 +4,8 @@ import TopicLayout from '../../../layouts/TopicLayout.astro';
 import RelatedTopics from '../../../components/connections/RelatedTopics.astro';
 import References from '../../../components/connections/References.astro';
 import components from '../../../components/scrolly/mdx-components';
+import Explainer from '../../../components/reading/Explainer.astro';
+import PlaceAnchors from '../../../components/reading/PlaceAnchors.astro';
 import { TOPICS } from '../../../data/topics';
 
 export async function getStaticPaths() {
@@ -25,7 +27,8 @@ const layers = d.layers.map((l) => ({
 ---
 
 <TopicLayout lang={d.lang} topic={d.topic} title={d.title} subtitle={d.subtitle} description={d.description} layers={layers}>
-  <Content components={components} />
+  <Content components={{ ...components, Explainer }} />
+  <PlaceAnchors />
   <Fragment slot="after">
     <RelatedTopics topic={d.topic} />
     <References references={d.references} />

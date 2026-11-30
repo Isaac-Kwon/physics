@@ -1,0 +1,21 @@
+---
+explainer: testbeam
+lang: en
+topic: semiconductor-detectors
+layer: research
+scene: sc.testbeam
+title: "The test beam"
+summary: "A beam telescope measures the efficiency and resolution of a new sensor"
+---
+
+<Scene id="sc.testbeam">
+  <Step state="telescope">
+    A "beam telescope" is a row of precise pixel planes with the device under test (DUT) in the middle. A beam of particles passes through all of them. Each plane gives one point, and a straight line through the reference planes predicts where the particle should hit the DUT.
+  </Step>
+  <Step state="track">
+    Software links hits into a track, extrapolates it to the DUT and asks whether the DUT also fired. The fraction that did is the efficiency. In this figure each DUT hit fires a single pixel; in a real sensor the charge is often shared by a few neighbouring pixels, and the size of that cluster is recorded as well.
+  </Step>
+  <Step state="residual">
+    The distance between the predicted point and the measured one is the residual. Collect many, and the residuals form a bell-shaped histogram. Its width gives the position resolution, once the telescope's own uncertainty is taken out.
+  </Step>
+</Scene>

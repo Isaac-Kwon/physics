@@ -28,5 +28,26 @@
   "chrome.notFound.body": "This page does not exist, or has not been published yet.",
   "chrome.notFound.back": "Back to the start",
 
-  "chrome.root.noscript": "JavaScript is off. Please choose a language:"
+  "chrome.root.noscript": "JavaScript is off. Please choose a language:",
+
+  "chrome.explainer.openOwn": "Open on its own page",
+  "chrome.explainer.partOf": "Part of",
+  "chrome.explainer.inPlace": "Read it in its place on the {topic} page",
+  "chrome.explainer.description": "{title}: {summary}. Step by step, with a 3D figure you can turn. Part of the {topic} page.",
+  "chrome.explainer.more": "More from {topic}",
+  "chrome.explainer.allLink": "Everything this site explains",
+  "chrome.explainer.navLabel": "Where to go next",
+  "chrome.index.nav": "Index",
+  "chrome.index.title": "What this site explains",
+  "chrome.index.description": "Every explanation on the site, by topic and section: experiments and detectors on their own pages, deeper notes, interactive figures and primers, each linked to its place.",
+  "chrome.index.intro": "Everything the site explains, by topic and section. Each entry takes you straight to its place.",
+  "chrome.index.ownTitle": "Experiments and detectors, one at a time",
+  "chrome.index.ownIntro": "These {n} explanations open on their own page, with the same 3D figure and the same steps as in their topic. \"In place\" opens the topic page at that point instead.",
+  "chrome.index.byTopic": "Topic by topic",
+  "chrome.index.byTopicIntro": "Each topic page is one story, told in layers from the simplest picture to current research. Under each layer: the experiments, deeper notes, interactive figures and primers it contains.",
+  "chrome.index.inPlace": "In place",
+  "chrome.index.kind.explainer": "3D figure",
+  "chrome.index.kind.widget": "Interactive",
+  "chrome.hub.indexTitle": "One explanation at a time",
+  "chrome.hub.indexText": "Each topic is told as one story from top to bottom. You can also pick a single explanation: every experiment and detector shown in 3D has its own page, and the index lists everything the site explains."
 }

@@ -166,29 +166,7 @@ draft: true
 
   Earth is not at rest. The Sun carries us around the galaxy at about 230 km/s, through a halo of dark matter with a local density of about 0.3 GeV per cubic centimetre. For a 100 GeV particle, that is only about three particles per thousand cubic centimetres. Yet about 70,000 of them cross every square centimetre each second. Nearly all pass straight through. We hope for one that does not.
 
-  <Walkthrough scene="dm.xenon-tpc" experiment="XENONnT" also="LZ and PandaX-4T (all dual-phase liquid-xenon time projection chambers).">
-    <Step state="cutaway" kind="goal">
-      Catch the moment a dark-matter particle gives one xenon nucleus a tiny kick. The detector is a tall cylinder holding several tonnes of liquid xenon, deep underground, with a thin layer of xenon gas on top and arrays of light sensors above and below.
-    </Step>
-    <Step state="recoil" kind="signal">
-      A dark-matter particle hits a xenon nucleus, which recoils with a few to tens of keV of energy. That is a <Term id="nuclear-recoil">nuclear recoil</Term>: a nucleus moving through the liquid, tens of nanometres before it stops.
-    </Step>
-    <Step state="s1" kind="signal">
-      The recoiling nucleus excites and ionizes xenon atoms along its tiny path. The excited atoms emit ultraviolet scintillation light within nanoseconds. The sensors see a brief flash of a few dozen photons. This is the first signal, called S1.
-    </Step>
-    <Step state="drift" kind="signal">
-      Meanwhile some of the freed electrons escape recombination. An electric field of a few hundred volts per centimetre drags them up through the liquid at a few millimetres per microsecond. They take up to about a millisecond to arrive at the top.
-    </Step>
-    <Step state="s2" kind="signal">
-      At the surface they are pulled into the gas, where a much stronger field accelerates them so that they excite the gas atoms. This makes a bright, longer flash, S2: each extracted electron alone gives tens of detected photons, so a single electron is enough to see it.
-    </Step>
-    <Step state="reconstruct" kind="readout">
-      The top sensors see where S2 lights up: the horizontal position. The delay between S1 and S2 gives the depth. Together they give a 3D position to within a centimetre or so. Events near the walls are thrown away; the xenon shields its own centre. The size of S1 and S2 gives the energy.
-    </Step>
-    <Step state="s2-s1-ratio" kind="trick">
-      The trick is the ratio S2/S1. A nuclear recoil (the signal) packs its energy into a tiny track, where many electrons recombine and give more light and less charge. An electron recoil (from radioactivity, the main background) gives relatively more charge. The two fall in different bands. Try to sort events yourself.
-    </Step>
-  </Walkthrough>
+  <Explainer id="xenonnt" />
 
   <Widget name="ErNrClassifier" />
 
@@ -289,17 +267,7 @@ draft: true
 
   <Bridge id="dm-fog-to-nu-cevns" />
 
-  <Scene id="dm.axion-cavity">
-    <Step state="magnet">
-      Axions need a different trap. A strong magnet surrounds a metal cavity, a hollow cylinder cooled to nearly absolute zero. Axions are so light that the dark matter would behave like a wave oscillating at one frequency, set by the axion mass.
-    </Step>
-    <Step state="conversion">
-      In a strong magnetic field an axion can convert into a microwave photon, with the same frequency. The conversion is incredibly weak: a signal of about 10⁻²³ watts. If the cavity resonates at that frequency, the signal is built up in the cavity and amplified by an extremely quiet amplifier.
-    </Step>
-    <Step state="tuning">
-      We do not know the axion mass, so we do not know the frequency. Move a rod inside the cavity and its resonance changes. Like turning a radio dial, we scan slowly and listen for a faint hum at each setting. ADMX in the US does this. In Korea, the IBS Center for Axion and Precision Physics Research (CAPP) built cavity experiments, some with stronger magnets, to scan higher frequencies. No axion has yet been heard (as of 2025).
-    </Step>
-  </Scene>
+  <Explainer id="admx" />
 
   <Scene id="dm.indirect">
     <Step state="annihilation">

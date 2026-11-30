@@ -1,0 +1,30 @@
+---
+explainer: dual-readout
+lang: en
+topic: detectors
+layer: design
+scene: det.walkthrough-dual-readout
+title: "Dual-readout calorimetry"
+summary: "DREAM and RD52: two signals from one hadron shower"
+---
+
+<Walkthrough scene="det.walkthrough-dual-readout" experiment="the DREAM and RD52 dual-readout fibre calorimeters" also="HiDRa, a 2.5 m prototype for the IDEA detector proposed for FCC-ee, and similar designs for CEPC.">
+  <Step state="goal" kind="goal">
+    Measure the energy of a pion, or a jet of hadrons, nearly as well as that of an electron. A future electron–positron collider wants to tell a W boson from a Z by the mass of their two jets, about 10 GeV apart. That needs a hadronic resolution of about 30 %/√E, against about 50 % to 100 % in today's hadron calorimeters.
+  </Step>
+  <Step state="problem" kind="signal">
+    The difficulty is inside the hadron shower. Part of it is electromagnetic: neutral pions decay at once into two photons, which shower like an electron. The rest breaks up nuclei, and the energy spent unbinding them never gives a signal. The electromagnetic fraction changes from one event to the next, so the same pion energy gives very different signals.
+  </Step>
+  <Step state="fibres" kind="signal">
+    The answer is to measure that fraction in every event. A copper block, 2 m long or about ten interaction lengths, is threaded with two kinds of fibre, side by side in holes 4 mm apart. Scintillating fibres give light for every charged particle that deposits energy. Clear fibres give only Cherenkov light, emitted by particles faster than light in plastic: in a hadron shower these are almost only the electrons and positrons of the electromagnetic part.
+  </Step>
+  <Step state="signals" kind="signal">
+    So each event gives two numbers, S from the scintillating fibres and C from the clear ones. For an electron they agree. For a pion C falls short of S, and by how much tells the electromagnetic fraction: a shower that is mostly electromagnetic gives C close to S, a shower mostly of nuclear fragments gives a much smaller C.
+  </Step>
+  <Step state="readout" kind="readout">
+    Each fibre family goes to its own photosensors at the back of the module: photomultipliers in DREAM and RD52, one silicon photomultiplier per fibre in newer prototypes. Plotted against each other, pion events fall on a straight line between the electron point, where C = S, and the point of a purely nuclear shower.
+  </Step>
+  <Step state="correct" kind="trick">
+    Following the line back to C = S gives the energy, whatever the electromagnetic fraction: $E = (S-\chi C)/(1-\chi)$, with $\chi \approx 0.3$ for copper fixed by the slope of the line. The width set by the fluctuating fraction is gone, and what remains is mostly the number of Cherenkov photons and the energy that leaks out of the sides.
+  </Step>
+</Walkthrough>

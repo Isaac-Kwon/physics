@@ -412,29 +412,7 @@ draft: true
   <Primer id="ionization" />
   <Primer id="tpc" />
 
-  <Walkthrough scene="hi.walkthrough-collider" experiment="ALICE" also="STAR (con una camera a proiezione temporale e un solenoide), sPHENIX, MPD.">
-    <Step state="birth" kind="goal">
-      Prendere una particella carica della palla di fuoco e scoprire dove è nata, quanto impulso porta e di che tipo di particella si tratta.
-    </Step>
-    <Step state="pixels" kind="signal">
-      Per prima cosa, sottili strati di pixel di silicio appena fuori dal tubo del fascio registrano alcuni punti della traccia. Prolungandoli all'indietro si ottiene il vertice di nascita. Una particella nata un poco lontano da esso proviene dal decadimento di una particella più pesante e di breve vita.
-    </Step>
-    <Step state="curvature" kind="signal">
-      Un magnete solenoidale curva la traccia in un arco. Il raggio fornisce l'impulso; il verso della curvatura dà il segno della carica.
-    </Step>
-    <Step state="tpc-drift" kind="signal">
-      La traccia attraversa il grande volume di gas di una camera a proiezione temporale. Ionizza il gas, e gli elettroni liberati derivano verso le piastre terminali. La posizione di arrivo dà due coordinate, il tempo di arrivo la terza. La quantità di carica dà la perdita di energia dE/dx.
-    </Step>
-    <Step state="tof" kind="signal">
-      All'esterno della camera, uno strato di tempo di volo registra l'istante di arrivo della particella con precisione di decine di picosecondi. Il tempo di volo sulla lunghezza di percorso nota ne fornisce la velocità.
-    </Step>
-    <Step state="identity" kind="readout">
-      L'impulso insieme alla velocità (da dE/dx o dal tempo di volo) dà la massa, e quindi la particella è identificata: pione, kaone, protone e così via. Lo si ripete per migliaia di tracce in ogni evento.
-    </Step>
-    <Step state="pid-trick" kind="trick">
-      A pari impulso, una particella più pesante è più lenta e ionizza di più. Quindi, a impulso fissato, ogni tipo di particella lascia un segnale diverso. Proviamo.
-    </Step>
-  </Walkthrough>
+  <Explainer id="alice" />
 
   <Widget name="BetheBloch" mode="pid" />
 
@@ -454,26 +432,7 @@ draft: true
 
   Le stesse domande, con una geometria diversa: come funziona un esperimento a bersaglio fisso?
 
-  <Walkthrough scene="hi.walkthrough-fixed-target" experiment="CBM" also="HADES, NA61/SHINE e STAR nella sua modalità a bersaglio fisso.">
-    <Step state="cone" kind="goal">
-      Misurare sonde rare, come coppie di elettroni e particelle con quark strani o charm, in collisioni oro-bersaglio a pochi GeV per nucleone, fino a dieci milioni di collisioni al secondo. Le particelle escono in un cono in avanti.
-    </Step>
-    <Step state="silicon-stations" kind="signal">
-      Il tracciamento è affidato a stazioni di rivelatori al silicio, impilate lungo il fascio nel cono in avanti. Gli strati di pixel (MAPS) stanno più vicini al bersaglio, gli strati a strisce più lontano.
-    </Step>
-    <Step state="bend" kind="signal">
-      Le stazioni stanno dentro un magnete dipolare. Le tracce si curvano nel piano orizzontale, e la loro curvatura dà impulso e carica, proprio come nel caso a barile.
-    </Step>
-    <Step state="time-stamp" kind="signal">
-      I rivelatori esterni identificano le particelle: pareti di tempo di volo misurano la velocità, e un rivelatore Čerenkov separa gli elettroni più veloci dai pioni. Ogni segnale porta con sé una marca temporale.
-    </Step>
-    <Step state="reconstruct" kind="readout">
-      Il software raccoglie i segnali e li assegna alle tracce. Le tracce vengono raggruppate in eventi, e negli eventi si cercano segnali rari come le coppie di elettroni.
-    </Step>
-    <Step state="free-streaming" kind="trick">
-      Le collisioni arrivano troppo in fretta per selezionarne una alla volta. Così ogni rivelatore trasmette tutti i segnali, ciascuno con la sua marca temporale, senza trigger. Un calcolatore li ordina poi in collisioni, usando tempo e posizione.
-    </Step>
-  </Walkthrough>
+  <Explainer id="cbm" />
 
   <Primer id="cherenkov" />
 

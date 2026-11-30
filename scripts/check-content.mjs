@@ -66,6 +66,64 @@ for (const pr of conn.primers ?? []) {
   for (const u of pr.usedBy ?? []) checkAnchor(u, `primer "${pr.id}" usedBy`);
 }
 
+// ---- explainers (PLAN §10 B1) ----------------------------------------------------------------
+// src/content/explainers/<slug>/<lang>.mdx = one 3D experiment/detector block, rendered in its topic page by
+// <Explainer id="slug" /> and on its own page. For the topic checks below, each <Explainer> is replaced by the body of
+// the explainer in the same language, so the en/ko/it scene/step comparison still covers every step.
+const xdir = p('src/content/explainers');
+const explainers = {}; // slug → lang → { data, body }
+for (const dir of listDirs(xdir)) {
+  for (const file of listFiles(`${xdir}/${dir}`, '.mdx')) {
+    const lang = file.replace(/\.mdx$/, '');
+    const where = `explainers/${dir}/${file}`;
+    if (!LANGS.includes(lang)) {
+      err(`${where}: "${lang}" is not a supported language (${LANGS.join(', ')})`);
+      continue;
+    }
+    const { data, body } = splitFrontmatter(read(`${xdir}/${dir}/${file}`));
+    if (!data) {
+      err(`${where}: missing or malformed frontmatter`);
+      continue;
+    }
+    if (data.explainer !== dir) err(`${where}: frontmatter explainer "${data.explainer}" != folder "${dir}"`);
+    if (data.lang !== lang) err(`${where}: frontmatter lang "${data.lang}" != "${lang}"`);
+    if (!TOPICS[data.topic]) err(`${where}: unknown topic "${data.topic}"`);
+    else if (!TOPICS[data.topic].layers.includes(data.layer)) err(`${where}: topic "${data.topic}" has no layer "${data.layer}"`);
+    for (const k of ['title', 'summary']) if (!String(data[k] ?? '').trim()) err(`${where}: missing ${k}`);
+    const blocks = scanComponents(body).filter((u) => u.comp === 'Scene' || u.comp === 'Walkthrough');
+    if (blocks.length !== 1) err(`${where}: must hold exactly one <Walkthrough> or <Scene> block (found ${blocks.length})`);
+    else if (blocks[0].value !== data.scene) err(`${where}: frontmatter scene "${data.scene}" != block scene "${blocks[0].value}"`);
+    if (/<(Layer|Explainer)\b/.test(body)) err(`${where}: an explainer cannot contain <Layer> or <Explainer>`);
+    (explainers[dir] ??= {})[lang] = { data, body, where };
+  }
+  for (const l of LANGS) if (!explainers[dir]?.[l]) (l === 'en' ? err : warn)(`explainers/${dir}: no ${l}.mdx`);
+  const en = explainers[dir]?.en?.data;
+  if (en) for (const l of LANGS) {
+    const x = explainers[dir]?.[l]?.data;
+    if (x && (x.topic !== en.topic || x.layer !== en.layer || x.scene !== en.scene || !!x.leading !== !!en.leading))
+      err(`explainers/${dir}/${l}.mdx: topic/layer/scene/leading differ from en.mdx`);
+  }
+}
+const explainerUse = {}; // "slug/lang" → [{ topic, layer }]
+/** Replace <Explainer id="x" /> by the explainer body of that language (en fallback); record where it is used. */
+function expandExplainers(body, lang, topic, where) {
+  let layer = null;
+  return body.replace(/<Layer id="([^"]+)"|<Explainer\b([^>]*?)\/>/g, (m, layerId, attrs) => {
+    if (layerId) {
+      layer = layerId;
+      return m;
+    }
+    const id = /\bid="([^"]+)"/.exec(attrs)?.[1];
+    const x = id && (explainers[id]?.[lang] ?? explainers[id]?.en);
+    if (!x) {
+      err(`${where}: <Explainer id="${id}"> has no src/content/explainers/${id}/${lang}.mdx`);
+      return '';
+    }
+    (explainerUse[`${id}/${lang}`] ??= []).push({ topic, layer });
+    return x.body;
+  });
+}
+
 // ---- topic MDX -----------------------------------------------------------------------------
 const topicsDir = p('src/content/topics');
 const unknownScenes = new Set();
@@ -83,11 +141,12 @@ for (const topicDir of listDirs(topicsDir)) {
       err(`${where}: "${lang}" is not a supported language (${LANGS.join(', ')})`);
       continue;
     }
-    const { data, body } = splitFrontmatter(read(`${topicsDir}/${topicDir}/${file}`));
+    const { data, body: rawBody } = splitFrontmatter(read(`${topicsDir}/${topicDir}/${file}`));
     if (!data) {
       err(`${where}: missing or malformed frontmatter`);
       continue;
     }
+    const body = expandExplainers(rawBody, lang, topicDir, where);
     if (data.topic !== topicDir) err(`${where}: frontmatter topic "${data.topic}" != path topic "${topicDir}"`);
     if (data.lang !== lang) err(`${where}: frontmatter lang "${data.lang}" != path lang "${lang}"`);
     const fmLayers = (data.layers ?? []).map((x) => x.id);
@@ -132,6 +191,13 @@ for (const topicDir of listDirs(topicsDir)) {
         break;
       }
     }
+  }
+}
+for (const [slug, byLang] of Object.entries(explainers)) {
+  for (const [lang, x] of Object.entries(byLang)) {
+    const uses = explainerUse[`${slug}/${lang}`] ?? [];
+    if (uses.length !== 1) err(`${x.where}: used ${uses.length} times in topics/${x.data.topic}/${lang}.mdx (must be exactly once)`);
+    for (const u of uses) if (u.topic !== x.data.topic || u.layer !== x.data.layer) err(`${x.where}: used in ${u.topic}#${u.layer}, but frontmatter says ${x.data.topic}#${x.data.layer}`);
   }
 }
 for (const s of unknownScenes) warn(`scene not registered in src/scenes/registry.ts: ${s}`);

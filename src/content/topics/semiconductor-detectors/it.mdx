@@ -221,68 +221,11 @@ draft: true
     </Step>
   </Scene>
 
-  <Walkthrough scene="sc.walkthrough-hybrid" experiment="ATLAS pixel detector" also="Lo stesso principio: i pixel di CMS, il VELO di LHCb e i chip Timepix usati in medicina e nello spazio.">
-    <Step state="goal" kind="goal">
-      Segnare con esattezza dove è passata una particella, in due dimensioni, anche quando ogni secondo ne arrivano milioni di altre.
-    </Step>
-    <Step state="drift" kind="signal">
-      La particella libera coppie in un sensore di silicio ad alta resistività, completamente svuotato. La carica deriva verso una griglia di piccoli elettrodi di pixel, larghi circa 50 micrometri ciascuno.
-    </Step>
-    <Step state="bump" kind="signal">
-      Sotto ogni pixel c'è una minuscola sfera di saldatura, un «bump». Collega il pixel al suo amplificatore in un chip di lettura separato, posato faccia a faccia sotto il sensore.
-    </Step>
-    <Step state="amplify" kind="signal">
-      L'amplificatore trasforma circa dodicimila elettroni (una particella al minimo di ionizzazione in un sensore da 150 µm: circa 80 coppie per µm × 150 µm) in un impulso di tensione. Un discriminatore confronta poi l'impulso con una soglia. Se la supera: questo pixel è stato colpito.
-    </Step>
-    <Step state="readout" kind="readout">
-      Il chip registra quali pixel si sono accesi, spesso anche con l'altezza dell'impulso. Un gruppo di pixel accesi è il passaggio di una particella, e il suo baricentro è la posizione.
-    </Step>
-    <Step state="trick" kind="trick">
-      Sensore ed elettronica sono fabbricati separatamente, ciascuno con il processo che gli si addice di più. Il sensore è ottimizzato per la resistenza alle radiazioni, il chip per la velocità. I bump li collegano, pixel per pixel.
-    </Step>
-  </Walkthrough>
+  <Explainer id="atlas-pixel" />
 
-  <Walkthrough scene="sc.walkthrough-maps" experiment="ALICE ITS2 (ALPIDE chip)" also="Lo stesso principio: il rivelatore di vertice a MAPS di STAR, il micro-rivelatore di vertice di CBM e il futuro ITS3 di ALICE.">
-    <Step state="goal" kind="goal">
-      Costruire un tracciatore sottilissimo e leggerissimo, in cui le particelle siano appena disturbate nel loro cammino verso l'esterno, a basso costo e su molti metri quadrati.
-    </Step>
-    <Step state="epi-layer" kind="signal">
-      Il sensore è uno strato sottile e poco drogato, fatto crescere sopra un chip di silicio, spesso circa 25 micrometri. Le particelle creano coppie all'interno di quello strato.
-    </Step>
-    <Step state="collect" kind="signal">
-      In parte dello strato il campo è debole. Le coppie si disperdono per diffusione finché raggiungono il piccolo elettrodo di raccolta, dove vengono raccolte. È più lento della deriva, ma più che abbastanza veloce per questo uso.
-    </Step>
-    <Step state="in-pixel" kind="signal">
-      Sullo stesso chip, nello stesso pixel, ci sono un amplificatore, un discriminatore e una cella di memoria. I circuiti sono protetti dalla carica da un pozzo profondo, così non la sottraggono.
-    </Step>
-    <Step state="readout" kind="readout">
-      Dal chip escono solo gli indirizzi dei pixel che si sono accesi. Nient'altro viene inviato, perciò la potenza per unità di superficie resta abbastanza bassa da raffreddare con aria o con un po' d'acqua.
-    </Step>
-    <Step state="trick" kind="trick">
-      Sensore ed elettronica sono lo stesso pezzo di silicio, realizzato in una comune fabbrica di chip. Niente bump bonding, quindi il chip può essere assottigliato fino a circa 50 micrometri, e un intero rivelatore costa molto meno.
-    </Step>
-  </Walkthrough>
+  <Explainer id="alice-its2" />
 
-  <Walkthrough scene="sc.walkthrough-lgad" experiment="ATLAS High-Granularity Timing Detector (HGTD)" also="Lo stesso principio: l'endcap timing layer (ETL) di CMS. Gli strati di timing aggiungono un orologio al tracciamento.">
-    <Step state="goal" kind="goal">
-      Assegnare il tempo di arrivo di una particella con una precisione di poche decine di picosecondi, per distinguere le particelle di collisioni che si sovrappongono nello spazio ma non nel tempo.
-    </Step>
-    <Step state="drift" kind="signal">
-      Un sensore di silicio sottile, spesso solo circa 50 micrometri, crea le coppie come al solito. Sottile significa deriva breve e impulso breve.
-    </Step>
-    <Step state="gain-layer" kind="signal">
-      Vicino all'elettrodo c'è uno strato in più, drogato in modo speciale, con un campo intenso. Gli elettroni che lo attraversano acquistano energia a sufficienza per strappare altre coppie: una valanga. Il segnale viene moltiplicato per un fattore da dieci a trenta circa.
-    </Step>
-    <Step state="fast-edge" kind="signal">
-      Un impulso più grande ha un fronte di salita più ripido, e un fronte più ripido si può datare con una piccola frazione della larghezza dell'impulso. Il sensore sottile mantiene netto il fronte.
-    </Step>
-    <Step state="timestamp" kind="readout">
-      L'elettronica registra l'istante in cui il fronte supera una soglia. Il tempo di arrivo, con una precisione di circa 30-50 picosecondi, viene salvato insieme al colpo.
-    </Step>
-    <Step state="trick" kind="trick">
-      Il guadagno si mantiene basso, circa 20, non le migliaia di un contatore Geiger. Basta per sollevare il fronte sopra il rumore, e l'impulso resta proporzionale alla carica originale.
-    </Step>
-  </Walkthrough>
+  <Explainer id="atlas-hgtd" />
 
   <Deeper title="Perché la risoluzione temporale dipende da guadagno, rumore e spessore">
     Il jitter di un attraversamento di soglia è il rumore diviso per la pendenza del segnale: $\sigma_t \approx \sigma_n / (dV/dt)$. Il guadagno aumenta $dV/dt$ senza aumentare il rumore dell'elettronica, quindi $\sigma_t$ diminuisce. I sensori sottili rendono breve l'impulso e ripida la sua pendenza, ma riducono anche la carica, da qui il ricorso al guadagno. Un secondo termine, dovuto alle fluttuazioni di dove e come la carica viene depositata lungo la traccia (fluttuazioni di Landau), impone un limite minimo di alcune decine di picosecondi per sensori più spessi di circa 50 µm.
@@ -378,17 +321,7 @@ draft: true
 
   <Primer id="magnetic-tracking" />
 
-  <Scene id="sc.testbeam">
-    <Step state="telescope">
-      Un «telescopio di fascio» è una fila di piani di pixel di precisione con il dispositivo da collaudare (DUT) nel mezzo. Un fascio di particelle li attraversa tutti. Ogni piano fornisce un punto, e una retta passante per i piani di riferimento prevede dove la particella dovrebbe colpire il DUT.
-    </Step>
-    <Step state="track">
-      Un software collega gli hit in una traccia, la estrapola fino al DUT e verifica se anche il DUT si è acceso. La frazione di volte in cui è successo è l'efficienza. In questa figura ogni hit sul DUT accende un singolo pixel; in un sensore reale la carica è spesso condivisa da alcuni pixel vicini, e la dimensione di quel cluster viene registrata anch'essa.
-    </Step>
-    <Step state="residual">
-      La distanza tra il punto previsto e quello misurato è il residuo. Raccogliendone molti, i residui formano un istogramma a campana. La sua larghezza dà la risoluzione di posizione, una volta sottratta l'incertezza del telescopio stesso.
-    </Step>
-  </Scene>
+  <Explainer id="testbeam" />
 
   <Widget name="TestbeamResiduals" />
 
@@ -428,26 +361,7 @@ draft: true
 </Layer>
 
 <Layer id="case-its3">
-  <Scene id="sc.its3" mode="scrub">
-    <Step state="its2">
-      L'attuale tracciatore interno di ALICE (ITS2, in funzione dal 2021) ha sette strati cilindrici di MAPS attorno al tubo del fascio. Lo strato più interno si trova a circa 2,2 centimetri dalla collisione, e ciascuno dei tre strati interni è spesso circa lo 0,35 % di una lunghezza di radiazione.
-    </Step>
-    <Step state="limits">
-      Due cose lo limitano oggi. Gli strati interni sono fatti di molti chip piatti su un supporto, e i supporti, i tubi di raffreddamento e i cavi aggiungono molto più materiale del silicio stesso. E il tubo del fascio stabilisce quanto ci si può avvicinare.
-    </Step>
-    <Step state="flat-wafer">
-      L'idea di ITS3: usare un intero wafer come un solo chip. Lo stitching, la stessa tecnica che costruisce i chip di grandi dimensioni, permette di affiancare blocchi identici per ottenere un sensore lungo circa 26 centimetri. Poi lo si assottiglia a poche decine di micrometri.
-    </Step>
-    <Step state="bending">
-      Un silicio così sottile è flessibile, come la carta. Si piega.
-    </Step>
-    <Step state="cylinder">
-      Due semicilindri formano ogni strato. Il sensore è la propria struttura. Sostenuto soltanto da una schiuma leggera, raffreddato da un flusso d'aria, praticamente non c'è altro materiale oltre al silicio. Lo strato più interno si avvicina a circa 2 centimetri.
-    </Step>
-    <Step state="material">
-      Il materiale per strato scende a circa lo 0,07 % di una lunghezza di radiazione, alcune volte meno di prima. Le particelle diffondono meno, e il parametro d'impatto, la distanza di cui una traccia manca il punto di collisione, viene misurato con una precisione circa doppia su tutto l'intervallo di impulso, secondo gli studi di progetto.
-    </Step>
-  </Scene>
+  <Explainer id="its2-to-its3" />
 
   <Figure kind="schematic" caption="Schema: un sensore piatto delle dimensioni di un wafer si piega in un semicilindro. Non in scala.">
     <Scene id="sc.its3-bending">
@@ -456,23 +370,7 @@ draft: true
     </Scene>
   </Figure>
 
-  <Walkthrough scene="sc.walkthrough-its3-heavyflavour" experiment="ALICE ITS3" also="Lo stesso principio: qualunque rivelatore di vertice. Più il primo strato è vicino e sottile, migliore è la risoluzione sul vertice.">
-    <Step state="goal" kind="goal">
-      Distinguere una particella con charm che decade dopo una frazione di millimetro dalle molte particelle prodotte nel punto stesso della collisione.
-    </Step>
-    <Step state="vertex" kind="signal">
-      Il primo strato misura un punto molto vicino alla collisione, e il secondo strato un altro. I due definiscono una retta che risale al vertice.
-    </Step>
-    <Step state="extrapolate" kind="signal">
-      Si estrapola la retta fino al punto di collisione. Poiché il primo punto è vicino, gli errori di posizione e lo scattering nel tubo del fascio e nel primo strato pesano poco.
-    </Step>
-    <Step state="displaced" kind="readout">
-      Una traccia che manca il vertice primario di decine di micrometri proviene da un decadimento più a valle. Gli adroni con charm e beauty, che vivono circa un picosecondo, producono proprio tracce di questo tipo.
-    </Step>
-    <Step state="trick" kind="trick">
-      La risoluzione sulla distanza di mancato incontro combina in quadratura l'errore del sensore e l'errore di scattering, entrambi scalati in base alla vicinanza del primo strato. Meno materiale e un raggio minore migliorano entrambi.
-    </Step>
-  </Walkthrough>
+  <Explainer id="alice-its3" />
 
   <Deeper title="La risoluzione sul parametro d'impatto">
     Per due strati ai raggi $r_1 < r_2$, con risoluzioni di posizione $\sigma_1,\sigma_2$, e trascurando lo scattering, l'errore di estrapolazione al vertice è
@@ -486,14 +384,7 @@ draft: true
 
   <Bridge id="sc-its3-to-hi-detection" />
 
-  <Scene id="sc.cbm-silicon">
-    <Step state="mvd">
-      La stessa idea in un altro esperimento. CBM, a FAIR, studia la materia alla massima densità barionica. Il suo micro-rivelatore di vertice colloca stazioni di MAPS subito a valle del bersaglio, nel vuoto, per trovare le particelle di vita breve con quark strange o charm.
-    </Step>
-    <Step state="sts">
-      Dietro, stazioni di microstrip di silicio a doppia faccia si trovano dentro un magnete dipolare. Misurano la curvatura di ogni traccia, e quindi l'impulso, per milioni di collisioni al secondo. Il rivelatore legge in continuo, con una marca temporale su ogni colpo. L'avvio della presa dati è previsto per la fine del decennio, al 2025.
-    </Step>
-  </Scene>
+  <Explainer id="cbm-silicon" />
 
   <Scene id="sc.future">
     <Step state="timing-4d">

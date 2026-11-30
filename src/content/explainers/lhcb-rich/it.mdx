@@ -1,0 +1,27 @@
+---
+explainer: lhcb-rich
+lang: it
+topic: detectors
+layer: measurement
+scene: det.walkthrough-rich
+title: "I rivelatori RICH di LHCb"
+summary: "Distinguere kaoni e pioni dagli anelli di luce Čerenkov"
+---
+
+<Walkthrough scene="det.walkthrough-rich" experiment="il rivelatore Čerenkov a immagine d'anello di LHCb" also="Belle II (i contatori ARICH e TOP), HMPID di ALICE e gli esperimenti sui neutrini che riprendono anelli nell'acqua.">
+  <Step state="goal" kind="goal">
+    Distinguere un kaone da un pione allo stesso impulso, con un impulso misurato di decine di GeV/c.
+  </Step>
+  <Step state="cone" kind="signal">
+    La particella attraversa un radiatore, un gas o un blocco di aerogel, con indice di rifrazione di poco superiore a uno. Viaggia più veloce della luce in quel materiale ed emette un cono di luce Čerenkov.
+  </Step>
+  <Step state="ring" kind="signal">
+    Uno specchio sferico focalizza il cono su un piano di rivelatori di fotoni. Qualunque sia il punto del percorso in cui un fotone è stato emesso, arriva su una circonferenza. I fotoni formano un anello.
+  </Step>
+  <Step state="radius" kind="readout">
+    Il raggio dell'anello dà l'angolo di apertura $\theta_c$, e l'angolo dà la velocità tramite $\cos\theta_c = 1/(n\beta)$. Con l'impulso misurato dal tracciatore se ne ricava la massa. Un pione produce un anello più grande di un kaone con lo stesso impulso.
+  </Step>
+  <Step state="focus" kind="trick">
+    Lo specchio trasforma l'angolo in raggio, quindi l'anello non si sfoca quando il punto di emissione si sposta lungo la traccia. Due radiatori con indici diversi coprono un ampio intervallo di impulsi, perché ciascuno è cieco sotto la propria soglia.
+  </Step>
+</Walkthrough>

@@ -173,49 +173,11 @@ draft: true
 
   Six ways to catch neutrinos follow. Each is a different answer to one question: what is the one signal that only a neutrino can make?
 
-  <Walkthrough scene="nu.radiochem" experiment="Homestake" also="GALLEX/GNO (Gran Sasso) and SAGE (Baksan), which use gallium instead of chlorine.">
-    <Step state="tank" kind="goal">
-      Count solar neutrinos, one atom at a time. In the 1960s Raymond Davis Jr. placed a tank of about 600 tonnes of cleaning fluid, perchloroethylene, 1.5 km down in the Homestake gold mine in South Dakota.
-    </Step>
-    <Step state="capture" kind="signal">
-      Now and then, a neutrino hits a chlorine-37 nucleus and turns it into radioactive argon-37: $\nu_e + {}^{37}\mathrm{Cl} \to {}^{37}\mathrm{Ar} + e^-$. This happens about once every couple of days in the whole tank.
-    </Step>
-    <Step state="extract" kind="signal">
-      Every few weeks, helium is bubbled through the tank. Argon, a noble gas, does not stick to anything and is swept out. A few tens of atoms are collected in a small trap.
-    </Step>
-    <Step state="count" kind="signal">
-      Argon-37 is radioactive, with a half-life of 35 days. The trap is placed in a small counter, and each atom is counted when it decays and emits a tiny burst of electrons.
-    </Step>
-    <Step state="rate" kind="readout">
-      How many neutrinos arrived, averaged over weeks. Nothing about direction, arrival time or flavour. The answer, about a third of the prediction, started the solar neutrino problem.
-    </Step>
-    <Step state="needle" kind="trick">
-      Chemistry does the selecting. Finding a few tens of argon atoms among about $10^{30}$ chlorine atoms sounds impossible, but a noble gas can be flushed out almost completely, and nothing else in the tank turns into argon.
-    </Step>
-  </Walkthrough>
+  <Explainer id="homestake" />
 
   <Primer id="cherenkov" />
 
-  <Walkthrough scene="nu.water-cherenkov" experiment="Super-Kamiokande" also="Hyper-Kamiokande (under construction), and the earlier Kamiokande.">
-    <Step state="tank" kind="goal">
-      Catch single neutrinos in real time, and find out their direction, energy and flavour. Super-Kamiokande is a tank of 50,000 tonnes of ultrapure water, 1 km below Mount Ikeno in Japan, lined with about 11,000 large light sensors. Drag the figure to turn the tank.
-    </Step>
-    <Step state="interaction" kind="signal">
-      A neutrino rarely hits an atom in the water. A muon neutrino produces a muon, an electron neutrino an electron. This charged particle carries most of the energy and moves almost at the speed of light.
-    </Step>
-    <Step state="cone" kind="signal">
-      In water, light travels at only 75% of its vacuum speed, so the particle outruns it. It leaves a cone of <Term id="cherenkov-radiation">Cherenkov light</Term>, opening at about 41° to its path.
-    </Step>
-    <Step state="ring" kind="signal">
-      The cone reaches the tank wall as a ring of lit <Term id="photomultiplier">photomultiplier tubes</Term>. The ring's centre points along the particle's path, and the total light grows with its energy.
-    </Step>
-    <Step state="reconstruct" kind="readout">
-      The particle's direction, its energy, and a first hint of its identity, all from the pattern of lit sensors, event by event. The neutrino direction follows from the charged particle's.
-    </Step>
-    <Step state="ring-sharpness" kind="trick">
-      A muon flies straight, so its ring is sharp. An electron makes a small <Term id="shower">shower</Term> of electrons and photons, each with its own cone, so the ring is fuzzy. A sharp ring means a muon neutrino, a fuzzy ring an electron neutrino. Try it.
-    </Step>
-  </Walkthrough>
+  <Explainer id="super-kamiokande" />
 
   <Widget name="RingClassifier" />
 
@@ -227,26 +189,7 @@ draft: true
 
   <Primer id="scintillation" />
 
-  <Walkthrough scene="nu.ibd" experiment="JUNO" also="RENO (Korea), Daya Bay and Double Chooz, which use reactor antineutrinos in the same way; KamLAND in Japan.">
-    <Step state="reactor" kind="goal">
-      Catch the electron antineutrinos from nuclear reactors about 50 km away, and measure their energy precisely. JUNO, in southern China, holds 20,000 tonnes of liquid <Term id="scintillator">scintillator</Term> in a transparent sphere, watched by tens of thousands of light sensors. It began taking data in 2025.
-    </Step>
-    <Step state="inverse-beta" kind="signal">
-      An antineutrino hits a proton, a hydrogen nucleus in the liquid. This is <Term id="inverse-beta-decay">inverse beta decay</Term>: $\bar\nu_e + p \to e^+ + n$. It needs at least 1.8 MeV, and reactors make plenty above that.
-    </Step>
-    <Step state="prompt" kind="signal">
-      The positron stops within centimetres and annihilates with an electron. The liquid flashes: a first pulse of light. Its brightness equals the antineutrino energy, minus about 0.8 MeV.
-    </Step>
-    <Step state="delayed" kind="signal">
-      Meanwhile the neutron wanders and slows. After tens to hundreds of microseconds it is captured by a hydrogen nucleus, which emits a 2.2 MeV gamma ray: a second, weaker flash, a few tens of centimetres away.
-    </Step>
-    <Step state="energy" kind="readout">
-      The first flash gives the antineutrino's energy with a few per cent precision. Collect many, and the spectrum shows how many are missing at each energy. The missing ones have oscillated.
-    </Step>
-    <Step state="coincidence" kind="trick">
-      Delayed coincidence. Only two flashes at nearly the same place and a short time apart, with the right energies, count. Natural radioactivity flashes everywhere but rarely in such pairs. Narrow the time window and the background disappears.
-    </Step>
-  </Walkthrough>
+  <Explainer id="juno" />
 
   <Widget name="IbdCoincidence" />
 
@@ -254,65 +197,11 @@ draft: true
 
   <Primer id="tpc" />
 
-  <Walkthrough scene="nu.lartpc" experiment="DUNE" also="ICARUS (the idea of Carlo Rubbia, at Gran Sasso), MicroBooNE and SBND at Fermilab.">
-    <Step state="argon" kind="goal">
-      A full photograph of a single neutrino interaction. DUNE will send a beam from Fermilab near Chicago, 1,300 km through the Earth, to tanks of tens of thousands of tonnes of liquid argon, 1.5 km down in South Dakota.
-    </Step>
-    <Step state="ionize" kind="signal">
-      A GeV neutrino hits an argon nucleus. The charged particles that come out, a muon, protons, pions, ionize the argon along their paths and leave trails of free electrons.
-    </Step>
-    <Step state="drift" kind="signal">
-      An electric field pulls the electrons toward the detector wall, a few metres of drift through the liquid. This is a <Term id="tpc">time projection chamber</Term>, at large scale.
-    </Step>
-    <Step state="wires" kind="signal">
-      Planes of wires record when, and on which wires, charge arrives. Two or three planes with the wires at different angles give two coordinates. The arrival time gives the third.
-    </Step>
-    <Step state="event" kind="readout">
-      A three-dimensional picture of the whole interaction, with detail finer than a centimetre. Each track shows its direction, its length (and so its energy) and how densely it ionizes, which tells the particle: a muon leaves a thin track, a stopping proton a dense one.
-    </Step>
-    <Step state="purity" kind="trick">
-      Purity. Electrons drifting for metres are lost if any oxygen or water is present, which grabs them. So the argon is purified to far below one part per billion. Cleaner argon allows longer drift, and a bigger detector.
-    </Step>
-  </Walkthrough>
+  <Explainer id="dune" />
 
-  <Walkthrough scene="nu.neutrino-telescope" experiment="IceCube" also="KM3NeT (Mediterranean Sea) and Baikal-GVD (Lake Baikal), which use water instead of ice.">
-    <Step state="lattice" kind="goal">
-      Catch the rare, very high energy neutrinos, so the detector must be huge. IceCube is a cubic kilometre of clear ice at the South Pole, with 86 cables each carrying 60 light sensors, hung between 1.5 and 2.5 km deep. Drag the figure to turn the detector.
-    </Step>
-    <Step state="muon" kind="signal">
-      A muon neutrino hits a nucleus in the ice or the rock below, and makes a muon. At high energy the muon flies on for kilometres, emitting Cherenkov light along its whole path.
-    </Step>
-    <Step state="timing" kind="signal">
-      Each sensor records when the light reaches it. The cone of light sweeps across the sensors one after another, like a wave across a stadium.
-    </Step>
-    <Step state="direction" kind="readout">
-      The order of arrival times gives the direction of the muon, to about a degree or better at the highest energies. The total amount of light gives its energy.
-    </Step>
-    <Step state="earth-shield" kind="trick">
-      Look down. Muons made by cosmic rays in the atmosphere flood the detector from above. The Earth stops them. A muon coming up through the planet can only have been made by a neutrino.
-    </Step>
-  </Walkthrough>
+  <Explainer id="icecube" />
 
-  <Walkthrough scene="nu.cevns" experiment="COHERENT" also="CONUS+ and other reactor experiments with very low threshold detectors.">
-    <Step state="goal" kind="goal">
-      See a neutrino scatter off a whole nucleus at once. The process, coherent elastic neutrino–nucleus scattering (CEvNS), was predicted in 1974 and first seen in 2017 by COHERENT, at the Spallation Neutron Source in Oak Ridge, Tennessee.
-    </Step>
-    <Step state="target" kind="signal">
-      Neutrinos of a few tens of MeV come in short pulses from the neutron source and cross a crystal of caesium iodide of about 15 kg, roughly 20 m away.
-    </Step>
-    <Step state="coherent" kind="signal">
-      At this energy the neutrino's wavelength is larger than the nucleus, so it cannot see the single protons and neutrons. It pushes the whole nucleus. The contributions of all the neutrons add together, and the probability grows roughly as the square of their number.
-    </Step>
-    <Step state="recoil" kind="signal">
-      The nucleus recoils with a tiny energy, a few keV: a gentle nudge. In the crystal it makes a handful of photons, picked up by a photomultiplier tube.
-    </Step>
-    <Step state="rate" kind="readout">
-      The rate and energy of the recoils, compared with the Standard Model prediction. The signal is only a few photons, so the detector's threshold has to be extremely low and its noise extremely small.
-    </Step>
-    <Step state="fog" kind="trick">
-      Coherence makes the interaction so likely that a detector of about 15 kg is enough. But the nuclear recoil also looks like the signal of a dark-matter particle. Large xenon dark-matter detectors reported the first hints of solar neutrinos seen this way in 2024, and the next generation will see many: the "neutrino fog".
-    </Step>
-  </Walkthrough>
+  <Explainer id="coherent" />
 
   <Bridge id="nu-cevns-to-dm-frontier" />
 
@@ -374,45 +263,13 @@ draft: true
     Much heavier sterile neutrinos, with masses of a few keV, are a different idea: they are a candidate for dark matter. See the Dark Matter page.
   </Deeper>
 
-  <Walkthrough scene="nu.dbd-spectrum" experiment="LEGEND" also="GERDA (Gran Sasso) and the MAJORANA DEMONSTRATOR (South Dakota), its predecessors; KamLAND-Zen (xenon-136 dissolved in liquid scintillator).">
-    <Step state="decay" kind="goal">
-      Find a decay of one nucleus into another in which two electrons are emitted and no neutrinos. In ordinary <Term id="double-beta-decay-0nu">double-beta decay</Term>, two antineutrinos escape too. If the neutrino is its own antiparticle, the neutrino-free decay can happen, extremely rarely.
-    </Step>
-    <Step state="source-detector" kind="signal">
-      The unusual design: the decaying nucleus <em>is</em> the detector. LEGEND, at Gran Sasso in Italy, uses crystals of germanium enriched in germanium-76. The electrons stop inside the crystal and free charge there. Nothing is lost.
-    </Step>
-    <Step state="sum-energy" kind="signal">
-      The detector measures the total energy of the two electrons. Ordinary decay shares energy with two antineutrinos, so the total is spread over a continuum. Neutrino-free decay has nothing else to carry energy, so the total is always the same: the decay energy, $Q$.
-    </Step>
-    <Step state="spectrum" kind="readout">
-      An energy histogram of many decays. A continuous bump from ordinary decay, and, if the process exists, one narrow peak at its very end.
-    </Step>
-    <Step state="resolution" kind="trick">
-      Resolution and quiet. The peak is only visible if the detector's energy resolution is much narrower than the bump's edge, and if background radioactivity is nearly zero. That is why these experiments sit deep underground in the cleanest materials. Try worsening the resolution.
-    </Step>
-  </Walkthrough>
+  <Explainer id="legend" />
 
   <Widget name="DbdSpectrum" />
 
   <Bridge id="nu-0vbb-to-sc-zoo" />
 
-  <Walkthrough scene="nu.bolometer-3d" experiment="AMoRE and CUPID" also="CUORE (tellurium dioxide crystals, 2017 onward, in the cryostat that CUPID will reuse) and CUPID-Mo (a 20-crystal demonstrator at Modane, France).">
-    <Step state="tower" kind="goal">
-      The same search for neutrinoless double-beta decay, with molybdenum-100 and a thermometer instead of a charge detector. AMoRE, run by the IBS Center for Underground Physics in Korea, and CUPID, an international experiment at Gran Sasso in Italy, both stack crystals of lithium molybdate in towers. The towers hang inside a cryostat cooled to about 10 mK, a hundredth of a degree above absolute zero. Drag the figure to turn the tower.
-    </Step>
-    <Step state="crystal" kind="signal">
-      Each crystal is a few centimetres across and weighs a few hundred grams. Its molybdenum is enriched to more than 95% in the isotope 100. A temperature sensor is attached to it. Beside it sits a thin germanium wafer that works as a light detector. At 10 mK the crystal holds almost no heat: its heat capacity falls as the cube of the temperature. So even a few MeV warms it measurably, by roughly a ten-thousandth of a degree. CUPID reads the warming with a germanium thermistor, whose resistance changes. AMoRE uses a metallic magnetic calorimeter (MMC), whose magnetisation changes, read by a SQUID.
-    </Step>
-    <Step state="event" kind="signal">
-      A molybdenum-100 nucleus in the crystal decays into ruthenium-100 and emits two electrons. They stop within a few millimetres. Almost all their energy becomes heat: the crystal warms, then cools again over a fraction of a second. A small part becomes a flash of scintillation light. The germanium wafer absorbs it and warms too, by a much smaller amount. One event, two signals: heat and light.
-    </Step>
-    <Step state="spectrum" kind="readout">
-      The heat gives the total energy of the two electrons, to 5–10 keV at 3 MeV, a few tenths of a per cent. Neutrinoless decay would add a narrow peak at $Q = 3034$ keV. That number is why molybdenum-100 was chosen. The strongest natural gamma ray, from thallium-208, carries 2615 keV, and above it the gamma background drops sharply. Germanium-76, with $Q = 2039$ keV, sits below that line. What remains near 3 MeV are mostly alpha particles from surface contamination, which can leave any part of their energy.
-    </Step>
-    <Step state="light-heat" kind="trick">
-      The light-to-heat ratio. For the same heat, electrons and gamma rays make about five times more light than alpha particles. Plot light against heat for every event, and the two fall on separate bands. Events on the alpha band are discarded: more than 99.9% of alphas, as CUPID-Mo showed. CUORE's tellurium crystals barely glow, so it could not do this. That is the "particle identification" in CUPID's name.
-    </Step>
-  </Walkthrough>
+  <Explainer id="amore-cupid" />
 
   | | AMoRE-II | CUPID |
   |---|---|---|

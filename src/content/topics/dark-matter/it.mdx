@@ -166,29 +166,7 @@ draft: true
 
   La Terra non è ferma. Il Sole ci trasporta attorno alla galassia a circa 230 km/s, attraverso un alone di materia oscura con una densità locale di circa 0,3 GeV per centimetro cubo. Per una particella da 100 GeV sono solo circa tre particelle ogni mille centimetri cubi. Eppure circa 70.000 di esse attraversano ogni centimetro quadrato ogni secondo. Quasi tutte passano dritte. Speriamo in una che non lo faccia.
 
-  <Walkthrough scene="dm.xenon-tpc" experiment="XENONnT" also="LZ e PandaX-4T (tutti TPC a xeno liquido a doppia fase).">
-    <Step state="cutaway" kind="goal">
-      Cogliere il momento in cui una particella di materia oscura dà un minuscolo calcio a un nucleo di xeno. Il rivelatore è un alto cilindro con diverse tonnellate di xeno liquido, in profondità sottoterra, con un sottile strato di xeno gassoso sopra e matrici di sensori di luce sopra e sotto.
-    </Step>
-    <Step state="recoil" kind="signal">
-      Una particella di materia oscura colpisce un nucleo di xeno, che rincula con un'energia da pochi a decine di keV. È un <Term id="nuclear-recoil">rinculo nucleare</Term>: un nucleo che si muove nel liquido per decine di nanometri prima di fermarsi.
-    </Step>
-    <Step state="s1" kind="signal">
-      Il nucleo in rinculo eccita e ionizza atomi di xeno lungo il suo minuscolo percorso. Gli atomi eccitati emettono luce di scintillazione ultravioletta entro nanosecondi. I sensori vedono un breve lampo di alcune dozzine di fotoni. È il primo segnale, chiamato S1.
-    </Step>
-    <Step state="drift" kind="signal">
-      Intanto alcuni degli elettroni liberati sfuggono alla ricombinazione. Un campo elettrico di alcune centinaia di volt per centimetro li trascina verso l'alto attraverso il liquido a pochi millimetri per microsecondo. Impiegano fino a circa un millisecondo per arrivare in cima.
-    </Step>
-    <Step state="s2" kind="signal">
-      In superficie vengono estratti nel gas, dove un campo molto più intenso li accelera in modo che eccitino gli atomi del gas. Questo produce un lampo brillante e più lungo, S2: ogni elettrone estratto da solo produce decine di fotoni rivelati. Basta un elettrone per vederlo.
-    </Step>
-    <Step state="reconstruct" kind="readout">
-      I sensori in alto vedono dove si accende S2: la posizione orizzontale. Il ritardo tra S1 e S2 dà la profondità. Insieme danno una posizione 3D entro circa un centimetro. Gli eventi vicino alle pareti vengono scartati: lo xeno scherma il proprio centro. La dimensione di S1 e S2 dà l'energia.
-    </Step>
-    <Step state="s2-s1-ratio" kind="trick">
-      Il trucco è il rapporto S2/S1. Un rinculo nucleare (il segnale) concentra la sua energia in una traccia minuscola, dove molti elettroni si ricombinano e danno più luce e meno carica. Un rinculo elettronico (dalla radioattività, il fondo principale) dà relativamente più carica. I due cadono in bande diverse. Prova a classificare gli eventi da solo.
-    </Step>
-  </Walkthrough>
+  <Explainer id="xenonnt" />
 
   <Widget name="ErNrClassifier" />
 
@@ -289,17 +267,7 @@ draft: true
 
   <Bridge id="dm-fog-to-nu-cevns" />
 
-  <Scene id="dm.axion-cavity">
-    <Step state="magnet">
-      Gli assioni richiedono una trappola diversa. Un forte magnete circonda una cavità metallica, un cilindro cavo raffreddato quasi allo zero assoluto. Gli assioni sono così leggeri che la materia oscura si comporterebbe come un'onda che oscilla a una sola frequenza, fissata dalla massa dell'assione.
-    </Step>
-    <Step state="conversion">
-      In un forte campo magnetico un assione può convertirsi in un fotone a microonde, con la stessa frequenza. La conversione è incredibilmente debole: un segnale di circa 10⁻²³ watt. Se la cavità risuona a quella frequenza, il segnale si accumula nella cavità e viene amplificato da un amplificatore estremamente silenzioso.
-    </Step>
-    <Step state="tuning">
-      Non conosciamo la massa dell'assione, quindi non conosciamo la frequenza. Spostando un'asta dentro la cavità, la risonanza cambia. Come girando la manopola di una radio, si scandaglia lentamente e si ascolta un debole ronzio a ogni posizione. ADMX, negli USA, fa questo. In Corea, il Center for Axion and Precision Physics Research (CAPP) dell'IBS ha costruito esperimenti a cavità, alcuni con magneti più forti, per esplorare frequenze più alte. Nessun assione è stato ancora ascoltato (al 2025).
-    </Step>
-  </Scene>
+  <Explainer id="admx" />
 
   <Scene id="dm.indirect">
     <Step state="annihilation">

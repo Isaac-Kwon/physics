@@ -1,0 +1,30 @@
+---
+explainer: super-kamiokande
+lang: ko
+topic: neutrinos
+layer: detection
+scene: nu.water-cherenkov
+title: "슈퍼카미오칸데"
+summary: "물 체렌코프 검출기"
+---
+
+<Walkthrough scene="nu.water-cherenkov" experiment="Super-Kamiokande" also="건설 중인 하이퍼카미오칸데, 그리고 앞선 카미오칸데.">
+  <Step state="tank" kind="goal">
+    중성미자를 하나씩 실시간으로 잡아 방향, 에너지, 맛깔을 알아내는 것입니다. 슈퍼카미오칸데는 일본 이케노산 1 km 아래에 있는, 초순수 5만 톤이 든 탱크이며, 벽에는 큰 광센서 약 11,000개가 붙어 있습니다. 그림을 끌어 탱크를 돌려 보세요.
+  </Step>
+  <Step state="interaction" kind="signal">
+    중성미자는 물속 원자와 좀처럼 부딪히지 않습니다. 뮤온 중성미자는 뮤온을, 전자 중성미자는 전자를 만듭니다. 이 하전 입자가 에너지 대부분을 가지고 거의 빛의 속도로 움직입니다.
+  </Step>
+  <Step state="cone" kind="signal">
+    물속에서 빛은 진공 속도의 75%로만 나아가므로 입자가 빛을 앞지릅니다. 입자는 진행 방향에 대해 약 41°로 열린 <Term id="cherenkov-radiation">체렌코프 빛</Term>의 원뿔을 남깁니다.
+  </Step>
+  <Step state="ring" kind="signal">
+    원뿔이 탱크 벽에 닿으면 <Term id="photomultiplier">광전자증배관</Term>이 켜진 고리로 나타납니다. 고리의 중심은 입자가 간 경로를 가리키고, 빛의 총량은 에너지에 따라 커집니다.
+  </Step>
+  <Step state="reconstruct" kind="readout">
+    켜진 센서의 무늬만으로 사건마다 입자의 방향과 에너지, 그리고 정체에 대한 첫 단서를 얻습니다. 중성미자의 방향은 하전 입자의 방향에서 따라 나옵니다.
+  </Step>
+  <Step state="ring-sharpness" kind="trick">
+    뮤온은 곧게 날아가므로 고리가 또렷합니다. 전자는 전자와 광자의 작은 <Term id="shower">샤워</Term>(shower)를 만들고 저마다 원뿔을 가지므로 고리가 흐릿합니다. 또렷한 고리는 뮤온 중성미자, 흐릿한 고리는 전자 중성미자입니다. 직접 해 보세요.
+  </Step>
+</Walkthrough>

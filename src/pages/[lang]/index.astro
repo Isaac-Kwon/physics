@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import HeroTrack from '../../components/hub/HeroTrack.astro';
 import TopicMap from '../../components/hub/TopicMap.astro';
 import TopicList from '../../components/hub/TopicList.astro';
-import { LANGS, useT, type Lang } from '../../i18n';
+import { LANGS, localizePath, useT, type Lang } from '../../i18n';
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
 }
@@ -21,6 +21,11 @@ const t = useT(lang);
     <h2 id="list-title">{t('hub.list.title')}</h2>
     <TopicList lang={lang} />
   </section>
+  <section class="wrap" aria-labelledby="index-title">
+    <h2 id="index-title">{t('chrome.hub.indexTitle')}</h2>
+    <p class="index-text">{t('chrome.hub.indexText')}</p>
+    <p class="index-link"><a href={localizePath(lang, '/explanations/')}>{t('chrome.explainer.allLink')}</a></p>
+  </section>
 </BaseLayout>
 
 <style>
@@ -36,5 +41,12 @@ const t = useT(lang);
   }
   h2 {
     font-size: var(--fs-xl);
+  }
+  .index-text {
+    max-width: var(--measure);
+    color: var(--fg-muted);
+  }
+  .index-link {
+    margin: 0;
   }
 </style>

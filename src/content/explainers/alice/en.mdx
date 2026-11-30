@@ -1,0 +1,33 @@
+---
+explainer: alice
+lang: en
+topic: heavy-ion
+layer: detection
+scene: hi.walkthrough-collider
+title: "ALICE"
+summary: "Reconstructing a lead–lead collision at the LHC"
+---
+
+<Walkthrough scene="hi.walkthrough-collider" experiment="ALICE" also="STAR (with a time projection chamber and solenoid), sPHENIX, MPD.">
+  <Step state="birth" kind="goal">
+    Take one charged particle from the fireball and find out where it was born, how much momentum it carries and what kind of particle it is.
+  </Step>
+  <Step state="pixels" kind="signal">
+    First, thin layers of silicon pixels just outside the beam pipe record a few points on the track. Extending these points back gives the birth vertex. A particle born slightly away from it comes from the decay of a heavier, short-lived particle.
+  </Step>
+  <Step state="curvature" kind="signal">
+    A solenoid magnet bends the track into an arc. The radius gives the momentum; the direction of the bend gives the sign of the charge.
+  </Step>
+  <Step state="tpc-drift" kind="signal">
+    The track passes through the large gas volume of a time projection chamber. It ionizes the gas, and the freed electrons drift to the end plates. Arrival position gives two coordinates, arrival time the third. The amount of charge gives the energy loss dE/dx.
+  </Step>
+  <Step state="tof" kind="signal">
+    Outside the chamber, a time-of-flight layer records the particle's arrival time to tens of picoseconds. Flight time over the known path length gives its speed.
+  </Step>
+  <Step state="identity" kind="readout">
+    Momentum together with speed (from dE/dx or time of flight) gives the mass, so the particle is identified: pion, kaon, proton, and so on. Do this for thousands of tracks per event.
+  </Step>
+  <Step state="pid-trick" kind="trick">
+    At the same momentum, a heavier particle is slower and ionizes more. So at fixed momentum, each type of particle leaves a different signal. Try it.
+  </Step>
+</Walkthrough>

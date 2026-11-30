@@ -1,0 +1,27 @@
+---
+explainer: amore-cupid
+lang: it
+topic: neutrinos
+layer: frontier
+scene: nu.bolometer-3d
+title: "AMoRE e CUPID"
+summary: "Cristalli letti come termometri"
+---
+
+<Walkthrough scene="nu.bolometer-3d" experiment="AMoRE e CUPID" also="CUORE (cristalli di biossido di tellurio, dal 2017, nel criostato che CUPID riutilizzerà) e CUPID-Mo (un dimostratore da 20 cristalli a Modane, in Francia).">
+  <Step state="tower" kind="goal">
+    La stessa ricerca del doppio decadimento beta senza neutrini, con molibdeno-100 e un termometro al posto di un rivelatore di carica. AMoRE, gestito dall'IBS Center for Underground Physics in Corea, e CUPID, un esperimento internazionale al Gran Sasso in Italia, impilano cristalli di molibdato di litio in torri. Le torri sono sospese all'interno di un criostato raffreddato a circa 10 mK, un centesimo di grado sopra lo zero assoluto. Trascina la figura per ruotare la torre.
+  </Step>
+  <Step state="crystal" kind="signal">
+    Ogni cristallo è largo alcuni centimetri e pesa alcune centinaia di grammi. Il suo molibdeno è arricchito oltre il 95% nell'isotopo 100. Gli è attaccato un sensore di temperatura. Accanto c'è un sottile wafer di germanio che funziona da rivelatore di luce. A 10 mK il cristallo contiene pochissimo calore: la sua capacità termica scende come il cubo della temperatura. Quindi anche pochi MeV lo riscaldano in modo misurabile, di circa un decimilionesimo di grado. CUPID legge il riscaldamento con un termistore di germanio, la cui resistenza cambia. AMoRE usa un calorimetro magnetico metallico (MMC), la cui magnetizzazione cambia, letta da un SQUID.
+  </Step>
+  <Step state="event" kind="signal">
+    Un nucleo di molibdeno-100 nel cristallo decade in rutenio-100 ed emette due elettroni. Si fermano entro pochi millimetri. Quasi tutta la loro energia diventa calore: il cristallo si scalda, poi si raffredda di nuovo in una frazione di secondo. Una piccola parte diventa un lampo di luce di scintillazione. Il wafer di germanio la assorbe e si scalda anche lui, di molto meno. Un evento, due segnali: calore e luce.
+  </Step>
+  <Step state="spectrum" kind="readout">
+    Il calore dà l'energia totale dei due elettroni, con una precisione di 5–10 keV a 3 MeV, pari a qualche decimo di percento. Il decadimento senza neutrini aggiungerebbe un picco stretto a $Q = 3034$ keV. Questo numero è il motivo per cui è stato scelto il molibdeno-100. Il raggio gamma naturale più intenso, dal tallio-208, porta 2615 keV, e sopra quella soglia il fondo gamma cala bruscamente. Il germanio-76, con $Q = 2039$ keV, sta al di sotto di quella linea. Ciò che resta vicino a 3 MeV sono soprattutto particelle alfa da contaminazione superficiale, che possono lasciare una parte qualsiasi della loro energia.
+  </Step>
+  <Step state="light-heat" kind="trick">
+    Il rapporto tra luce e calore. A parità di calore, elettroni e raggi gamma producono circa cinque volte più luce delle particelle alfa. Riportando la luce in funzione del calore per ogni evento, i due tipi cadono su bande separate. Gli eventi sulla banda alfa vengono scartati: più del 99,9% delle alfa, come mostrò CUPID-Mo. I cristalli di tellurio di CUORE brillano appena, quindi non avrebbero potuto farlo. È questa la «identificazione delle particelle» nel nome di CUPID.
+  </Step>
+</Walkthrough>

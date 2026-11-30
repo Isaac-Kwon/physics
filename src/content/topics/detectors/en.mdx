@@ -76,17 +76,7 @@ draft: true
     </Step>
   </Scene>
 
-  <Scene id="det.cloud-chamber">
-    <Step state="vapour">
-      You can build a cloud chamber at home: a sealed box with a cold floor and alcohol vapour above it. The vapour becomes supersaturated, ready to condense.
-    </Step>
-    <Step state="track">
-      A fast charged particle ionizes the vapour along its path. The ions are seeds for droplets. A thin white line of fog appears, and fades after a second.
-    </Step>
-    <Step state="muons">
-      Most of the straight lines you see are cosmic-ray muons, about one per square centimetre per minute — more than one per second through your hand. Short, thick tracks are alpha particles.
-    </Step>
-  </Scene>
+  <Explainer id="cloud-chamber" />
 
   The same trick, ionization seeds a visible change, runs through every detector below. Only the readout changed: from eyes, to film, to electronics.
 </Layer>
@@ -240,26 +230,7 @@ draft: true
   <Bridge id="det-measurement-to-dm-direct" />
   <Bridge id="det-measurement-to-hi-detection" />
 
-  <Walkthrough scene="det.walkthrough-calorimeter" experiment="the CMS electromagnetic calorimeter" also="ATLAS (liquid argon between lead plates), ALICE PHOS, and every collider and fixed-target calorimeter.">
-    <Step state="goal" kind="goal">
-      Measure the energy of one electron or photon by stopping it completely in a block of dense scintillating crystal.
-    </Step>
-    <Step state="shower" kind="signal">
-      The particle enters a lead tungstate crystal, whose radiation length is under a centimetre. It starts a shower within a few centimetres, and the shower fills about 25 radiation lengths, a crystal about 23 cm deep. No energy escapes out of the back.
-    </Step>
-    <Step state="light" kind="signal">
-      The charged particles of the shower excite the crystal, which scintillates. The amount of light is proportional to the energy deposited, so the total light is proportional to the energy of the incoming particle.
-    </Step>
-    <Step state="photosensor" kind="signal">
-      A photosensor glued to the back of the crystal converts the light into charge. The crystal is a few centimetres wide, so each one reads out a small part of the transverse shower profile, about 90 % of which fits inside a Moliere radius of 2 cm.
-    </Step>
-    <Step state="sum" kind="readout">
-      The signals from the crystals around the shower are added. The sum gives the energy; the centre of gravity of the pattern gives the position, finer than one crystal.
-    </Step>
-    <Step state="containment" kind="trick">
-      The shower is wholly absorbed, so the more energy, the more particles. The relative precision therefore improves with energy, since statistical fluctuations of a larger number of particles are relatively smaller.
-    </Step>
-  </Walkthrough>
+  <Explainer id="cms-ecal" />
 
   <Figure kind="schematic" caption="Schematic: relative energy resolution of a calorimeter versus energy. Three terms with different energy dependence, and their quadratic sum.">
     <Scene id="det.energy-resolution">
@@ -292,23 +263,7 @@ draft: true
 
   <Primer id="particle-id" />
 
-  <Walkthrough scene="det.walkthrough-rich" experiment="LHCb's ring-imaging Cherenkov detector" also="Belle II (its ARICH and TOP counters), ALICE HMPID, and neutrino experiments that image rings in water.">
-    <Step state="goal" kind="goal">
-      Tell a kaon from a pion at the same momentum, with a measured momentum of tens of GeV/c.
-    </Step>
-    <Step state="cone" kind="signal">
-      The particle crosses a radiator, a gas or a block of aerogel, with refractive index only slightly above one. It travels faster than light does in that material and emits a cone of Cherenkov light.
-    </Step>
-    <Step state="ring" kind="signal">
-      A spherical mirror focuses the cone onto a plane of photon detectors. Wherever along its path a photon was emitted, it lands on a circle. The photons form a ring.
-    </Step>
-    <Step state="radius" kind="readout">
-      The radius of the ring gives the opening angle $\theta_c$, and the angle gives the speed through $\cos\theta_c = 1/(n\beta)$. With the momentum from the tracker, the mass follows. A pion makes a larger ring than a kaon of the same momentum.
-    </Step>
-    <Step state="focus" kind="trick">
-      The mirror turns angle into radius, so the ring does not blur when the emission point moves along the track. Two radiators with different indices cover a wide momentum range, since each is blind below its own threshold.
-    </Step>
-  </Walkthrough>
+  <Explainer id="lhcb-rich" />
 
   <Widget name="BetheBloch" mode="pid" />
 
@@ -383,23 +338,7 @@ draft: true
 
   <Widget name="ParticleSignatures" />
 
-  <Walkthrough scene="det.walkthrough-muon" experiment="the ATLAS muon spectrometer" also="CMS (drift tubes and resistive plate chambers), and cosmic-ray muon telescopes.">
-    <Step state="goal" kind="goal">
-      Measure the path and momentum of a muon that has just come through the whole detector, metres of absorber.
-    </Step>
-    <Step state="drift-tube" kind="signal">
-      The muon crosses long tubes filled with gas, each with a thin wire along its axis. It ionizes the gas, and the freed electrons drift toward the wire.
-    </Step>
-    <Step state="circles" kind="signal">
-      The time the electrons take to reach the wire gives the distance of the track from that wire, but not the direction: a circle around the wire. Several layers of tubes give several circles.
-    </Step>
-    <Step state="fit" kind="readout">
-      The track is the line tangent to all the circles. Its bend in a large toroidal magnetic field gives the momentum, measured to better than 100 micrometres in each tube, over several metres.
-    </Step>
-    <Step state="muon-trick" kind="trick">
-      The muon system sits behind all the absorber. Hadrons, electrons and photons are stopped long before, so whatever leaves a track here can be identified as a muon with little ambiguity.
-    </Step>
-  </Walkthrough>
+  <Explainer id="atlas-muon" />
 
   The same stack, in the same order, is found in almost every collider experiment. In the last layer we ask what it costs to build one, and how we know it works.
 </Layer>
@@ -442,47 +381,9 @@ draft: true
 
   Two calorimeters built in the last twenty years show how a design follows from the question it must answer. Both stop particles in dense matter, like the crystal calorimeter above. Each adds one idea aimed at one weakness, and the rest of the design follows from it.
 
-  <Walkthrough scene="det.walkthrough-dual-readout" experiment="the DREAM and RD52 dual-readout fibre calorimeters" also="HiDRa, a 2.5 m prototype for the IDEA detector proposed for FCC-ee, and similar designs for CEPC.">
-    <Step state="goal" kind="goal">
-      Measure the energy of a pion, or a jet of hadrons, nearly as well as that of an electron. A future electron–positron collider wants to tell a W boson from a Z by the mass of their two jets, about 10 GeV apart. That needs a hadronic resolution of about 30 %/√E, against about 50 % to 100 % in today's hadron calorimeters.
-    </Step>
-    <Step state="problem" kind="signal">
-      The difficulty is inside the hadron shower. Part of it is electromagnetic: neutral pions decay at once into two photons, which shower like an electron. The rest breaks up nuclei, and the energy spent unbinding them never gives a signal. The electromagnetic fraction changes from one event to the next, so the same pion energy gives very different signals.
-    </Step>
-    <Step state="fibres" kind="signal">
-      The answer is to measure that fraction in every event. A copper block, 2 m long or about ten interaction lengths, is threaded with two kinds of fibre, side by side in holes 4 mm apart. Scintillating fibres give light for every charged particle that deposits energy. Clear fibres give only Cherenkov light, emitted by particles faster than light in plastic: in a hadron shower these are almost only the electrons and positrons of the electromagnetic part.
-    </Step>
-    <Step state="signals" kind="signal">
-      So each event gives two numbers, S from the scintillating fibres and C from the clear ones. For an electron they agree. For a pion C falls short of S, and by how much tells the electromagnetic fraction: a shower that is mostly electromagnetic gives C close to S, a shower mostly of nuclear fragments gives a much smaller C.
-    </Step>
-    <Step state="readout" kind="readout">
-      Each fibre family goes to its own photosensors at the back of the module: photomultipliers in DREAM and RD52, one silicon photomultiplier per fibre in newer prototypes. Plotted against each other, pion events fall on a straight line between the electron point, where C = S, and the point of a purely nuclear shower.
-    </Step>
-    <Step state="correct" kind="trick">
-      Following the line back to C = S gives the energy, whatever the electromagnetic fraction: $E = (S-\chi C)/(1-\chi)$, with $\chi \approx 0.3$ for copper fixed by the slope of the line. The width set by the fluctuating fraction is gone, and what remains is mostly the number of Cherenkov photons and the energy that leaks out of the sides.
-    </Step>
-  </Walkthrough>
+  <Explainer id="dual-readout" />
 
-  <Walkthrough scene="det.walkthrough-bic" experiment="the barrel imaging calorimeter of ePIC at the Electron-Ion Collider" also="the GlueX barrel calorimeter, built from the same lead and scintillating-fibre layers, and the silicon imaging calorimeters of CALICE and the CMS endcap upgrade.">
-    <Step state="goal" kind="goal">
-      Find the scattered electron among many more pions, and tell a single photon from the two photons of a neutral pion decay, in the narrow space left between the tracker and the magnet.
-    </Step>
-    <Step state="layers" kind="signal">
-      The barrel is 48 sectors around the beam, 4.35 m long, starting 82 cm from the beam line. Each sector is a stack of 12 layers of lead with scintillating fibres, about 17 radiation lengths in all. Into the first half of the stack go thin silicon layers: four planes of AstroPix sensors with pixels of 0.5 mm, placed between the first five lead layers.
-    </Step>
-    <Step state="electron" kind="signal">
-      An electron starts to shower in the first lead layers. The silicon planes record the shower as it grows: a few pixels in the first plane, a narrow core of many in the next. The fibres collect the scintillation light from the energy deposited in the lead layers, nearly all of the electron's energy.
-    </Step>
-    <Step state="pion" kind="signal">
-      In the silicon layers, a pion of the same momentum usually leaves only a thin track, one pixel per plane, like a muon. If it does interact, the shower starts later and spreads wider and more irregularly. A neutral pion decays into two photons a few centimetres apart at the calorimeter, about the size of one fibre cell; the silicon shows two cores where the fibre cells see one blob.
-    </Step>
-    <Step state="readout" kind="readout">
-      Each fibre layer is read at both ends by silicon photomultipliers, five cells across. The sum of the two ends gives the energy, and their ratio and time difference give the position along the barrel. Each pixel reports its position, its time and, through the time the pulse stays above threshold, the charge it collected.
-    </Step>
-    <Step state="image" kind="trick">
-      Energy and image together make the decision. For an electron the energy matches the momentum measured by the tracker, and the image shows a shower that starts early and stays narrow. Each test alone lets some pions through; together they reject far more. As in the previous step, the same picture separates one photon from two. The energy resolution, about 5 %/√E from the fibres, is not what the silicon is for.
-    </Step>
-  </Walkthrough>
+  <Explainer id="epic-bic" />
 
   <Scene id="det.trigger">
     <Step state="rate">

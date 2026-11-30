@@ -1,0 +1,30 @@
+---
+explainer: alice-its2
+lang: it
+topic: semiconductor-detectors
+layer: zoo
+scene: sc.walkthrough-maps
+title: "ALICE ITS2 e il chip ALPIDE"
+summary: "Sensori a pixel attivi monolitici (MAPS)"
+---
+
+<Walkthrough scene="sc.walkthrough-maps" experiment="ALICE ITS2 (ALPIDE chip)" also="Lo stesso principio: il rivelatore di vertice a MAPS di STAR, il micro-rivelatore di vertice di CBM e il futuro ITS3 di ALICE.">
+  <Step state="goal" kind="goal">
+    Costruire un tracciatore sottilissimo e leggerissimo, in cui le particelle siano appena disturbate nel loro cammino verso l'esterno, a basso costo e su molti metri quadrati.
+  </Step>
+  <Step state="epi-layer" kind="signal">
+    Il sensore è uno strato sottile e poco drogato, fatto crescere sopra un chip di silicio, spesso circa 25 micrometri. Le particelle creano coppie all'interno di quello strato.
+  </Step>
+  <Step state="collect" kind="signal">
+    In parte dello strato il campo è debole. Le coppie si disperdono per diffusione finché raggiungono il piccolo elettrodo di raccolta, dove vengono raccolte. È più lento della deriva, ma più che abbastanza veloce per questo uso.
+  </Step>
+  <Step state="in-pixel" kind="signal">
+    Sullo stesso chip, nello stesso pixel, ci sono un amplificatore, un discriminatore e una cella di memoria. I circuiti sono protetti dalla carica da un pozzo profondo, così non la sottraggono.
+  </Step>
+  <Step state="readout" kind="readout">
+    Dal chip escono solo gli indirizzi dei pixel che si sono accesi. Nient'altro viene inviato, perciò la potenza per unità di superficie resta abbastanza bassa da raffreddare con aria o con un po' d'acqua.
+  </Step>
+  <Step state="trick" kind="trick">
+    Sensore ed elettronica sono lo stesso pezzo di silicio, realizzato in una comune fabbrica di chip. Niente bump bonding, quindi il chip può essere assottigliato fino a circa 50 micrometri, e un intero rivelatore costa molto meno.
+  </Step>
+</Walkthrough>

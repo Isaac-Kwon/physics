@@ -23,5 +23,26 @@
   "chrome.notFound.title": "Pagina non trovata",
   "chrome.notFound.body": "Questa pagina non esiste o non è ancora stata pubblicata.",
   "chrome.notFound.back": "Torna all'inizio",
-  "chrome.root.noscript": "JavaScript è disattivato. Scegli una lingua:"
+  "chrome.root.noscript": "JavaScript è disattivato. Scegli una lingua:",
+
+  "chrome.explainer.openOwn": "Apri in una pagina a sé",
+  "chrome.explainer.partOf": "Fa parte di",
+  "chrome.explainer.inPlace": "Leggilo al suo posto nella pagina {topic}",
+  "chrome.explainer.description": "{title}: {summary}. Passo per passo, con una figura 3D da ruotare. Fa parte della pagina {topic}.",
+  "chrome.explainer.more": "Altre spiegazioni da {topic}",
+  "chrome.explainer.allLink": "Tutto ciò che spiega questo sito",
+  "chrome.explainer.navLabel": "Dove andare dopo",
+  "chrome.index.nav": "Indice",
+  "chrome.index.title": "Che cosa spiega questo sito",
+  "chrome.index.description": "Tutte le spiegazioni del sito, per argomento e sezione: esperimenti e rivelatori nelle loro pagine, approfondimenti, figure interattive e primer, ciascuno collegato al suo posto.",
+  "chrome.index.intro": "Tutto ciò che il sito spiega, per argomento e sezione. Ogni voce porta direttamente al suo posto.",
+  "chrome.index.ownTitle": "Esperimenti e rivelatori, uno alla volta",
+  "chrome.index.ownIntro": "Queste {n} spiegazioni si aprono in una pagina a sé, con la stessa figura 3D e gli stessi passi della pagina del loro argomento. «Al suo posto» apre invece la pagina dell'argomento in quel punto.",
+  "chrome.index.byTopic": "Argomento per argomento",
+  "chrome.index.byTopicIntro": "Ogni pagina è una storia sola, raccontata a livelli, dall'immagine più semplice alla ricerca di oggi. Sotto ogni livello: gli esperimenti, gli approfondimenti, le figure interattive e i primer che contiene.",
+  "chrome.index.inPlace": "Al suo posto",
+  "chrome.index.kind.explainer": "Figura 3D",
+  "chrome.index.kind.widget": "Interattivo",
+  "chrome.hub.indexTitle": "Una spiegazione alla volta",
+  "chrome.hub.indexText": "Ogni argomento è raccontato come una storia sola, dall'inizio alla fine. Puoi anche scegliere una singola spiegazione: ogni esperimento e rivelatore mostrato in 3D ha una sua pagina, e l'indice elenca tutto ciò che il sito spiega."
 }

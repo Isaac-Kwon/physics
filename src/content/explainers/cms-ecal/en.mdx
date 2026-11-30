@@ -1,0 +1,30 @@
+---
+explainer: cms-ecal
+lang: en
+topic: detectors
+layer: measurement
+scene: det.walkthrough-calorimeter
+title: "The CMS electromagnetic calorimeter"
+summary: "Lead tungstate crystals measure the energy of electrons and photons"
+---
+
+<Walkthrough scene="det.walkthrough-calorimeter" experiment="the CMS electromagnetic calorimeter" also="ATLAS (liquid argon between lead plates), ALICE PHOS, and every collider and fixed-target calorimeter.">
+  <Step state="goal" kind="goal">
+    Measure the energy of one electron or photon by stopping it completely in a block of dense scintillating crystal.
+  </Step>
+  <Step state="shower" kind="signal">
+    The particle enters a lead tungstate crystal, whose radiation length is under a centimetre. It starts a shower within a few centimetres, and the shower fills about 25 radiation lengths, a crystal about 23 cm deep. No energy escapes out of the back.
+  </Step>
+  <Step state="light" kind="signal">
+    The charged particles of the shower excite the crystal, which scintillates. The amount of light is proportional to the energy deposited, so the total light is proportional to the energy of the incoming particle.
+  </Step>
+  <Step state="photosensor" kind="signal">
+    A photosensor glued to the back of the crystal converts the light into charge. The crystal is a few centimetres wide, so each one reads out a small part of the transverse shower profile, about 90 % of which fits inside a Moliere radius of 2 cm.
+  </Step>
+  <Step state="sum" kind="readout">
+    The signals from the crystals around the shower are added. The sum gives the energy; the centre of gravity of the pattern gives the position, finer than one crystal.
+  </Step>
+  <Step state="containment" kind="trick">
+    The shower is wholly absorbed, so the more energy, the more particles. The relative precision therefore improves with energy, since statistical fluctuations of a larger number of particles are relatively smaller.
+  </Step>
+</Walkthrough>

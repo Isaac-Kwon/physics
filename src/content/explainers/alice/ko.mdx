@@ -1,0 +1,33 @@
+---
+explainer: alice
+lang: ko
+topic: heavy-ion
+layer: detection
+scene: hi.walkthrough-collider
+title: "ALICE"
+summary: "LHC의 납–납 충돌 재구성하기"
+---
+
+<Walkthrough scene="hi.walkthrough-collider" experiment="ALICE" also="STAR(시간 투영 상자와 솔레노이드 사용), sPHENIX, MPD.">
+  <Step state="birth" kind="goal">
+    불덩이에서 나온 하전 입자 하나를 골라, 어디에서 태어났는지, 운동량이 얼마인지, 어떤 입자인지 알아냅니다.
+  </Step>
+  <Step state="pixels" kind="signal">
+    먼저 빔 파이프 바로 바깥의 얇은 실리콘 픽셀 층들이 궤적 위의 몇 점을 기록합니다. 이 점들을 거슬러 이으면 탄생 꼭짓점(vertex)을 얻습니다. 꼭짓점에서 조금 떨어진 곳에서 태어난 입자는, 더 무겁고 수명이 짧은 입자가 붕괴해서 나온 것입니다.
+  </Step>
+  <Step state="curvature" kind="signal">
+    솔레노이드 자석이 궤적을 호로 휘게 합니다. 반지름은 운동량을, 휘는 방향은 전하의 부호를 알려 줍니다.
+  </Step>
+  <Step state="tpc-drift" kind="signal">
+    궤적은 시간 투영 상자(time projection chamber, TPC)의 큰 기체 공간을 지나갑니다. 기체를 이온화하고, 떨어져 나온 전자는 끝면으로 표류합니다. 도착 위치가 두 좌표를, 도착 시각이 세 번째 좌표를 줍니다. 전하량은 에너지 손실 dE/dx를 줍니다.
+  </Step>
+  <Step state="tof" kind="signal">
+    상자 바깥의 비행시간 층은 입자의 도착 시각을 수십 피코초 정밀도로 기록합니다. 알려진 경로 길이에 걸린 비행시간으로 속도를 구합니다.
+  </Step>
+  <Step state="identity" kind="readout">
+    운동량에 속도(dE/dx나 비행시간에서 구함)를 합치면 질량이 나오고, 입자가 파이온인지 케이온인지 양성자인지 식별됩니다. 한 사건에서 수천 개의 궤적에 대해 이 과정을 거칩니다.
+  </Step>
+  <Step state="pid-trick" kind="trick">
+    같은 운동량이면 무거운 입자가 더 느리고 더 많이 이온화합니다. 그래서 운동량을 고정하면 입자 종류마다 신호가 다릅니다. 직접 해 보세요.
+  </Step>
+</Walkthrough>

@@ -15,7 +15,7 @@
  * Physics: _n11k-phys.ts (exact three-flavour oscillation of nu.long-baseline, schematic off-axis flux shape).
  * Drawn schematically / approximately (also said in the HUD notes): coastlines; the mountain's shape (height real); the beam
  * axis direction (fitted); the tank size (a copy of Hyper-K, as in the 2016–18 study — not a final design); one PMT disc
- * for about four PMTs, discs drawn larger than the PMTs; the event (no scattering, no photon statistics); dots on the paths
+ * for about four PMTs, discs drawn larger than the PMTs; the event (no scattering, no photon statistics); neutrino dots fly out uniformly over a 3° cone around the axis (the real flux falls off with angle),
  * coloured by flavour probability at one energy.
  */
 import * as THREE from 'three';
@@ -27,7 +27,7 @@ import { createFigureControls } from '../shared/figure-controls';
 import { plot } from '../shared/plot';
 import { mathFontsReady, measureRich, splitWords } from '../shared/math-label';
 import { NU } from '../../data/neutrinos';
-import { createCamTween, createOverlay, createFader, otext, panel, segs, circlePts, instSpheres, setInst, sstep, v3, gauss, poisson } from './_n7a-common';
+import { createCamTween, createOverlay, createFader, otext, panel, segs, circlePts, instSpheres, setInst, sstep, v3, poisson } from './_n7a-common';
 import { W, J, CEN, AXIS, AXIS_OUT, LL, R, enu, sagOf, oaaContours, coastSegs, graticuleSegs, buildSite, pmtWall, SITE, tankY, HK_D, HK_H, SK_D, ID_R, ID_H2 } from './_n11k-geo';
 import { pApp, table, maxE, fluxShape, RHO_JP, RHO_KR, type Ordering } from './_n11k-phys';
 
@@ -189,7 +189,18 @@ const mod: SceneModule = {
     const fDots = createFader(dots);
     fDots.add(dots);
     const rndD = mulberry32(5);
-    const dot = Array.from({ length: ND }, (_, i) => ({ kr: i % 3 !== 0, ph: rndD(), u: rndD(), a: gauss(rndD) * 0.35, b: gauss(rndD) * 0.35 }));
+    // each neutrino flies straight out of J-PARC in its own direction inside the 3° cone around the one beam axis (set for
+    // Kamioka): uniform over the cone's solid angle, so the dots fan out, pass Kamioka and spread over Korea
+    const CONE_DEG = 3;
+    const axA = v3.norm(Math.abs(AXIS[1]) < 0.9 ? v3.cross(AXIS, [0, 1, 0]) : v3.cross(AXIS, [1, 0, 0]));
+    const axB = v3.cross(AXIS, axA);
+    const dot = Array.from({ length: ND }, () => {
+      const th = ((CONE_DEG * Math.PI) / 180) * Math.sqrt(rndD());
+      const ph = 2 * Math.PI * rndD();
+      const dir = v3.norm(v3.add(v3.mul(AXIS, Math.cos(th)), v3.add(v3.mul(axA, Math.sin(th) * Math.cos(ph)), v3.mul(axB, Math.sin(th) * Math.sin(ph)))));
+      return { dir, ph: rndD(), u: rndD() };
+    });
+    const DMAX = 1250; // km flown before a dot starts again
     const NT = 200;
     let tblJ: Float32Array = new Float32Array(0);
     let tblK: Float32Array = new Float32Array(0);
@@ -662,19 +673,17 @@ const mod: SceneModule = {
       const t = reduced ? 0.6 : ts >= 1e3 ? frozen : tt();
       const s = st.orbit.pose.radius * 0.0028;
       const flavOn = state !== 'beam';
-      const Sk = S();
       for (let i = 0; i < ND; i++) {
         const q = dot[i];
-        const end = q.kr ? Sk : HKp;
-        const Lc = q.kr ? SITE_L[site] : L_JP;
-        const f = (q.ph + t * (q.kr ? 0.12 : 0.44)) % 1;
-        const w = 4 + Lc * 0.008 * f;
-        const p = v3.add(v3.lerp(J, end, f), [0, q.a * w, q.b * w]);
+        // all at (nearly) the speed of light: one speed for every dot, distance from J-PARC d
+        const d = ((q.ph + t * 0.1) % 1) * DMAX;
+        const p = v3.add(J, v3.mul(q.dir, d));
         setInst(THREE, dots, i, p, s);
-        let col = q.kr ? c.accent2 : c.accent;
+        const far = d > L_JP;
+        let col = far ? c.accent2 : c.accent;
         if (flavOn) {
-          const tb = q.kr ? tblK : tblJ;
-          const k = Math.min(NT, Math.round(f * NT));
+          const tb = far ? tblK : tblJ;
+          const k = Math.min(NT, Math.round((d / (far ? SITE_L[site] : L_JP)) * NT));
           const pe = tb[3 * k];
           const pm = tb[3 * k + 1];
           col = q.u < pe ? flavC[0] : q.u < pe + pm ? flavC[1] : flavC[2];

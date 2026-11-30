@@ -19,7 +19,6 @@
   "scene.det.hook.absorbed": "흡수됨: 기록",
   "scene.det.hook.hit": "히트: 입자가 상호작용한 위치",
   "scene.det.hook.track": "궤적: 히트를 지나는 선",
-
   "scene.det.history.screenName": "섬광 스크린",
   "scene.det.history.screenReadout": "판독: 눈",
   "scene.det.history.screenSource": "알파 선원",
@@ -56,7 +55,6 @@
   "scene.det.history.elHcal": "HCAL",
   "scene.det.history.elMuon": "뮤온 챔버",
   "scene.det.history.elBars": "막대 길이와 색: 각 셀에 쌓인 에너지.",
-
   "scene.det.cloud-chamber.pool": "따뜻함: 알코올 풀",
   "scene.det.cloud-chamber.plate": "차가운 판",
   "scene.det.cloud-chamber.layer": "과포화층",
@@ -69,7 +67,16 @@
   "scene.det.cloud-chamber.height": "높이",
   "scene.det.cloud-chamber.vapourCurve": "증기 p",
   "scene.det.cloud-chamber.satCurve": "포화 p",
-
+  "scene.det.cloud-chamber.muonKind": "우주선 뮤온: 곧은 선, 통과, 각도는 cos² 분포",
+  "scene.det.cloud-chamber.dragHint": "드래그하여 회전",
+  "scene.det.cloud-chamber.ctlNew": "새 궤적",
+  "scene.det.cloud-chamber.ctlSource": "선원",
+  "scene.det.cloud-chamber.ctlPlate": "냉각판",
+  "scene.det.cloud-chamber.felt": "알코올을 적신 펠트, 따뜻함",
+  "scene.det.cloud-chamber.beta": "베타선: 길고 가늘며 구불구불함",
+  "scene.det.cloud-chamber.noLayer": "과포화층 없음: 궤적 없음",
+  "scene.det.cloud-chamber.layerAt": "감응층",
+  "scene.det.cloud-chamber.abovePlate": "냉각판 위",
   "scene.det.matter-block.pairsPerCm": "쌍/cm",
   "scene.det.matter-block.delta": "델타 전자: 드물지만 에너지가 큼",
   "scene.det.matter-block.electron": "전자",
@@ -120,13 +127,11 @@
   "scene.det.matter-block.scintDrawn": "그림",
   "scene.det.matter-block.dots": "점, 축척 아님",
   "scene.det.matter-block.scintReach": "창에 도달한 점:",
-
   "scene.det.photon-regions.x": "광자 에너지",
   "scene.det.photon-regions.pe": "광전 효과",
   "scene.det.photon-regions.compton": "컴프턴 산란",
   "scene.det.photon-regions.pair": "쌍생성",
   "scene.det.photon-regions.approx": "대략적 경계",
-
   "scene.det.signal-chain.gasTitle": "기체: 드리프트 후 눈사태",
   "scene.det.signal-chain.wire": "와이어 (+)",
   "scene.det.signal-chain.avalanche": "눈사태",
@@ -157,7 +162,6 @@
   "scene.det.signal-chain.timingLayer": "시간 측정층",
   "scene.det.signal-chain.lightRuler": "빛 눈금자",
   "scene.det.signal-chain.timingNote": "같은 운동량, 다른 질량의 두 입자: 비행 시간으로 구별.",
-
   "scene.det.energy-resolution.x": "에너지 E (GeV)",
   "scene.det.energy-resolution.stochastic": "확률적 항",
   "scene.det.energy-resolution.noise": "잡음 항",

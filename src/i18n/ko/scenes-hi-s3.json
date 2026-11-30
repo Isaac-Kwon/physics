@@ -37,7 +37,7 @@
   "scene.hi.thermometers.aa": "중심 중이온",
   "scene.hi.thermometers.strangeShare": "생성된 입자 중 s 쿼크 비율 (개략)",
   "scene.hi.thermometers.mAxis": "쿼크 질량 (GeV)",
-  "scene.hi.thermometers.boltzAxis": "exp(−m/T)",
+  "scene.hi.thermometers.boltzAxis": "$e^{-m/T}$",
   "scene.hi.thermometers.sQuark": "s 쿼크",
   "scene.hi.thermometers.hot": "뜨거운 플라즈마",
   "scene.hi.thermometers.cooler": "더 차가움",
@@ -80,5 +80,18 @@
   "scene.hi.bes-signals.yield": "수율",
   "scene.hi.bes-signals.continuum": "열복사",
   "scene.hi.bes-signals.vacuum": "진공에서",
-  "scene.hi.bes-signals.inMedium": "뜨거운 물질에서: ρ 넓어짐"
+  "scene.hi.bes-signals.inMedium": "뜨거운 물질에서: ρ 넓어짐",
+  "scene.hi.thermometers.csX": "$\\eta$ 단위당 하전 입자 수, $dN_{ch}/d\\eta$",
+  "scene.hi.thermometers.csY": "파이온당 기묘 강입자 수 (큰 계 = 1)",
+  "scene.hi.thermometers.cs1": "Λ: 기묘 쿼크 하나",
+  "scene.hi.thermometers.cs2": "Ξ: 둘",
+  "scene.hi.thermometers.cs3": "Ω: 셋",
+  "scene.hi.thermometers.pBe": "p–Be",
+  "scene.hi.thermometers.pbpbSps": "중심 Pb–Pb",
+  "scene.hi.thermometers.enhance": "기묘도가 클수록 증가량이 커짐",
+  "scene.hi.thermometers.omega20": "SPS, NA57: 참여 핵자당 Ω가 약 20배 많음",
+  "scene.hi.thermometers.sysPP": "pp",
+  "scene.hi.thermometers.sysPPb": "p–Pb",
+  "scene.hi.thermometers.sysPbPb": "Pb–Pb",
+  "scene.hi.thermometers.smooth": "ALICE: 계와 무관하게 하나의 완만한 상승"
 }

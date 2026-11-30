@@ -69,5 +69,8 @@
   "scene.hi.event-replay.tof": "비행시간 벽",
   "scene.hi.event-replay.target": "표적",
   "scene.hi.event-replay.sim": "시뮬레이션 예시",
-  "scene.hi.event-replay.ptKey": "$p_T$ (GeV/$c$)"
+  "scene.hi.event-replay.ptKey": "$p_T$ (GeV/$c$)",
+  "scene.hi.collision.st.title": "시공간: 모든 조각은 충돌점에서 떠나감",
+  "scene.hi.collision.st.law": "각 선: $v_z = z/t$",
+  "scene.hi.collision.st.tau": "$\\tau = 10$ fm/c"
 }

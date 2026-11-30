@@ -46,6 +46,7 @@
   "scene.nu.setups.telDet": "아이스큐브, 얼음 1 km³",
   "scene.nu.setups.sky": "하늘, 폭 20°",
   "scene.nu.setups.errCircle": "재구성 방향, 약 1°",
+  "scene.nu.setups.errCircleS": "방향, 약 1°",
   "scene.nu.setups.srcDot": "블레이자",
   "scene.nu.setups.eventName": "IceCube-170922A",
   "scene.nu.setups.energyLbl": "중성미자 에너지",
@@ -83,7 +84,6 @@
   "scene.nu.setups.bandSterile": "비활성 중성미자?",
   "scene.nu.setups.atmosphericBox": "대기",
   "scene.nu.setups.mapNote": "첫 진동 최대: $L/E = \\pi / (2 \\cdot 1.267\\,\\Delta m^2)$",
-
   "scene.nu.bolometer-3d.dragHint": "끌어서 회전",
   "scene.nu.bolometer-3d.crystalsName": "Li₂¹⁰⁰MoO₄ 결정",
   "scene.nu.bolometer-3d.mass100": "≈ 240 kg ¹⁰⁰Mo",
@@ -121,5 +121,7 @@
   "scene.nu.bolometer-3d.alphaBand": "α 띠",
   "scene.nu.bolometer-3d.rejected": "제거됨",
   "scene.nu.bolometer-3d.simulated": "시뮬레이션 예시",
-  "scene.nu.bolometer-3d.rejection": "빛 ÷ 열로 α와 β/γ를 구분: α의 99.9% 이상 제거 (CUPID-Mo)"
+  "scene.nu.bolometer-3d.rejection": "빛 ÷ 열로 α와 β/γ를 구분: α의 99.9% 이상 제거 (CUPID-Mo)",
+  "scene.nu.bolometer-3d.ctl.newEvent": "새 사건",
+  "scene.nu.bolometer-3d.evWhere": "타워 {t}, 층 {f}, 결정 {c}"
 }

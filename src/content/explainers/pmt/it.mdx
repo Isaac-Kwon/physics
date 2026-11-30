@@ -1,0 +1,24 @@
+---
+explainer: pmt
+lang: it
+topic: detectors
+layer: measurement
+scene: det.pmt
+title: "Dentro un fotomoltiplicatore"
+summary: "Un fotone libera un elettrone, e dieci dinodi lo trasformano in un milione"
+---
+
+<Scene id="det.pmt">
+  <Step state="cathode">
+    **Dentro un <Term id="photomultiplier">fotomoltiplicatore</Term>.** La luce entra attraverso la finestra di vetro. Sulla sua faccia interna c'è il fotocatodo, un sottile film di un composto bialcalino (antimonio con potassio e cesio). Un fotone assorbito lì può liberare un elettrone, il fotoelettrone. Per la luce blu accade circa una volta su quattro: l'efficienza quantica è di circa 25 %. Gli altri fotoni non lasciano traccia.
+  </Step>
+  <Step state="first">
+    Un campo elettrico strappa il fotoelettrone dal catodo. Un elettrodo di focalizzazione ne piega il percorso in modo che, da qualunque punto dei 46 mm di larghezza del catodo sia partito, arrivi al primo dinodo. Circa nove su dieci ci riescono.
+  </Step>
+  <Step state="cascade">
+    **Moltiplicazione.** Un dinodo è una lamina metallica curva, mantenuta a circa 90 V sopra quello che lo precede. Un elettrone che lo colpisce ne stacca alcuni elettroni secondari, qui circa quattro. Questi volano verso il dinodo successivo e ciascuno ne stacca altri quattro. Dopo dieci dinodi un fotoelettrone è diventato $4^{10} \approx 10^6$ elettroni, un impulso abbastanza grande da essere misurato. Il conteggio cambia da fotone a fotone, perché ogni stadio è casuale.
+  </Step>
+  <Step state="gain">
+    **Guadagno dalla tensione.** L'alta tensione si ripartisce tra gli stadi. Più tensione per stadio dà più elettroni secondari a ogni urto, all'incirca come $\delta \propto V^{0.75}$. Con dieci stadi il guadagno cresce come $V^{7.5}$, quindi un 10 % di tensione in più lo raddoppia. Per questo un fotomoltiplicatore ha bisogno di un'alimentazione molto stabile.
+  </Step>
+</Scene>

@@ -193,20 +193,7 @@ draft: true
     </Step>
   </Scene>
 
-  <Scene id="det.pmt">
-    <Step state="cathode">
-      **Inside a <Term id="photomultiplier">photomultiplier</Term>.** Light enters through the glass window. On its inner face lies the photocathode, a thin film of a bialkali compound (antimony with potassium and caesium). A photon absorbed there can free one electron, the photoelectron. For blue light this happens about one time in four: the quantum efficiency is about 25 %. The other photons leave no trace.
-    </Step>
-    <Step state="first">
-      An electric field pulls the photoelectron off the cathode. A focusing electrode bends its path so that, wherever it started on the 46 mm wide cathode, it lands on the first dynode. About nine in ten make it.
-    </Step>
-    <Step state="cascade">
-      **Multiplication.** A dynode is a curved metal sheet held about 90 V above the one before it. An electron that strikes it knocks out a few secondary electrons, about four here. They fly to the next dynode and each knocks out four more. After ten dynodes, one photoelectron has become $4^{10} \approx 10^6$ electrons, a pulse large enough to measure. The count changes from photon to photon, because every stage is random.
-    </Step>
-    <Step state="gain">
-      **Gain from the voltage.** The high voltage is shared among the stages. More voltage per stage gives more secondaries per hit, roughly as $\delta \propto V^{0.75}$. With ten stages the gain grows as $V^{7.5}$, so 10 % more voltage doubles it. This is why a photomultiplier needs a very stable supply.
-    </Step>
-  </Scene>
+  <Explainer id="pmt" />
 
   <Bridge id="det-measurement-to-nu-detection" />
 

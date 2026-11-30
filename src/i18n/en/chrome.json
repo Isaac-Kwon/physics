@@ -20,7 +20,7 @@
   "chrome.about.creditsTitle": "Credits",
   "chrome.about.credits": "Authors, reviewers and translators will be listed here.",
   "chrome.about.licenseTitle": "Licensing",
-  "chrome.about.license": "Text is released under CC BY 4.0 and code under the MIT licence. Licence details and third-party attributions will be listed here.",
+  "chrome.about.license": "Text is released under CC BY 4.0. Licence details and third-party attributions will be listed here.",
   "chrome.about.draftTitle": "Draft status",
   "chrome.about.draft": "Content is a draft. Numbers, figures and translations may change, and some topics are not yet published.",
 

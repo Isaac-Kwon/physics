@@ -148,7 +148,6 @@ const kindLabel = {
                   <p class="layer">
                     <span class="layer__num">{i + 1}</span>
                     <a href={l.href}>{l.title}</a>
-                    <span class="layer__tier">{t(`tier.${l.tier}`)}</span>
                   </p>
                   {l.units.length > 0 && (
                     <ul class="units">
@@ -283,10 +282,6 @@ const kindLabel = {
     font-size: var(--fs-sm);
     color: var(--fg-faint);
     min-width: 1.5em;
-  }
-  .layer__tier {
-    font-size: var(--fs-sm);
-    color: var(--fg-muted);
   }
   .units {
     margin: var(--space-1) 0 0 calc(1.5em + var(--space-2));

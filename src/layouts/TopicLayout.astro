@@ -8,7 +8,6 @@ import 'katex/dist/katex.min.css';
 import BaseLayout from './BaseLayout.astro';
 import DepthGauge from '../components/ui/DepthGauge.astro';
 import StepNav from '../components/scrolly/StepNav.astro';
-import { getEntry } from 'astro:content';
 import { TOPICS, type TopicId } from '../data/topics';
 import { useT, type Lang } from '../i18n';
 
@@ -24,8 +23,7 @@ interface Props {
 const { lang, topic, title, subtitle, description, layers, noindex = false } = Astro.props;
 const t = useT(lang);
 const minutes = topic ? TOPICS[topic].readingMinutes : undefined;
-const entry = topic ? await getEntry('topics', `${topic}/${lang}`) : undefined;
-const meta = [minutes ? t('card.readingTime', { min: minutes }) : null, entry?.data.draft ? t('scrolly.hero.draft') : null].filter(Boolean).join(' · ');
+const meta = minutes ? t('card.readingTime', { min: minutes }) : '';
 ---
 
 <BaseLayout lang={lang} topic={topic} title={title} description={description}>

@@ -16,7 +16,6 @@
   "scrolly.gallery.label": "가로 갤러리 — 옆으로 스크롤하거나 방향키를 사용하세요",
   "scrolly.gauge.current": "현재 층",
   "scrolly.layer.tier": "깊이: {tier}",
-  "scrolly.hero.draft": "초안",
   "scrolly.figure.label": "그림",
   "scrolly.figure.schematic": "개념도이며 실제 데이터가 아닙니다.",
   "scrolly.figure.simulated": "시뮬레이션 예시입니다.",

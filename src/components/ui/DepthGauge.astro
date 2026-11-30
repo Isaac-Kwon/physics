@@ -29,7 +29,6 @@ const t = useT(getLangFromUrl(Astro.url));
           <a class="gauge__link" href={`#${l.id}`} data-gauge-link={l.id} data-title={l.title} style={`--tier:${Number(l.tier.slice(1)) || 0}`} aria-label={t('gauge.jump', { layer: l.title })}>
             <span class="gauge__text">
               <span class="gauge__title">{l.title}</span>
-              <span class="gauge__tier">{t(`tier.${l.tier}`)}</span>
             </span>
             <span class="gauge__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
             <span class="gauge__tick" aria-hidden="true" />
@@ -397,11 +396,6 @@ const t = useT(getLangFromUrl(Astro.url));
   .gauge__text {
     display: none;
   }
-  .gauge__tier {
-    display: block;
-    font-size: var(--fs-xs);
-    color: var(--fg-muted);
-  }
   .gauge__link:hover,
   .gauge__link:focus-visible {
     color: var(--fg);
@@ -423,9 +417,6 @@ const t = useT(getLangFromUrl(Astro.url));
     font-size: var(--fs-xs);
     font-weight: 600;
     color: var(--fg-muted);
-  }
-  .gauge.is-zoom .gauge__tier {
-    display: none;
   }
   .gauge.is-zoom .gauge__link.is-focus .gauge__text,
   .gauge.is-zoom .gauge__link[aria-current] .gauge__text {

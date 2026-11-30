@@ -33,7 +33,6 @@ const tierNum = Number(tier.slice(1)) || 0;
     title && (
       <header class:list={['layer__head', tierNum === 0 && 'layer__head--quiet']}>
         <h2 class:list={[tierNum === 0 && 'visually-hidden']}>{title}</h2>
-        {tierNum > 0 && <p class="layer__tier">{t(`tier.${tier}`)}</p>}
       </header>
     )
   }
@@ -70,11 +69,6 @@ const tierNum = Number(tier.slice(1)) || 0;
   }
   :lang(ko) .layer__head h2 {
     letter-spacing: 0;
-  }
-  .layer__tier {
-    margin: var(--space-1) 0 0;
-    font-size: var(--fs-sm);
-    color: var(--fg-muted);
   }
   /* contain floating margin notes (Bridge) so they never run into the next layer */
   .layer__body {

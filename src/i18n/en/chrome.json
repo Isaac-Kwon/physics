@@ -2,7 +2,6 @@
   "chrome.logoLabel": "{title} — home",
   "chrome.topicsMenu": "Topics",
   "chrome.comingSoonShort": "soon",
-  "chrome.footer.draftNote": "Draft — content is being written and reviewed.",
 
   "chrome.hub.mapIntro": "Each topic is a different question. Hover or focus a line to see why two topics are connected.",
   "chrome.hub.mapLabel": "Map of topics, arranged by length scale, with connections between them",
@@ -21,8 +20,6 @@
   "chrome.about.credits": "Authors, reviewers and translators will be listed here.",
   "chrome.about.licenseTitle": "Licensing",
   "chrome.about.license": "Text is released under CC BY 4.0. Licence details and third-party attributions will be listed here.",
-  "chrome.about.draftTitle": "Draft status",
-  "chrome.about.draft": "Content is a draft. Numbers, figures and translations may change, and some topics are not yet published.",
 
   "chrome.notFound.title": "Page not found",
   "chrome.notFound.body": "This page does not exist, or has not been published yet.",

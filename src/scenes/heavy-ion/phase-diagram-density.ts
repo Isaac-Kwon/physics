@@ -22,7 +22,10 @@ import { FONT_MONO, FONT_SANS, plot, plotRect } from '../shared/plot';
 import { HI } from '../../data/heavy-ion';
 import { arrowHead } from './_s1-common';
 import { CP, MU_LATTICE, muOfS, tOfS } from './_hi8-phase';
-import { AXIS_TICKS, AXIS_TICKS_NARROW, CP_N, LG_NC, LG_TC, LINEAR, axU, cpRegion, crossoverLine, lgBranches, mixedEdges, nLattice, nOfS, nPeak, sOfMaxN } from './_hi11-density';
+import { AXIS_TICKS, AXIS_TICKS_NARROW, CP_N, LG_NC, LG_TC, LINEAR, axU, cpRegion, crossoverLine, lgBranches, mixedEdges, nB, nLattice, nOfS, nPeak, sOfMaxN } from './_hi11-density';
+
+/** Half-width of the lattice crossover band, MeV (T_c ≈ 158 ± 9). */
+const BAND_HALF = 9;
 
 /** Label layout as [axis fraction u, T (MeV)] (desktop; `n` = phones where it differs), one set per axis scale. */
 type P = readonly [number, number];
@@ -159,6 +162,7 @@ const mod: SceneModule = {
     const sMax = sOfMaxN();
     const nMaxFO = nOfS(sMax);
     const spans = EXPS.map(expSpan);
+    const band = cross.filter((q) => q.mu <= MU_LATTICE).map((q) => ({ T: q.T, nUp: nB(q.T + BAND_HALF, q.mu), nLo: nB(q.T - BAND_HALF, q.mu) }));
     const mixed: { T: number; hadron: number; quark: number }[] = [];
     for (let i = 0; i <= 48; i++) {
       const T = CP.T * (1 - i / 48);
@@ -332,22 +336,16 @@ const mod: SceneModule = {
       }
       // ---- crossover band (hadron side, mapped from T_c(μ_B))
       if (aCross > 0.01) {
-        const half = 9;
+        // band only where lattice QCD applies (μ_B ≤ 300 MeV); one polygon whose edges are the T_c ± 9 MeV lines, each
+        // mapped to density at its own temperature
         g.save();
-        for (let i = 0; i + 1 < cross.length; i++) {
-          const q0 = cross[i];
-          const q1 = cross[i + 1];
-          const al = (0.32 - 0.22 * smooth(MU_LATTICE, 620, q0.mu)) * aCross;
-          g.fillStyle = acc;
-          g.globalAlpha = al;
-          g.beginPath();
-          g.moveTo(XN(q0.n), Y(q0.T + half));
-          g.lineTo(XN(q1.n), Y(q1.T + half));
-          g.lineTo(XN(q1.n), Y(q1.T - half));
-          g.lineTo(XN(q0.n), Y(q0.T - half));
-          g.closePath();
-          g.fill();
-        }
+        g.fillStyle = acc;
+        g.globalAlpha = 0.32 * aCross;
+        g.beginPath();
+        band.forEach((q, i) => (i ? g.lineTo(XN(q.nUp), Y(q.T + BAND_HALF)) : g.moveTo(XN(q.nUp), Y(q.T + BAND_HALF))));
+        for (let i = band.length - 1; i >= 0; i--) g.lineTo(XN(band[i].nLo), Y(band[i].T - BAND_HALF));
+        g.closePath();
+        g.fill();
         // centreline beyond the lattice-reliable range is only an extrapolation: dotted
         g.setLineDash([1.5, 4]);
         g.strokeStyle = acc;

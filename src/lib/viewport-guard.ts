@@ -10,6 +10,11 @@
  *
  * Workaround: after a window resize or a return to the app, if the page is zoomed with no pinch in progress, clamp
  * the viewport <meta> to scale 1 for a moment (WebKit snaps the zoom back), then restore it so pinch-zoom still works.
+ * This fixes the narrow page (confirmed on the iPad).
+ *
+ * Not fixable from the page: during the same flow the window is briefly portrait (834 px wide). Afterwards the touch
+ * area stays 834 px wide; every tap to the right of it arrives clamped to x = 833 (logged with the recorder), so the
+ * header buttons, which sit past 834 px in landscape, never get the tap. Only relaunching the app resets it.
  *
  * Diagnostics (off by default): ?debug=vp, or tap the footer's last line 5 times. Shows the viewport numbers and every
  * tap (position, target), and keeps a log across relaunches (localStorage) with a Copy button.
@@ -58,6 +63,8 @@ function describe(el: Element | null): string {
 
 let logLines: string[] = [];
 let render: (() => void) | null = null;
+/** Removes the overlay and its listeners (so turning it off and on again does not double every log line). */
+let unmount: (() => void) | null = null;
 
 function log(tag: string, extra = '') {
   if (!render) return; // only record while diagnostics are on
@@ -139,8 +146,7 @@ function mountOverlay() {
   });
   btn('Off', () => {
     store.set(FLAG, null);
-    box.remove();
-    render = null;
+    unmount?.();
   });
   box.append(now, tap, pre, bar);
   document.body.append(box);
@@ -163,9 +169,11 @@ function mountOverlay() {
     tap.textContent = line;
     log('tap', line);
   };
-  addEventListener('pointerdown', onTap, { capture: true, passive: true });
-  addEventListener('touchstart', onTap, { capture: true, passive: true });
-  addEventListener('resize', () => log('resize'), { passive: true });
+  const ac = new AbortController();
+  const opts = { capture: true, passive: true, signal: ac.signal };
+  addEventListener('pointerdown', onTap, opts);
+  addEventListener('touchstart', onTap, opts);
+  addEventListener('resize', () => log('resize'), opts);
   // Pinch animations fire this every frame: log only when it settles.
   let vvTimer = 0;
   window.visualViewport?.addEventListener(
@@ -174,9 +182,16 @@ function mountOverlay() {
       clearTimeout(vvTimer);
       vvTimer = window.setTimeout(() => log('vv-settled'), 250);
     },
-    { passive: true },
+    opts,
   );
-  setInterval(() => render?.(), 1000);
+  const tick = setInterval(() => render?.(), 1000);
+  unmount = () => {
+    ac.abort();
+    clearInterval(tick);
+    box.remove();
+    render = null;
+    unmount = null;
+  };
   log('debug-on', `standalone ${isStandalone()} · ${metrics()}`);
 }
 
@@ -195,8 +210,7 @@ export function initViewportGuard() {
       taps = [];
       if (render) {
         store.set(FLAG, null);
-        document.querySelector('[data-vp-debug]')?.remove();
-        render = null;
+        unmount?.();
       } else {
         store.set(FLAG, '1');
         mountOverlay();

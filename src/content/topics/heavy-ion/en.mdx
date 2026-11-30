@@ -92,7 +92,7 @@ draft: true
 
   <Bridge id="hi-universe-to-dm-evidence" />
 
-  <Scene id="hi.phase-diagram">
+  <Scene id="hi.phase-diagram-density">
     <Step state="axes">
       Ice, water, steam: matter has phases, and so does nuclear matter. Its map has two axes: temperature, and baryon density, the number of protons and neutrons per volume. Most of the map is blank. We return to it later.
     </Step>
@@ -300,9 +300,9 @@ draft: true
 </Layer>
 
 <Layer id="phase-diagram">
-  <Scene id="hi.phase-diagram" mode="scrub">
+  <Scene id="hi.phase-diagram-density" mode="scrub">
     <Step state="axes">
-      Here is the map. Vertical: temperature. Horizontal: baryon density, or the <Term id="baryon-chemical-potential">baryon chemical potential</Term> $\mu_B$. It is the QCD <Term id="phase-diagram">phase diagram</Term>.
+      Here is the map. Vertical: temperature. Horizontal: net baryon density $n_B$, the number of baryons minus antibaryons per volume, in units of the density inside nuclei, $n_0$. The axis is stretched at low density. Many maps use the <Term id="baryon-chemical-potential">baryon chemical potential</Term> $\mu_B$ instead, the energy it costs to add one more baryon. It is the QCD <Term id="phase-diagram">phase diagram</Term>.
     </Step>
     <Step state="early-universe">
       Top left: hot and nearly baryon-free. The early universe was here, and so is the LHC fireball.
@@ -311,31 +311,31 @@ draft: true
       Calculations of QCD on a lattice (lattice QCD) tell us that here plasma turns into hadrons through a smooth <Term id="crossover">crossover</Term> at around 155 to 160 MeV (about 2 × 10¹² K), not a sharp transition. There is no sudden jump.
     </Step>
     <Step state="nuclear-matter">
-      Bottom right: ordinary <Term id="nuclear-matter">nuclear matter</Term>. The nuclei in your body sit at zero temperature and a density of about 0.16 nucleons per fm³.
+      At the bottom, at $n_B = n_0$: ordinary <Term id="nuclear-matter">nuclear matter</Term>. The nuclei in your body sit at zero temperature and a density of about 0.16 nucleons per fm³. That density is $n_0$.
     </Step>
     <Step state="liquid-gas">
-      Just above it, heated nuclear matter behaves like a liquid that can boil into a gas of nucleons. It has a critical point at a temperature of order 10 to 20 MeV.
+      To its left, below about 18 MeV, lies a dome. Inside it, heated or diluted nuclear matter separates into drops of nuclear liquid and a gas of nucleons, like boiling water that is part liquid, part steam. The top of the dome is the critical point of this transition, at a temperature of order 10 to 20 MeV and about a third of $n_0$.
     </Step>
     <Step state="neutron-star">
-      Farther right, cold and extremely dense: the interior of neutron stars. Their mergers briefly create matter that is both dense and hot.
+      Farther right, cold and several times denser than nuclei: the interior of neutron stars. Their mergers briefly create matter that is both dense and hot.
     </Step>
     <Step state="unknown-region">
       The empty middle: dense and hot. Is the transition between plasma and hadrons still a smooth crossover here? Lattice QCD struggles with dense matter, so theory alone cannot tell us.
     </Step>
     <Step state="first-order">
-      One expectation is that the crossover turns into a sharp, first-order transition, like boiling water, with a latent heat. This is only a hypothesis.
+      One expectation is that the crossover turns into a sharp, first-order transition, like boiling water, with a latent heat. This is only a hypothesis. On a density map such a transition is not a line but a region (dashed): inside it, matter splits into bubbles of the two phases, as in the liquid–gas dome.
     </Step>
     <Step state="horn">
       Is there a hint in the data? Between 1999 and 2002, the NA49 experiment at CERN's SPS scanned lead–lead collisions in beam energy. The number of positive kaons per positive pion rose, peaked sharply at a beam energy of 30 GeV per nucleon ($\sqrt{s_{NN}} \approx 7.6$ GeV), then dropped to a plateau. Proton–proton collisions show no such peak. NA49 read this "horn" as the energy where plasma starts to form, the onset of deconfinement. Other physicists describe the horn with a hadron gas alone, so it is a clue, not proof. Its successor NA61/SHINE scans both the energy and the size of the colliding nuclei.
     </Step>
     <Step state="critical-point">
-      If there is a first-order line, the smooth and the sharp lines meet at a <Term id="critical-point">critical point</Term>, like the endpoint of the liquid–gas line of water. Does it exist? Where? We do not know. Lattice QCD makes one at $\mu_B$ below about 450 MeV unlikely, and several model calculations place it near $\mu_B \approx$ 550–650 MeV and $T \approx$ 100–120 MeV (dashed region). These are calculations, not measurements. We must go and look.
+      If there is a first-order transition, the smooth crossover gives way to it at a <Term id="critical-point">critical point</Term>, like the top of the nuclear liquid–gas dome or the end of water's boiling line. Does it exist? Where? We do not know. Lattice QCD makes one at $\mu_B$ below about 450 MeV unlikely, and several model calculations place it near $\mu_B \approx$ 550–650 MeV and $T \approx$ 100–120 MeV (dashed region). On this map that region is wide, from about $0.15\,n_0$ to about $1.5\,n_0$, because the density changes quickly with $\mu_B$ and $T$ there. These are calculations, not measurements. We must go and look.
     </Step>
     <Step state="energy-scan">
-      How? Lower the collision energy. We saw that slower nuclei stop each other: the fireball is cooler but denser. Each collision energy leads to a different point on the map. This is the <Term id="beam-energy-scan">beam energy scan</Term>.
+      How? Lower the collision energy. We saw that slower nuclei stop each other: early in the collision the matter is squeezed to a few times $n_0$, then it expands and cools (arrows, schematic). Each collision energy leads to a different point on the map. This is the <Term id="beam-energy-scan">beam energy scan</Term>.
     </Step>
     <Step state="freezeout-curve">
-      We locate the chemical freeze-out of each energy with the statistical model, and the points line up into a curve: from the LHC at the top left to the lowest energies on the right.
+      We locate the chemical freeze-out of each energy with the statistical model, and the points line up into a curve. On a density map it turns back: freeze-out is densest, about $0.7\,n_0$, near $\sqrt{s_{NN}} \approx 8$ GeV. At lower energies the fireball holds more baryons than antibaryons, but it freezes out cooler and more dilute.
     </Step>
   </Scene>
 
@@ -376,9 +376,9 @@ draft: true
     (qualitatively, in the simplest theory). Higher cumulants therefore react more strongly to the same critical growth. Two caveats: the fireball lives only briefly, so $\xi$ cannot grow without limit, and the proton is only a proxy for the conserved baryon number.
   </Deeper>
 
-  <Scene id="hi.phase-diagram">
+  <Scene id="hi.phase-diagram-density">
     <Step state="experiments">
-      Who explores which part of the map? Many facilities, many techniques. Only a few collide at the very highest energies, and several fixed-target programmes reach the densest region.
+      Who explores which part of the map? Many facilities, many techniques. Only a few collide at the very highest energies. Several fixed-target programmes make the densest matter early in the collision; on this map their freeze-out points sit at lower density, as we just saw.
     </Step>
   </Scene>
 

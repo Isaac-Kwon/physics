@@ -92,7 +92,7 @@ draft: true
 
   <Bridge id="hi-universe-to-dm-evidence" />
 
-  <Scene id="hi.phase-diagram">
+  <Scene id="hi.phase-diagram-density">
     <Step state="axes">
       Ghiaccio, acqua, vapore: la materia ha le sue fasi, e così la materia nucleare. La sua mappa ha due assi: la temperatura e la densità barionica, cioè il numero di protoni e neutroni per unità di volume. Gran parte della mappa è bianca. Ci torneremo.
     </Step>
@@ -300,9 +300,9 @@ draft: true
 </Layer>
 
 <Layer id="phase-diagram">
-  <Scene id="hi.phase-diagram" mode="scrub">
+  <Scene id="hi.phase-diagram-density" mode="scrub">
     <Step state="axes">
-      Ecco la mappa. In verticale: la temperatura. In orizzontale: la densità barionica, ovvero il <Term id="baryon-chemical-potential">potenziale chimico barionico</Term> $\mu_B$. È il <Term id="phase-diagram">diagramma di fase</Term> della QCD.
+      Ecco la mappa. In verticale: la temperatura. In orizzontale: la densità barionica netta $n_B$, cioè il numero di barioni meno quello di antibarioni per unità di volume, in unità della densità dentro i nuclei, $n_0$. L'asse è dilatato alle basse densità. Molte mappe usano invece il <Term id="baryon-chemical-potential">potenziale chimico barionico</Term> $\mu_B$, l'energia che costa aggiungere un barione. È il <Term id="phase-diagram">diagramma di fase</Term> della QCD.
     </Step>
     <Step state="early-universe">
       In alto a sinistra: caldo e quasi privo di barioni. Qui si trovava l'universo primordiale, e qui si trova la palla di fuoco di LHC.
@@ -311,31 +311,31 @@ draft: true
       I calcoli di QCD su reticolo (lattice QCD) ci dicono che qui il plasma si trasforma in adroni con un <Term id="crossover">crossover</Term> graduale, intorno a 155-160 MeV (circa 2 × 10¹² K), e non con una transizione netta. Non c'è alcun salto improvviso.
     </Step>
     <Step state="nuclear-matter">
-      In basso a destra: la normale <Term id="nuclear-matter">materia nucleare</Term>. I nuclei del nostro corpo stanno a temperatura zero e a una densità di circa 0,16 nucleoni per fm³.
+      In basso, a $n_B = n_0$: la normale <Term id="nuclear-matter">materia nucleare</Term>. I nuclei del nostro corpo stanno a temperatura zero e a una densità di circa 0,16 nucleoni per fm³: è questa la densità $n_0$.
     </Step>
     <Step state="liquid-gas">
-      Appena sopra, la materia nucleare riscaldata si comporta come un liquido che può bollire in un gas di nucleoni. Ha un punto critico a una temperatura dell'ordine di 10-20 MeV.
+      Alla sua sinistra, sotto circa 18 MeV, c'è una cupola. Lì dentro la materia nucleare riscaldata o diluita si separa in gocce di liquido nucleare e in un gas di nucleoni, come l'acqua che bolle, in parte liquida e in parte vapore. La cima della cupola è il punto critico di questa transizione, a una temperatura dell'ordine di 10-20 MeV e a circa un terzo di $n_0$.
     </Step>
     <Step state="neutron-star">
-      Più a destra, freddo e densissimo: l'interno delle stelle di neutroni. Le loro fusioni creano per un attimo materia insieme densa e calda.
+      Più a destra, freddo e parecchie volte più denso dei nuclei: l'interno delle stelle di neutroni. Le loro fusioni creano per un attimo materia insieme densa e calda.
     </Step>
     <Step state="unknown-region">
       Il centro vuoto: denso e caldo. La transizione tra plasma e adroni è ancora un crossover graduale, qui? La lattice QCD fatica con la materia densa, perciò la sola teoria non può dircelo.
     </Step>
     <Step state="first-order">
-      Ci si aspetta, come ipotesi, che il crossover diventi una transizione netta, del primo ordine, come l'ebollizione dell'acqua, con un calore latente. È soltanto un'ipotesi.
+      Ci si aspetta, come ipotesi, che il crossover diventi una transizione netta, del primo ordine, come l'ebollizione dell'acqua, con un calore latente. È soltanto un'ipotesi. Su una mappa in densità una transizione così non è una linea ma una regione (tratteggiata): lì dentro la materia si separa in bolle delle due fasi, come nella cupola liquido-gas.
     </Step>
     <Step state="horn">
       C'è un indizio nei dati? Tra il 1999 e il 2002, l'esperimento NA49 al SPS del CERN ha esplorato le collisioni piombo–piombo variando l'energia del fascio. Il numero di kaoni positivi per pione positivo saliva, raggiungeva un picco netto a un'energia del fascio di 30 GeV per nucleone ($\sqrt{s_{NN}} \approx 7.6$ GeV), poi scendeva a un plateau. Le collisioni protone–protone non mostrano un picco simile. NA49 ha letto questo «horn» come l'energia alla quale il plasma inizia a formarsi, l'inizio del deconfinamento. Altri fisici descrivono l'horn con il solo gas di adroni, quindi è un indizio, non una prova. Il suo successore NA61/SHINE esplora sia l'energia sia la dimensione dei nuclei in collisione.
     </Step>
     <Step state="critical-point">
-      Se esiste una linea del primo ordine, la linea graduale e quella netta si incontrano in un <Term id="critical-point">punto critico</Term>, come il punto finale della linea liquido-vapore dell'acqua. Esiste? Dove? Non lo sappiamo. La QCD su reticolo rende poco probabile un punto a $\mu_B$ inferiore a circa 450 MeV, e diversi calcoli con modelli lo collocano vicino a $\mu_B \approx$ 550–650 MeV e $T \approx$ 100–120 MeV (regione tratteggiata). Sono calcoli, non misure. Bisogna andare a cercarlo.
+      Se esiste una transizione del primo ordine, il crossover graduale lascia il posto a essa in un <Term id="critical-point">punto critico</Term>, come la cima della cupola liquido-gas nucleare o il punto finale della linea di ebollizione dell'acqua. Esiste? Dove? Non lo sappiamo. La QCD su reticolo rende poco probabile un punto a $\mu_B$ inferiore a circa 450 MeV, e diversi calcoli con modelli lo collocano vicino a $\mu_B \approx$ 550–650 MeV e $T \approx$ 100–120 MeV (regione tratteggiata). Su questa mappa la regione è larga, da circa $0{,}15\,n_0$ a circa $1{,}5\,n_0$, perché lì la densità cambia rapidamente con $\mu_B$ e $T$. Sono calcoli, non misure. Bisogna andare a cercarlo.
     </Step>
     <Step state="energy-scan">
-      Come? Abbassando l'energia di collisione. Abbiamo visto che i nuclei più lenti si frenano a vicenda: la palla di fuoco è più fredda ma più densa. Ogni energia di collisione porta in un punto diverso della mappa. È la <Term id="beam-energy-scan">scansione in energia del fascio</Term>.
+      Come? Abbassando l'energia di collisione. Abbiamo visto che i nuclei più lenti si frenano a vicenda: all'inizio della collisione la materia viene compressa fino a qualche volta $n_0$, poi si espande e si raffredda (frecce, schematiche). Ogni energia di collisione porta in un punto diverso della mappa. È la <Term id="beam-energy-scan">scansione in energia del fascio</Term>.
     </Step>
     <Step state="freezeout-curve">
-      Individuiamo il freeze-out chimico di ciascuna energia con il modello statistico, e i punti si allineano in una curva: da LHC in alto a sinistra fino alle energie più basse a destra.
+      Individuiamo il freeze-out chimico di ciascuna energia con il modello statistico, e i punti si allineano in una curva. Su una mappa in densità la curva torna indietro: il freeze-out è più denso, circa $0{,}7\,n_0$, vicino a $\sqrt{s_{NN}} \approx 8$ GeV. A energie più basse la palla di fuoco contiene più barioni che antibarioni, ma arriva al freeze-out più fredda e più diluita.
     </Step>
   </Scene>
 
@@ -376,9 +376,9 @@ draft: true
     (qualitativamente, nella teoria più semplice). I cumulanti di ordine più alto reagiscono quindi più intensamente alla stessa crescita critica. Due avvertenze: la palla di fuoco vive per poco tempo, perciò $\xi$ non può crescere senza limite, e il protone è solo un sostituto del numero barionico conservato.
   </Deeper>
 
-  <Scene id="hi.phase-diagram">
+  <Scene id="hi.phase-diagram-density">
     <Step state="experiments">
-      Chi esplora quale parte della mappa? Molti impianti, molte tecniche. Solo pochi collidono alle energie più alte, e diversi programmi a bersaglio fisso raggiungono la regione più densa.
+      Chi esplora quale parte della mappa? Molti impianti, molte tecniche. Solo pochi collidono alle energie più alte. Diversi programmi a bersaglio fisso producono la materia più densa all'inizio della collisione; su questa mappa, come abbiamo appena visto, i loro punti di freeze-out stanno a densità più bassa.
     </Step>
   </Scene>
 

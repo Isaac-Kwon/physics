@@ -1,6 +1,8 @@
 # Wave 7 — real experiments as interactive 3D figures
 
 ## Status (2026-11-30, paused for budget; resume from here)
+Wave 8 (2026-11-30) built the three missing figures (HGTD, JUNO, DUNE), the ko/it labels for all wave 7/8 keys and the
+testbeam step-2 sentence. Still open: the review items below (left for a human look, see docs/review-wave8.md).
 All tracks were stopped mid-way and what existed was committed as is (build passes, check-content 0 errors), one commit
 per track (the nine "… (wave 7 …)" commits after `804e78e`). Only obs, sc-b and det-b got a lead review (screenshots); the rest are **unreviewed**.
 | Track | State | Still to do |
@@ -8,12 +10,12 @@ per track (the nine "… (wave 7 …)" commits after `804e78e`). Only obs, sc-b 
 | obs (`obs.event`) | 3D done | review fixes sent, maybe partly applied: in `displaced` fade the tracker wireframe and put "tracks point back to nothing" on the dashed lines with the miss distance; light theme: edges instead of grey filled shells, hit chambers in accent in `pair`; muon chambers at real size (~2.5 m); confirm `ui.dispose()` |
 | sc-b (its3-heavyflavour, testbeam) | 3D done | review fixes maybe partly applied: `vertex` teal wash (camera inside layers), raw TeX "hits ($\sigma \approx 3$ µm)" in testbeam HUD, σ(d₀) ITS2/ITS3 ratio 1.4 vs "about two" in the Deeper text (check model vs ITS3 TDR, else fix text), phone layout, walk the page |
 | sc-c (its3, cbm-silicon) | 3D done | review |
-| sc-a (hybrid, maps, lgad) | hybrid, maps 3D | **`sc.walkthrough-lgad` (ATLAS HGTD) not started**; review maps (was in progress) |
+| sc-a (hybrid, maps, lgad) | hybrid, maps, lgad 3D | lgad done in wave 8 (9e43d29); review maps |
 | det-a (calorimeter, rich) | 3D done | review; radii consistent with det.hook CMS barrel |
 | det-b (muon, cloud-chamber) | 3D done | muon-trick: e/γ/hadron stops render as a blob, draw labelled tracks; cloud chamber: trails nearly invisible, need dense white droplet trails on a dark plate, fewer vapour dots, camera looking down, inset curve labels (fix may be partly applied) |
 | dm (xenon-tpc, axion-cavity) | 3D done | review |
 | hi (collider, fixed-target) | 3D done | review |
-| nu-a (radiochem, ibd, lartpc) | radiochem 3D | **`nu.ibd` (JUNO) and `nu.lartpc` (DUNE) not started** |
+| nu-a (radiochem, ibd, lartpc) | all 3D | ibd (JUNO, aa499ac) and lartpc (DUNE, 363b1ca) done in wave 8 |
 | nu-b (cevns, dbd-spectrum, retrofit) | done or nearly | review; was adding constants to `src/data/neutrinos.ts` when stopped |
 Then for everything: walk each page with `?slides=1` on desktop + Pixel 7; ko/it labels for the new `scene.*` keys (Haiku,
 KPS glossary); MDX fix in en/ko/it for testbeam step 2 ("The cluster size tells about charge sharing": the simulation has

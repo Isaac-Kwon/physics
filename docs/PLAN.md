@@ -488,7 +488,7 @@ physics/
 
 ## 10. 나중에 할 일 (Backlog)
 기록: 2026-11-30. 아직 착수하지 않음. 웨이브로 잡을 때 여기서 옮겨 간다.
-B1, B2 는 §1.1 의 두 번째 갈래("하나씩 따로 읽기")를 만드는 작업이다. B3 은 오프라인/업데이트 쪽 문제다. B4–B8 은 중이온 토픽의 그림·내용 점검과 추가다. B9 는 언어 추가다.
+B1, B2 는 §1.1 의 두 번째 갈래("하나씩 따로 읽기")를 만드는 작업이다. B3 은 오프라인/업데이트 쪽 문제다. B4–B8 은 중이온 토픽의 그림·내용 점검과 추가다. B9 는 언어 추가다. B10, B11 은 중성미자 토픽의 3D 그림이다.
 
 | # | 할 일 | 이유 · 메모 |
 |---|---|---|
@@ -501,3 +501,5 @@ B1, B2 는 §1.1 의 두 번째 갈래("하나씩 따로 읽기")를 만드는 �
 | B7 | **기묘도 증가(strangeness enhancement) 추가.** | 지금은 `hi.thermometers` 의 단서 4 한 단계(질적 설명)뿐. 추가 후보: Rafelski–Müller(1982) 제안, SPS WA97/NA57 의 다중 기묘 바리온(Ξ, Ω) 증가(기묘도가 클수록 더 큼), ALICE(2017, Nature Physics) 의 다중도에 따른 매끄러운 증가(pp → p–Pb → Pb–Pb), canonical suppression 해석. 용어는 KPS 용어집 기준 |
 | B8 | **1차 상전이 단계에 NA49 내용 추가.** | 대상: 상도표 `first-order` 단계(`ko/en/it.mdx`, `phase-diagram.ts`). NA49(CERN SPS) 의 K⁺/π⁺ "horn"(≈30A GeV, √s_NN ≈ 7.6 GeV)과 케이온 기울기의 "step" → 탈속박 시작(onset of deconfinement) 해석. 1차 전이의 증명이 아니라 한 해석임을 분명히 쓸 것. NA61/SHINE 후속과 연결. `src/data/heavy-ion.ts` 에 이미 NA49 언급 있음 |
 | B9 | **독일어(`de`)·프랑스어(`fr`) 추가.** 지금의 ko/en/it 세 언어에 두 언어를 더한다. | 손댈 곳: `astro.config` `i18n.locales` 와 sitemap 로케일(`de-DE`, `fr-FR`), `src/i18n/{de,fr}/` UI 문자열, 토픽·primer 본문 `{de,fr}.mdx`, 용어집 yaml 각 항목에 두 언어, 장면 라벨(`src/scenes/shared/types.ts` 의 로케일 타입), `src/lib/format.ts`(두 언어 모두 소수점 쉼표: `5,36 TeV`), `src/data/topics.ts`, 언어 전환기·`hreflang`·루트 `/` 언어 감지. §4.4·§6.2 의 "세 언어" 기술도 갱신. 번역은 §6 워크플로(과학 검증 포함)를 따른다 |
+| B10 | **DUNE 실험 3D.** `nu.lartpc` 를 실제로 돌려 볼 수 있는 3D 관찰 그림으로. 원거리 검출기 모듈(극저온 용기 안 음극면·양극면(APA), 네 개의 표류 공간) → 전자 표류 → 와이어면 U·V·X → 3D 사건 재구성. | 지금 `src/scenes/neutrinos/lartpc.ts` 는 2D(유사 3D). `docs/plan-3d-experiments.md` 표에서 nu-a 의 DUNE 항목이 아직 "not started". 치수·표류 속도·APA·전자 수명은 `src/data/neutrinos.ts` 의 `DUNE_*`(Far Detector TDR Vol. IV)에 이미 있음. 조작 후보: 아르곤 순도, 새 사건, 시점 회전. 다른 웨이브 7 장면(`bolometer-3d.ts` 등)과 같은 3D 틀을 쓴다 |
+| B11 | **장기선(long-baseline) 진동 실험 3D 설명.** 가속기에서 검출기까지 전체 그림: 양성자 빔 → 표적 → 자기 혼(horn) → 붕괴관(π → μ ν_μ) → 근거리 검출기 → 지구 속 현(chord)을 따라 1,300 km → 지하 1.5 km 원거리 검출기. 경로를 따라 ν_μ 사라짐 · ν_e 나타남 확률이 변하는 모습. | 기하: 1,300 km 현은 지표 아래 최대 약 33 km 를 지나고, 빔은 출발점에서 약 5.8° 아래로 기울어 쏜다(값은 `src/data/neutrinos.ts` 에 출처와 함께 넣고 검증). 함께 보일 것 후보: 에너지에 따른 첫 진동 최대(L/E), 물질 효과·질량 순서, ν/ν̄ 비교로 CP 위상, T2K(295 km, 비축 2.5°)·NOvA(810 km) 와의 비교. 기존 2D `nu.oscillation`·`nu.setups` 와 겹치지 않게 역할 정리. B10 과 한 장면에서 이어지게(원거리 검출기로 확대) 할지 결정 |

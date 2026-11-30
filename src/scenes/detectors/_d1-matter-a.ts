@@ -63,10 +63,11 @@ export function makeA(ctx: SceneContext) {
         const px = pairs[Math.floor(pairs.length * 0.62)];
         if (xHead > px) {
           const a = -0.95;
-          const dl = Math.min(1, (xHead - px) / 30) * (half * 1.05);
+          const dl = Math.min(1, (xHead - px) / 30) * (half * 0.85); // stays inside the lane box
           line(g, px, ln.y - 3, px + Math.cos(a) * dl, ln.y - 3 + Math.sin(a) * dl, fg, 0.65, 1);
           for (let s = 4; s < dl; s += 5) dot(g, px + Math.cos(a) * s, ln.y - 3 + Math.sin(a) * s, 1, fg, 0.7);
-          if (k > 0.97) txt(g, L('delta'), px + Math.cos(a) * dl + 8, ln.y - 3 + Math.sin(a) * dl, { alpha: 0.85 });
+          // label to the left of the tip (the long text would run off the right edge or over the box line)
+          if (k > 0.97) txt(g, L('delta'), px + Math.cos(a) * dl - 6, ln.y - 3 + Math.sin(a) * dl, { align: 'right', alpha: 0.85 });
         }
       }
     }
@@ -214,7 +215,7 @@ export function makeA(ctx: SceneContext) {
       const len = 120 * t2;
       line(g, kx, ky, kx + Math.cos(a) * len, ky + Math.sin(a) * len, accent, 0.9, 1.5);
       dot(g, kx + Math.cos(a) * len, ky + Math.sin(a) * len, 2.8, accent, 1);
-      if (t2 > 0.9) txt(g, `${L('peElectron')} T = 100 − 88 = 12 keV`, kx + Math.cos(a) * 120 + 8, ky + Math.sin(a) * 120 - 6, { color: accent, alpha: 0.95 });
+      if (t2 > 0.9) txt(g, `${L('peElectron')} T = 100 − 88 = 12 keV`, kx + Math.cos(a) * 120, ky + Math.sin(a) * 120 - 14, { color: accent, align: 'center', alpha: 0.95 }); // above the tip, clamped to the panel
     }
     txt(g, `${L('photon')}, E = 100 keV`, xs, ky - 22, { alpha: 0.9 });
     txt(g, L('peShell'), cx, cy + rL + 18, { align: 'center', alpha: 0.75 });
@@ -229,11 +230,12 @@ export function makeA(ctx: SceneContext) {
     const Ep = E / (1 + (E / ME) * (1 - Math.cos(th)));
     const T = E - Ep;
     const phi = Math.atan(1 / Math.tan(th / 2) / (1 + E / ME));
-    const cx = A.x + A.w * 0.4;
+    const narrow = A.w < 440;
+    const cx = A.x + A.w * (narrow ? 0.36 : 0.4);
     const cy = A.y + A.h * 0.52;
     const wl0 = 13;
     const wl1 = wl0 * (E / Ep); // wavelength ∝ 1/E
-    const Lp = Math.min(A.w * 0.4, 190);
+    const Lp = narrow ? A.w * 0.3 : Math.min(A.w * 0.4, 190);
     const t1 = clamp(k / 0.35);
     const xs = cx - Lp;
     wavy(g, xs, cy, xs + Lp * t1, cy, { color: fg, wl: wl0, amp: 4, alpha: 0.95, width: 1.4 });
@@ -258,11 +260,11 @@ export function makeA(ctx: SceneContext) {
         g.stroke();
         g.restore();
         txt(g, `θ = ${Math.round((th * 180) / Math.PI)}°`, cx + 50, cy - 24, { mono: true, alpha: 0.85 });
-        txt(g, `φ = ${f1((phi * 180) / Math.PI, 0)}°`, cx + 36, cy + 20, { mono: true, alpha: 0.85, color: accent });
+        txt(g, `φ = ${f1((phi * 180) / Math.PI, 0)}°`, cx + 36, cy + (narrow ? 38 : 20), { mono: true, alpha: 0.85, color: accent });
         const ex = cx + Math.cos(-th) * Lp;
         const ey = cy + Math.sin(-th) * Lp;
         txt(g, `$E\\prime$ = ${f1(Ep)} MeV`, ex + 10, ey - 4, { mono: true, alpha: 0.85 });
-        txt(g, L('comptonLonger'), ex + 10, ey + 12, { alpha: 0.7 });
+        txt(g, L('comptonLonger'), ex + 10, ey + 14, { alpha: 0.7 });
         txt(g, `T = E − E′ = ${f1(T)} MeV`, cx + Math.cos(phi) * le + 10, cy + Math.sin(phi) * le + 4, { mono: true, color: accent, alpha: 0.95 });
       }
     }
@@ -286,8 +288,9 @@ export function makeA(ctx: SceneContext) {
     dot(g, cx, cy, 3.4, fg, 0.95);
     txt(g, `${L('photon')}, E = ${f1(E, 0)} MeV`, cx - Lp, cy - 24, { alpha: 0.9 });
     txt(g, L('nucleus'), cx - 6, cy + 18, { align: 'right', alpha: 0.7 });
-    fieldMark(g, A.x + A.w - 24, A.y + 40, true, fg);
-    txt(g, L('pairField'), A.x + A.w - 38, A.y + 40, { align: 'right', alpha: 0.7 });
+    // top-left under the threshold note: the e⁻ track curves up through the top-right corner
+    fieldMark(g, A.x + 24, A.y + 34, true, fg);
+    txt(g, L('pairField'), A.x + 38, A.y + 34, { alpha: 0.7 });
     if (k > 0.3) {
       const t2 = smooth(0.3, 0.95, k);
       const kpx = 30; // px of radius per MeV/c

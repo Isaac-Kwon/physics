@@ -4,7 +4,8 @@
 import type { SceneContext } from '../shared/types';
 import { clamp, mulberry32, smooth } from '../shared/canvas2d';
 import { DET } from '../../data/detectors';
-import { arrow, dot, glow, hash01, infernoLit, line, para, rgba, txt, wavy, type Env, type G, type Rect, lightOp } from './_d1-common';
+import { measureRich } from '../shared/math-label';
+import { arrow, dot, glow, hash01, infernoLit, line, para, rgba, txt, wavy, type Env, type G, type Rect, lightOp, FONT_SANS } from './_d1-common';
 
 const prog = (e: Env, dur: number) => (e.reduced ? 1 : clamp(e.ts / dur));
 
@@ -182,8 +183,8 @@ export function makeB(ctx: SceneContext) {
       line(g, X(t), base, X(t), base + 4, fg, 0.6, 1);
       txt(g, String(t), X(t), base + 14, { mono: true, align: 'center', alpha: 0.75 });
     }
-    txt(g, '$/X_0$', x1, base + 14, { mono: true, align: 'right', alpha: 0.6 });
-    txt(g, L('emProfile'), x0, base - barMax - 8, { alpha: 0.75 });
+    txt(g, '$/X_0$', x1, base + 28, { mono: true, align: 'right', alpha: 0.6 }); // below the last tick label
+    txt(g, L('emProfile'), x1, base - barMax - 8, { align: 'right', alpha: 0.75 }); // right end: the stop line and tallest bars are further left
   };
 
   // ------------------------------------------------------------------ hadronic shower
@@ -204,7 +205,15 @@ export function makeB(ctx: SceneContext) {
     g.strokeStyle = rgba(fg, 0.3);
     g.lineWidth = 1;
     g.strokeRect(x0, topY0 - 4, XMAX * u, topY1 - topY0 + 8);
-    // legend
+    // legend on a plate in the ground colour, so tracks drawn behind it do not cross the words
+    {
+      g.save();
+      g.font = FONT_SANS;
+      const lw = Math.max(measureRich(g, L('hadCharged')), measureRich(g, L('hadEm')), measureRich(g, L('hadNeutron'))) + 48;
+      g.restore();
+      g.fillStyle = rgba(ctx.theme.bg, 0.88);
+      g.fillRect(A.x + 8, A.y + 4, lw + 12, 58);
+    }
     line(g, A.x + 16, A.y + 16, A.x + 40, A.y + 16, accent, 0.95, 1.5);
     txt(g, L('hadCharged'), A.x + 48, A.y + 16, { alpha: 0.85 });
     for (let i = 0; i < 4; i++) line(g, A.x + 16, A.y + 34 + (i - 1.5) * 2.2, A.x + 40, A.y + 34 + (i - 1.5) * 4.4, fg, 0.7, 1);
@@ -254,8 +263,8 @@ export function makeB(ctx: SceneContext) {
       line(g, X(t), base, X(t), base + 4, fg, 0.6, 1);
       txt(g, String(t), X(t), base + 14, { mono: true, align: 'center', alpha: 0.75 });
     }
-    txt(g, '$/\\lambda_I$', X(XMAX) + 4, base + 14, { mono: true, alpha: 0.6 });
-    txt(g, L('hadProfile'), x0, base - barMax - 8, { alpha: 0.75 });
+    txt(g, '$/\\lambda_I$', X(XMAX), base + 28, { mono: true, align: 'right', alpha: 0.6 });
+    txt(g, L('hadProfile'), x1, base - barMax - 8, { align: 'right', alpha: 0.75 });
     txt(g, `${L('hadNote')}: λ_I = ${ctx.formatNumber(LAM_FE)} cm ≈ ${ctx.formatNumber(Math.round(LAM_FE / X0_FE))} X₀`, x1, A.y + A.h - 6, { align: 'right', alpha: 0.7 });
   };
 
@@ -289,7 +298,7 @@ export function makeB(ctx: SceneContext) {
         const n = Math.floor(len / 6);
         for (let s = 1; s <= n; s++) dot(g, xc + Math.cos(a) * s * 6, yN + Math.sin(a) * s * 6 + 2, 0.9, fg, 0.6);
       });
-      if (t2 > 0.9) txt(g, L('neutronFrag'), xc + 70, yN + 20, { alpha: 0.85 });
+      if (t2 > 0.9) txt(g, L('neutronFrag'), x1 - 6, yN + half - 8, { align: 'right', alpha: 0.85 });
       if (t2 > 0.9) txt(g, L('neutronHit'), x1, yN - half - 12, { align: 'right', alpha: 0.8 });
     }
     // ruler in λ_I (iron)
@@ -341,14 +350,14 @@ export function makeB(ctx: SceneContext) {
     g.lineWidth = 1;
     g.strokeRect(xr0, cy - R_MAX * sc * 0.55, ELL * sc, 2 * R_MAX * sc * 0.55);
     line(g, xp, cy - R_MAX * sc - 14, xp, cy + R_MAX * sc + 14, fg, 0.7, 1.5);
-    txt(g, `${L('radiator')}, $n$ = ${ctx.formatNumber(N_W)}`, xr0, cy - R_MAX * sc * 0.55 - 12, { alpha: 0.85 });
+    txt(g, `${L('radiator')}, $n$ = ${ctx.formatNumber(N_W)}`, mode === 'matter' ? A.x + 16 : xr0, mode === 'matter' ? A.y + 54 : cy - R_MAX * sc * 0.55 - 12, { alpha: 0.85 });
     txt(g, L('sensorPlane'), xp, cy + R_MAX * sc + 28, { align: 'center', alpha: 0.85 });
     // the fast particle
     const head = xr0 + (xr1 + 40 - xr0) * k;
     const xH = Math.min(head, xr1);
     line(g, xr0 - 16, cy, Math.min(head, xp), cy, accent, 0.95, 1.5);
     dot(g, Math.min(head, xp), cy, 2.8, accent, 1);
-    txt(g, `$\\beta$ = ${ctx.formatNumber(BETA, { minimumFractionDigits: 3 })}`, xr0 - 16, cy + 16, { mono: true, alpha: 0.85, color: accent });
+    txt(g, `$\\beta$ = ${ctx.formatNumber(BETA, { minimumFractionDigits: 3 })}`, mode === 'matter' ? A.x + 16 : xr0 - 16, mode === 'matter' ? A.y + 72 : cy + 16, { mono: true, alpha: 0.85, color: accent });
     // wavefront circles from emission points, envelope = cone
     const emis = Array.from({ length: 6 }, (_, i) => xr0 + (0.06 + i * 0.17) * ELL * sc);
     g.save();
@@ -434,7 +443,7 @@ export function makeB(ctx: SceneContext) {
       const ys = A.y + A.h - 26;
       line(g, xr0 - 16, ys, xp, ys, fg, 0.4, 1.2);
       dot(g, xp - 4, ys, 2.4, fg, 0.5);
-      txt(g, `$\\beta$ = ${f1(BETA_SLOW, 1)} < $1/n$ = ${f1(1 / N_W)}: ${L('noLight')}`, xr0 - 16, ys - 12, { alpha: 0.7 });
+      txt(g, `$\\beta$ = ${f1(BETA_SLOW, 1)} < $1/n$ = ${f1(1 / N_W)}: ${L('noLight')}`, xr0 - 16, ys + 13, { alpha: 0.7 });
     }
     // readouts
     const lines = [`cos θ_c = 1 / (nβ) = ${f1(Math.cos(TH))}`, `θ_c = ${f1((TH * 180) / Math.PI, 1)}°`];
@@ -480,12 +489,14 @@ export function makeB(ctx: SceneContext) {
     g.strokeRect(win.x, win.y, win.w, win.h);
     g.fillStyle = rgba(accent, 0.25);
     g.fillRect(win.x, win.y, 4, win.h);
-    txt(g, L('pmt'), win.x + win.w / 2, win.y - 12, { align: 'center', alpha: 0.85 });
+    if (wide) txt(g, L('pmt'), win.x + win.w / 2, win.y - 12, { align: 'center', alpha: 0.85 });
+    else txt(g, L('pmt'), win.x + win.w, blk.y - 12, { align: 'right', alpha: 0.85 }); // same row as the block name, clear of the outline
     // particle crosses the block
     const xHead = blk.x - 24 + (blk.w + 24) * clamp(k / 0.3);
     line(g, blk.x - 24, yTrk, xHead, yTrk, accent, 0.95, 1.5);
     dot(g, xHead, yTrk, 2.8, accent, 1);
-    txt(g, L('scintParticle'), blk.x - 20, yTrk - 12, { alpha: 0.8, color: accent });
+    if (wide) txt(g, L('scintParticle'), blk.x - 20, yTrk - 12, { alpha: 0.8, color: accent });
+    else txt(g, L('scintParticle'), A.x + 8, blk.y + blk.h + 10, { alpha: 0.8, color: accent }); // phone: under the block, not across its outline
     // photons: SC_N dots; emission points along the track, isotropic in the plane; those leaving through the window are collected
     let nCol = 0;
     const a = clamp((k - 0.15) / 0.8);
@@ -533,7 +544,8 @@ export function makeB(ctx: SceneContext) {
     g.restore();
     glow(g, blk.x + blk.w * 0.5, yTrk, 40, accent, 0.5 * smooth(0.25, 0.4, k) * (1 - smooth(0.6, 1, k)));
     // pulse: height ∝ number collected, τ_decay ≈ 2.4 ns (fast plastic), rise 0.5 ns
-    const pr: Rect = wide ? { x: A.x + A.w * 0.58, y: A.y + A.h * 0.22, w: A.w * 0.36, h: A.h * 0.36 } : { x: A.x + 52, y: A.y + A.h * 0.12 + blk.h + 40, w: A.w - 52 - 24, h: A.h * 0.16 };
+    const yNum = wide ? Math.max(blk.y + blk.h + 30, A.y + A.h * 0.72) : blk.y + blk.h + 34;
+    const pr: Rect = wide ? { x: A.x + A.w * 0.58, y: A.y + A.h * 0.22, w: A.w * 0.36, h: A.h * 0.36 } : { x: A.x + 52, y: yNum + 56, w: A.w - 52 - 24, h: Math.max(30, A.y + A.h - 34 - (yNum + 56)) }; // phone: numbers first, pulse plot below them
     const f = (t: number) => (Math.exp(-t / 2.4) - Math.exp(-t / 0.5)) / 0.62;
     g.save();
     g.strokeStyle = rgba(fg, 0.5);
@@ -561,7 +573,7 @@ export function makeB(ctx: SceneContext) {
     txt(g, '0', pr.x, pr.y + pr.h + 14, { mono: true, align: 'center', alpha: 0.7 });
     // numbers
     const dep = 2; // MeV
-    const yy = Math.max(blk.y + blk.h + 30, A.y + A.h * (wide ? 0.72 : 0.62));
+    const yy = yNum;
     const ph = (DET.SCINT_PHOTONS_PER_MEV.value as readonly number[])[0] * dep;
     txt(g, `${L('scintDeposit')} ${dep} MeV  →  ${ctx.formatNumber(ph / 1e4)} × 10⁴ ${L('photons')} (10⁴/MeV)`, A.x + 16, yy, { mono: true, alpha: 0.9 });
     txt(g, `${L('scintDrawn')}: ${SC_N} ${L('dots')} (×1/100)`, A.x + 16, yy + 18, { alpha: 0.75 });

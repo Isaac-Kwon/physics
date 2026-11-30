@@ -78,6 +78,7 @@ until then. Only new files exist so far: this plan and `src/scenes/shared/figure
 | sc | `sc.testbeam` | DESY test beam telescope | 2D | **3D** (tier 2): 6 planes + DUT, tracks, residual inset |
 | dm | `dm.xenon-tpc` | XENONnT | 2D | **3D**: TPC, PMT arrays top/bottom, S1, drift, S2, 3D position; control: ER / NR, new event |
 | dm | `dm.axion-cavity` | ADMX | 2D | **3D** (tier 2): magnet, cavity, tuning rod, scan |
+| dm | `dm.darkside` (new, wave 11) | DarkSide-20k (under construction, LNGS) + DarkSide-50 | — | **3D** (wave 11): membrane cryostat → steel vessel / inner veto → octagonal argon TPC with two SiPM planes (264 PDUs each); ³⁹Ar decays per drift window (air vs underground argon), S1 / drift / S2, f90 pulse-shape inset + f90 vs S1 bands, neutron capture on Gd and muon in the vetoes, DS-50 at the same scale with S2-only inset, timeline; controls: argon, new window, ER / NR, new event, neutron / muon |
 | hi | `hi.walkthrough-collider` | ALICE | 2D | **3D**: ITS / TPC / TOF barrel, Pb–Pb event, drift, TOF; control: new event, p_T cut |
 | hi | `hi.walkthrough-fixed-target` | CBM | 2D | **3D**: target, MVD, STS in the dipole, forward cone, time stamps |
 | obs | `obs.event` | CMS (event display) | 2D end view | **3D** (tier 3): CMS barrel + end caps to scale, Z→μμ / missing E_T / displaced / invisible events; control: new event, show layers |

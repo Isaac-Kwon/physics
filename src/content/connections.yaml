@@ -37,6 +37,23 @@ links:
       en: Neutrinos become the floor of dark-matter searches — the "neutrino fog".
       ko: 중성미자가 암흑물질 탐색의 바닥이 된다 — "중성미자 안개".
       it: I neutrini diventano il fondo delle ricerche di materia oscura — la "nebbia di neutrini".
+  # darkside (wave 11, W11-ds). ko/it reasons are left empty for the translation pass.
+  - id: dm-argon-to-nu-detection
+    from: dark-matter#direct-detection
+    to: neutrinos#detection
+    related: true
+    reason:
+      en: "Argon again: DUNE's neutrino detectors are liquid-argon TPCs in the same kind of membrane cryostat as DarkSide-20k."
+      ko: "아르곤이 또 등장합니다. DUNE의 중성미자 검출기는 DarkSide-20k와 같은 종류의 막 극저온 용기에 든 액체 아르곤 시간 투영 상자입니다."
+      it: "Ancora argon: i rivelatori di neutrini di DUNE sono TPC ad argon liquido nello stesso tipo di criostato a membrana di DarkSide-20k."
+  - id: dm-sipm-to-sc-zoo
+    from: dark-matter#direct-detection
+    to: semiconductor-detectors#zoo
+    related: false
+    reason:
+      en: "DarkSide-20k reads its argon light with about 260,000 silicon photomultipliers (SiPMs)."
+      ko: "DarkSide-20k는 약 26만 개의 실리콘 광전자증배관(SiPM)으로 아르곤 빛을 읽습니다."
+      it: "DarkSide-20k legge la luce del suo argon con circa 260.000 fotomoltiplicatori al silicio (SiPM)."
   - id: nu-detection-to-det-interactions
     from: neutrinos#detection
     to: detectors#interactions

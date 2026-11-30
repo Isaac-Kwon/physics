@@ -120,6 +120,7 @@ const t = useT(getLangFromUrl(Astro.url));
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'gauge__sub';
+        b.dataset.slide = s.id; // memo marks (src/lib/memo.ts)
         b.tabIndex = -1; // roving tabindex: one Tab stop for all ticks (set in mark()); arrow keys move between them
         b.setAttribute('aria-label', `${chapterLink?.dataset.title ?? ''}, ${stepLabel} ${s.id}: ${name}`);
         b.addEventListener('click', () => go(i));

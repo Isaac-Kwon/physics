@@ -192,13 +192,15 @@ samp,
   font-family: var(--font-sans);
   color: var(--accent-text);
 }
-/* Memo (hidden, src/lib/memo.ts): one memo per slide, fixed at the bottom left. */
+/* Memo (hidden, src/lib/memo.ts): one memo per slide, fixed at the bottom left, dragged by its bar. */
 .memo {
   position: fixed;
   left: var(--space-3);
   bottom: var(--space-3);
   z-index: calc(var(--z-gauge) + 1);
   width: min(22rem, calc(100vw - 2 * var(--space-3)));
+  max-height: calc(100dvh - 2 * var(--space-3));
+  overflow: auto;
   padding: var(--space-2);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -206,7 +208,9 @@ samp,
   box-shadow: 0 2px 12px var(--shadow);
   font-size: var(--fs-sm);
 }
-.memo[hidden] {
+.memo[hidden],
+.memo [hidden],
+.memo-quote[hidden] {
   display: none;
 }
 .memo__bar {
@@ -215,7 +219,7 @@ samp,
   user-select: none;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
   margin-bottom: var(--space-2);
 }
 .memo__id {
@@ -224,15 +228,18 @@ samp,
   color: var(--fg);
 }
 .memo.is-unsaved .memo__id {
-  color: light-dark(#b42318, #f97066); /* the save failed: say so plainly */
+  font-weight: 600; /* the save failed: the label says so */
 }
 .memo__count {
   margin-right: auto;
+  padding-left: var(--space-1);
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   color: var(--fg-faint);
 }
-.memo__bar button {
+.memo button,
+.memo__file,
+.memo-quote {
   padding: 1px 6px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -240,12 +247,20 @@ samp,
   color: var(--fg-muted);
   font: inherit;
   font-size: var(--fs-xs);
+  line-height: 1.5;
   cursor: pointer;
 }
-.memo__bar button:hover,
-.memo__bar button:focus-visible {
+.memo button:hover,
+.memo button:focus-visible,
+.memo__file:hover,
+.memo__file:focus-within,
+.memo button[aria-expanded='true'] {
   color: var(--fg);
   border-color: var(--fg-faint);
+}
+.memo button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 .memo textarea {
   display: block;
@@ -262,4 +277,104 @@ samp,
 }
 .memo textarea:disabled {
   opacity: 0.5;
+}
+.memo__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+.memo__import {
+  margin-top: var(--space-2);
+}
+.memo__src {
+  font-family: var(--font-mono) !important;
+  font-size: var(--fs-xs) !important;
+}
+.memo__list {
+  margin-top: var(--space-2);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--line);
+  max-height: min(40dvh, 20rem);
+  overflow: auto;
+}
+.memo__head {
+  margin: var(--space-2) 0 2px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+.memo__head span {
+  font-weight: 400;
+  color: var(--fg-faint);
+}
+.memo__empty {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--fg-faint);
+}
+.memo .memo__row {
+  display: flex;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg);
+  font-size: var(--fs-xs);
+  text-align: left;
+  text-decoration: none;
+}
+.memo a.memo__row:hover,
+.memo button.memo__row:hover,
+.memo button.memo__row:focus-visible {
+  background: var(--bg-raised);
+}
+.memo .memo__row[aria-current] {
+  background: var(--accent-soft);
+}
+.memo__rid {
+  flex: none;
+  min-width: 2.5em;
+  font-family: var(--font-mono);
+  color: var(--fg-faint);
+}
+.memo__row > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Floating "Quote in memo" button above (or below) a text selection. */
+.memo-quote {
+  position: fixed;
+  z-index: var(--z-tooltip);
+  translate: -50% -100%;
+  color: var(--fg);
+  box-shadow: 0 2px 8px var(--shadow);
+}
+.memo-quote.is-below {
+  translate: -50% 0;
+}
+/* Slides with a memo: a dot on the slide-number badge and on the Depth Gauge tick. */
+.memo-on .slide-badge.has-memo::after {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+.memo-on .gauge__sub.has-memo::before {
+  content: '';
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: var(--accent);
 }

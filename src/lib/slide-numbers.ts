@@ -64,6 +64,7 @@ function render() {
     b.type = 'button';
     b.className = 'slide-badge';
     b.textContent = s.id;
+    b.dataset.slide = s.id;
     b.setAttribute('aria-label', copyLabel.replace('{id}', s.id));
     b.addEventListener('click', () => {
       const url = `${location.origin}${location.pathname}#s-${s.id.replace('.', '-')}`;

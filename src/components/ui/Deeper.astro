@@ -5,13 +5,14 @@
  * The shared .aside-* styles here are also used by <Primer>.
  */
 import { getLangFromUrl, useT } from '../../i18n';
+import { pageUid } from '../../lib/page-uid';
 interface Props {
   title?: string;
 }
+const uid = pageUid(Astro.locals, 'deeper');
 const t = useT(getLangFromUrl(Astro.url));
 const { title } = Astro.props;
 const label = title ? `${t('deeper.label')}: ${title}` : t('deeper.open');
-const uid = `deeper-${Math.random().toString(36).slice(2, 9)}`;
 ---
 
 <div class="aside deeper">

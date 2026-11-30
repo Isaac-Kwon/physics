@@ -2,17 +2,18 @@
 import { getEntry } from 'astro:content';
 import { LANGS } from '../../data/topics';
 import { getLangFromUrl, LANG_SHORT } from '../../i18n';
+import { pageUid } from '../../lib/page-uid';
 
 interface Props {
   id: string;
 }
 const { id } = Astro.props;
+const tipId = pageUid(Astro.locals, `term-${id}`); // before the first await: numbering in document order
 const lang = getLangFromUrl(Astro.url);
 const entry = await getEntry('glossary', id);
 if (!entry) console.warn(`[Term] unknown glossary id "${id}" (page ${Astro.url.pathname})`);
 const d = entry?.data;
 const others = d ? LANGS.filter((l) => l !== lang) : [];
-const tipId = `term-${id}-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
 {

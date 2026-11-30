@@ -3,6 +3,7 @@ import { getEntry, render } from 'astro:content';
 import { primerUsage } from '../../lib/connections';
 import { TOPICS, type Lang } from '../../data/topics';
 import { getLangFromUrl, localizePath, useT } from '../../i18n';
+import { pageUid } from '../../lib/page-uid';
 import Scene from '../scrolly/Scene.astro';
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
   components?: Record<string, any>;
 }
 const { id, open = false, components } = Astro.props;
+const uid = pageUid(Astro.locals, `primer-${id}`); // before the first await: numbering in document order
 const lang: Lang = Astro.props.lang ?? getLangFromUrl(Astro.url);
 const t = useT(lang);
 
@@ -39,7 +41,6 @@ const usage = primerUsage.find((p) => p.id === id);
 const origin = usage?.origin ?? null;
 const originDef = origin ? TOPICS[origin.topic] : null;
 const originTitle = origin ? t(`topic.${origin.topic}.title`) : '';
-const uid = Math.random().toString(36).slice(2, 8);
 ---
 
 {
@@ -49,12 +50,12 @@ const uid = Math.random().toString(36).slice(2, 8);
     </aside>
   ) : (
     <div class="aside primer" data-primer={id} lang={shownLang !== lang ? shownLang : undefined}>
-      <button type="button" class="aside__open" data-modal-open aria-haspopup="dialog" aria-controls={`primer-${id}-${uid}`}>
+      <button type="button" class="aside__open" data-modal-open aria-haspopup="dialog" aria-controls={uid}>
         <span class="aside__kind">{t('primer.label')}</span>
         <span class="aside__title">{entry.data.title}</span>
         <svg class="aside__icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
       </button>
-      <dialog class="aside__dialog" id={`primer-${id}-${uid}`} data-modal data-lenis-prevent aria-label={`${t('primer.label')}: ${entry.data.title}`}>
+      <dialog class="aside__dialog" id={uid} data-modal data-lenis-prevent aria-label={`${t('primer.label')}: ${entry.data.title}`}>
         <header class="aside__head">
           <p class="aside__dlg-kind">{t('primer.label')}</p>
           <h3 class="aside__dlg-title">{entry.data.title}</h3>

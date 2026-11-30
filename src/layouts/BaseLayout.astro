@@ -76,7 +76,9 @@ const accentStyle = topic ? `--accent:${accentCss(topic)};--accent-2:${accent2Cs
     <script>
       // Installable site: the service worker only serves a copy the reader saved (App page → OfflinePanel).
       import { registerServiceWorker } from '../lib/offline';
+      import { initViewportGuard } from '../lib/viewport-guard';
       registerServiceWorker();
+      initViewportGuard();
     </script>
   </body>
 </html>

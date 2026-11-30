@@ -126,6 +126,7 @@ export const BLD = {
   FPC_DROP_MV: { value: 50, unit: 'mV', note: 'Voltage drop along the IB flex, below 50 mV.', source: `${LS2} §3.2.1` },
   PAD_B_UM: { value: 300, unit: 'µm', note: 'ALPIDE type-B pad ("large pad over logic", for the flex): metal 300 µm, passivation opening 290 µm.', source: `${ALPIDE} §2.6, Fig. 2.6` },
   PADS_BONDED: { value: 67, unit: 'pads', note: '74 type-B pads per chip, less the 7 the manual marks as "can be left unconnected" (B00, B01, B04, B05, B18, B19, B20).', source: `${ALPIDE}, Table 2.7, Fig. 2.4` },
+  FPC_GAP_MM: { value: 1, unit: 'mm', note: 'Gap between the chips and the flex above them, about 1 mm.', source: 'ITS2 module assembly, information from the author, from memory (no published source checked)' },
   WIRES_PER_PAD: { value: 3, unit: 'wires', note: 'Wire bonds per pad, from the flex down through a hole in the flex onto the chip pad.', source: 'ITS2 module assembly, information from the author (no published source checked)' },
   SUPPLY_V: { value: 1.8, unit: 'V', note: 'Analogue and digital supply of the chips.', source: `${LS2} §3.2.3; ${COLELLA}` },
   COOL_DESIGN_W_CM2: { value: [0.1, 0.15], unit: 'W/cm²', note: 'Power the cooling was designed for (0.15 W/cm² with margin), before the final chip existed.', source: GOMEZ },

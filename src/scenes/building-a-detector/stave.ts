@@ -11,7 +11,8 @@
  *   along the periphery and five rows over the matrix, at their true positions; 67 of them are bonded (the 7 the manual
  *   marks "can be left unconnected" are drawn but not bonded). Over every bonded pad the flex has a hole, and 3 wires per
  *   pad go from the flex top down through the hole onto the pad (3 per pad: information from the author). The hole size
- *   (0.6 mm) and the side the wires land on are schematic. In the exploded states the wires stretch between flex and chips.
+ *   (0.6 mm) and the side the wires land on are schematic. Chip–flex gap ~1 mm (author, from memory), drawn true-size
+ *   (not ×8): flex and chips never part; the exploded states lift them together off the cold plate.
  * Drawn, not to scale: all thicknesses ×8 (chip 50 µm, flex ~100 µm); pipe bore ~1 mm; the truss height (~7 mm) and its
  *   filament pattern are schematic; the flex conductors are a few schematic lines.
  * States: assembled · flex · chips · cold-plate · frame (exploded, the named layer highlighted, camera moves to it) ·
@@ -67,9 +68,12 @@ const padXZ = (i: number, xu: number, yu: number): [number, number] => [
 // layer stack (y of the bottom face, assembled): frame below the plate, then plate, chips, flex
 const Y_PLATE = -T_PLATE;
 const Y_CHIP = 0;
-const Y_FPC = T_CHIP;
-// explode offsets per layer (multiplied by the explode level)
-const OFF = { fpc: 2.1, chips: 1.25, plate: 0.45, frame: 0 };
+// chip–flex gap about 1 mm (information from the author, from memory), drawn true-size, NOT ×8 like the thicknesses:
+// in reality the layers sit tight on one another
+const GAP_FC = (BLD.FPC_GAP_MM.value as number) / U;
+const Y_FPC = T_CHIP + GAP_FC;
+// explode offsets per layer (multiplied by the explode level); flex and chips stay together, only plate and frame part
+const OFF = { fpc: 1.25, chips: 1.25, plate: 0.45, frame: 0 };
 
 const P_REF = TOY.P_REF_W_CM2 * 1000; // mW/cm²
 const xLayer = (m: number) => TOY.X_LAYER_PCT - TOY.X_COOL_PCT + m * TOY.X_COOL_PCT;
@@ -174,17 +178,13 @@ const mod: SceneModule = {
       tr.push(new THREE.Vector3(-HALF - FPC_EXT, Y_FPC + T_FPC + 0.002, z), new THREE.Vector3(HALF - 0.1, Y_FPC + T_FPC + 0.002, z));
     }
     groups.fpc.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(tr), traceMat));
-    // wire bonds: from each bonded pad up through its hole, a short loop over the flex, landing beside the hole;
-    // every vertex carries t (0 = moves with the flex, 1 = with the chips) so the wires stretch when exploded
+    // wire bonds: from each bonded pad up across the gap and through its hole, a short loop over the flex, landing beside
+    // the hole (flex and chips move together, so the wires never stretch)
     const bondMat = reg(new THREE.LineBasicMaterial({ color: c.fg }), 'fpc', 0.8);
     const yTopF = Y_FPC + T_FPC;
     const yPad = Y_CHIP + T_CHIP;
     const bonds: number[] = [];
-    const bondTs: number[] = [];
-    const putB = (x: number, y: number, z: number) => {
-      bonds.push(x, y, z);
-      bondTs.push(y >= yTopF ? 0 : clamp((yTopF - y) / (yTopF - yPad)));
-    };
+    const putB = (x: number, y: number, z: number) => bonds.push(x, y, z);
     const NARC = 5;
     for (const p of bonded) {
       const dir = p.edge ? -1 : 1; // periphery row lands towards the chip middle, the matrix rows towards the periphery side
@@ -202,12 +202,7 @@ const mod: SceneModule = {
     }
     const bondGeo = new THREE.BufferGeometry();
     bondGeo.setAttribute('position', new THREE.Float32BufferAttribute(bonds, 3));
-    const bondLines = new THREE.LineSegments(bondGeo, bondMat);
-    bondLines.frustumCulled = false; // vertices move with the explode
-    scene.add(bondLines); // positioned between flex and chips each frame
-    const bondBase = Float32Array.from(bonds);
-    const bondT = Float32Array.from(bondTs);
-    let bondEx = NaN;
+    groups.chips.add(new THREE.LineSegments(bondGeo, bondMat)); // rides with the chips (and the flex, same offset)
 
     // ---------------- chips ----------------
     const chipMats: THREE.MeshBasicMaterial[] = [];
@@ -410,7 +405,7 @@ const mod: SceneModule = {
       switch (s) {
         case 'flex':
           // close on the first chip: holes, pads and wires readable; the start of the connector tail still in view
-          return { az: -0.75, polar: 0.95, radius: Math.max(4.6, 3.6 / Math.max(0.55, asp)), target: [-HALF + 1.2, 1.65, 0.1] };
+          return { az: -0.75, polar: 0.95, radius: Math.max(4.6, 3.6 / Math.max(0.55, asp)), target: [-HALF + 1.2, 1.35, 0.1] };
         case 'chips':
           return { az: -0.5, polar: 0.82, radius: Math.max(13, 11 / Math.max(0.55, asp)), target: [-HALF + 3, 0.9, 0] };
         case 'cold-plate':
@@ -464,16 +459,6 @@ const mod: SceneModule = {
       groups.fpc.position.y = OFF.fpc * lv.ex;
       groups.chips.position.y = OFF.chips * lv.ex;
       groups.plate.position.y = OFF.plate * lv.ex;
-      // wire bonds stretch from the flex, through its holes, down to the pads
-      if (lv.ex !== bondEx) {
-        bondEx = lv.ex;
-        const pa = bondGeo.getAttribute('position') as THREE.BufferAttribute;
-        const arr = pa.array as Float32Array;
-        const dyF = OFF.fpc * lv.ex;
-        const dyC = OFF.chips * lv.ex;
-        for (let i = 0; i < pa.count; i++) arr[3 * i + 1] = bondBase[3 * i + 1] + dyF * (1 - bondT[i]) + dyC * bondT[i];
-        pa.needsUpdate = true;
-      }
       // water flow (slowed 10×: 1 m/s → 1 unit per 0.1 s real → 1 unit per s shown)
       const flowing = !reduced && (state === 'cold-plate' || state === 'tradeoff' || state === 'assembled');
       if (flowing) {
@@ -614,7 +599,7 @@ const mod: SceneModule = {
       aWater.pos = [HALF - 3.4, yP, PIPE_Z];
       aFrame.pos = nar ? [HALF * 0.2, Y_PLATE - FRAME_H, W / 2] : [xr, Y_PLATE - FRAME_H / 2, 0];
       aPower.pos = [-HALF - 0.8, yF, W * 0.25];
-      aBond.pos = [bondLabelX, Y_FPC + (OFF.chips + 0.5 * (OFF.fpc - OFF.chips)) * ex, bondLabelZ];
+      aBond.pos = [bondLabelX, Y_CHIP + T_CHIP + GAP_FC / 2 + OFF.chips * ex, bondLabelZ];
       aGap.pos = [-HALF + CH_L + GAP / 2, Y_CHIP + T_CHIP + OFF.chips * ex, -W / 2];
       const show = new Set<(typeof anchors)[number]>();
       const exploded = ex > 0.5;

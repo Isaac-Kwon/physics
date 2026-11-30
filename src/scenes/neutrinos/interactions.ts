@@ -110,7 +110,9 @@ const mod: SceneModule = {
             if (nc > 0.01) {
               const ex = xv + w * 0.28 * t3;
               const ey = y2 + h * 0.07 * t3;
-              line(g, xv, y2, ex, ey, { color: fg, alpha: 0.6 * nc, width: 1.25 });
+              const dl = Math.hypot(ex - xv, ey - y2) || 1;
+              const stop = Math.max(0, dl - 12) / dl; // the line ends at the circle's edge, not at its centre
+              line(g, xv, y2, xv + (ex - xv) * stop, y2 + (ey - y2) * stop, { color: fg, alpha: 0.6 * nc, width: 1.25 });
               dot(g, ex, ey, 12, fg, 0.28 * nc);
               g.save();
               g.strokeStyle = fg;
@@ -152,7 +154,7 @@ const mod: SceneModule = {
             const len = (sx1 - sx0) * 0.36;
             // incoming neutrino
             {
-              const [a, b, c, d] = part(sx0, cy, px, cy, T(ease(0, 0.4)));
+              const [a, b, c, d] = part(sx0, cy, i === 2 ? px - 12 : i === 1 ? px - 8 : px, cy, T(ease(0, 0.4)));
               nuLine(g, a, b, c, d, 0.85, -dt);
             }
             if (i === 0) {
@@ -180,9 +182,9 @@ const mod: SceneModule = {
                 dot(g, px + Math.cos(ang) * rr, cy + Math.sin(ang) * rr, 3.4, k % 2 ? accent2 : fg, 0.75);
               }
               if (t > 0) {
-                nuLine(g, px, cy, px + len * 0.95 * t, cy - len * 0.12 * t, 0.85, -dt);
-                arrow(g, px + 4, cy + 12, px + 4 + len * 0.22 * t, cy + 12 + len * 0.2 * t, { color: accent, width: 2, head: 6 });
-                if (t > 0.9) txt(g, L('recoilTiny'), px + 4 + len * 0.22 + 8, cy + 12 + len * 0.2, { alpha: 0.85 });
+                nuLine(g, px + 12, cy - 1.5, px + len * 0.95 * t, cy - len * 0.12 * t, 0.85, -dt);
+                arrow(g, px + 5, cy + 15, px + 5 + len * 0.22 * t, cy + 15 + len * 0.2 * t, { color: accent, width: 2, head: 6 });
+                if (t > 0.9) txt(g, L('recoilTiny'), px + 5 + len * 0.22 + 8, cy + 15 + len * 0.2, { alpha: 0.85 });
               }
             }
             const nameY = cy - 18;

@@ -506,7 +506,7 @@ const mod: SceneModule = {
       aNu.alpha = sm === 'interaction' ? 1 : 0;
       aMu.alpha = sm === 'interaction' ? 1 : 0;
       aVtx.alpha = sm === 'interaction' ? 1 : 0;
-      aTh.alpha = sm === 'cone' ? 1 : 0;
+      aTh.alpha = sm === 'cone' && st.size.w >= 560 ? 1 : 0; // phones: the top text already says θ, the label sat on the ray fan
       aCen.alpha = recon ? 1 : 0;
       aDir.alpha = recon ? 1 : 0;
       aMuS.alpha = aSigM.alpha = cmp ? (focus === 'e' ? 0.45 : 1) : 0;

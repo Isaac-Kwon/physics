@@ -46,6 +46,7 @@
   "scene.nu.setups.telDet": "IceCube, 1 km³ of ice",
   "scene.nu.setups.sky": "sky, 20° across",
   "scene.nu.setups.errCircle": "reconstructed direction, about 1°",
+  "scene.nu.setups.errCircleS": "direction, about 1°",
   "scene.nu.setups.srcDot": "the blazar",
   "scene.nu.setups.eventName": "IceCube-170922A",
   "scene.nu.setups.energyLbl": "neutrino energy",

@@ -580,9 +580,16 @@ const mod: SceneModule = {
       const py = cy - 0.15 * rs;
       ring(g, px, py, rs * u, th.accent, 1.6, 0.95);
       dot(g, px + 0.2 * rs, py + 0.1 * rs, 2.4 * u, th.fg, 0.9);
-      line(g, px + rs, py, px + rs + 28, py - 18, th.accent, 1, 0.7 * u);
-      T(g, L('errCircle'), px + rs + 32, py - 24, { c: th.accent, a: 0.95 * u });
-      T(g, L('srcDot'), px + rs + 32, py - 8, { a: 0.8 * u });
+      if (S.narrow) {
+        // phones: the labels sit above the circle (the text beside it ran across the circle's edge and the energy arrow)
+        line(g, px, py - rs, px + 4, cy - r + 1, th.accent, 1, 0.7 * u);
+        T(g, L('errCircleS'), cx - r, cy - r - 22, { c: th.accent, a: 0.95 * u });
+        T(g, L('srcDot'), cx - r, cy - r - 8, { a: 0.8 * u });
+      } else {
+        line(g, px + rs, py, px + rs + 28, py - 18, th.accent, 1, 0.7 * u);
+        T(g, L('errCircle'), px + rs + 32, py - 24, { c: th.accent, a: 0.95 * u });
+        T(g, L('srcDot'), px + rs + 32, py - 8, { a: 0.8 * u });
+      }
       // energy axis
       const ex0 = cx + r + (S.narrow ? 24 : 48);
       const ex1 = S.w - S.m - 10;
@@ -673,7 +680,9 @@ const mod: SceneModule = {
         line(g, xa, S.axY - 24, xb, S.axY - 24, th.accent, 1, 0.8);
         line(g, xa, S.axY - 28, xa, S.axY - 20, th.accent, 1, 0.8);
         line(g, xb, S.axY - 28, xb, S.axY - 20, th.accent, 1, 0.8);
-        Tm(g, L('everyDistance'), (xa + xb) / 2, S.axY - (S.narrow ? 46 : 36), { al: 'center', a: 0.95, c: th.accent });
+        // phones: beside the arrows' circle (to its right), not under it, where it ran into the arrows
+        if (S.narrow) Tm(g, L('everyDistance'), ex + er + 22, S.axY - 46, { al: 'left', a: 0.95, c: th.accent });
+        else Tm(g, L('everyDistance'), (xa + xb) / 2, S.axY - 36, { al: 'center', a: 0.95, c: th.accent });
         Tm(g, '12 700 km', xb + 5, S.axY - 12, { al: 'left', a: 0.95, c: th.accent });
         Tm(g, '15 km', xa - 5, S.axY - 12, { al: 'right', a: 0.95, c: th.accent });
         drawAtmInset(g, S, o);

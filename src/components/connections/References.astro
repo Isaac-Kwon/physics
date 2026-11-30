@@ -59,6 +59,10 @@ const t = useT(getLangFromUrl(Astro.url));
     padding: var(--space-2) 0;
     border-bottom: 1px solid var(--line);
   }
+  /* target size ≥ 24 px (WCAG 2.5.8) without changing the line layout */
+  li a {
+    padding-block: 4px;
+  }
   .meta {
     color: var(--fg-muted);
   }

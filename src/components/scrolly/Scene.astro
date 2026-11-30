@@ -110,7 +110,7 @@ const stageTheme = !missing && isLightReady(id) ? 'theme-page' : 'theme-dark';
   document.querySelectorAll<HTMLElement>('[data-scene-canvas]').forEach((el) => {
     el.addEventListener('keydown', (e) => {
       const t = e.target as HTMLElement;
-      if (t !== el && /^(ArrowUp|ArrowDown|ArrowLeft|ArrowRight|PageUp|PageDown)$/.test(e.key) && t.matches('canvas, [tabindex]')) e.stopPropagation();
+      if (t !== el && /^(ArrowUp|ArrowDown|ArrowLeft|ArrowRight)$/.test(e.key) && t.matches('canvas, [tabindex]')) e.stopPropagation();
     });
   });
 </script>

@@ -254,6 +254,7 @@ const paged = (s: Slide) => s.kind !== 'step' && s.kind !== 'item' && s.kind !==
 
 // ---- moving -------------------------------------------------------------------------------------------------
 let busy = false;
+let aim = -1; // slide a PageDown/PageUp glide is heading to (-1 when none)
 let busyTimer = 0;
 let idleTimer = 0;
 let current = -1;
@@ -274,6 +275,7 @@ function scrollToY(target: number, { fast = false, immediate = false } = {}) {
   clearTimeout(busyTimer);
   const done = () => {
     busy = false;
+    aim = -1;
     update();
   };
   const l = lenis();
@@ -324,6 +326,25 @@ export function prev() {
   const y = scrollY;
   for (let i = T.length - 1; i >= 0; i--) if (T[i] < y - 8) return go(i);
 }
+/**
+ * PageDown / PageUp: exactly one slide per press, never a page inside a tall slide. Presses during a glide count
+ * from the slide being glided to, so three quick presses move three slides. PageUp from part-way into a slide
+ * first returns to that slide's start.
+ */
+function pageStep(dir: 1 | -1) {
+  const T = getTargets(true);
+  const y = scrollY;
+  let i: number;
+  if (busy && aim >= 0) i = aim + dir;
+  else if (dir > 0) i = T.findIndex((t) => t > y + 8);
+  else {
+    const cur = lastReached(T, y, 8);
+    i = cur >= 0 && y > T[cur] + 8 ? cur : cur - 1;
+  }
+  if (i < 0 || i >= T.length) return;
+  go(i);
+  aim = i;
+}
 export const hasNext = () => {
   const T = getTargets();
   return T.some((t) => t > scrollY + 8);
@@ -368,18 +389,27 @@ function onScroll() {
   }, IDLE_MS);
 }
 
-/** ↑/↓ (and PageUp/PageDown) move slide by slide, except in form fields, sliders, the gauge and open dialogs. */
+/**
+ * ↑/↓ move slide by slide (paging through a tall slide), except in form fields, sliders, the gauge and open dialogs.
+ * PageDown/PageUp move exactly one slide (pageStep); they also work from the gauge, a focused figure and a field
+ * marked `data-page-keys` (the memo), but not in other form fields or sliders, where they have their own meaning.
+ */
 function onKey(e: KeyboardEvent) {
   lastInput = 'key';
-  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
+  const page = e.key === 'PageDown' || e.key === 'PageUp';
   const down = e.key === 'ArrowDown' || e.key === 'PageDown';
   const up = e.key === 'ArrowUp' || e.key === 'PageUp';
   if (!down && !up) return;
   const t = e.target instanceof HTMLElement ? e.target : null;
-  if (t && (t.closest('input, select, textarea, [contenteditable], [data-gauge], [role="slider"], dialog') || t.isContentEditable)) return;
+  const skip = page
+    ? 'input, select, textarea:not([data-page-keys]), [contenteditable]:not([data-page-keys]), [role="slider"], dialog'
+    : 'input, select, textarea, [contenteditable], [data-gauge], [role="slider"], dialog';
+  if (t && (t.closest(skip) || (t.isContentEditable && !t.closest('[data-page-keys]')))) return;
   if (document.documentElement.classList.contains('has-modal')) return;
   e.preventDefault();
-  if (down) next();
+  if (page) pageStep(down ? 1 : -1);
+  else if (down) next();
   else prev();
 }
 

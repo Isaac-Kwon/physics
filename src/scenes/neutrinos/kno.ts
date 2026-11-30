@@ -166,6 +166,13 @@ const mod: SceneModule = {
       const ax: number[] = [];
       for (let k = 0; k < 40; k += 2) ax.push(...v3.lerp(J, AXIS_OUT, k / 40), ...v3.lerp(J, AXIS_OUT, (k + 1) / 40));
       gCut.add(segs(THREE, ax, c.fg, 0.7));
+      // the beam is a wide cone around the ONE axis set for Kamioka (nobody aims it at Korea): 3° half-angle, 1,300 km long
+      const CL = 1300;
+      const cone = new THREE.ConeGeometry(CL * Math.tan((3 * Math.PI) / 180), CL, 48, 1, true).rotateX(Math.PI).translate(0, CL / 2, 0);
+      const cm = new THREE.Mesh(cone, new THREE.MeshBasicMaterial({ color: c.accent, transparent: true, opacity: dark ? 0.07 : 0.06, depthWrite: false, side: THREE.DoubleSide }));
+      cm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...AXIS));
+      cm.position.set(...J);
+      gCut.add(cm);
       // depth ruler at the middle of the Korean path
       const mid = v3.lerp(J, s, 0.5);
       const top = v3.add(CEN, v3.mul(v3.norm(v3.sub(mid, CEN)), R));

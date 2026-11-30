@@ -30,3 +30,4 @@ listed). No screenshots were read. Pages: `/en/detectors/dual-readout/`, `/en/da
       500 kt), site list (a Nov 2025 workshop talk reportedly adds Dumusan and assumes a start ~2032 — seen only in a search
       summary, kept out of the page), whether water-based liquid scintillator is now part of the plan (not mentioned).
 - [ ] Beam-axis tilt (3.65° down) is our fit to the published off-axis angles, not a quoted value.
+- [ ] `beam`: the shaded 3° cone around the one Kamioka-set axis (added after the user's note that the beam is not sent to Korea on purpose: Korea gets the wide off-axis edge of the Kamioka beam) — visible but not distracting?

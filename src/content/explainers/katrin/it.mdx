@@ -1,0 +1,42 @@
+---
+explainer: katrin
+lang: it
+topic: neutrinos
+layer: frontier
+scene: nu.katrin
+title: "KATRIN"
+summary: "Pesare il neutrino dalla fine dello spettro beta del trizio, e che cos'altro dice quello spettro"
+---
+
+<Walkthrough scene="nu.katrin" experiment="KATRIN" also="gli esperimenti al trizio di Mainz e Troitsk (anni Novanta–Duemila), che hanno introdotto questo tipo di filtro. In sviluppo i successori Project 8 (misura l'energia di ciascun elettrone dalla sua radiazione di ciclotrone) e KATRIN++.">
+  <Step state="beamline" kind="goal">
+    Pesare il neutrino senza catturarlo. Nel decadimento beta un nucleo di trizio diventa elio-3 ed emette un elettrone e un antineutrino, che condividono 18,6 keV di energia. Se il neutrino ha una massa, quell'energia resta sempre immobilizzata in parte in esso, quindi nessun elettrone può arrivare proprio in cima. KATRIN, a Karlsruhe in Germania, misura gli elettroni lungo una linea di fascio di 70 m: il trizio a un'estremità, un rivelatore all'altra. Trascina la figura per ruotarla.
+  </Step>
+  <Step state="source" kind="signal">
+    La sorgente è un tubo lungo 10 m e largo 9 cm, con gas di trizio che vi scorre a 30 K. Non ha finestre, perché attraversarne una costerebbe energia agli elettroni. In esso decadono circa $10^{11}$ nuclei ogni secondo. Magneti superconduttori riempiono il tubo di un campo magnetico di 2,5 T, e ciascun elettrone si avvolge a spirale lungo una linea di campo verso l'estremità lontana.
+  </Step>
+  <Step state="transport" kind="signal">
+    Il trizio non deve seguire gli elettroni: nello spettrometro decadrebbe e aggiungerebbe fondo. Quindi il tubo del fascio fa zigzag. Gli elettroni, essendo carichi, seguono il campo magnetico nelle curve. Le molecole neutre volano dritte contro le pareti, dove le pompe turbo le rimuovono, e poi una parete a circa 3 K, ricoperta di brina di argon, congela il resto. In tutto il flusso scende di un fattore circa $10^{14}$.
+  </Step>
+  <Step state="mac-e" kind="signal">
+    Lo spettrometro principale, lungo 23 m e largo 10 m, è un filtro. Una tensione crea una barriera, e passano solo gli elettroni con più energia della barriera. Ma la barriera spinge solo il moto lungo il campo, non la rotazione. Quindi il campo magnetico cala da 4,2 T all'ingresso a 0,6 mT al centro. Mentre si indebolisce, il moto a spirale si srotola in moto in avanti (il suo momento magnetico resta costante), e alla barriera quasi tutta l'energia è in avanti. Questo è un filtro MAC-E. La sua nitidezza è $\Delta E / E = B_\mathrm{min}/B_\mathrm{max}$, circa 2,8 eV a 18,6 keV.
+  </Step>
+  <Step state="spectrum" kind="readout">
+    Un conteggio, non un'energia. Il rivelatore in fondo, una piastrina di silicio divisa in 148 pixel, conta semplicemente gli elettroni che hanno superato la barriera. La barriera viene spostata a gradini, e a ogni gradino gli elettroni vengono contati per alcuni minuti. I conteggi in funzione dell'altezza della barriera formano lo spettro integrale: più alta è la barriera, meno elettroni passano. Sposta la barriera per aggiungere punti.
+  </Step>
+  <Step state="endpoint" kind="trick">
+    Guarda solo la fine. La massa di un neutrino cambia lo spettro solo negli ultimi pochi eV, di una quantità che cresce come $m_\nu^2$. Ma solo circa 2 decadimenti su $10^{13}$ danno un elettrone nell'ultimo eV. Per questo KATRIN ha bisogno di una sorgente così intensa e di un filtro così grande e nitido. Confronta 0, 0.45 e 1 eV: anche 1 eV cambia il conteggio solo di circa un per cento. Il risultato del 2025, da 259 giorni e 36 milioni di elettroni, è $m_\nu < 0.45$ eV. La presa dati è terminata nel 2025 dopo circa 1.000 giorni, e l'analisi finale punta a meno di 0,3 eV.
+  </Step>
+  <Step state="sterile-ev">
+    **Lo stesso spettro può dire di più.** Supponi che il neutrino elettronico sia in parte un quarto neutrino, *sterile*, con una massa maggiore $m_4$. Una piccola frazione dei decadimenti, $|U_{e4}|^2$, dovrebbe allora dare al neutrino almeno $m_4$. Vicino alla fine il conteggio è più basso di quella frazione; più sotto la fine di $m_4$, quei decadimenti ritornano. Lo spettro ottiene una discontinuità a $E_0 - m_4$. Gli ultimi 40 eV di KATRIN possono mostrare una discontinuità per masse fino a circa 30 eV. Prova una massa e un mescolamento.
+  </Step>
+  <Step state="sterile-plane">
+    Nessuna discontinuità è stata trovata. Su una mappa della differenza di massa, $\Delta m^2_{41} \approx m_4^2$, contro il mescolamento, KATRIN (2025) esclude mescolamenti superiori a qualche percento su un ampio intervallo di masse. Ciò copre gran parte della regione favorita dall'anomalia del gallio, incluso il suo punto di miglior adattamento, e l'affermazione dell'esperimento con reattori Neutrino-4. KATRIN verifica la forma di uno spettro, non un conteggio mancante, quindi non dipende dalle previsioni del flusso dei reattori alla base dell'anomalia dei reattori.
+  </Step>
+  <Step state="sterile-kev">
+    Un neutrino sterile da pochi keV sarebbe un candidato per la materia oscura (si veda [la pagina sulla materia oscura](../dark-matter/#candidates)). La sua discontinuità si troverebbe a qualche keV sotto la fine, in profondità nello spettro, dove gli elettroni sono abbondanti. Per vederla, KATRIN riceve un nuovo rivelatore, TRISTAN: nove moduli di silicio da 166 pixel ciascuno, che misurano l'energia di ogni elettrone, così l'intero spettro viene registrato in una volta sola invece del conteggio oltre una barriera. È previsto che inizi nel 2026. Una prima breve presa dati ha già limitato il mescolamento a qualche $10^{-4}$ per masse sotto 1 keV.
+  </Step>
+  <Step state="relic">
+    La fine dello spettro risponde ad altre due domande. Il Big Bang ha lasciato un mare di neutrini relici, circa 336 per centimetro cubo. Il trizio può catturarne uno senza alcun costo energetico, e l'elettrone esce allora con un po' *più* energia della fine, come una piccola riga appena sopra di essa. KATRIN non vede alcuna riga: vicino alla Terra i neutrini relici sono al massimo circa $10^{11}$ volte più densi del previsto (2022). E se lo spazio avesse una direzione privilegiata, rompendo la simmetria di Lorentz, la fine dello spettro oscillerebbe mentre la Terra gira ogni giorno sidereo. Non lo fa.
+  </Step>
+</Walkthrough>

@@ -17,7 +17,7 @@
  *   so single-photoelectron pulses differ from photon to photon by ≈ sqrt(1/(delta − 1)) ≈ 58 % (rms).
  * Exaggerated / thinned (also in the HUD notes):
  *   - electron paths are drawn as smooth curves (cubic from the cathode, quadratic between dynodes), not computed in the field;
- *   - at most 60 electrons are drawn per bunch (fewer on low-quality devices); the HUD shows the real numbers;
+ *   - electrons drawn per bunch: one per electron up to 16, then growing with log(count) to 120 at 4^10 (48 on low-quality devices); the labels give the real numbers;
  *   - time is slowed about 3 × 10^8 times (the real transit, cathode to anode, takes ≈ 25 ns, with ≈ 2 ns spread);
  *   - electrode shapes are schematic (after the linear-focused drawings in the Hamamatsu handbook), sized for the envelope;
  *     the lead wires are straight lines.
@@ -104,7 +104,10 @@ const mod: SceneModule = {
       return compact ? `${fDec(m, 1)}×10${sup(e)}` : `${fDec(m, 1)} × 10${sup(e)}`;
     };
     const cnt = (v: number) => (v < 1e4 ? fInt(v) : sci(v, true));
-    const CAP = Math.max(16, Math.round(60 * ctx.quality)); // electrons drawn per bunch
+    // electrons drawn per bunch: one per electron up to 16, then growing with log(count) up to CAP at 4^10,
+    // so the drawn bunch keeps growing at every stage (the HUD labels give the real counts)
+    const CAP = Math.max(48, Math.round(120 * ctx.quality));
+    const nDraw = (n: number) => (n <= 16 ? Math.max(0, Math.round(n)) : Math.min(CAP, Math.round(16 + ((CAP - 16) * Math.log(n / 16)) / Math.log(4 ** 10 / 16))));
 
     // ---------------- state ----------------
     let state: St = 'cathode';
@@ -397,7 +400,7 @@ const mod: SceneModule = {
       // landing spots of the previous bunch (s, z), starting with the photoelectron on D1
       let prev: [number, number][] = [[sPe, e.z0 * 0.25]];
       for (let j = 1; j <= N; j++) {
-        const dn = Math.min(CAP, Math.round(e.n[j]));
+        const dn = nDraw(e.n[j]);
         drawn[j] = dn;
         const spread = halfW(j + 1) * (0.25 + (0.6 * (j + 1)) / (N + 1));
         const land: [number, number][] = [];

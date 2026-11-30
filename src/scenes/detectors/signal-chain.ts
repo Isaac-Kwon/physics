@@ -338,21 +338,24 @@ const mod: SceneModule = {
           stroke(pts, accent2, 0.95, 1.5);
         }
       }
-      // electron cascade: bunch size 4^k leaves node k; at most 13 dots are drawn
+      // electron cascade: bunch size 4^k leaves node k. Dots: one per electron up to 16, then growing with log(count)
+      // (16 + 8 per stage, 80 at the anode), so every stage is visibly bigger than the one before.
       const started = e.reduced || ph >= 0.27;
       const u = e.reduced ? nDyn + 1 : clamp((ph - 0.28) / 0.5) * (nDyn + 1);
+      const nDots = (n: number) => (n <= 16 ? n : Math.round(16 + 8 * Math.log(n / 16) / Math.log(4)));
       const bunch = (k: number, f: number) => {
         const [p0, c, p2] = hop(k);
-        const nd = Math.min(13, 4 ** k);
+        const nd = nDots(4 ** k);
+        const spread = nd === 1 ? 0 : 3 + 2.6 * Math.log2(nd);
         for (let j = 0; j < nd; j++) {
-          const tj = nd === 1 ? f : clamp(f + (hash01(k * 31 + j) - 0.5) * 0.16);
+          const tj = nd === 1 ? f : clamp(f + (hash01(k * 31 + j) - 0.5) * (0.1 + 0.025 * Math.log2(nd)));
           const [x, y] = bez(p0, c, p2, tj);
           const [x2, y2] = bez(p0, c, p2, Math.min(1, tj + 0.02));
           const [x1, y1] = bez(p0, c, p2, Math.max(0, tj - 0.02));
           const len = Math.hypot(x2 - x1, y2 - y1) || 1;
-          const off = (hash01(k * 17 + j + 3) - 0.5) * (nd === 1 ? 0 : 3 + nd * 0.9);
+          const off = (hash01(k * 17 + j + 3) - 0.5) * spread;
           const [qx, qy] = P(x - ((y2 - y1) / len) * off, y + ((x2 - x1) / len) * off);
-          dot(g, qx, qy, nd === 1 ? 2.2 : 1.6, accent, 0.95);
+          dot(g, qx, qy, nd === 1 ? 2.2 : nd > 40 ? 1.25 : 1.6, accent, 0.95);
         }
       };
       if (started) {
@@ -379,17 +382,18 @@ const mod: SceneModule = {
         }
       }
       // running counts, outside the tube next to the node the bunch leaves (lower row: below, upper row: above)
-      const countAt = (k: number, lab: string) => {
+      const countAt = (k: number, lab: string, dy = 14) => {
         if (!started || !(e.reduced || u >= k)) return;
         const up = k >= 1 && k <= nDyn && !lowerRow(k - 1);
         const [x] = node(k);
-        T(lab, x, up ? TY0 : TY1, { mono: true, align: 'center', alpha: 0.95, color: accent }, 0, up ? -14 : 14);
+        T(lab, x, up ? TY0 : TY1, { mono: true, align: 'center', alpha: 0.95, color: accent }, 0, up ? -dy : dy);
       };
-      countAt(0, '1');
-      countAt(1, '4');
-      countAt(2, '16');
-      countAt(3, '64');
-      countAt(nDyn + 1, '≈ 10⁶');
+      // every stage: 1, 4, 16, 64, 256, then compact (1 k, 4.1 k … in the reader's locale), ≈ 10⁶ at the anode
+      for (let k = 0; k <= nDyn; k++) {
+        const n = 4 ** k;
+        countAt(k, n < 1000 ? String(n) : ctx.formatNumber(n, { notation: 'compact', maximumSignificantDigits: 2 }));
+      }
+      countAt(nDyn + 1, '≈ 10⁶', 28); // one row lower than D9's count, which sits just to its left
       // names
       T('D1', XD(0), TY1, { mono: true, align: 'center', alpha: 0.8 }, 0, 28);
       T('D10', XD(9), TY0, { mono: true, align: 'center', alpha: 0.8 }, 0, -28);

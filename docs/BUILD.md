@@ -263,7 +263,8 @@ Rules (all tracks):
 - Nobody edits `src/scenes/shared/**` (orbit.ts, figure-controls.ts, canvas2d.ts …) — ask the lead.
 - Numbers, dates and design facts: check against a primary source (TDR, collaboration paper, official page) and put the value
   with its source in `src/data/<topic>.ts`. If a source can't be reached, say so in the report instead of guessing.
-- Check your work as in "Check your work (required)" above, with `.build-<track>` and your port; screenshots light, `--dark`,
-  `--mobile`. `node scripts/check-content.mjs` must report 0 errors. Never `astro preview --force`, never port 4321.
+- Check your work as in "Check your work (required)" above, with `.build-<track>` and your port, **but do not open or read
+  screenshots** (user rule 2026-11-30, token budget: a human reviews the figures last). Verify by build passing, shoot.mjs
+  exiting 0 (no console errors) and `node scripts/check-content.mjs` reporting 0 errors; list what needs a human look. Never `astro preview --force`, never port 4321.
 - No git commits. Report: files changed, what you verified (with screenshot paths), what you could not verify, and any
   step text in the MDX that no longer matches a figure.

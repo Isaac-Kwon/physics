@@ -48,7 +48,10 @@ const MANIFEST_URL = `${BASE}offline-manifest.json`;
 const VERSION_URL = `${BASE}offline-version.json`;
 /** localStorage: the newest build seen on the server and when ({t, version, built}). Keys on this origin start with "physics.". */
 const SEEN_KEY = 'physics.latestBuild';
-const CHECK_EVERY = 30 * 60e3;
+/** How often an open page looks for a newer build (minutes). Single source: shown on the App page, drives the header timer. */
+export const CHECK_EVERY_MIN = 10;
+/** Page loads and returns to the tab look again only if the last look is older than this (keeps quick page-to-page browsing quiet). */
+const MIN_GAP = 30e3;
 /** Fired on window whenever the saved copy or the newest known build changes (header Update link listens). */
 export const OFFLINE_EVENT = 'physics:offline';
 const PARALLEL = 6;
@@ -194,6 +197,11 @@ function seenLatest(): SeenBuild | null {
     return null;
   }
 }
+/** When this device last asked the server for the newest build (ms since epoch), or null. Shared by all pages. */
+export function lastChecked(): number | null {
+  const t = seenLatest()?.t;
+  return t && t <= Date.now() ? t : null;
+}
 function rememberLatest(m: { version: string; built: string }): void {
   try {
     localStorage.setItem(SEEN_KEY, JSON.stringify({ t: Date.now(), version: m.version, built: m.built }));
@@ -206,17 +214,18 @@ function rememberLatest(m: { version: string; built: string }): void {
 /**
  * Whether the reader has something to update: 'ready' = downloaded, waiting for a reload; 'available' = the server has
  * a newer build than the copy saved on this device; 'none' otherwise, including when nothing is saved (pages then come
- * from the network and are always current). Looks at the server at most every 30 minutes (`network: false`: never),
- * reading only offline-version.json. Downloads nothing.
+ * from the network and are always current). Looks at the server unless it looked within the last 30 seconds
+ * (`network: false`: never; `force: true`: always), reading only offline-version.json. Downloads nothing.
+ * Callers repeat it on page load, when the tab becomes visible and every CHECK_EVERY_MIN minutes.
  */
 export type UpdateStatus = 'none' | 'available' | 'ready';
-export async function checkUpdate({ network = true } = {}): Promise<UpdateStatus> {
+export async function checkUpdate({ network = true, force = false } = {}): Promise<UpdateStatus> {
   if (import.meta.env.DEV || !offlineSupported()) return 'none';
   const state = await readState();
   if (state.pending) return 'ready';
   if (!state.active) return 'none';
   let seen = seenLatest();
-  if (network && navigator.onLine && (!seen || Date.now() - seen.t > CHECK_EVERY || seen.t > Date.now())) {
+  if (network && navigator.onLine && (force || !seen || Date.now() - seen.t > MIN_GAP || seen.t > Date.now())) {
     try {
       const res = await fetch(bypass(VERSION_URL), { cache: 'no-store' });
       if (res.ok) {

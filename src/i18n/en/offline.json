@@ -22,6 +22,8 @@
   "offline.failed": "Download failed. Try again.",
   "offline.unsupported": "This browser cannot save the site for offline reading.",
   "offline.dev": "The offline copy works only in the built site.",
+  "offline.lastChecked": "Last checked {time} · checks on open and every {min} min.",
+  "offline.neverChecked": "Not checked yet · checks on open and every {min} min.",
   "offline.ofTotal": "{done} of {total}",
   "offline.sizeSaved": "Saved on this device",
   "offline.sizeTotal": "Latest version, in full",

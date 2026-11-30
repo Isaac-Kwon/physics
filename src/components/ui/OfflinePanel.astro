@@ -32,6 +32,8 @@ const KEYS = [
   'failed',
   'unsupported',
   'dev',
+  'lastChecked',
+  'neverChecked',
 ] as const;
 const strings = Object.fromEntries(KEYS.map((k) => [k, t(`offline.${k}`)]));
 const ROWS = [
@@ -55,6 +57,7 @@ const ROWS = [
       ))
     }
   </dl>
+  <p class="cadence" data-cadence></p>
   <div class="actions">
     <button type="button" data-check>{t('offline.check')}</button>
     <button type="button" data-update disabled>{t('offline.download')}</button>
@@ -66,10 +69,13 @@ const ROWS = [
 
 <script>
   import {
+    CHECK_EVERY_MIN,
+    OFFLINE_EVENT,
     OfflineError,
     applyPending,
     download,
     fetchLatest,
+    lastChecked,
     offlineSupported,
     planDownload,
     readState,
@@ -102,6 +108,15 @@ const ROWS = [
       const est = await navigator.storage?.estimate?.().catch(() => null);
       if (est?.quota != null) row('free', size(Math.max(0, est.quota - (est.usage ?? 0))));
     };
+
+    const cadence = $('[data-cadence]');
+    const showCadence = () => {
+      const t = lastChecked();
+      const time = t ? new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(new Date(t)) : '';
+      cadence.textContent = fill(t ? S.lastChecked : S.neverChecked, { time, min: String(CHECK_EVERY_MIN) });
+    };
+    showCadence();
+    addEventListener(OFFLINE_EVENT, showCadence);
 
     const supported = !import.meta.env.DEV && offlineSupported();
     let latest: OfflineManifest | null = null;
@@ -150,6 +165,7 @@ const ROWS = [
 
     if (!supported) {
       check.disabled = true;
+      cadence.hidden = true;
       say(import.meta.env.DEV ? S.dev : S.unsupported);
       continue;
     }
@@ -206,6 +222,10 @@ const ROWS = [
   }
   p {
     margin: 0;
+  }
+  .cadence {
+    font-size: var(--fs-sm);
+    color: var(--fg-muted);
   }
   .sizes {
     display: grid;

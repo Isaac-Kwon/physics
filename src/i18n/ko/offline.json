@@ -22,6 +22,8 @@
   "offline.failed": "내려받지 못했습니다. 다시 시도해 주세요.",
   "offline.unsupported": "이 브라우저에서는 사이트를 오프라인용으로 저장할 수 없습니다.",
   "offline.dev": "오프라인 사본은 빌드된 사이트에서만 동작합니다.",
+  "offline.lastChecked": "마지막 확인 {time} · 열 때와 {min}분마다 확인합니다.",
+  "offline.neverChecked": "아직 확인하지 않음 · 열 때와 {min}분마다 확인합니다.",
   "offline.ofTotal": "{total} 중 {done}",
   "offline.sizeSaved": "이 기기에 저장된 용량",
   "offline.sizeTotal": "최신 버전 전체 용량",

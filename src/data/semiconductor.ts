@@ -77,6 +77,17 @@ export const SC = {
   LGAD_GAIN: { value: [10, 30], unit: '', note: 'Typical LGAD internal gain.', source: 'Sadrozinski et al., Rep. Prog. Phys. 81 (2018) 026101' },
   LGAD_TIME_PS: { value: [30, 50], unit: 'ps', note: 'Time resolution targeted by HGTD / ETL.', source: 'ATLAS HGTD TDR (2020), CMS ETL TDR (2020)' },
   LGAD_THICKNESS_UM: { value: 50, unit: 'µm', note: 'Typical LGAD active thickness.', source: 'Sadrozinski et al. (2018)' },
+  /** ATLAS HGTD (sc.walkthrough-lgad). Sources: HGTD TDR CERN-LHCC-2020-007; D. Dannheim, "ATLAS HGTD project status and results", FAST 2025 (20 May 2025); ep-news.web.cern.ch HGTD article. */
+  HGTD_ETA: { value: [2.4, 4.0], unit: '', note: 'Active |η| coverage of the HGTD.', source: 'HGTD TDR (2020); FAST 2025 talk' },
+  HGTD_Z_M: { value: 3.5, unit: 'm', note: 'Position of the two end-cap discs, |z| ≈ 3.5 m (gap between ITk and LAr end-cap calorimeter). Not re-read from the TDR text.', source: 'HGTD TDR (2020); ScienceDirect/ResearchGate HGTD overviews' },
+  HGTD_R_MM: { value: [120, 640], unit: 'mm', note: 'Active radial range. 120/640 mm at z = 3.5 m matches η = 4.0 / 2.4 (r = z / sinh η = 128 / 635 mm).', source: 'HGTD TDR (2020); HGTD overviews' },
+  HGTD_PAD_MM: { value: 1.3, unit: 'mm', note: 'LGAD pad size 1.3 × 1.3 mm², 15 × 15 pads per sensor (matches ALTIROC, 225 channels).', source: 'FAST 2025 talk; ep-news HGTD article' },
+  HGTD_MODULES: { value: 8032, unit: '', note: 'Modules (2 LGAD sensors + 2 ALTIROC ASICs each, 2 × 4 cm²); 3.6 M channels, 6.4 m² of silicon, two double-sided instrumented layers per side.', source: 'FAST 2025 talk (cites TDR)' },
+  HGTD_TRACK_TIME_PS: { value: [30, 50], unit: 'ps', note: 'Per-track time resolution target, start to end of life (TDR: 30 ps; the 2025 status talk quotes 35 ps at start). Per hit: 40 ps start, 70 ps end.', source: 'HGTD TDR (2020); FAST 2025 talk' },
+  HGTD_VERTEX_DENSITY_PER_MM: { value: 1.6, unit: 'mm^-1', note: 'Average pile-up vertex density at <μ> = 200.', source: 'FAST 2025 talk' },
+  HGTD_TDC_LSB_PS: { value: 20, unit: 'ps', note: 'ALTIROC TDC binning (nominal LSB 20 ps); discriminator threshold ≥ 2 fC.', source: 'FAST 2025 talk' },
+  HGTD_LANDAU_JITTER_PS: { value: 25, unit: 'ps', note: 'Landau (charge-deposit) term of a 50 µm LGAD hit; electronics jitter < 25 ps at 10 fC.', source: 'FAST 2025 talk' },
+  HGTD_CHARGE_FC: { value: [10, 4], unit: 'fC', note: 'Collected charge per hit required at start / end of life.', source: 'FAST 2025 talk' },
   HPGE_RES_FWHM_KEV: { value: 2, unit: 'keV', note: 'FWHM at 1.33 MeV for a good HPGe detector (~0.15 %).', source: KNOLL },
   SIPM_GAIN: { value: 1e6, unit: '', note: 'Typical gain of one SiPM cell.', source: 'Manufacturer data sheets; Knoll' },
 

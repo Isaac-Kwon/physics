@@ -286,3 +286,18 @@ shared files, no commits, build + check-content 0 errors + shoot.mjs exit 0, own
 W9-read and W9-a11y both touch `src/components/scrolly/`: W9-read owns `Walkthrough.astro`, W9-a11y the rest; if W9-read
 needs a change elsewhere in scrolly, it asks the lead. W9-lbl and W9-katrin both add steps to neutrinos `en.mdx`:
 small Edits, re-read on "file modified". The new 3D scenes follow docs/plan-3d-experiments.md "The standard".
+
+---
+
+# Wave 10 — two new pages: building a detector (B12), frontier science → engineering (B15) (2026-11-30)
+
+Same rules as waves 8–9 (en only, no screenshot reading, small Edits to shared files, no commits, build + check-content
+0 errors except the expected ko/it lag of your new page + shoot.mjs exit 0, own build dir and port). Pages are topic-like
+like `signal-to-data`: `src/data/topics.ts` entry (kind 'tool', released: true), `src/content/topics/<id>/en.mdx`,
+scenes in `src/scenes/<id>/` (ids `<prefix>.<name>`), strings in new `src/i18n/en/scenes-<prefix>.json`, connections in
+`src/content/connections.yaml` (with en reasons). The two pages are a pair (physics ⇄ engineering): link them both ways.
+
+| Track | Model | Page id (prefix) | Paths (write ONLY here) | Port |
+|---|---|---|---|---|
+| W10-build | Opus | `building-a-detector` (`bld`) — PLAN §10 **B12** | its topics.ts entry, its content folder, `src/scenes/building-a-detector/**`, `scenes-bld.json`, `src/data/building.ts` (new; may import `src/data/semiconductor.ts` read-only), its connections.yaml entries, Bridge stubs in other topics' en.mdx only where PLAN B12 says (small Edits) | 4631 |
+| W10-impact | Opus | `science-to-technology` (`imp`) — PLAN §10 **B15** incl. the user's purpose note (첨단과학 as the goal that pulls engineering past optimisation; discovery-first cases like PET; no overclaiming) | its topics.ts entry, its content folder, `src/scenes/science-to-technology/**`, `scenes-imp.json`, `src/data/impact.ts` (new), its connections.yaml entries, Bridge stubs in other topics' en.mdx where PLAN B15 says (small Edits) | 4632 |

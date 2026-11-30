@@ -11,7 +11,20 @@ import type { SceneModule } from '../shared/types';
 import { clamp, mulberry32, smooth } from '../shared/canvas2d';
 import { plot } from '../shared/plot';
 import { SC } from '../../data/semiconductor';
-import { arrow, box, createStage, dimH, dimV, dot, dualLayout, line, makeLayer, plate, sci, sup, txt, type G } from './_sc2-common';
+import { arrow, box, createStage, dimH, dimV, dot, dualLayout, line, makeLayer, plate, sci, sup, txt, FONT_SANS, type G } from './_sc2-common';
+
+/** A label as one line if it fits `room` px (12 px sans), else split in two at the space nearest the middle. */
+function lines2(g: G, s: string, room: number): string[] {
+  g.save();
+  g.font = FONT_SANS;
+  const fits = g.measureText(s).width <= room;
+  g.restore();
+  if (fits) return [s];
+  const sp = [...s.matchAll(/ /g)].map((m) => m.index ?? 0);
+  if (!sp.length) return [s];
+  const cut = sp.reduce((b, i) => (Math.abs(i - s.length / 2) < Math.abs(b - s.length / 2) ? i : b), sp[0]);
+  return [s.slice(0, cut), s.slice(cut + 1)];
+}
 
 const STATES = ['hpge', 'ccd', 'skipper', 'sipm', '3d', 'wide-gap'] as const;
 type P = Record<(typeof STATES)[number], number>;
@@ -97,7 +110,12 @@ const mod: SceneModule = {
       dot(g, ix + (x0 + 3 - ix) * ph, iy - 6 * ph, 2.4, accent);
       dot(g, ix + (cx - bw / 2 - ix) * 0.9 * ph, iy + 10 * ph, 2.6, fg, 1, true);
       txt(g, L('nContact'), x0 + cw, top - 24, { align: 'right', alpha: 0.75 });
-      txt(g, L('pContact'), cx + bw / 2 + 6, top + ch - bh * 0.5, { alpha: 0.85, color: accent2 });
+      // p⁺ label right of the bore, inside the crystal; on two lines when one would run over the crystal's edge
+      {
+        const room = x0 + cw - 6 - (cx + bw / 2 + 6);
+        const ls = lines2(g, L('pContact'), room);
+        ls.forEach((t, i) => txt(g, t, cx + bw / 2 + 6, top + ch - bh * 0.5 + (i - (ls.length - 1) / 2) * 15, { alpha: 0.85, color: accent2 }));
+      }
       txt(g, `≈ 77 K`, x0 - 12, top + ch + 24, { mono: true, align: 'left', alpha: 0.95 });
       if (w >= 520) txt(g, L('crystal'), x0 + cw + 18, top + 14, { alpha: 0.7, align: 'left' });
 
@@ -130,7 +148,11 @@ const mod: SceneModule = {
       plate(g, bg, `≈ ${F(65)} keV`, pl.X(1332 + 38), yh + 1, { mono: true, alpha: 0.9 });
       plate(g, bg, `${F(fw)} keV`, pl.X(1332) + 10, pl.Y(0.97), { mono: true, color: accent, alpha: 1 });
       txt(g, L('hpgeName'), pl.X(1173) - 10, pl.Y(1.07), { align: 'right', color: accent, alpha: 1 });
-      txt(g, L('scintName'), pl.X(1050) + 8, pl.Y(0.2), { color: fg, alpha: 0.85 });
+      // scintillator name in the valley between the two broad peaks (free of both curves), two lines if needed
+      {
+        const ls = lines2(g, L('scintName'), pl.X(1290) - pl.X(1216));
+        ls.forEach((t, i) => txt(g, t, pl.X(1253), pl.Y(0.62) + i * 14, { color: fg, alpha: 0.85, align: 'center' }));
+      }
       txt(g, L('normalised'), r.x, r.y + r.h + 40, { alpha: 0.6 });
       txt(g, L('co60'), r.x + r.w, r.y - 18, { align: 'right', alpha: 0.7 });
     };

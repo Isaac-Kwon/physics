@@ -104,3 +104,36 @@ export const SC = {
 } as const satisfies Record<string, ScConst>;
 
 export type ScKey = keyof typeof SC;
+
+/**
+ * ALICE 3 (proposed for LHC Run 5, design stage as of 2025) — vertex detector "IRIS" and the tracker layout (sc.future, alice3).
+ * Sources:
+ *   LOI  = ALICE Collaboration, Letter of Intent for ALICE 3, CERN-LHCC-2022-009, arXiv:2211.02491, §4.2 (Table 8, Figs. 84–85).
+ *   SQM  = P. Larionov (ALICE), "ALICE 3", SQM 2024, Strasbourg, slide 9 (end-view drawing: closed 5/25 mm, open 16/35 mm).
+ *   HSTD = K. Agarwal (ALICE), "ALICE 3 Silicon Tracker: Design, Status & Prospects", HSTD-14, Hiroshima, 17 Nov 2025,
+ *          slides 8 (layout table and r–z plot, after the Scoping Document CERN-LHCC-2025-002) and 19 (petal mechanics).
+ * The Scoping Document itself (CERN-LHCC-2025-002) could not be fetched (CDS bot wall); its layout is taken from HSTD.
+ */
+const LOI = 'ALICE 3 LoI, CERN-LHCC-2022-009 (arXiv:2211.02491), §4.2';
+const SQM24 = 'Larionov, ALICE 3 talk, SQM 2024, slide 9';
+const HSTD25 = 'Agarwal, ALICE 3 Silicon Tracker, HSTD-14 (Nov 2025), slides 8 and 19';
+export const ALICE3 = {
+  vdRadiiMm: { value: [5, 12, 25], note: 'Vertex detector barrel layers, closed (physics) position.', source: `${LOI}, Table 8; ${HSTD25} (0.5–2.5 cm)` },
+  petals: {
+    value: 4,
+    note: 'Four petals, each a quarter of the vertex detector (3 layers + discs) in its own secondary vacuum; they move together like the blades of an iris diaphragm. LoI: petals "rotate"; HSTD 2025: opening and closing "based on their translations driven by rotary motor device and feedthrough".',
+    source: `${LOI}, §4.2.5.1; ${HSTD25}`,
+  },
+  closedBoreMm: { value: 5, note: 'Free radius in the closed position (LoI: "minimum passage of about 10 mm in diameter"); first layer at ≈ 5 mm.', source: LOI },
+  openBoreMm: { value: 16, note: 'Free radius in the open position (LoI: Rmin = 16 mm, bore ≈ 32 mm across; SQM 2024 drawing: 16 mm; HSTD 2025: r0 ≈ 15 mm).', source: `${LOI}; ${SQM24}; ${HSTD25}` },
+  envelopeMm: { value: [25, 35], note: 'Outer envelope of the petals, closed / open (drawing).', source: SQM24 },
+  apertureMm: { value: [5, 15], note: 'Radial aperture the LHC beam needs at top energy / at injection energy.', source: LOI },
+  caseWallMm: { value: 0.15, note: 'Beryllium petal case wall (target; prototypes in 0.3 mm aluminium).', source: HSTD25 },
+  /** Tracker layout (cm), 2025: barrel radii and half-lengths, disc |z| positions and radial extent. ML radii read off the r–z plot. */
+  tracker: {
+    vd: { r: [0.5, 1.2, 2.5], halfZ: 25, discZ: [26, 30, 34], discR: [0.5, 2.5] },
+    ml: { r: [7, 10.5, 15, 20], halfZ: 62, discZ: [77, 100, 122], discR: [5, 35] },
+    ot: { r: [30, 45, 60, 80], halfZ: [64.5, 129, 129, 129], discZ: [150, 180, 220, 260, 300, 350], discR: [5, 68] },
+    source: `${HSTD25}; VD radii also ${LOI}, Table 8`,
+  },
+} as const;

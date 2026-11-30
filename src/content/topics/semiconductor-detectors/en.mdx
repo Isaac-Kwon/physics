@@ -383,7 +383,7 @@ draft: true
       A "beam telescope" is a row of precise pixel planes with the device under test (DUT) in the middle. A beam of particles passes through all of them. Each plane gives one point, and a straight line through the reference planes predicts where the particle should hit the DUT.
     </Step>
     <Step state="track">
-      Software links hits into a track, extrapolates it to the DUT and asks whether the DUT also fired. The fraction that did is the efficiency. The cluster size tells about charge sharing.
+      Software links hits into a track, extrapolates it to the DUT and asks whether the DUT also fired. The fraction that did is the efficiency. In this figure each DUT hit fires a single pixel; in a real sensor the charge is often shared by a few neighbouring pixels, and the size of that cluster is recorded as well.
     </Step>
     <Step state="residual">
       The distance between the predicted point and the measured one is the residual. Collect many, and the residuals form a bell-shaped histogram. Its width gives the position resolution, once the telescope's own uncertainty is taken out.
@@ -500,7 +500,7 @@ draft: true
       **Four dimensions.** Today's trackers give three spatial coordinates per hit. Sensors that also give a time to tens of picoseconds, such as LGADs and fast MAPS, would add a fourth. At the highest rates, time is the way to tell overlapping collisions apart.
     </Step>
     <Step state="alice3">
-      **ALICE 3.** A proposed next-generation heavy-ion experiment for the 2030s, built almost entirely of silicon. Its innermost layers would sit inside the beam pipe's vacuum, only a few millimetres from the beam, retracted during injection. As of 2025 it is at the design stage.
+      **ALICE 3.** A proposed next-generation heavy-ion experiment for the 2030s, built almost entirely of silicon. Its vertex detector would sit inside the beam pipe, split into four petals, each holding a quarter of three layers in its own thin vacuum case. While the beam is injected it needs about 15 mm of room, so the petals slide outwards like the blades of a camera iris; once the beams are stable they close, and the first layer is only 5 mm from the beam. As of 2025 it is at the design stage.
     </Step>
     <Step state="fcc">
       **Future colliders.** Proposals such as the FCC-ee electron–positron collider ask for vertex detectors with even less material and a few micrometres of resolution, which monolithic sensors are the leading candidates to provide.

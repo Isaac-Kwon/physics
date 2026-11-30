@@ -678,7 +678,7 @@ const mod: SceneModule = {
       const p = plot(ov.g, ctx, pr, { min: 0, max: 400, label: L('timeNs'), ticks: [0, 100, 200, 300, 400].map((v) => ({ v, label: F0(v) })) }, { min: 0, max: ymax, label: L('preampE'), ticks: [0, THR, 10000, 20000].map((v) => ({ v, label: v === THR ? '' : F0(v) })) });
       p.axes();
       p.hline(THR, { color: th.accent2, dash: [4, 3], alpha: 0.9 });
-      p.text(398, THR + 1700, `${L('threshold')} ${F0(THR)} e`, { align: 'right', color: th.accent2, alpha: 1 });
+      p.text(398, THR + (ymax * 11) / pr.h, `${L('threshold')} ${F0(THR)} e`, { align: 'right', color: th.accent2, alpha: 1 }); // 11 px above the line
       const tEnd = 400 * prog;
       p.curve((t) => (t > tEnd ? NaN : vPulse(Qs, t)), { color: th.accent, width: 1.8 }, 300);
       // discriminator output + 25 ns clock
@@ -893,6 +893,7 @@ const mod: SceneModule = {
       set(aChip, [sx + PX * 0.5, Y_CHIP - 5 + ey, sz + BUMP_Z]);
       set(aAmp, [sx - 1.8, Y_CHIP + 0.9, sz + AMP_Z]);
       set(aDisc, [sx + 1.8, Y_CHIP + 0.9, sz + DISC_Z]);
+      aDisc.dy = nar ? 16 : -12; // phone: below-right, away from the track that leaves the pixel upwards
       set(aMem, [sx + 1.8, Y_CHIP + 0.9, sz + MEM_Z]);
       set(aSensorOpt, [-XL, TS * 0.5 + ex, ZL]);
       set(aChipOpt, [-XL, Y_CHIP - TC * 0.5 + ey, ZL]);

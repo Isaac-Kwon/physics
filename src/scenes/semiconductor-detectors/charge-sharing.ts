@@ -95,7 +95,7 @@ const mod: SceneModule = {
     };
 
     const drawEnd = (g: G, w: number, h: number, p: P) => {
-      const c = Math.min(130, (h - 120) / 3, (w - 70) / 3);
+      const c = Math.max(4, Math.min(130, (h - 120) / 3, (w - 70) / 3)); // ≥ 4: a not-yet-sized stage must not give a negative arc radius
       const k = c / PITCH;
       const gx = w / 2 - 1.5 * c;
       const gy = h / 2 - 1.5 * c - 4;

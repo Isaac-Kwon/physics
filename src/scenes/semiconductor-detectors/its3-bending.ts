@@ -33,7 +33,7 @@ const mod: SceneModule = {
       const tight = first[0] - 38 - lw < 10;
       const lx = Math.max(10, first[0] - 38 - lw);
       const up = tight ? 30 : 0;
-      ln(g, first[0] - 2, first[1], lx + lw + 4, first[1] - 34 - up, { alpha: 0.6 });
+      ln(g, first[0] - 2, first[1], lx + lw + 4, first[1] - 20 - up, { alpha: 0.6 }); // ends right of and below the text, never through it
       txt(g, L('thickness'), lx, first[1] - 44 - up, { mono: true, color: accent, alpha: 1 });
       txt(g, L('thinNote'), lx, first[1] - 28 - up, { alpha: 0.7 });
       // width / radius

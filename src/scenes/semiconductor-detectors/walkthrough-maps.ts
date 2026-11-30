@@ -901,7 +901,9 @@ const mod: SceneModule = {
       }
       const ctlOn = s === 'collect' || s === 'readout' || s === 'trick';
       const insetOn = (s === 'goal' && !nar) || ((s === 'collect' || s === 'in-pixel') && inCell);
-      hTop.style.top = nar && ctlOn ? '74px' : '10px';
+      // phone: the control bar sits top-left and wraps into one or two rows; put the HUD text just under it
+      const bar = btnNew.el.parentElement;
+      hTop.style.top = nar && ctlOn ? `${Math.max(74, bar && bar.offsetHeight ? bar.offsetTop + bar.offsetHeight + 8 : 74)}px` : '10px';
       hNote.style.display = nar && insetOn ? 'none' : '';
       hNote.style.maxWidth = nar ? 'calc(100% - 110px)' : 'calc(100% - 190px)';
       hNote.style.bottom = !nar && ctlOn ? '52px' : '12px';

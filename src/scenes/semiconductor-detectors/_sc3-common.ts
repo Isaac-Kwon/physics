@@ -94,7 +94,11 @@ export function fadeStage(ctx: SceneContext, cfg: FadeCfg): SceneInstance {
       }
     }
     const loops = cfg.loop?.includes(cfg.states[cur]) ?? false;
-    c.animate = !settled || loops || ts[cur] < (cfg.anim ?? 3);
+    const want = !settled || loops || ts[cur] < (cfg.anim ?? 3);
+    // A frame painted outside the rAF loop (after an immediate setState or a resize) must start the loop when the state
+    // animates; invalidate() kicks it once animate is true (a no-op if a frame is already queued).
+    if (want && !c.animate && !ctx.reducedMotion) queueMicrotask(() => c.invalidate());
+    c.animate = want;
   });
 
   return {

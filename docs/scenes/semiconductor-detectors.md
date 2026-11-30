@@ -180,7 +180,7 @@ States: `mvd`, `sts`.
 ### `sc.future` — P2
 States: `timing-4d`, `alice3`, `fcc`, `beyond`.
 - `timing-4d`: a (z, t) plot: two vertices overlapping in z but separated in t; sensor with timing resolves them (schematic).
-- `alice3`: schematic of an all-silicon barrel with innermost layers inside the beam pipe (retractable), radius a few mm (label "as of 2025: design stage").
+- `alice3`: end view to scale (mm) of the ALICE 3 vertex detector "IRIS": 4 petals, each a quarter of the 3 layers (r = 5, 12, 25 mm) in its own vacuum case (faint fill), inside the LHC beam vacuum. Loop of one fill (11 s): stable beams, petals closed (≈ 10 mm bore) → beam dumped, petals slide out like iris blades (straight slide 30° off radial, travel chosen so 16 mm is clear) → injection (dashed accent2 circle: aperture the beam needs, 15 mm) → ramp (circle shrinks to 5 mm) → petals close. Reduced motion: closed petals plus the open position as dashed outlines. Portrait/landscape: quarter section r–z of the whole tracker to scale (2025 layout: VD 3 layers + 3 discs per side in accent, 4 middle + 4 outer barrel layers in fg, 3 + 6 discs per side in accent2). Numbers and sources: `ALICE3` in `src/data/semiconductor.ts`.
 - `fcc`: vertex detector sketch with a ring layout, labels "less material", "few µm".
 - `beyond`: three icons: space telescope tracker, hospital imaging, radiation monitor.
 

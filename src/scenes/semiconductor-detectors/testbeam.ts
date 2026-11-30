@@ -179,7 +179,7 @@ const mod: SceneModule = {
     const sizeCv = (w: number) => {
       const narrow = w < 600;
       cvW = narrow ? 190 : 270;
-      cvH = narrow ? 128 : 170;
+      cvH = narrow ? 140 : 170;
       const d = dprCap();
       cv.width = Math.round(cvW * d);
       cv.height = Math.round(cvH * d);
@@ -348,7 +348,7 @@ const mod: SceneModule = {
       g.setTransform(d, 0, 0, d, 0, 0);
       g.clearRect(0, 0, cvW, cvH);
       const narrow = cvW < 250;
-      const R: Rect = { x: narrow ? 34 : 42, y: 22, w: cvW - (narrow ? 34 : 42) - 10, h: cvH - 22 - (narrow ? 30 : 36) };
+      const R: Rect = { x: narrow ? 34 : 42, y: 22, w: cvW - (narrow ? 34 : 42) - 10, h: cvH - 22 - (narrow ? 40 : 36) }; // the x-axis title sits 22 px below the axis and needs ~14 px
       const lim = 30;
       const nb = 40;
       const bw = (2 * lim) / nb;
@@ -484,6 +484,11 @@ const mod: SceneModule = {
       setA(aFit, hitsPos[4], S === 'track' ? 1 : 0);
       aFit.dy = 22; aHit.el.textContent = `${L('hitsShort')} (σ ≈ ${SIG_TEL} µm)`;
       setA(aDutHit, dutPos, S === 'track' || S === 'residual' ? (passed(0) ? 1 : 0) : 0);
+      // residual view: the measured and predicted points are only µm apart, so their labels go on opposite sides
+      const resV = S === 'residual';
+      aDutHit.dx = resV ? -12 : 10;
+      aDutHit.dy = resV ? 14 : 34;
+      aDutHit.el.style.transform = resV ? 'translate(-100%,-50%)' : 'translate(0,-50%)';
       aDutHit.el.textContent = e.hit ? L('dutHit') : L('dutMiss');
       if (!e.hit) aDutHit.pos = predPos;
       setA(aRes, lerp3(predPos, dutPos, 0.5), S === 'residual' && e.hit && passed(0) ? 1 : 0);

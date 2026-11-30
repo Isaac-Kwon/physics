@@ -175,13 +175,18 @@ const mod: SceneModule = {
       pl.axes();
       const phis = [0, 1e13, 1e14, 1e15];
       const lblY: number[] = [];
+      // wide: full labels inside the plot above each curve's end. Narrow: the curves end only ~10 px apart, so short labels
+      // (the exponent) sit in the right margin beside each curve's end, at least 12 px apart, under a "Φ (cm⁻²)" header.
+      const gap = wide ? 15 : 12;
       phis.forEach((phi, i) => {
-        lblY[i] = pl.Y(IV(phi)(400)) - 10;
-        if (i > 0 && lblY[i - 1] - lblY[i] < 15) lblY[i] = lblY[i - 1] - 15;
+        lblY[i] = pl.Y(IV(phi)(400)) - (wide ? 10 : 0);
+        if (i > 0 && lblY[i - 1] - lblY[i] < gap) lblY[i] = lblY[i - 1] - gap;
         const prog = seg(f.ts, i * 0.35, i * 0.35 + 1.2);
         pl.curve(IV(phi), { color: i === 0 ? fg : accent, alpha: i === 0 ? 0.7 : 0.35 + 0.2 * i, width: 1.5, progress: prog }, 120);
-        if (prog > 0.95) txt(g, phi === 0 ? '$\\Phi = 0$' : `$\\Phi$ = ${sci(phi, 0)}`, pl.X(396), lblY[i], { mono: true, alpha: 0.9, color: i === 0 ? fg : accent, align: 'right' });
+        if (prog > 0.95 && !wide) txt(g, phi === 0 ? '0' : `10${sup(Math.round(Math.log10(phi)))}`, pr.x + pr.w + 8, lblY[i], { mono: true, alpha: 0.9, color: i === 0 ? fg : accent });
+        if (prog > 0.95 && wide) txt(g, phi === 0 ? '$\\Phi = 0$' : `$\\Phi$ = ${sci(phi, 0)}`, pl.X(396), lblY[i], { mono: true, alpha: 0.9, color: i === 0 ? fg : accent, align: 'right' });
       });
+      if (!wide && seg(f.ts, 1.05, 2.25) > 0.95) txt(g, '$\\Phi$ (cm$^{-2}$)', pr.x + pr.w + 8, lblY[3] - 16, { mono: true, alpha: 0.75 });
       txt(g, `$\\Delta I = \\alpha\\,\\Phi_{\\mathrm{eq}}\\,V_{\\mathrm{act}}$`, pr.x + 56, pl.Y(5e-7), { mono: true, color: accent, alpha: 1 });
       if (wide) txt(g, L('alphaNote'), pr.x + 56, pl.Y(1.6e-7), { mono: true, alpha: 0.7 });
     };
@@ -205,13 +210,15 @@ const mod: SceneModule = {
       for (let phi = 1e12; phi < 1e15; phi *= 1.01) if (neff(phi) > 0) inv = phi;
       if (prog > 0.5) {
         pl.dot(inv, 0, 3.5, accent2);
-        txt(g, L('inversion'), pl.X(inv) + 10, pl.Y(0) + 18, { color: accent2, alpha: 1 });
-        txt(g, `$\\Phi \\approx$ ${sci(inv, 0)}`, pl.X(inv) + 10, pl.Y(0) + 32, { mono: true, alpha: 0.75 });
+        // above the zero line, right of the dot: the curve is below zero there, so the labels never cross it
+        txt(g, L('inversion'), pl.X(inv) + 10, pl.Y(0) - 24, { color: accent2, alpha: 1 });
+        txt(g, `$\\Phi \\approx$ ${sci(inv, 0)}`, pl.X(inv) + 10, pl.Y(0) - 10, { mono: true, alpha: 0.75 });
       }
       pl.vline(SC.FLUENCE_ITS3_CM2.value as number, { dash: [3, 4], color: fg, alpha: 0.4 });
-      txt(g, L('its3Mark'), pl.X(1e13) + 6, pr.y + 8, { alpha: 0.75 });
+      // ITS3 mark at the foot of its line (empty lower part of the plot), clear of the inversion labels
+      txt(g, L('its3Mark'), pl.X(1e13) + 6, pr.y + pr.h - 12, { alpha: 0.75 });
       txt(g, L('donorLike'), pr.x + 8, pl.Y(1.6) + 2, { alpha: 0.65 });
-      txt(g, L('acceptorLike'), pr.x + 8, pl.Y(-1.2), { alpha: 0.65 });
+      txt(g, L('acceptorLike'), pr.x + 8, pl.Y(-1.2) + 4, { alpha: 0.65 });
       // curve labels
       txt(g, '$N_{\\mathrm{eff}}$', pl.X(1e15) - 8, pl.Y(neff(1e15)) + 4, { mono: true, color: accent, alpha: 1, align: 'right' });
       if (wideOf(f)) {
@@ -235,7 +242,7 @@ const mod: SceneModule = {
       rect(g, sl.x, sl.y + sl.h, sl.w, 6, { fill: accent2, fillAlpha: 0.5, stroke: accent2, alpha: 0.7 });
       txt(g, L('electrodeTop'), sl.x - 8, sl.y - 3, { align: 'right', alpha: 0.7 });
       txt(g, L('electrodeBottom'), sl.x - 8, sl.y + sl.h + 3, { align: 'right', alpha: 0.7 });
-      dim(g, sl.x + sl.w + 14, sl.y, sl.x + sl.w + 14, sl.y + sl.h, '300 µm', { off: 38, alpha: 0.6 });
+      dim(g, sl.x + sl.w + 14, sl.y, sl.x + sl.w + 14, sl.y + sl.h, '300 µm', { off: -24, alpha: 0.6 }); // label right of the bracket
       const tNow = f.reduced || f.ts > 1e2 ? T_C * 0.75 : ((f.t % 4.4) / 4.4) * T_C * 1.15;
       const xm = sl.x + sl.w / 2;
       ln(g, xm, sl.y, xm, sl.y + sl.h, { color: fg, alpha: 0.3, width: 1 });
@@ -253,7 +260,7 @@ const mod: SceneModule = {
         } else dot(g, x, sl.y + z * sl.h, 2.6, accent, 1);
       });
       arrow(g, sl.x + sl.w - 14, sl.y + sl.h * 0.3, sl.x + sl.w - 14, sl.y + sl.h * 0.3 + 34, { color: accent, alpha: 0.6 });
-      txt(g, L('drift'), sl.x + sl.w - 20, sl.y + sl.h * 0.3 + 17, { align: 'right', color: accent, alpha: 0.8 });
+      txt(g, L('drift'), sl.x + sl.w - 4, sl.y + sl.h * 0.3 + 48, { align: 'right', color: accent, alpha: 0.8 }); // under the arrow, clear of the electrons
       // legend
       ln(g, sl.x, sl.y + sl.h + 30, sl.x + 7, sl.y + sl.h + 37, { color: fg, alpha: 0.85 });
       ln(g, sl.x, sl.y + sl.h + 37, sl.x + 7, sl.y + sl.h + 30, { color: fg, alpha: 0.85 });
@@ -303,7 +310,7 @@ const mod: SceneModule = {
       a.curve(alphaT, { color: accent, width: 1.75, progress: prog }, 200);
       a.curve((t) => alphaT(t / COLD), { color: accent, width: 1.25, dash: [5, 4], alpha: 0.7, progress: prog }, 200);
       a.text(MIN * 1.3, 1.12, '$\\alpha_\\infty \\approx 4\\times10^{-17}$ A/cm', { align: 'left', mono: true, alpha: 0.75 });
-      a.text(12, 3.05, L('leakageDecay'), { color: accent, alpha: 1 });
+      a.text(MIN * 1.3, 1.75, L('leakageDecay'), { color: accent, alpha: 1, align: 'left' }); // under the curve, above the α∞ line
       const b = plot(g, ctx, rB, { ...xa, label: L('timeAxis') }, { min: 0.6, max: 1.6, label: '$V_{\\mathrm{fd}}$ (a.u.)', ticks: [] });
       b.axes();
       b.hline(1, { dash: [3, 4], color: fg, alpha: 0.4 });

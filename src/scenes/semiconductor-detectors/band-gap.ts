@@ -146,7 +146,7 @@ const mod: SceneModule = {
       // ---- lattice
       const cols = 5;
       const rows = 4;
-      const sp = Math.min((lat.w - 30) / cols, (lat.h - (h < 260 ? 76 : 90)) / rows, 52);
+      const sp = Math.max(2, Math.min((lat.w - 30) / cols, (lat.h - (h < 260 ? 76 : 90)) / rows, 52)); // ≥ 2: a not-yet-sized stage must not give a negative arc radius
       const lx = lat.x + (lat.w - sp * (cols - 1)) / 2;
       const ly = lat.y + (lat.h - sp * (rows - 1)) / 2 - 8;
       const P = (i: number, j: number): [number, number] => [lx + i * sp, ly + j * sp];

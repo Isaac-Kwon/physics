@@ -2,16 +2,21 @@
  * sc.future — where silicon tracking goes next (schematic; all "as of 2025").
  *  timing-4d: two vertices 0.35 mm apart in z (overlapping, since the track z-resolution is 0.25 mm) but 180 ps apart in time;
  *             track times smeared by σ_t = 40 ps (SC.LGAD_TIME_PS 30–50 ps). Simulated points (seeded), marginal histograms.
- *  alice3:    end view, true radii: three vertex layers at 5, 12, 25 mm inside the beam-pipe vacuum (design concept), compared with
- *             ITS3 layer 0 at 19 mm; the two half-barrels retract during injection.
+ *  alice3:    end view, true scale (mm): the ALICE 3 vertex detector "IRIS" as 4 petals, each holding a quarter of the 3 layers
+ *             (r = 5, 12, 25 mm) in its own thin vacuum case inside the LHC beam vacuum. For injection the petals slide outwards
+ *             like the blades of a camera iris (drawn: each slides along one straight edge) until ≈ 16 mm around the beam is clear;
+ *             for stable beams they close to a ≈ 10 mm bore. Dashed circle: the aperture the beam needs (≈ 15 mm at injection,
+ *             ≈ 5 mm at top energy). Petal outlines are simplified (straight-sided quarters; with them the open envelope is ≈ 42 mm, the published curved petals reach ≈ 35 mm).
+ *             Below (portrait) / beside (landscape): quarter section r–z of the whole tracker, to scale, 2025 layout
+ *             (3 + 4 + 4 barrel layers, 3 + 3 + 6 discs per side). Numbers and sources: ALICE3 in src/data/semiconductor.ts.
  *  fcc:       concept: three barrel layers (r ≈ 17, 37, 57 mm indicative) of thin monolithic sensors with overlapping staves.
  *  beyond:    three pictograms (space tracker, X-ray imaging with a pixel detector, radiation monitor).
  */
 import type { SceneModule } from '../shared/types';
 import { gaussian, mulberry32 } from '../shared/canvas2d';
 import { plot, type Rect } from '../shared/plot';
-import { SC } from '../../data/semiconductor';
-import { arrow, clamp, dim, dot, ease, fadeStage, ln, poly, rect, seg, txt, type Fr, type G, wideOf } from './_sc3-common';
+import { ALICE3, SC } from '../../data/semiconductor';
+import { dim, dot, ease, fadeStage, ln, poly, rect, seg, tw, txt, type Fr, type G, wideOf } from './_sc3-common';
 
 const STATES = ['timing-4d', 'alice3', 'fcc', 'beyond'] as const;
 const SIG_T = 40; // ps
@@ -86,74 +91,148 @@ const mod: SceneModule = {
     };
 
     // ---- ALICE 3
+    // End view, true scale in mm: the four IRIS petals (each holds one quarter of the three layers inside its own thin
+    // vacuum case) slide out like the blades of a camera iris for injection and back in for stable beams.
+    // Numbers: ALICE3 in src/data/semiconductor.ts (LoI CERN-LHCC-2022-009 §4.2; Larionov, SQM 2024; Agarwal, HSTD-14 2025).
+    const A3 = {
+      layers: ALICE3.vdRadiiMm.value,
+      rIn: 4.6, // inner case wall, just inside the first layer (closed bore ≈ 10 mm across)
+      rOut: 26.5, // outer case wall, around the third layer and its cold plate
+      open: ALICE3.openBoreMm.value, // clear radius with the petals open
+      apTop: ALICE3.apertureMm.value[0],
+      apInj: ALICE3.apertureMm.value[1],
+      half: Math.PI / 4 - 0.012, // angular half-width of a petal (small gap between neighbours)
+      slide: Math.PI / 4, // each petal slides along one of its straight edges, 45° off radial (pinwheel, as in HSTD 2025 slide 19)
+    };
+    // outline of the petal centred on angle 0, closed position (mm)
+    const petalOutline: [number, number][] = (() => {
+      const pts: [number, number][] = [];
+      const n = 24;
+      for (let i = 0; i <= n; i++) {
+        const a = -A3.half + (2 * A3.half * i) / n;
+        pts.push([A3.rIn * Math.cos(a), A3.rIn * Math.sin(a)]);
+      }
+      for (let i = n; i >= 0; i--) {
+        const a = -A3.half + (2 * A3.half * i) / n;
+        pts.push([A3.rOut * Math.cos(a), A3.rOut * Math.sin(a)]);
+      }
+      return pts;
+    })();
+    // travel (mm) that leaves A3.open mm clear around the beam axis when open (bisection on the nearest outline point)
+    const travel = (() => {
+      const ux = Math.cos(A3.slide);
+      const uy = Math.sin(A3.slide);
+      const clear = (d: number) => {
+        let m = Infinity;
+        for (let i = 0; i < petalOutline.length; i++) {
+          const [x0, y0] = petalOutline[i];
+          const [x1, y1] = petalOutline[(i + 1) % petalOutline.length];
+          for (let k = 0; k <= 8; k++) m = Math.min(m, Math.hypot(x0 + ((x1 - x0) * k) / 8 + d * ux, y0 + ((y1 - y0) * k) / 8 + d * uy));
+        }
+        return m;
+      };
+      let lo = 0;
+      let hi = 40;
+      for (let it = 0; it < 40; it++) {
+        const mid = (lo + hi) / 2;
+        if (clear(mid) < A3.open) lo = mid;
+        else hi = mid;
+      }
+      return hi;
+    })();
+    // one fill cycle (s): stable beams (closed) → beam dumped, petals open → injection → ramp (the aperture the beam needs
+    // shrinks) → petals close → stable beams
+    const CYC = 11;
+    const cycle = (t: number) => {
+      const u = t % CYC;
+      const open = u < 3.5 ? 0 : u < 4.7 ? ease((u - 3.5) / 1.2) : u < 8.6 ? 1 : u < 9.8 ? 1 - ease((u - 8.6) / 1.2) : 0;
+      const ap = u < 3.5 ? A3.apTop : u < 4.7 ? NaN : u < 6.8 ? A3.apInj : u < 7.8 ? A3.apInj + (A3.apTop - A3.apInj) * ease(u - 6.8) : A3.apTop;
+      return { open, ap };
+    };
+
     const dAlice3 = (g: G, f: Fr) => {
       const wide = wideOf(f);
-      const stacked = !wide && f.h >= 500; // portrait stage: end view on top, side view of the whole tracker below
-      const S = (Math.min(stacked ? f.h * 0.46 : f.h, wide ? f.w * 0.55 : f.w * 0.4) * 0.42) / 40;
-      const cx = wide ? f.w * 0.36 : f.w * 0.27;
-      const cy = stacked ? f.h * 0.26 : f.h / 2 + 6;
-      const k = f.reduced || f.ts > 1e2 ? 0 : 0.5 - 0.5 * Math.cos(((f.t % 7) / 7) * Math.PI * 2); // 0 closed … 1 open
-      const kk = ease(clamp(k * 1.6));
-      const dx = kk * 17 * S;
-      // ITS3 layer 0 for comparison
-      g.save();
-      g.beginPath();
-      g.arc(cx, cy, 19 * S, 0, Math.PI * 2);
-      g.strokeStyle = fg;
-      g.globalAlpha = 0.45;
-      g.setLineDash([4, 4]);
-      g.stroke();
-      g.restore();
-      txt(g, L('its3ref'), cx, cy + 25 * S + 14, { align: 'center', alpha: 0.7 });
-      // vertex layers: two half-barrels
-      [5, 12, 25].forEach((r) => {
-        for (const side of [-1, 1]) {
+      const stacked = !wide && f.h >= 500; // portrait stage: end view on top, quarter section of the whole tracker below
+      const labRight = !wide && f.w >= 760; // labels beside the end view instead of under it
+      const endW = wide ? f.w * 0.42 : labRight ? f.w * 0.5 : f.w;
+      const endH = stacked ? f.h * 0.5 : f.h;
+      const S = Math.max(0.3, Math.min(endW * (wide ? 0.8 : labRight ? 0.85 : 0.5), endH - (labRight ? 50 : wide ? 150 : 130)) / 2 / 43); // px per mm; open petals reach ≈ 43 mm (≥ 0.3 so a not-yet-sized stage never gives a negative arc radius)
+      const cx = wide ? 24 + 43 * S + 10 : labRight ? endW / 2 + 10 : f.w * 0.5;
+      const cy = 34 + 43 * S;
+      const { open, ap } = f.reduced ? { open: 0, ap: A3.apTop } : cycle(f.t);
+      const d = open * travel * S;
+      // petals: faint case (its own vacuum), three accent arcs (the layers)
+      for (let q = 0; q < 4; q++) {
+        const phi = (q * Math.PI) / 2; // centred on the axes, cuts along the diagonals (as in the published end view)
+        const at = (dd: number) => {
+          const ox = cx + dd * Math.cos(phi + A3.slide);
+          const oy = cy + dd * Math.sin(phi + A3.slide);
+          return { ox, oy, pts: petalOutline.map(([x, y]) => [ox + S * (x * Math.cos(phi) - y * Math.sin(phi)), oy + S * (x * Math.sin(phi) + y * Math.cos(phi))] as [number, number]) };
+        };
+        const cur = at(d);
+        if (f.reduced) poly(g, at(travel * S).pts, { close: true, color: fg, alpha: 0.35, dash: [3, 3] }); // open position, dashed
+        poly(g, cur.pts, { close: true, fill: accent, fillAlpha: 0.07, color: fg, alpha: 0.45, width: 1 });
+        for (const r of A3.layers) {
           g.save();
           g.beginPath();
-          g.arc(cx + side * dx, cy, r * S, side < 0 ? Math.PI / 2 : -Math.PI / 2, side < 0 ? (3 * Math.PI) / 2 : Math.PI / 2);
+          g.arc(cur.ox, cur.oy, r * S, phi - A3.half + 0.02, phi + A3.half - 0.02);
           g.strokeStyle = accent;
           g.lineWidth = 2;
-          g.globalAlpha = 0.95;
           g.stroke();
           g.restore();
         }
-      });
+      }
+      // the aperture the beam needs (dashed), and the beam axis
+      if (Number.isFinite(ap)) {
+        g.save();
+        g.beginPath();
+        g.arc(cx, cy, ap * S, 0, Math.PI * 2);
+        g.strokeStyle = accent2;
+        g.lineWidth = 1.25;
+        g.setLineDash([4, 3]);
+        g.stroke();
+        g.restore();
+      }
       ln(g, cx - 3, cy, cx + 3, cy, { alpha: 0.9 });
       ln(g, cx, cy - 3, cx, cy + 3, { alpha: 0.9 });
-      const lx = cx + 44 * S + 24;
-      [5, 12, 25].forEach((r) => txt(g, `${r} mm`, cx, cy - r * S - 9, { align: 'center', mono: true, color: accent, alpha: 1 }));
-      txt(g, L('inVacuum'), lx, cy - 10, { alpha: 0.85 });
-      txt(g, L('retract'), lx, cy + 10, { alpha: 0.85 });
-      txt(g, L('tracker'), lx, cy + 36, { alpha: 0.65 });
-      if (dx > 1) arrow(g, cx + 25 * S + 2, cy + 30 * S * 0.8, cx + 25 * S + 2 + dx * 0.6, cy + 30 * S * 0.8, { alpha: 0.6 });
-      txt(g, L('designStage'), 16, f.h - 14, { alpha: 0.6 });
-      // side view of the whole tracker (concept): vertex layers in the vacuum, barrel layers out to ~80 cm, end-cap discs
-      if (wide || stacked) {
-        const bx = stacked ? 24 : lx;
-        const bw = f.w - 24 - bx;
-        const by = stacked ? f.h * 0.5 : cy + 64;
-        const bh = f.h - 40 - by;
-        if (bw > 160 && bh > 120) {
-          const mx = bx + bw / 2;
-          const my = by + bh / 2 + 6;
-          const R = (bh / 2) * 0.76;
-          rect(g, bx, by, bw, bh, { stroke: fg, alpha: 0.3 });
-          ln(g, bx, my, bx + bw, my, { alpha: 0.4, dash: [4, 4] });
-          for (let i = 1; i <= 8; i++) {
-            const r = R * (0.12 + 0.88 * (i / 8));
-            for (const sg of [-1, 1]) ln(g, mx - bw * 0.36, my + sg * r, mx + bw * 0.36, my + sg * r, { color: accent, alpha: 0.9, width: 1.4 });
-          }
-          for (let j = 1; j <= 6; j++) {
-            const zz = mx + (j <= 3 ? 1 : -1) * (bw * 0.12 + ((j - 1) % 3) * bw * 0.1);
-            ln(g, zz, my - R * 0.62, zz, my + R * 0.62, { color: accent2, alpha: 0.9, width: 1.4 });
-          }
-          rect(g, mx - 7, my - R * 0.1, 14, R * 0.2, { fill: accent, fillAlpha: 0.6, stroke: accent, alpha: 1 });
-          txt(g, L('sideView'), bx + 8, by + 14, { alpha: 0.8 });
-          txt(g, L('sideBarrel'), bx + bw - 8, by + 14, { color: accent, alpha: 0.9, align: 'right' });
-          txt(g, L('sideDiscs'), bx + bw - 8, by + 30, { color: accent2, alpha: 0.9, align: 'right' });
-          txt(g, L('sideVertex'), mx, my + R * 0.1 + 14, { align: 'center', alpha: 0.75 });
-        }
-      }
+      // labels under the end view
+      const lx = wide ? 24 : labRight ? cx + 43 * S + 24 : 16;
+      let ly = labRight ? cy - 27 : cy + 43 * S + 16;
+      const dumped = !Number.isFinite(ap);
+      const phase = dumped ? L('phaseDump') : open < 0.5 ? L('phaseClosed') : ap > A3.apInj - 0.5 ? L('phaseOpen') : L('phaseRamp');
+      const apTxt = dumped ? '' : L('aperture').replace('{r}', ctx.formatNumber(Math.round(ap)));
+      txt(g, L('endTitle'), 16, 14, { alpha: 0.75 });
+      txt(g, L('layersR'), lx, ly, { color: accent, alpha: 1 });
+      txt(g, phase, lx, (ly += 18), { alpha: 0.95 });
+      txt(g, apTxt, lx, (ly += 18), { color: accent2, alpha: 1 });
+      if (wide || f.h >= 380) txt(g, L('its3cmp'), lx, (ly += 18), { alpha: 0.6 });
+
+      // quarter section (r–z) of the whole tracker, to scale (cm); layout: Agarwal, HSTD-14 (2025), after the scoping document
+      if (!wide && !stacked) return;
+      const T = ALICE3.tracker;
+      const bx = wide ? Math.max(f.w * 0.46, cx + 43 * S + 70) : 46;
+      const avail = (wide ? f.w - 40 : f.w - 24) - bx;
+      const bh = Math.min(avail * (80 / 350), wide ? f.h * 0.45 : f.h - Math.max(ly, cy + 43 * S) - 120);
+      const R: Rect = { x: bx, y: wide ? Math.max(70, cy - bh / 2) : Math.max(ly, cy + 43 * S) + 58, w: bh * (350 / 80), h: bh };
+      if (R.w < 150) return;
+      const pl = plot(g, ctx, R, { min: 0, max: 350, label: L('zAxis'), ticks: [0, 100, 200, 300].map((v) => ({ v, label: String(v) })) }, { min: 0, max: 80, label: L('rAxis'), ticks: [0, 40, 80].map((v) => ({ v, label: String(v) })) });
+      pl.axes();
+      const bar = (r: number, z: number, col: string, a: number, w = 1.25) => ln(g, pl.X(0), pl.Y(r), pl.X(z), pl.Y(r), { color: col, alpha: a, width: w });
+      const disc = (z: number, r0: number, r1: number, col: string, a: number, w = 1.25) => ln(g, pl.X(z), pl.Y(r0), pl.X(z), pl.Y(r1), { color: col, alpha: a, width: w });
+      T.ml.r.forEach((r) => bar(r, T.ml.halfZ, fg, 0.7));
+      T.ot.r.forEach((r, i) => bar(r, T.ot.halfZ[i], fg, 0.7));
+      T.ml.discZ.forEach((z) => disc(z, T.ml.discR[0], T.ml.discR[1], accent2, 0.85));
+      T.ot.discZ.forEach((z) => disc(z, T.ot.discR[0], T.ot.discR[1], accent2, 0.85));
+      T.vd.r.forEach((r) => bar(r, T.vd.halfZ, accent, 1, 1.75));
+      T.vd.discZ.forEach((z) => disc(z, T.vd.discR[0], T.vd.discR[1], accent, 1, 1.75));
+      txt(g, L('sideTitle'), R.x - (wide ? 0 : 30), R.y - 36, { alpha: 0.8 });
+      // vertex detector (tiny at this scale): leader straight down from its end to a label under the z ticks
+      const vy = R.y + R.h + 40;
+      ln(g, pl.X(T.vd.halfZ + 4), pl.Y(1.5), pl.X(T.vd.halfZ + 4), vy - 8, { color: accent, alpha: 0.6 });
+      txt(g, L('sideVd'), pl.X(T.vd.halfZ + 4) - 4, vy, { color: accent, alpha: 1 });
+      const bl = L('sideBarrelAll');
+      txt(g, bl, Math.max(pl.X(T.ot.halfZ[1]), R.x + 52 + tw(g, bl)), pl.Y(80) - 10, { alpha: 0.8, align: 'right' }); // clear of the r label
+      txt(g, L('sideDiscsAll'), pl.X(350), pl.Y(75), { color: accent2, alpha: 0.95, align: 'right' });
     };
 
     // ---- FCC

@@ -28,7 +28,7 @@ import { plot } from '../shared/plot';
 import { mathFontsReady, measureRich, splitWords } from '../shared/math-label';
 import { NU } from '../../data/neutrinos';
 import { createCamTween, createOverlay, createFader, otext, panel, segs, circlePts, instSpheres, setInst, sstep, v3, poisson } from './_n7a-common';
-import { W, J, CEN, AXIS, AXIS_OUT, LL, R, enu, sagOf, oaaContours, coastSegs, graticuleSegs, buildSite, pmtWall, SITE, tankY, HK_D, HK_H, SK_D, ID_R, ID_H2 } from './_n11k-geo';
+import { W, J, CEN, AXIS, ISLANDS, AXIS_OUT, LL, R, enu, sagOf, oaaContours, coastSegs, graticuleSegs, buildSite, pmtWall, SITE, tankY, HK_D, HK_H, SK_D, ID_R, ID_H2 } from './_n11k-geo';
 import { pApp, table, maxE, fluxShape, RHO_JP, RHO_KR, type Ordering } from './_n11k-phys';
 
 const STATES = ['proposal', 'beam', 'maxima', 'ordering', 'detector', 'event', 'beyond'] as const;
@@ -110,6 +110,8 @@ const mod: SceneModule = {
     mark(W(LL.sk[0], LL.sk[1]), 9, c.accent);
     const mBisul = mark(W(LL.bisul[0], LL.bisul[1]), 9, c.accent2);
     const mBohyun = mark(W(LL.bohyun[0], LL.bohyun[1]), 9, c.accent2);
+    // Dokdo: too small to outline at this scale, so a marked point (Ulleungdo is in the coastline)
+    mark(W(ISLANDS.dokdo[0], ISLANDS.dokdo[1]), 3.5, c.fg);
     // straight lines on the map from J-PARC to the far sites (ground projections), and the axis' ground track
     const groundLine = (a: V3, b: V3, col: THREE.Color, op: number, dash = false) => {
       const p: number[] = [];
@@ -261,6 +263,7 @@ const mod: SceneModule = {
       const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(...f.e), new THREE.Vector3(...f.u), new THREE.Vector3(...f.s));
       gSite.quaternion.setFromRotationMatrix(m);
       gSite.position.set(...W(la, lo));
+      gSite.updateMatrixWorld(true); // toWorld() / poseFor() read it before the next render
       sp.setSite(SITE[site]);
       fSite.add(gSite);
       fSite.set(fSite.alpha);
@@ -440,6 +443,8 @@ const mod: SceneModule = {
     const aBohyun = A(L('bohyun'), W(LL.bohyun[0], LL.bohyun[1]), { dx: 8, dy: -14, align: 'left', color: th.accent2 });
     const aKorea = A(L('korea'), W(37.0, 127.6), { align: 'center' });
     const aJapan = A(L('japan'), W(35.1, 133.6), { align: 'center' });
+    const aUlleung = A(L('ulleungdo'), W(ISLANDS.ulleung[0], ISLANDS.ulleung[1]), { dx: -9, dy: -6, align: 'right' });
+    const aDokdo = A(L('dokdo'), W(ISLANDS.dokdo[0], ISLANDS.dokdo[1]), { dx: 8, dy: 4, align: 'left' });
     const aL295 = A(`${f0(L_JP)} km`, v3.lerp(J, HKp, 0.5), { dy: 14, align: 'center', mono: true, color: th.accent });
     const aLkr = A('', W(35.6, 133.0), { dy: 16, align: 'center', mono: true, color: th.accent2 });
     const contLab = LEVELS.map((lv, i) => {
@@ -478,7 +483,8 @@ const mod: SceneModule = {
       placeSite();
       buildCut();
       recompute();
-      if (state === 'detector') cam.to(poseFor('detector'), { dur: 1.2 });
+      // jump the view to the new site (any state): a 100 km slide at metre zoom lost the site from view, and maxima kept the old framing
+      cam.to(poseFor(state), { immediate: true });
       if (state === 'beam') restart();
       refreshText();
       redraw();
@@ -644,7 +650,7 @@ const mod: SceneModule = {
       const sc = toWorld(tankC());
       switch (s) {
         case 'proposal':
-          return fitBand(0, 0.38, W(35.8, 134.0), 900, 430);
+          return fitBand(0, 0.38, W(38.4, 134.8), 960, 810); // whole Korean peninsula and Japan from Kyushu to Hokkaido
         case 'beam':
         case 'maxima':
         case 'ordering': {
@@ -736,6 +742,8 @@ const mod: SceneModule = {
       aBohyun.alpha = mapA * showSites + (pathSt && site === 'bohyun' ? 1 : 0);
       aKorea.alpha = mapA * (nrw ? 0 : 0.8);
       aJapan.alpha = mapA * (nrw ? 0 : 0.8);
+      aUlleung.alpha = mapA * 0.9; // shown on phones too
+      aDokdo.alpha = mapA * 0.9;
       aLkr.alpha = mapA * showSites;
       aLkr.el.textContent = `${L('toKorea')} ${f0(NU.KNO_SITE_RANGE.value[0])}–${f0(NU.KNO_SITE_RANGE.value[1])} km`;
       const contA = mapSt ? (fin ? 1 : win01(tIn, 1.2, 2.4)) : 0;

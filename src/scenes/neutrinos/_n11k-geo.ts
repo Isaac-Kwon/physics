@@ -5,8 +5,9 @@
  * (36° N, 134.5° E, between Japan and Korea); x = east, y = up, z = south at REF, so a camera from +z sees north up.
  * Places (NU in src/data/neutrinos.ts): J-PARC, Super-K, Hyper-K, Mt. Bisul and Mt. Bohyun from their published coordinates.
  * The J-PARC beam axis is the direction FITTED to the published off-axis angles (JPARC_BEAM_DIR_DEG, 3.65° down, azimuth 269.7°).
- * Coastlines: hand-placed outline points about every 30–60 km (Honshu, Shikoku, Kyushu, the southern Korean peninsula, Jeju,
- * Tsushima), for orientation only; small bays and islands are left out.
+ * Coastlines: hand-placed outline points about every 30–60 km (Hokkaido, Honshu, Shikoku, Kyushu, the whole Korean peninsula up to the Yalu and Tumen rivers and Mt. Baekdu, Jeju,
+ * Tsushima, Ulleungdo), for orientation only; small bays and islands are left out, except Dokdo, which is far too small to
+ * outline at this scale (two islets, 0.19 km²) and is drawn as a marked point (ISLANDS).
  * Site group (metres, local frame: x east, y up, z south, origin at sea level under the summit): the mountain is a schematic
  * smooth peak of the real height; the cavern sits so that the rock above the tank top is 1,000 m (the study's overburden); the
  * access tunnel has the published length (2.8 km Bisul, 3.9 km Bohyun) and a slight slope; the tank is a copy of Hyper-K
@@ -71,21 +72,43 @@ export const sagOf = (L: number) => R * (1 - Math.cos(Math.asin(L / (2 * R))));
 // ------------------------------------------------------------------------------------------------ map lines
 
 type LL2 = [number, number];
-/** Outlines, [lat, lon]; approximate (see header). The Korean outline stops at about 38.6° N (north not drawn). */
+/** Mt. Baekdu (2,744 m), where the Yalu and Tumen rise; and the two border rivers, approximate (outline only, unlabelled). */
+const BAEKDU: LL2 = [42.0, 128.06];
+const RIVER_YALU: LL2[] = [[39.85, 124.35], [40.1, 124.45], [40.45, 124.95], [40.9, 125.9], [41.15, 126.3], [41.5, 126.6], [41.8, 126.9], [41.55, 127.5], [41.45, 128.1], [41.75, 128.15], BAEKDU];
+const RIVER_TUMEN: LL2[] = [BAEKDU, [42.05, 128.6], [42.25, 129.2], [42.45, 129.7], [42.75, 129.85], [43.0, 129.98], [42.85, 130.25], [42.55, 130.4], [42.29, 130.7]];
+/** Outlines, [lat, lon]; approximate (see header). The Korean peninsula is drawn whole, up to the Yalu (Amnok) and Tumen
+ *  rivers and Mt. Baekdu: east coast from the Tumen mouth, round the south, west coast to the Yalu mouth, then the river
+ *  border back through Baekdu. */
 const COAST: { pts: LL2[]; closed: boolean }[] = [
   {
     closed: false,
-    pts: [[38.6, 128.35], [38.2, 128.6], [37.75, 128.95], [37.45, 129.17], [37.0, 129.42], [36.4, 129.4], [36.03, 129.38], [36.08, 129.57], [35.55, 129.45], [35.1, 129.1], [35.05, 128.6], [34.85, 128.45], [34.95, 127.8], [34.7, 127.7], [34.6, 127.3], [34.5, 126.9], [34.3, 126.53], [34.8, 126.38], [35.3, 126.4], [35.6, 126.5], [35.98, 126.7], [36.3, 126.55], [36.75, 126.15], [36.95, 126.75], [37.45, 126.6], [37.7, 126.5]],
+    pts: [[42.29, 130.7], [41.78, 129.8], [41.25, 129.55], [40.7, 129.2], [40.3, 128.7], [39.95, 128.05], [39.75, 127.55], [39.3, 127.55], [39.1, 127.4], [38.85, 127.85], [38.6, 128.35], [38.2, 128.6], [37.75, 128.95], [37.45, 129.17], [37.0, 129.42], [36.4, 129.4], [36.03, 129.38], [36.08, 129.57], [35.55, 129.45], [35.1, 129.1], [35.05, 128.6], [34.85, 128.45], [34.95, 127.8], [34.7, 127.7], [34.6, 127.3], [34.5, 126.9], [34.3, 126.53], [34.8, 126.38], [35.3, 126.4], [35.6, 126.5], [35.98, 126.7], [36.3, 126.55], [36.75, 126.15], [36.95, 126.75], [37.45, 126.6], [37.7, 126.5],
+      // west coast north of the Han estuary to the Yalu mouth
+      [37.75, 126.1], [37.9, 125.6], [37.75, 125.25], [38.15, 124.75], [38.55, 125.05], [38.75, 125.35], [39.25, 125.35], [39.6, 125.25], [39.7, 124.75], [39.85, 124.35],
+      // the Yalu (Amnok) upstream to Mt. Baekdu, then the Tumen down to the sea
+      ...RIVER_YALU.slice(1), ...RIVER_TUMEN.slice(1)],
   },
   { closed: true, pts: [[33.55, 126.55], [33.45, 126.95], [33.25, 126.8], [33.2, 126.3], [33.35, 126.15]] },
   { closed: true, pts: [[34.7, 129.45], [34.4, 129.35], [34.1, 129.2], [34.2, 129.3], [34.65, 129.5]] },
+  // Hokkaido, clockwise from Hakodate: Matsumae, Shakotan, Wakkanai / Cape Soya, Okhotsk coast, Shiretoko, Nemuro,
+  // Kushiro, Cape Erimo, Tomakomai, Muroran, Uchiura Bay
   {
     closed: true,
-    pts: [[33.95, 130.92], [34.4, 131.4], [34.7, 131.85], [35.15, 132.5], [35.55, 133.1], [35.5, 133.7], [35.53, 134.2], [35.65, 134.9], [35.75, 135.2], [35.5, 135.4], [35.65, 135.95], [35.65, 136.07], [36.2, 136.15], [36.6, 136.6], [37.0, 136.75], [37.5, 137.35], [37.05, 137.0], [36.8, 137.2], [37.05, 137.85], [37.35, 138.5], [37.92, 139.05], [38.45, 139.4], [38.9, 139.82], [39.7, 140.05], [39.95, 139.72], [40.6, 139.9], [41.2, 140.3], [41.2, 141.2], [40.5, 141.55], [39.65, 141.98], [39.0, 141.75], [38.3, 141.05], [37.8, 140.95], [37.05, 140.9], [36.45, 140.62], [35.75, 140.85], [35.1, 140.1], [34.9, 139.85], [35.6, 139.95], [35.45, 139.65], [35.2, 139.65], [35.3, 139.4], [34.6, 138.85], [35.1, 138.85], [34.6, 138.22], [34.7, 137.7], [34.6, 137.0], [35.05, 136.85], [34.5, 136.85], [34.25, 136.9], [33.45, 135.77], [33.7, 135.35], [34.2, 135.15], [34.65, 135.4], [34.7, 135.2], [34.8, 134.6], [34.6, 133.9], [34.4, 133.3], [34.35, 132.45], [34.05, 131.85], [33.95, 131.25]],
+    pts: [[41.77, 140.73], [41.43, 140.1], [41.87, 140.13], [42.45, 139.85], [42.7, 140.05], [42.98, 140.5], [43.37, 140.47], [43.2, 141.0], [43.25, 141.35], [43.85, 141.52], [44.88, 141.75], [45.42, 141.68], [45.52, 141.94], [44.93, 142.58], [44.35, 143.35], [44.02, 144.27], [43.9, 144.67], [44.35, 145.32], [44.02, 145.19], [43.65, 145.13], [43.38, 145.82], [43.03, 144.85], [42.98, 144.38], [42.6, 143.55], [41.93, 143.25], [42.15, 142.77], [42.63, 141.6], [42.32, 140.97], [42.52, 140.38], [42.1, 140.58], [41.8, 141.18]],
+  },
+  // Ulleungdo (Korea): about 10 km across, centre 37.50° N, 130.87° E
+  { closed: true, pts: [[37.548, 130.82], [37.54, 130.9], [37.5, 130.925], [37.46, 130.89], [37.465, 130.83], [37.5, 130.8]] },
+  {
+    closed: true,
+    pts: [[33.95, 130.92], [34.4, 131.4], [34.7, 131.85], [35.15, 132.5], [35.55, 133.1], [35.5, 133.7], [35.53, 134.2], [35.65, 134.9], [35.75, 135.2], [35.5, 135.4], [35.65, 135.95], [35.65, 136.07], [36.2, 136.15], [36.6, 136.6], [37.0, 136.75], [37.5, 137.35], [37.05, 137.0], [36.8, 137.2], [37.05, 137.85], [37.35, 138.5], [37.92, 139.05], [38.45, 139.4], [38.9, 139.82], [39.7, 140.05], [39.95, 139.72], [40.55, 139.95], [41.0, 140.25], [41.25, 140.35], [40.85, 140.72], [41.15, 140.85], [41.5, 140.92], [41.43, 141.45], [40.95, 141.4], [40.5, 141.55], [39.65, 141.98], [39.0, 141.75], [38.3, 141.05], [37.8, 140.95], [37.05, 140.9], [36.45, 140.62], [35.75, 140.85], [35.1, 140.1], [34.9, 139.85], [35.6, 139.95], [35.45, 139.65], [35.2, 139.65], [35.3, 139.4], [34.6, 138.85], [35.1, 138.85], [34.6, 138.22], [34.7, 137.7], [34.6, 137.0], [35.05, 136.85], [34.5, 136.85], [34.25, 136.9], [33.45, 135.77], [33.7, 135.35], [34.2, 135.15], [34.65, 135.4], [34.7, 135.2], [34.8, 134.6], [34.6, 133.9], [34.4, 133.3], [34.35, 132.45], [34.05, 131.85], [33.95, 131.25]],
   },
   { closed: true, pts: [[34.35, 134.05], [34.25, 134.65], [33.9, 134.7], [33.25, 134.18], [33.55, 133.55], [32.72, 133.02], [33.2, 132.5], [33.85, 132.75], [34.05, 133.0]] },
   { closed: true, pts: [[33.95, 130.95], [33.6, 130.4], [33.5, 129.85], [33.15, 129.7], [32.75, 129.85], [32.6, 130.15], [32.8, 130.6], [32.2, 130.2], [31.6, 130.25], [31.2, 130.6], [31.35, 131.35], [31.9, 131.45], [32.6, 131.7], [33.25, 131.7], [33.65, 131.55]] },
 ];
+
+/** Korean islands in the East Sea labelled on the map: Ulleungdo (72.9 km²) and Dokdo (two islets, 0.19 km², 87 km
+ *  east-southeast of Ulleungdo), lat/lon of their centres. */
+export const ISLANDS = { ulleung: [37.5, 130.865] as const, dokdo: [37.2417, 131.8647] as const };
 
 export function coastSegs(): number[] {
   const out: number[] = [];
@@ -104,8 +127,8 @@ export function coastSegs(): number[] {
 /** Lines of latitude / longitude every `step` degrees over the map region. */
 export function graticuleSegs(step = 2): number[] {
   const out: number[] = [];
-  for (let la = 30; la <= 42; la += step) for (let lo = 122; lo < 146; lo += 0.5) out.push(...W(la, lo), ...W(la, lo + 0.5));
-  for (let lo = 122; lo <= 146; lo += step) for (let la = 30; la < 42; la += 0.5) out.push(...W(la, lo), ...W(la + 0.5, lo));
+  for (let la = 30; la <= 46; la += step) for (let lo = 122; lo < 146; lo += 0.5) out.push(...W(la, lo), ...W(la, lo + 0.5));
+  for (let lo = 122; lo <= 146; lo += step) for (let la = 30; la < 46; la += 0.5) out.push(...W(la, lo), ...W(la + 0.5, lo));
   return out;
 }
 

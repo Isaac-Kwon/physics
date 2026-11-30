@@ -11,10 +11,21 @@
  *             centred on the reference line (centre of the visible area below the header) (O1, O3)
  *   overlay — T0 hook (and scrub on phones): full width × full visible height, text cards over the lower part (O7)
  *   top     — steps on phones: stage pinned under the header, cards centred in the area below it
- * The stage starts as .theme-dark; the runtime swaps it to .theme-page for scenes that export lightReady (O12).
+ * Stage theme (O12): scenes that export lightReady render as .theme-page already in the HTML (read from the source at
+ * build time); the rest start as .theme-dark. The runtime still swaps to .theme-page after loading (a no-op here).
  */
-import { scenes } from '../../scenes/registry';
+import { scenes, SCENE_DIR_PREFIX } from '../../scenes/registry';
 import { getLangFromUrl, useT } from '../../i18n';
+
+// Build time only: scene sources as text, to render lightReady stages as .theme-page from the start. Otherwise the
+// stage shows a dark panel until the module has loaded and the runtime swaps it (a black flash on every page load).
+const sources = import.meta.glob<string>('../../scenes/*/*.ts', { query: '?raw', import: 'default', eager: true });
+function isLightReady(sceneId: string): boolean {
+  const dot = sceneId.indexOf('.');
+  const dir = Object.keys(SCENE_DIR_PREFIX).find((d) => SCENE_DIR_PREFIX[d] === sceneId.slice(0, dot));
+  const src = dir ? sources[`../../scenes/${dir}/${sceneId.slice(dot + 1)}.ts`] : undefined;
+  return !!src && /\blightReady:\s*true\b/.test(src);
+}
 
 interface Props {
   id: string;
@@ -34,6 +45,7 @@ const t = useT(lang);
 const missing = !(id in scenes);
 const hasSteps = Astro.slots.has('default');
 const kind = mode === 'portal' ? 'portal' : hasSteps ? mode : 'inline';
+const stageTheme = !missing && isLightReady(id) ? 'theme-page' : 'theme-dark';
 ---
 
 <div
@@ -48,7 +60,7 @@ const kind = mode === 'portal' ? 'portal' : hasSteps ? mode : 'inline';
   data-build={build}
 >
   <div class="scene__pin">
-    <div class="scene__stage theme-dark">
+    <div class={`scene__stage ${stageTheme}`}>
       <div class="scene__zoom">
         <div class="scene__canvas" data-scene-canvas role="img" aria-label={label ?? t('scrolly.scene.label', { id })}>
           {

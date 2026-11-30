@@ -3,8 +3,8 @@
  * Theming: every colour is light-dark(LIGHT, DARK) and resolves by the element's `color-scheme`.
  *   - Site default: light (neutral white).            html                    → color-scheme: light
  *   - Reader's choice: dark (header toggle).        html[data-theme="dark"] → color-scheme: dark
- *   - Scene/figure panels: `theme-dark` (always dark) until the scene module exports lightReady; then the runtime
- *     swaps the stage to `theme-page` and it follows the page theme (O12).
+ *   - Scene/figure panels: `theme-page` (follows the page theme) when the scene module exports lightReady — decided at
+ *     build time in Scene.astro, so there is no dark flash on load — otherwise `theme-dark` (always dark) (O12).
  * Never hard-code colours in components; use these tokens (or accentCss() from src/data/topics.ts).
  */
 :root {

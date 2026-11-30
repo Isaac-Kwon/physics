@@ -16,7 +16,14 @@ const sections = ['purpose', 'credits', 'license'] as const;
       sections.map((s) => (
         <section>
           <h2>{t(`chrome.about.${s}Title`)}</h2>
-          <p>{t(`chrome.about.${s}`)}</p>
+          {s === 'credits' ? (
+            <p>
+              {t('footer.madeBy')}{' '}
+              <a href="https://isaack.dev/about/" rel="author">Minjae Isaac Kwon</a>
+            </p>
+          ) : (
+            <p>{t(`chrome.about.${s}`)}</p>
+          )}
         </section>
       ))
     }

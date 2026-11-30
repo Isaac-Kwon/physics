@@ -76,7 +76,7 @@ const path = stripLang(Astro.url);
             })
           }
           <li class="sep"><a class="plain" href={localizePath(lang, '/explanations/')} aria-current={path === '/explanations/' ? 'page' : undefined}>{t('chrome.index.nav')}</a></li>
-          <li><a class="plain" href={localizePath(lang, '/glossary/')}>{t('nav.glossary')}</a></li>
+          {/* Glossary hidden from the menu for now (page still builds at /glossary/). */}
           <li><a class="plain" href={localizePath(lang, '/about/')}>{t('nav.about')}</a></li>
           <li><a class="plain" href={localizePath(lang, '/app/')}>{t('offline.pageNav')}</a></li>
           {/* Phones: the language switch lives here instead of in the bar. */}

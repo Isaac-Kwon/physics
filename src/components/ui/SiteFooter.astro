@@ -12,7 +12,7 @@ const t = useT(lang);
     <nav aria-label={t('nav.footer')}>
       <a href={localizePath(lang, '/')}>{t('nav.home')}</a>
       <a href={localizePath(lang, '/explanations/')}>{t('chrome.index.nav')}</a>
-      <a href={localizePath(lang, '/glossary/')}>{t('nav.glossary')}</a>
+      {/* Glossary link hidden for now. */}
       <a href={localizePath(lang, '/about/')}>{t('nav.about')}</a>
       <a href={localizePath(lang, '/app/')}>{t('offline.pageNav')}</a>
     </nav>

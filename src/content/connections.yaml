@@ -261,64 +261,64 @@ links:
     related: true
     reason:
       en: The general trade-offs of detector design, from momentum resolution to radiation.
-      ko: ""
-      it: ""
+      ko: "운동량 분해능부터 방사선 손상까지, 검출기 설계의 일반적인 절충점."
+      it: "I compromessi generali del progetto di un rivelatore, dalla risoluzione in impulso alla radiazione."
   - id: bld-sensor-to-sc-zoo
     from: building-a-detector#sensor
     to: semiconductor-detectors#zoo
     related: true
     reason:
       en: How a monolithic pixel collects its charge, step by step in 3D.
-      ko: ""
-      it: ""
+      ko: "모놀리식 픽셀이 전하를 모으는 과정을 3차원으로 단계별로 보여 줍니다."
+      it: "Come un pixel monolitico raccoglie la sua carica, passo passo in 3D."
   - id: bld-systems-to-sig-trigger
     from: building-a-detector#systems
     to: signal-to-data#trigger
     related: true
     reason:
       en: What happens to the data after the readout boards, including continuous readout.
-      ko: ""
-      it: ""
+      ko: "판독 보드를 지난 데이터가 어떻게 처리되는지, 연속 판독을 포함해서."
+      it: "Che cosa accade ai dati dopo le schede di lettura, compresa la lettura continua."
   - id: bld-method-to-sc-its3
     from: building-a-detector#method
     to: semiconductor-detectors#case-its3
     related: true
     reason:
       en: The next generation removes the support systems, leaving almost only silicon.
-      ko: ""
-      it: ""
+      ko: "차세대 검출기는 지지 시스템을 없애 거의 실리콘만 남깁니다."
+      it: "La generazione successiva elimina i sistemi di supporto, lasciando quasi solo silicio."
   - id: bld-method-to-imp
     from: building-a-detector#method
     to: science-to-technology#hook
     related: true
     reason:
       en: The other direction, from detectors built for physics to technology used elsewhere.
-      ko: ""
-      it: ""
+      ko: "반대 방향: 물리를 위해 만든 검출기가 다른 분야에서 쓰는 기술이 되는 과정."
+      it: "Nell'altra direzione: dai rivelatori costruiti per la fisica alla tecnologia usata altrove."
   - id: det-design-to-bld-hook
     from: detectors#design
     to: building-a-detector#hook
     related: true
     reason:
       en: One real tracker followed from the physics question to power, cooling, mechanics and production.
-      ko: ""
-      it: ""
+      ko: "물리 질문에서 전력, 냉각, 기계 구조, 생산까지 따라가는 실제 추적기 하나."
+      it: "Un tracciatore reale seguito dalla domanda di fisica ad alimentazione, raffreddamento, meccanica e produzione."
   - id: sc-research-to-bld-systems
     from: semiconductor-detectors#research
     to: building-a-detector#systems
     related: false
     reason:
       en: What surrounds a pixel chip in a real detector, from flex circuit to cooling and support.
-      ko: ""
-      it: ""
+      ko: "실제 검출기에서 픽셀 칩을 둘러싼 것들: 연성 회로에서 냉각과 지지 구조까지."
+      it: "Che cosa circonda un chip a pixel in un rivelatore reale, dal circuito flessibile al raffreddamento e al supporto."
   - id: sc-its3-to-bld-method
     from: semiconductor-detectors#case-its3
     to: building-a-detector#method
     related: false
     reason:
       en: Why ITS3 removes the support systems, from how ITS2 was designed.
-      ko: ""
-      it: ""
+      ko: "ITS2의 설계 방식에서 본, ITS3가 지지 시스템을 없애는 이유."
+      it: "Perché ITS3 elimina i sistemi di supporto, a partire da come è stato progettato ITS2."
 
   # --- science-to-technology (wave 10, W10-impact) ---
   - id: imp-body-to-sc-zoo
@@ -327,64 +327,64 @@ links:
     related: true
     reason:
       en: "How silicon photomultipliers and hybrid pixel chips work, the physics behind PET and Medipix."
-      ko: ""
-      it: ""
+      ko: "실리콘 광전자 증배관과 하이브리드 픽셀 칩의 원리, 그리고 PET와 Medipix의 물리."
+      it: "Come funzionano i fotomoltiplicatori al silicio e i chip a pixel ibridi, la fisica alla base di PET e Medipix."
   - id: imp-bragg-to-det-interactions
     from: science-to-technology#body
     to: detectors#interactions
     related: true
     reason:
       en: "Why a charged particle loses most energy just before it stops: the Bethe–Bloch curve."
-      ko: ""
-      it: ""
+      ko: "하전 입자가 멈추기 직전에 에너지를 가장 많이 잃는 이유: 베테–블로흐 곡선."
+      it: "Perché una particella carica perde la maggior parte dell'energia poco prima di fermarsi: la curva di Bethe–Bloch."
   - id: imp-reactor-to-nu-detection
     from: science-to-technology#matter
     to: neutrinos#detection
     related: true
     reason:
       en: "How a detector catches a reactor antineutrino by inverse beta decay."
-      ko: ""
-      it: ""
+      ko: "검출기가 역베타붕괴로 원자로의 반중성미자를 잡는 방법."
+      it: "Come un rivelatore cattura un antineutrino di reattore per decadimento beta inverso."
   - id: imp-web-to-sig-storage
     from: science-to-technology#information
     to: signal-to-data#storage
     related: false
     reason:
       en: "The data problem that physics collaborations still face: formats, the computing grid, analysis."
-      ko: ""
-      it: ""
+      ko: "물리 공동 연구가 지금도 마주한 데이터 문제: 형식, 컴퓨팅 그리드, 분석."
+      it: "Il problema dei dati che le collaborazioni di fisica affrontano ancora: formati, griglia di calcolo, analisi."
   - id: imp-tes-to-dm-direct
     from: science-to-technology#information
     to: dark-matter#direct-detection
     related: true
     reason:
       en: "Cryogenic detectors that read a nuclear recoil as a tiny rise in temperature."
-      ko: ""
-      it: ""
+      ko: "핵 반동을 아주 작은 온도 상승으로 읽는 극저온 검출기."
+      it: "Rivelatori criogenici che leggono il rinculo di un nucleo come un piccolo aumento di temperatura."
   - id: imp-pattern-to-bld-requirements
     from: science-to-technology#pattern
     to: building-a-detector#requirements
     related: true
     reason:
       en: "The other direction: how a physics goal becomes a list of extreme specifications for engineers."
-      ko: ""
-      it: ""
+      ko: "반대 방향: 물리 목표가 공학자를 위한 극단적 사양 목록이 되는 과정."
+      it: "L'altra direzione: come un obiettivo di fisica diventa un elenco di specifiche estreme per gli ingegneri."
   - id: sc-sipm-to-imp-body
     from: semiconductor-detectors#zoo
     to: science-to-technology#body
     related: true
     reason:
       en: "From the positron to PET, and other tools that left physics for medicine."
-      ko: ""
-      it: ""
+      ko: "양전자에서 PET까지, 물리를 떠나 의학으로 간 다른 도구들."
+      it: "Dal positrone alla PET, e altri strumenti usciti dalla fisica per la medicina."
   - id: sc-hybrid-to-imp-body
     from: semiconductor-detectors#zoo
     to: science-to-technology#body
     related: false
     reason:
       en: "How pixel chips built for collider tracking became spectral X-ray imaging and space dosimetry."
-      ko: ""
-      it: ""
+      ko: "충돌기 추적을 위해 만든 픽셀 칩이 분광 X선 영상과 우주 선량 측정에 쓰이게 된 과정."
+      it: "Come i chip a pixel costruiti per il tracciamento ai collisori sono diventati imaging a raggi X spettrale e dosimetria spaziale."
 
 primers:
   - { id: ionization, origin: detectors#interactions, usedBy: [semiconductor-detectors#intuition, heavy-ion#detection] }

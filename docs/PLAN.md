@@ -488,7 +488,7 @@ physics/
 
 ## 10. 나중에 할 일 (Backlog)
 기록: 2026-11-30. 아직 착수하지 않음. 웨이브로 잡을 때 여기서 옮겨 간다.
-B1, B2 는 §1.1 의 두 번째 갈래("하나씩 따로 읽기")를 만드는 작업이다. B3 은 오프라인/업데이트 쪽 문제다. B4–B8 은 중이온 토픽의 그림·내용 점검과 추가다.
+B1, B2 는 §1.1 의 두 번째 갈래("하나씩 따로 읽기")를 만드는 작업이다. B3 은 오프라인/업데이트 쪽 문제다. B4–B8 은 중이온 토픽의 그림·내용 점검과 추가다. B9 는 언어 추가다.
 
 | # | 할 일 | 이유 · 메모 |
 |---|---|---|
@@ -500,3 +500,4 @@ B1, B2 는 §1.1 의 두 번째 갈래("하나씩 따로 읽기")를 만드는 �
 | B6 | **QCD 상도표 값의 스케일 검증.** 그림에 들어간 정보가 실제 스케일과 맞는지 확인. | 대상: `src/scenes/heavy-ion/phase-diagram.ts` (+ `frontier.ts` 같은 축). 현재 값: 크로스오버 $T_0$ = 157 MeV, 곡률 κ ≈ 0.015, 임계점 μ_B = 550 MeV("어딘가 여기"), 동결 곡선 Cleymans 식, $T_{ch}$ = 156 MeV. 함께 확인: 핵물질(T=0, μ_B ≈ 922 MeV), 액체–기체 임계점(T ≈ 15–20 MeV), 중성자별·초기 우주 위치, 실험별 √s 화살표. 최신 문헌(격자 QCD, 동결 피팅)과 대조 |
 | B7 | **기묘도 증가(strangeness enhancement) 추가.** | 지금은 `hi.thermometers` 의 단서 4 한 단계(질적 설명)뿐. 추가 후보: Rafelski–Müller(1982) 제안, SPS WA97/NA57 의 다중 기묘 바리온(Ξ, Ω) 증가(기묘도가 클수록 더 큼), ALICE(2017, Nature Physics) 의 다중도에 따른 매끄러운 증가(pp → p–Pb → Pb–Pb), canonical suppression 해석. 용어는 KPS 용어집 기준 |
 | B8 | **1차 상전이 단계에 NA49 내용 추가.** | 대상: 상도표 `first-order` 단계(`ko/en/it.mdx`, `phase-diagram.ts`). NA49(CERN SPS) 의 K⁺/π⁺ "horn"(≈30A GeV, √s_NN ≈ 7.6 GeV)과 케이온 기울기의 "step" → 탈속박 시작(onset of deconfinement) 해석. 1차 전이의 증명이 아니라 한 해석임을 분명히 쓸 것. NA61/SHINE 후속과 연결. `src/data/heavy-ion.ts` 에 이미 NA49 언급 있음 |
+| B9 | **독일어(`de`)·프랑스어(`fr`) 추가.** 지금의 ko/en/it 세 언어에 두 언어를 더한다. | 손댈 곳: `astro.config` `i18n.locales` 와 sitemap 로케일(`de-DE`, `fr-FR`), `src/i18n/{de,fr}/` UI 문자열, 토픽·primer 본문 `{de,fr}.mdx`, 용어집 yaml 각 항목에 두 언어, 장면 라벨(`src/scenes/shared/types.ts` 의 로케일 타입), `src/lib/format.ts`(두 언어 모두 소수점 쉼표: `5,36 TeV`), `src/data/topics.ts`, 언어 전환기·`hreflang`·루트 `/` 언어 감지. §4.4·§6.2 의 "세 언어" 기술도 갱신. 번역은 §6 워크플로(과학 검증 포함)를 따른다 |

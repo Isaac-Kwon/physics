@@ -132,7 +132,7 @@ export interface Shower {
   marks: { vtx: P3; em: P3 | null; nuc: P3 | null; neut: P3 | null };
 }
 
-/** Drawn fibre lattice: one line per A cm across; scintillating rows at even y index, clear rows at odd. Bins DX cm deep. */
+/** Drawn fibre lattice: one line per A cm across; scintillating rows at even y index, clear rows at odd (the alternating S / C rows of the capillary design, one fibre per hole). Bins DX cm deep. */
 export const A = 1.0;
 export const DX = 2.5;
 export const RMOD = RHEX * Math.sqrt(3) * 2 + RHEX * 0.9;

@@ -3,21 +3,22 @@
  * Purpose: hadron and jet energies nearly as well measured as electron energies. Obstacle: the EM fraction f_em of a hadron
  * shower fluctuates and the non-EM part gives less signal. Answer: one copper absorber, two fibre families read out apart.
  *
- * Geometry (DREAM, Akchurin et al., NIM A 537 (2005) 537; CALO.* in src/data/detectors-calo.ts):
- *   5580 copper rods, 4 x 4 mm², 2 m long (= 10 lambda_int, lambda_int = 200 mm, X0 = 20.1 mm), grouped in 19 hexagonal towers
- *   80 mm apex to apex (centre + rings of 6 and 12), drawn to scale. Each rod has a 2.5 mm hole with 7 fibres of 0.8 mm:
- *   3 scintillating (S) and 4 clear (C). Each tower's S fibres and C fibres go to their own photomultiplier at the back
- *   (19 + 19); the routing of the bundles and the PMT size are schematic.
+ * Geometry: the module is a schematic copper-like envelope of DREAM size (CALO.DREAM_* in src/data/detectors-calo.ts: 2 m = 10
+ *   lambda_int, lambda_int = 200 mm, X0 = 20.1 mm; 19 hexagonal towers 80 mm apex to apex, centre + rings of 6 and 12), drawn to scale.
+ *   The fibre layout follows the capillary-tube dual-readout modules (RD52 / IDEA / HiDRa, CALO.CAP_*): ONE 1.0 mm fibre in each
+ *   1.1 mm hole of a 2.0 mm brass capillary, tubes in staggered rows (hexagonal packing, 2.0 mm pitch), rows alternating
+ *   scintillating (S) and clear Cherenkov (C). (DREAM, the first prototype, had several fibres in one hole; not drawn.) Each
+ *   tower's S fibres and C fibres go to their own photomultiplier at the back (19 + 19); the routing and the PMT size are schematic.
  * Event model (_d7c-dr-model.ts): f_em drawn around Wigmans' <f_em> = 1 - (E/0.7 GeV)^(0.82-1); S = E[f + 0.77(1-f)],
  *   C = E[f + 0.21(1-f)] with Poisson photostatistics at 33 p.e./GeV (RD52), 6 %/sqrt(E) scintillation sampling noise, 3 %
  *   +- 1.2 % lateral leakage; chi = (1 - 0.77)/(1 - 0.21) = 0.29; E = (S - chi C)/(1 - chi). Seeded (mulberry32), "New event"
  *   reseeds. The toy 3D shower is drawn for the same event (its pi0 energies sum to f_em E).
  * Exaggerated / thinned (also in the HUD notes):
  *   - module view: fibres are not drawn one by one; the light is shown in drawn fibre cells, one line per 1 x 2 cm² (about
- *     12 rods), 2.5 cm deep; S and C cells in alternate rows (in DREAM every hole holds both kinds);
+ *     12 rods), 2.5 cm deep; S and C cells in alternate rows, like the fibre rows of the capillary design;
  *   - the shower is a toy cascade (a few dozen hadron interactions, EM sub-showers as short ticks, neutrons as dashed lines);
- *   - the close-up shows 7 x 7 rods cut to 4 cm, the copper behind the first 4 mm drawn see-through (cut-away);
- *   - the micro tracks (two electrons, one proton) are placed by hand to cross fibre rows.
+ *   - the close-up shows 9 rows of 9 capillaries cut to 4 cm, the copper behind the first 4 mm drawn see-through (cut-away);
+ *   - the micro tracks (two electrons, one proton) are placed by hand to cross S and C rows.
  * States: goal, problem, fibres, signals, readout, correct (fixed by the MDX).
  * Controls: problem: New event; signals: particle (electron / pion), New event; readout: particle, New event, +100 events;
  *   correct: beam energy (10-200 GeV), New event, +100 events. Leaving a state restores its canonical event.
@@ -35,12 +36,15 @@ import { createInset, drawBars, drawHist, drawScatter, drawSplit, type HEv, type
 const STATES = ['goal', 'problem', 'fibres', 'signals', 'readout', 'correct'] as const;
 type St = (typeof STATES)[number];
 const E_BEAM = 50;
-const ROD = (CALO.DREAM_ROD_MM.value as number) / 10; // cm
-const HOLE = (CALO.DREAM_HOLE_MM.value as number) / 10;
-const FIB = (CALO.DREAM_FIBRE_MM.value as number) / 10;
+const CAPOD = (CALO.CAP_OD_MM.value as number) / 10; // cm: capillary outer diameter
+const CAPID = (CALO.CAP_ID_MM.value as number) / 10; // inner diameter (the hole)
+const FIB = (CALO.CAP_FIBRE_MM.value as number) / 10; // one fibre per hole
+const PITCH = (CALO.CAP_PITCH_MM.value as number) / 10; // tube-to-tube distance within a row
+const ROWSP = (PITCH * Math.sqrt(3)) / 2; // rows are staggered by half a pitch: hexagonal packing
 const MX = 36; // depth of the close-up patch's front face (cm)
 const ML = 4; // length of the rods in the close-up (cm)
-const NM = 7; // rods per side in the close-up
+const NR = 9; // rows of tubes in the close-up (row k: S if k is even, C if odd)
+const NC = 9; // tubes per row
 const XP = 240; // depth of the photomultipliers
 
 const poseFrom = (dir: V3, radius: number, target: V3): OrbitPose => {
@@ -50,7 +54,7 @@ const poseFrom = (dir: V3, radius: number, target: V3): OrbitPose => {
 const POSES: Record<St, OrbitPose> = {
   goal: poseFrom([-0.55, 0.42, 0.72], 370, [112, 0, 0]),
   problem: poseFrom([-0.3, 0.36, 0.88], 125, [42, 0, 0]),
-  fibres: poseFrom([-0.82, 0.42, 0.4], 8.2, [MX + 1.2, 0, 0]),
+  fibres: poseFrom([-0.82, 0.42, 0.4], 5.6, [MX + 1.2, 0, 0]),
   signals: poseFrom([-0.22, 0.3, 0.93], 120, [42, 0, 0]),
   readout: poseFrom([0.62, 0.32, 0.72], 175, [214, 0, 0]),
   correct: poseFrom([-0.45, 0.4, 0.8], 360, [112, 0, 0]),
@@ -297,57 +301,49 @@ const mod: SceneModule = {
       lastKey = '';
     };
 
-    // ---------------- close-up: 7 x 7 DREAM rods, cut away behind the first 4 mm ----------------
+    // ---------------- close-up: capillary tubes, one fibre per tube, S and C rows alternating; cut away behind the first 4 mm ----------------
     const micG = new THREE.Group();
     scene.add(micG);
-    const half = (NM * ROD) / 2;
+    const hy = ((NR - 1) / 2) * ROWSP + CAPOD / 2; // half height and half width of the patch
+    const hz = (NC * PITCH + PITCH / 2) / 2;
+    const yc = (k: number) => (k - (NR - 1) / 2) * ROWSP;
+    const zc = (i: number, k: number) => (i - (NC - 1) / 2) * PITCH + (k % 2 ? PITCH / 4 : -PITCH / 4);
     const sq = new THREE.Shape();
-    sq.moveTo(-ROD / 2, -ROD / 2);
-    sq.lineTo(ROD / 2, -ROD / 2);
-    sq.lineTo(ROD / 2, ROD / 2);
-    sq.lineTo(-ROD / 2, ROD / 2);
-    sq.closePath();
+    sq.absarc(0, 0, CAPOD / 2, 0, Math.PI * 2, false);
     const hole = new THREE.Path();
-    hole.absarc(0, 0, HOLE / 2, 0, Math.PI * 2, true);
+    hole.absarc(0, 0, CAPID / 2, 0, Math.PI * 2, true);
     sq.holes.push(hole);
     const slab = 0.4;
-    const rodGeo = new THREE.ExtrudeGeometry(sq, { depth: slab, bevelEnabled: false, curveSegments: 14 }).rotateY(Math.PI / 2);
+    const rodGeo = new THREE.ExtrudeGeometry(sq, { depth: slab, bevelEnabled: false, curveSegments: 20 }).rotateY(Math.PI / 2);
     const rodMat = new THREE.MeshLambertMaterial({ color: copper.clone().lerp(cAcc2, 0.15), transparent: true });
-    const rods = new THREE.InstancedMesh(rodGeo, rodMat, NM * NM);
-    const rodC = (i: number) => (i - (NM - 1) / 2) * ROD;
-    for (let j = 0; j < NM; j++) for (let i = 0; i < NM; i++) rods.setMatrixAt(j * NM + i, m4.makeTranslation(MX, rodC(j), rodC(i)));
+    const rods = new THREE.InstancedMesh(rodGeo, rodMat, NR * NC);
+    for (let k = 0; k < NR; k++) for (let i = 0; i < NC; i++) rods.setMatrixAt(k * NC + i, m4.makeTranslation(MX, yc(k), zc(i, k)));
     micG.add(rods);
-    // outlines: every rod's square and hole on the front face, and the cut-away volume as a box
+    // outlines: every capillary's outer and inner circle on the front face, and the cut-away volume as a box
     const mic: number[] = [];
-    for (let j = 0; j < NM; j++)
-      for (let i = 0; i < NM; i++) {
-        const y = rodC(j);
-        const z = rodC(i);
-        const x = MX - 0.003;
-        for (let k = 0; k < 24; k++) {
-          const a0 = (k / 24) * Math.PI * 2;
-          const a1 = ((k + 1) / 24) * Math.PI * 2;
-          mic.push(x, y + (HOLE / 2) * Math.sin(a0), z + (HOLE / 2) * Math.cos(a0), x, y + (HOLE / 2) * Math.sin(a1), z + (HOLE / 2) * Math.cos(a1));
-        }
-      }
-    for (let k = 0; k <= NM; k++) {
-      const u = -half + k * ROD;
-      mic.push(MX - 0.003, u, -half, MX - 0.003, u, half, MX - 0.003, -half, u, MX - 0.003, half, u);
-    }
-    const box = (x0: number, x1: number) => {
+    const x0f = MX - 0.003;
+    for (let k = 0; k < NR; k++)
+      for (let i = 0; i < NC; i++)
+        for (const r of [CAPOD / 2, CAPID / 2])
+          for (let q = 0; q < 24; q++) {
+            const a0 = (q / 24) * Math.PI * 2;
+            const a1 = ((q + 1) / 24) * Math.PI * 2;
+            mic.push(x0f, yc(k) + r * Math.sin(a0), zc(i, k) + r * Math.cos(a0), x0f, yc(k) + r * Math.sin(a1), zc(i, k) + r * Math.cos(a1));
+          }
+    const box = (xa: number, xb: number) => {
       const out: number[] = [];
-      for (const [y, z] of [[-half, -half], [-half, half], [half, half], [half, -half]]) out.push(x0, y, z, x1, y, z);
-      for (const x of [x1]) for (const [a, b] of [[[-half, -half], [-half, half]], [[-half, half], [half, half]], [[half, half], [half, -half]], [[half, -half], [-half, -half]]]) out.push(x, a[0], a[1], x, b[0], b[1]);
+      for (const [y, z] of [[-hy, -hz], [-hy, hz], [hy, hz], [hy, -hz]]) out.push(xa, y, z, xb, y, z);
+      for (const [a, b] of [[[-hy, -hz], [-hy, hz]], [[-hy, hz], [hy, hz]], [[hy, hz], [hy, -hz]], [[hy, -hz], [-hy, -hz]]]) out.push(xb, a[0], a[1], xb, b[0], b[1]);
       return out;
     };
     mic.push(...box(MX, MX + ML));
     const micLineMat = new THREE.LineBasicMaterial({ color: c.mix(dark ? 0.55 : 0.65), transparent: true });
     micG.add(new THREE.LineSegments(mkGeo(mic), micLineMat));
     const cutMat = new THREE.MeshBasicMaterial({ color: copper, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide });
-    const cut = new THREE.Mesh(new THREE.BoxGeometry(ML - slab, NM * ROD, NM * ROD), cutMat);
+    const cut = new THREE.Mesh(new THREE.BoxGeometry(ML - slab, 2 * hy, 2 * hz), cutMat);
     cut.position.set(MX + slab + (ML - slab) / 2, 0, 0);
     micG.add(cut);
-    // fibres: 7 per hole (centre + 6 around), S at 0, 120, 240 degrees, C at the centre and 60, 180, 300 degrees
+    // fibres: ONE per capillary, centred in its hole; rows alternate, even rows scintillating (S), odd rows clear (C)
     interface Fib {
       y: number;
       z: number;
@@ -355,24 +351,17 @@ const mod: SceneModule = {
       lit: number;
     }
     const fibs: Fib[] = [];
-    for (let j = 0; j < NM; j++)
-      for (let i = 0; i < NM; i++) {
-        fibs.push({ y: rodC(j), z: rodC(i), s: false, lit: 0 });
-        for (let k = 0; k < 6; k++) {
-          const a = (k * Math.PI) / 3;
-          fibs.push({ y: rodC(j) + FIB * Math.sin(a), z: rodC(i) + FIB * Math.cos(a), s: k % 2 === 0, lit: 0 });
-        }
-      }
-    const fibGeo = new THREE.CylinderGeometry(FIB / 2, FIB / 2, ML, 10).rotateZ(Math.PI / 2);
+    for (let k = 0; k < NR; k++) for (let i = 0; i < NC; i++) fibs.push({ y: yc(k), z: zc(i, k), s: k % 2 === 0, lit: 0 });
+    const fibGeo = new THREE.CylinderGeometry(FIB / 2, FIB / 2, ML, 14).rotateZ(Math.PI / 2);
     const fibMesh = new THREE.InstancedMesh(fibGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true }), fibs.length);
     fibs.forEach((f, i) => fibMesh.setMatrixAt(i, m4.makeTranslation(MX + ML / 2 - 0.004, f.y, f.z)));
     micG.add(fibMesh);
-    // hand-placed tracks through the patch: two fast electrons along fibre rows, one slow proton
+    // hand-placed tracks through the patch: two fast electrons crossing S and C rows, one slow proton inside an S row
     const P = (x: number, y: number, z: number) => new THREE.Vector3(MX + x, y, z);
     const trk = [
-      { pts: [P(0.9, 0.01, -1.75), P(1.3, -0.01, -0.6), P(1.8, 0.02, 0.5), P(2.2, 0, 1.7)], r: 0.012, e: true },
-      { pts: [P(2.4, -0.8, 1.6), P(2.7, -0.79, 0.8), P(3.1, -0.81, 0.0), P(3.6, -0.78, -0.6)], r: 0.012, e: true },
-      { pts: [P(1.4, 0.8, -1.0), P(1.5, 0.8, -0.45), P(1.6, 0.81, 0.15)], r: 0.032, e: false },
+      { pts: [P(0.9, 0.0, -0.9), P(1.3, 0.08, -0.4), P(1.8, 0.17, 0.1), P(2.2, 0.17, 0.8)], r: 0.012, e: true },
+      { pts: [P(2.4, -0.69, 0.8), P(2.7, -0.6, 0.4), P(3.1, -0.45, 0.0), P(3.6, -0.35, -0.6)], r: 0.012, e: true },
+      { pts: [P(1.4, 0.346, -0.5), P(1.5, 0.346, -0.2), P(1.6, 0.346, 0.2)], r: 0.032, e: false },
     ].map((t) => {
       const curve = new THREE.CatmullRomCurve3(t.pts);
       const geo = new THREE.TubeGeometry(curve, 40, t.r, 6);
@@ -400,10 +389,10 @@ const mod: SceneModule = {
       if (fibMesh.instanceColor) fibMesh.instanceColor.needsUpdate = true;
     };
     paintFibres(0, 0);
-    // scale bar: one rod pitch, under the front face
-    const barY = -half - 0.35;
-    const barZ0 = -half;
-    const bar = new THREE.LineSegments(mkGeo([MX, barY, barZ0, MX, barY, barZ0 + ROD, MX, barY - 0.08, barZ0, MX, barY + 0.08, barZ0, MX, barY - 0.08, barZ0 + ROD, MX, barY + 0.08, barZ0 + ROD]), dimMat);
+    // scale bar: one tube pitch (2 mm), under the front face
+    const barY = -hy - 0.2;
+    const barZ0 = -hz;
+    const bar = new THREE.LineSegments(mkGeo([MX, barY, barZ0, MX, barY, barZ0 + PITCH, MX, barY - 0.05, barZ0, MX, barY + 0.05, barZ0, MX, barY - 0.05, barZ0 + PITCH, MX, barY + 0.05, barZ0 + PITCH]), dimMat);
     micG.add(bar);
 
     // ---------------- HUD ----------------
@@ -421,10 +410,10 @@ const mod: SceneModule = {
       pi0: an('pi0Lbl', [0, 0, 0], { dx: 10, dy: -14, color: th.accent }),
       nuc: an('nucLbl', [0, 0, 0], { dx: 10, dy: 12 }),
       neut: an('neutLbl', [0, 0, 0], { dx: 8, dy: -2 }),
-      cu: an('copperLbl', [MX, half, -half + ROD * 0.5], { dx: -6, dy: -12, align: 'right' }),
-      fS: an('fibS', [MX, rodC(5) + FIB, rodC(6)], { dx: 14, dy: -10, color: th.accent2 }),
-      fC: an('fibC', [MX, rodC(4), rodC(6)], { dx: 14, dy: 8 }),
-      bar: hud.anchor(`${f0(ROD * 10)} mm`, [MX, barY, barZ0 + ROD / 2], { dy: 12, align: 'center', mono: true }),
+      cu: an('copperLbl', [MX, hy, -hz + PITCH * 0.5], { dx: -6, dy: -12, align: 'right' }),
+      fS: an('fibS', [MX, yc(6), zc(NC - 1, 6)], { dx: 14, dy: -10, color: th.accent2 }),
+      fC: an('fibC', [MX, yc(5), zc(NC - 1, 5)], { dx: 14, dy: 8 }),
+      bar: hud.anchor(`${f0(PITCH * 10)} mm`, [MX, barY, barZ0 + PITCH / 2], { dy: 12, align: 'center', mono: true }),
       eTrk: an('eTrk', [MX + 2.2, 0, 1.7], { dx: 10, dy: -4, color: th.accent }),
       pTrk: an('pTrk', [MX + 1.6, 0.81, 0.15], { dx: 10, dy: -10 }),
     };
@@ -538,7 +527,7 @@ const mod: SceneModule = {
       let top = '';
       let note = '';
       if (s === 'goal') {
-        top = `${L('goalTitle')}<br><span style="font:11px var(--font-mono,monospace)">${f0(CALO.DREAM_RODS.value as number)} ${L('rods')} · ${f0(19)} ${L('towers')}</span>`;
+        top = `${L('goalTitle')}<br><span style="font:11px var(--font-mono,monospace)">${f0(19)} ${L('towers')}</span>`;
         note = L('goalNote');
       } else if (s === 'problem') {
         top = `<div style="font-size:14px;margin-bottom:4px">f<sub>em</sub> = <b>${f0(ev.f * 100)} %</b></div>${narrow() ? '' : legendLine(sw(th.accent) + L('lgEm')) + legendLine(sw(th.fg) + L('lgHad')) + legendLine(sw(th.fg, true) + L('lgNeut')) + legendLine(ring + L('lgNuc'))}`;

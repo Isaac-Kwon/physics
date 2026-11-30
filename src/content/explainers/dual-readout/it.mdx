@@ -5,10 +5,10 @@ topic: detectors
 layer: design
 scene: det.walkthrough-dual-readout
 title: "Calorimetria a doppia lettura"
-summary: "DREAM e RD52: due segnali da uno sciame adronico"
+summary: "RD52, IDEA e HiDRa: due segnali da uno sciame adronico"
 ---
 
-<Walkthrough scene="det.walkthrough-dual-readout" experiment="i calorimetri a fibre a doppia lettura DREAM e RD52" also="HiDRa, un prototipo di 2,5 m per il rivelatore IDEA proposto per FCC-ee, e progetti simili per CEPC.">
+<Walkthrough scene="det.walkthrough-dual-readout" experiment="i calorimetri a doppia lettura a capillari RD52 e IDEA / HiDRa" also="DREAM, il primo prototipo in rame, e progetti simili per CEPC.">
   <Step state="goal" kind="goal">
     Misurare l'energia di un pione, o di un getto di adroni, quasi con la stessa precisione con cui si misura quella di un elettrone. Un futuro collider elettrone–positrone vuole distinguere un bosone W da uno Z dalla massa dei loro due getti, distanti circa 10 GeV. Serve una risoluzione adronica di circa 30 %/√E, contro il 50 %–100 % circa dei calorimetri adronici attuali.
   </Step>
@@ -16,7 +16,7 @@ summary: "DREAM e RD52: due segnali da uno sciame adronico"
     La difficoltà sta dentro lo sciame adronico. Una parte è elettromagnetica: i pioni neutri decadono subito in due fotoni, che sciamano come un elettrone. Il resto spezza i nuclei, e l'energia spesa per separarli non lascia alcun segnale. La frazione elettromagnetica cambia da un evento all'altro, quindi la stessa energia del pione dà segnali molto diversi.
   </Step>
   <Step state="fibres" kind="signal">
-    La risposta è misurare quella frazione in ogni evento. Un blocco di rame lungo 2 m, cioè circa dieci lunghezze di interazione nucleare, è attraversato da due tipi di fibra, affiancati in fori distanti 4 mm. Le fibre scintillanti danno luce per ogni particella carica che deposita energia. Le fibre trasparenti danno solo luce Čerenkov, emessa da particelle più veloci della luce nella plastica: nello sciame adronico sono quasi solo gli elettroni e i positroni della parte elettromagnetica.
+    La risposta è misurare quella frazione in ogni evento. Un assorbitore denso, rame o ottone, lungo 2 m, cioè circa dieci lunghezze di interazione nucleare, è attraversato da due tipi di fibra. Nel disegno a capillari dei prototipi IDEA e HiDRa ogni tubo di ottone, 2 mm di diametro con un foro da 1,1 mm, contiene esattamente una fibra da 1 mm, e i tubi sono impilati in file sfalsate che si alternano: una fila di fibre scintillanti, poi una fila di trasparenti. Le fibre scintillanti danno luce per ogni particella carica che deposita energia. Le fibre trasparenti danno solo luce Čerenkov, emessa da particelle più veloci della luce nella plastica: nello sciame adronico sono quasi solo gli elettroni e i positroni della parte elettromagnetica.
   </Step>
   <Step state="signals" kind="signal">
     Quindi ogni evento dà due numeri, S dalle fibre scintillanti e C da quelle trasparenti. Per un elettrone coincidono. Per un pione C è inferiore a S, e la differenza indica la frazione elettromagnetica: uno sciame prevalentemente elettromagnetico dà un C vicino a S, uno sciame fatto soprattutto di frammenti nucleari dà un C molto più piccolo.

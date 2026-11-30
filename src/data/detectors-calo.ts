@@ -9,15 +9,13 @@ import type { DetConst } from './detectors';
 const RMP = 'Lee, Livan & Wigmans, "Dual-readout calorimetry", Rev. Mod. Phys. 90 (2018) 025002 (arXiv:1712.05494)';
 const DREAM = 'Akchurin et al. (DREAM), NIM A 537 (2005) 537; summarised in ' + RMP;
 const HIDRA = 'HiDRa collaboration, arXiv:2501.00479 (2025); Status of dual-readout calorimetry, arXiv:2311.10061';
+const CAPILLARY = 'Energy response and resolution to positrons in a capillary-tube dual-readout calorimeter, arXiv:2503.15616 (2025); Dual readout with capillary tubes, arXiv:2501.00479; fibre diameters and rows from the same prototype papers (alternating S / C rows)';
 const BIC = 'ePIC calorimetry overview, arXiv:2408.11075 (2024); ePIC BIC overview talks (BNL/FNAL, 2025)';
 
 export const CALO = {
   /** Dual readout: DREAM (copper, 2003-) and RD52 */
-  DREAM_ROD_MM: { value: 4, unit: 'mm', note: 'DREAM basic element: extruded copper rod, 4 x 4 mm² cross-section, with a central hole for fibres.', source: DREAM },
   DREAM_LENGTH_M: { value: 2, unit: 'm', note: 'Length of the DREAM rods, about 10 nuclear interaction lengths of copper.', source: DREAM },
-  DREAM_RODS: { value: 5580, unit: 'rods', note: 'Rods in DREAM (5130 with fibres), grouped in 19 hexagonal towers of 270 rods.', source: DREAM },
   DREAM_TOWERS: { value: 19, unit: 'towers', note: 'Readout towers of DREAM; each tower has one scintillation and one Cherenkov signal.', source: DREAM },
-  RD52_FIBRE_PITCH_MM: { value: 1.0, unit: 'mm', note: 'RD52 copper module: fibre spacing about 1 mm, sampling fraction 0.046; fibres alternate scintillating / clear row by row.', source: RMP },
   H_OVER_E_S: { value: 0.77, unit: '', note: 'h/e of the scintillation signal in DREAM (copper): non-EM shower part gives 77 % of the signal per GeV of an EM shower.', source: RMP },
   H_OVER_E_C: { value: 0.21, unit: '', note: 'h/e of the Cherenkov signal in DREAM (copper): the non-EM part barely produces Cherenkov light.', source: RMP },
   CHI_COPPER: { value: 0.3, unit: '', note: 'chi = (1 - h/e_S) / (1 - h/e_C), about 0.3 for copper (0.45 for lead in RD52). E = (S - chi C) / (1 - chi).', source: RMP },
@@ -26,8 +24,12 @@ export const CALO = {
   IDEA_JET_TARGET: { value: 0.3, unit: '/sqrt(GeV)', note: 'Hadronic (jet) resolution target of about 30 %/sqrt(E), enough to separate W and Z decays into two jets (masses 80.4 and 91.2 GeV).', source: HIDRA },
   HIDRA_SIZE_CM: { value: [65, 250], unit: 'cm', note: 'HiDRa hadronic prototype: about 65 x 65 cm² front face, 250 cm long; brass capillaries (outer 2 mm, inner 1.1 mm).', source: HIDRA },
   HIDRA_CAPILLARY_MM: { value: [1.1, 2], unit: 'mm', note: 'Inner and outer diameter of a HiDRa brass capillary (63 % Cu, 37 % Zn), one fibre each.', source: HIDRA },
-  DREAM_HOLE_MM: { value: 2.5, unit: 'mm', note: 'Diameter of the central hole of a DREAM rod; it holds 7 fibres of 0.8 mm: 3 scintillating, 4 clear (undoped).', source: DREAM },
-  DREAM_FIBRE_MM: { value: 0.8, unit: 'mm', note: 'Outer diameter of the DREAM fibres (both kinds).', source: DREAM },
+  /** Capillary-tube dual-readout modules (IDEA / HiDRa prototypes): one fibre per hole, S and C in alternating rows. */
+  CAP_OD_MM: { value: 2.0, unit: 'mm', note: 'Outer diameter of a brass capillary (63 % Cu, 37 % Zn); tubes touch, so this is also the pitch within a row.', source: CAPILLARY },
+  CAP_ID_MM: { value: 1.1, unit: 'mm', note: 'Inner diameter (the hole) of a capillary; it holds exactly one fibre.', source: CAPILLARY },
+  CAP_FIBRE_MM: { value: 1.0, unit: 'mm', note: 'Outer diameter of the optical fibres: scintillating (BCF-10) in one row, clear (SK-40) in the next.', source: CAPILLARY },
+  CAP_PITCH_MM: { value: 2.0, unit: 'mm', note: 'Tube-to-tube distance within a row; rows are staggered by half a pitch (hexagonal packing, row spacing 1.73 mm). A 3.3 x 3.3 cm² module = 20 rows of 16 tubes = 320 tubes.', source: CAPILLARY },
+  CAP_MODULE_TUBES: { value: 320, unit: 'tubes', note: 'Capillary tubes per 3.3 x 3.3 cm², 100 cm long module (20 rows of 16); the ~10 x 10 x 100 cm³ prototype is a stack of such modules. Brass 66 %, fibres 22 % of the volume; effective X0 22.7 mm, Moliere radius 23.8 mm.', source: CAPILLARY },
   DREAM_TOWER_APEX_MM: { value: 80, unit: 'mm', note: 'DREAM towers are hexagons 80 mm apex to apex: a central tower, a ring of 6 and a ring of 12.', source: DREAM },
   DREAM_X0_MM: { value: 20.1, unit: 'mm', note: 'Effective radiation length of DREAM (Moliere radius 20.4 mm).', source: DREAM },
   DREAM_LAMBDA_MM: { value: 200, unit: 'mm', note: 'Effective nuclear interaction length of DREAM: 2 m = 10 lambda_int.', source: DREAM },

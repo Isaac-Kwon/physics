@@ -268,3 +268,21 @@ Rules (all tracks):
   exiting 0 (no console errors) and `node scripts/check-content.mjs` reporting 0 errors; list what needs a human look. Never `astro preview --force`, never port 4321.
 - No git commits. Report: files changed, what you verified (with screenshot paths), what you could not verify, and any
   step text in the MDX that no longer matches a figure.
+
+---
+
+# Wave 9 — standalone reading, two neutrino 3D explainers, accessibility (2026-11-30)
+
+Starts after the wave 8 ko/it pass is committed. Same rules as wave 8 (en only, no screenshot reading, small Edits to
+shared files, no commits, build + check-content 0 errors + shoot.mjs exit 0, own build dir and port).
+
+| Track | Model | Items | Paths (write ONLY here) | Port |
+|---|---|---|---|---|
+| W9-read | Opus | **B1** standalone page per 3D experiment/detector explanation + **B2** index of what the site explains (PLAN §1.1 "two reading modes", §10 B1/B2) | new page routes under `src/pages/[lang]/`, new components, `src/content.config.ts`, a new content folder if needed, topic MDX in **en/ko/it** only to move or wrap existing walkthrough blocks (no prose changes), `src/components/scrolly/Walkthrough.astro` (+ others only if unavoidable — say which), hub/footer links, `scripts/offline-manifest.mjs`, sitemap config, `src/i18n/*/chrome.json` (own keys, all 3 languages for page chrome) | 4621 |
+| W9-lbl | Opus | **B11** long-baseline oscillation 3D (Fermilab beamline → 1,300 km chord → DUNE) | new `src/scenes/neutrinos/long-baseline.ts` (+ `_n9l-*.ts`), new `src/i18n/en/scenes-nu-9l.json`, `src/data/neutrinos.ts` (small Edits), neutrinos `en.mdx` (only your new steps) | 4622 |
+| W9-katrin | Opus | **B14** KATRIN 3D + integral spectrum + what it tells (sterile ν eV/keV, TRISTAN, CνB) | new `src/scenes/neutrinos/katrin.ts` (+ `_n9k-*.ts`), new `src/i18n/en/scenes-nu-9k.json`, `src/data/neutrinos.ts` (small Edits), neutrinos `en.mdx` (only your new steps / the existing KATRIN paragraph and sterile Deeper), `docs/plan-3d-experiments.md` (add KATRIN row) | 4623 |
+| W9-a11y | Sonnet | **B16** accessibility audit and fixes (WCAG 2.2 AA) | `src/components/ui/**`, `src/components/scrolly/**` except `Walkthrough.astro`, `src/layouts/**`, `src/styles/**`, `src/scenes/shared/runtime.ts` / `figure-controls.ts` (a11y attributes only), `src/i18n/*/{core,scrolly}.json` (own keys, all 3 languages); writes the audit to `docs/audit-a11y.md` | 4624 |
+
+W9-read and W9-a11y both touch `src/components/scrolly/`: W9-read owns `Walkthrough.astro`, W9-a11y the rest; if W9-read
+needs a change elsewhere in scrolly, it asks the lead. W9-lbl and W9-katrin both add steps to neutrinos `en.mdx`:
+small Edits, re-read on "file modified". The new 3D scenes follow docs/plan-3d-experiments.md "The standard".

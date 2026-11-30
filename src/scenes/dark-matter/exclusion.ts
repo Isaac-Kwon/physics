@@ -13,7 +13,7 @@
  */
 import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
 import { createCanvas2D, approach, clamp } from '../shared/canvas2d';
-import { fillTextMath } from '../shared/math-label';
+import { fillTextMath, measureRich } from '../shared/math-label';
 import { plot, plotRect, FONT_SANS } from '../shared/plot';
 import { txt } from '../common/_draw';
 
@@ -80,16 +80,40 @@ const mod: SceneModule = {
         { min: S0, max: S1, log: true, ticks: [-38, -42, -46, -50].map((e) => ({ v: 10 ** e, label: `10${sup(e)}` })) },
       );
       pl.axes();
-      // y axis title: rotated, with the sense of the axis
+      // y axis title: rotated, with the sense of the axis. When the one-line version is taller than the canvas (phone), the
+      // title and the "stronger ↑ / weaker ↓" hints go into two columns.
+      const yFull = `${L('weaker')}   ←   ${L('ylabel')}   →   ${L('stronger')}`;
       g.save();
-      g.translate(14, r.y + r.h / 2);
-      g.rotate(-Math.PI / 2);
       g.font = FONT_SANS;
+      const compact = measureRich(g, yFull) > h - 16;
       g.fillStyle = th.fg;
       g.globalAlpha = 0.85;
-      g.textAlign = 'center';
       g.textBaseline = 'middle';
-      fillTextMath(g, `${L('weaker')}   ←   ${L('ylabel')}   →   ${L('stronger')}`, 0, 0);
+      if (!compact) {
+        g.translate(14, r.y + r.h / 2);
+        g.rotate(-Math.PI / 2);
+        g.textAlign = 'center';
+        fillTextMath(g, yFull, 0, 0);
+      } else {
+        g.save();
+        g.translate(11, h / 2);
+        g.rotate(-Math.PI / 2);
+        g.textAlign = 'center';
+        fillTextMath(g, L('ylabel'), 0, 0);
+        g.restore();
+        g.save();
+        g.translate(27, r.y);
+        g.rotate(-Math.PI / 2);
+        g.textAlign = 'right';
+        fillTextMath(g, `${L('stronger')} →`, 0, 0);
+        g.restore();
+        g.save();
+        g.translate(27, r.y + r.h);
+        g.rotate(-Math.PI / 2);
+        g.textAlign = 'left';
+        fillTextMath(g, `← ${L('weaker')}`, 0, 0);
+        g.restore();
+      }
       g.restore();
 
       const NS = 180;
@@ -150,9 +174,17 @@ const mod: SceneModule = {
         }
         g.stroke();
         g.restore();
-        txt(g, L('fogSolar'), pl.X(0.13), pl.Y(10 ** -47.6), { color: th.fg, alpha: 0.9 * fogL });
-        txt(g, L('fogAtm'), pl.X(2500), pl.Y(10 ** -49.7), { color: th.fg, align: 'center', alpha: 0.9 * fogL });
-        txt(g, L('fog'), pl.X(0.13), pl.Y(10 ** -47.6) + 16, { color: th.fg, alpha: 0.6 * fogL });
+        if (compact) {
+          // phone: three rows along the foot of the plot, none wider than the plot
+          const yb = r.y + r.h;
+          txt(g, L('fogSolar'), r.x + 4, yb - 8, { color: th.fg, alpha: 0.9 * fogL });
+          txt(g, L('fogAtm'), r.x + r.w - 3, yb - 23, { color: th.fg, align: 'right', alpha: 0.9 * fogL });
+          txt(g, L('fog'), r.x + 4, yb - 23, { color: th.fg, alpha: 0.6 * fogL });
+        } else {
+          txt(g, L('fogSolar'), pl.X(0.13), pl.Y(10 ** -47.6), { color: th.fg, alpha: 0.9 * fogL });
+          txt(g, L('fogAtm'), pl.X(2500), pl.Y(10 ** -49.7), { color: th.fg, align: 'center', alpha: 0.9 * fogL });
+          txt(g, L('fog'), pl.X(0.13), pl.Y(10 ** -47.6) + 16, { color: th.fg, alpha: 0.6 * fogL });
+        }
       }
       // curves
       for (let k = 0; k < 5; k++) {
@@ -180,20 +212,33 @@ const mod: SceneModule = {
         g.stroke();
         g.restore();
         // direct label under the minimum
-        if (state !== 'axes' && state !== 'early') txt(g, L(GENS[k].key), pl.X(30), pl.Y(sigma(k, 30)) + 14, { color: th.accent, align: 'center', alpha: vis[k] });
+        if (state !== 'axes' && state !== 'early') {
+          // phone, fog state: no room under the lowest curves; generation 4 is labelled above its curve (further right), the
+          // dashed projection is left unlabelled (the dashes already mark it)
+          const crowded = compact && h < 300 && fogL > 0.3;
+          if (!(crowded && k === 4)) {
+            const mx = crowded && k === 3 ? 1500 : 30;
+            txt(g, L(GENS[k].key), pl.X(mx), pl.Y(sigma(k, mx)) + (crowded && k === 3 ? -11 : 14), { color: th.accent, align: 'center', alpha: vis[k] });
+          }
+        }
       }
       if (state === 'early') txt(g, L('g1'), pl.X(30), pl.Y(sigma(0, 30)) + 14, { color: th.accent, align: 'center', alpha: vis[0] });
       if (state === 'axes') txt(g, L('sample'), pl.X(30), pl.Y(sigma(1, 30)) + 14, { color: th.accent, align: 'center', alpha: vis[1] });
       // region labels
       const best = anyVis ? env(300) : lg(sigma(1, 300));
       const exA = Math.max(...vis);
-      txt(g, L('excluded'), pl.X(600), Math.max(r.y + 12, pl.Y(10 ** (best + 1.6))), { color: th.accent, align: 'center', alpha: exA });
-      txt(g, L('excluded2'), pl.X(600), Math.max(r.y + 28, pl.Y(10 ** (best + 1.6)) + 16), { color: th.accent, align: 'center', alpha: 0.75 * exA });
+      if (compact && h < 300) {
+        // short phone panel: one line in the top-right corner, above the rising limit curve
+        txt(g, `${L('excluded')} ${L('excluded2')}`, r.x + r.w - 4, r.y + 8, { color: th.accent, align: 'right', alpha: exA });
+      } else {
+        txt(g, L('excluded'), pl.X(600), Math.max(r.y + 12, pl.Y(10 ** (best + 1.6))), { color: th.accent, align: 'center', alpha: exA });
+        txt(g, L('excluded2'), pl.X(600), Math.max(r.y + 28, pl.Y(10 ** (best + 1.6)) + 16), { color: th.accent, align: 'center', alpha: 0.75 * exA });
+      }
       if (state === 'axes') {
         txt(g, L('allowed'), pl.X(300), pl.Y(10 ** (best - 3)), { color: th.fg, align: 'center', alpha: 0.85 * exA });
         txt(g, L('allowed2'), pl.X(300), pl.Y(10 ** (best - 3)) + 16, { color: th.fg, align: 'center', alpha: 0.6 * exA });
       }
-      if (state === 'early') txt(g, L('minNote'), pl.X(40), pl.Y(sigma(0, 40)) - 28, { color: th.fg, align: 'center', alpha: 0.8 * vis[0] });
+      if (state === 'early') txt(g, L('minNote'), pl.X(40), pl.Y(sigma(0, 40)) + (compact && h < 300 ? 32 : -28), { color: th.fg, align: 'center', alpha: 0.8 * vis[0] });
     });
     c.animate = true;
 

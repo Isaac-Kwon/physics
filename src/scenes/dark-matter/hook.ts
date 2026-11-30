@@ -111,8 +111,8 @@ const mod: SceneModule = {
         const ly = narrow ? H - 46 : H - 64;
         const al = 200 * ARROW_PX_PER_KMS * S;
         arrow(g, lx, ly, lx + al, ly, { color: accent, width: 1.25, head: 5.5, alpha: la });
-        txt(g, '200 km/s', lx + al + 8, ly, { mono: true, alpha: 0.85 * la });
-        txt(g, L('arrows'), lx, ly + 15, { alpha: 0.8 * la });
+        txt(g, '200 km/s', lx + al + 8, ly, { color: fg, mono: true, alpha: 0.85 * la });
+        txt(g, L('arrows'), lx, ly + 15, { color: fg, alpha: 0.8 * la });
       }
 
       // scale bar 10 kpc
@@ -132,7 +132,7 @@ const mod: SceneModule = {
         g.lineTo(bx + bl, by + 4);
         g.stroke();
         g.globalAlpha = 1;
-        txt(g, '10 kpc', bx + bl + 8, by, { mono: true, alpha: 0.8 });
+        txt(g, '10 kpc', bx + bl + 8, by, { color: fg, mono: true, alpha: 0.8 });
       }
 
       // halo label
@@ -141,7 +141,7 @@ const mod: SceneModule = {
         if (a > 0.01) {
           const lx = narrow ? 20 : W - 24;
           txt(g, L('halo'), lx, 28, { align: narrow ? 'left' : 'right', alpha: 0.95 * a, color: accent });
-          txt(g, L('haloSub'), lx, 46, { align: narrow ? 'left' : 'right', alpha: 0.75 * a });
+          txt(g, L('haloSub'), lx, 46, { color: fg, align: narrow ? 'left' : 'right', alpha: 0.75 * a });
         }
       }
 

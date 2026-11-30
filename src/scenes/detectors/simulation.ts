@@ -245,7 +245,7 @@ const mod: SceneModule = {
           const above = sm.v > THR;
           pl2.dot(sm.t, sm.v, above ? 4 : 3, above ? th.accent : th.fg);
         });
-        pl2.text(DEP[2][0] - 6, 16, L('lost'), { color: th.fg, alpha: 0.8 });
+        pl2.text(250, 28, L('lost'), { color: th.fg, align: 'right', alpha: 0.8 }); // right-aligned: the old left-aligned start ran off the plot on phones
         txt(g, L('noise'), rBot.x + 8, rBot.y + rBot.h + 40, { color: th.fg, alpha: 0.7 });
         txt(g, L('shape'), rBot.x + rBot.w, rBot.y - 12, { color: th.fg, align: 'right', alpha: 0.6 });
         return;

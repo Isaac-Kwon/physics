@@ -320,6 +320,22 @@ const mod: SceneModule = {
     const aAnt = hud.anchor(L('antenna'), ANT, { dx: 10, dy: 8 });
     const allA = [aMag, aCav, aRod, aB, aJpa, aHemt, aRx, aIns, aE, aAnt];
     const hInfo = hud.fixed('left:14px;top:12px;line-height:1.5;white-space:normal;max-width:min(320px, 50%)');
+    // phone layout of the HUD text: info line across the panel (one line, the figure controls start at y = 34 px), long labels wrap
+    const layoutHud = () => {
+      const n = narrow();
+      hInfo.style.maxWidth = n ? 'calc(100% - 28px)' : 'min(320px, 50%)';
+      // the amplifier label wraps only in "conversion" (in "magnet" it would run into the B label)
+      for (const [a, w, on] of [
+        [aE, 110, n],
+        [aJpa, 120, n && state === 'conversion'],
+      ] as const) {
+        a.el.style.whiteSpace = on ? 'normal' : 'nowrap';
+        a.el.style.width = on ? `${w}px` : '';
+      }
+      aE.el.style.textAlign = 'right';
+      aCav.pos = n ? side(R_CAV, 0.1, 1) : side(R_CAV, -0.62, 1);
+      aCav.dy = n ? 0 : 14;
+    };
     const hNote = hud.fixed('left:14px;bottom:12px;line-height:1.4;white-space:normal;opacity:.8;max-width:calc(100% - 28px)');
 
     // ---------------- controls ----------------
@@ -487,7 +503,10 @@ const mod: SceneModule = {
         info(`${L('assume')} ${f0(F_DEMO)} MHz ↔ ${f2(F_DEMO / MHZ_PER_UEV)} µeV<br>P ≈ 10⁻²³ W = ${f0(photonsPerS(F_DEMO))} ${L('photonsPerSec')}`, L('noteConv'));
       } else {
         aRod.alpha = n ? 0 : 1;
-        info(`${L('cavF')} ${f1(fc)} MHz ↔ ${f2(fc / MHZ_PER_UEV)} µeV${found ? `<br><b>${L('heard')} ${f1(fAx)} MHz ↔ ${f2(fAx / MHZ_PER_UEV)} µeV</b>` : ''}`, L('noteTune'));
+        const heard = `<b>${L('heard')} ${f1(fAx)} MHz ↔ ${f2(fAx / MHZ_PER_UEV)} µeV</b>`;
+        const tuned = `${L('cavF')} ${f1(fc)} MHz ↔ ${f2(fc / MHZ_PER_UEV)} µeV`;
+        // phone: one line only (the rod slider sits right below it), the heard line replaces the tuned one
+        info(n ? (found ? heard : tuned) : `${tuned}${found ? `<br>${heard}` : ''}`, L('noteTune'));
       }
       // insets
       ov.begin(st.size.w, st.size.h);
@@ -539,8 +558,8 @@ const mod: SceneModule = {
         return { ...p, target: [p.target[0] + k * rx, p.target[1] - (n ? 0.14 * p.radius : 0), p.target[2] + k * rz] };
       };
       if (s === 'magnet') return shift({ az: AZ0 - 0.35, polar: 1.28, radius: n ? 5.6 : 4.8, target: [0, 0.95, 0] });
-      if (s === 'conversion') return shift({ az: AZ0 - 0.3, polar: 1.3, radius: n ? 3.6 : 3.2, target: [0, 0.35, 0] });
-      return shift({ az: AZ0 - 0.25, polar: 0.82, radius: n ? 2.6 : 2.3, target: [0, 0.1, 0] });
+      if (s === 'conversion') return shift({ az: AZ0 - 0.3, polar: 1.3, radius: n ? 4.9 : 3.2, target: [0, n ? 0.65 : 0.35, 0] });
+      return shift({ az: AZ0 - 0.25, polar: 0.82, radius: n ? 3.4 : 2.3, target: [0, n ? 0.1 : 0.1, 0] });
     };
     const apply = (s: St, immediate: boolean) => {
       state = s;
@@ -562,6 +581,7 @@ const mod: SceneModule = {
         dwell = 0;
       }
       ui.only(s === 'tuning' ? [sRod, bNew] : []);
+      layoutHud();
       hNote.style.bottom = !narrow() && s === 'tuning' ? '52px' : '12px';
       st.orbit.goTo(pose(s), immediate);
       lastInfo = '';
@@ -569,6 +589,7 @@ const mod: SceneModule = {
       st.render();
       st.wake();
     };
+    layoutHud();
     apply('magnet', true);
 
     return {
@@ -580,6 +601,7 @@ const mod: SceneModule = {
         ui.resize(w, h);
         hNote.style.bottom = !narrow() && state === 'tuning' ? '52px' : '12px';
         hNote.style.display = narrow() ? 'none' : '';
+        layoutHud();
         if (!st.orbit.dragged) st.orbit.goTo(pose(state), true);
         update();
         st.render();

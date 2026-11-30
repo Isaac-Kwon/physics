@@ -86,18 +86,23 @@ const mod: SceneModule = {
       g.restore();
       // pair threshold
       pl.vline(1.022, { color: fg, dash: [3, 4], alpha: 0.5 * a3 });
-      txt(g, '$2m_ec^2 = 1.022\\,\\mathrm{MeV}$', pl.X(1.022), r.y - 12, { mono: true, align: 'center', alpha: 0.75 * a3 });
+      // phone: the threshold label moves to the right end of the top row, the top-left corner is taken by the photoelectric name
+      const thrTex = '$2m_ec^2 = 1.022\\,\\mathrm{MeV}$';
+      if (small) txt(g, thrTex, r.x + r.w, r.y - 12, { mono: true, align: 'right', alpha: 0.75 * a3 });
+      else txt(g, thrTex, pl.X(1.022), r.y - 12, { mono: true, align: 'center', alpha: 0.75 * a3 });
       // region names
-      txt(g, L('pe'), pl.X(0.0125), pl.Y(48), { color: accent, alpha: a1, align: 'left' });
-      txt(g, L('compton'), pl.X(0.8), pl.Y(5), { alpha: 0.85 * a2, align: 'right' });
+      if (small) txt(g, L('pe'), r.x + 22, r.y - 12, { color: accent, alpha: a1, align: 'left' });
+      else txt(g, L('pe'), pl.X(0.0125), pl.Y(48), { color: accent, alpha: a1, align: 'left' });
+      if (small) txt(g, L('compton'), pl.X(3), pl.Y(3), { alpha: 0.85 * a2, align: 'center' });
+      else txt(g, L('compton'), pl.X(0.8), pl.Y(5), { alpha: 0.85 * a2, align: 'right' });
       txt(g, L('pair'), pl.X(2000), pl.Y(30), { color: accent2, alpha: a3, align: 'center' });
       // anchor values
       const mark = (E: number, Z: number, label: string, dx: number, dy: number, al: number, align: CanvasTextAlign = 'left') => {
         dot(g, pl.X(E), pl.Y(Z), 3, fg, 0.9 * al);
         txt(g, label, pl.X(E) + dx, pl.Y(Z) + dy, { mono: true, alpha: 0.85 * al, align });
       };
-      mark(0.5, 82, '0.5 MeV', -8, 12, a2, 'right');
-      mark(5, 82, '5 MeV', 8, 12, a3);
+      mark(0.5, 82, '0.5 MeV', small ? -16 : -8, 12, a2, 'right');
+      mark(5, 82, '5 MeV', small ? 16 : 8, 12, a3);
       mark(eB(14), 14, '30 MeV', 8, -11, a3);
       line(g, pl.X(E_MIN), pl.Y(82), pl.X(E_MAX), pl.Y(82), fg, 0.12 * a4, 1, [2, 4]);
       line(g, pl.X(E_MIN), pl.Y(14), pl.X(E_MAX), pl.Y(14), fg, 0.12 * a4, 1, [2, 4]);

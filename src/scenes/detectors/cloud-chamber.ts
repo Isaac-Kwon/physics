@@ -59,7 +59,7 @@ const POSES0: Record<St, OrbitPose> = {
 
 const poseOf = (s: St, narrow: boolean): OrbitPose => {
   const b = POSES0[s];
-  return narrow ? { ...b, radius: b.radius * 0.78, target: [0, 7, 0] } : b;
+  return narrow ? { ...b, radius: b.radius * 1.0, target: [0, 12, 0] } : b;
 };
 interface Pt {
   p: V3;
@@ -363,7 +363,7 @@ const mod: SceneModule = {
       g.fillText(L('pressure'), px, ih - 6);
       g.globalAlpha = 1;
       // curve and band labels (math)
-      drawMath(g, 'p_{\mathrm{sat}}', X(model.ps(0.86)) + 5, Y(0.86), { size: 11, color: th.fg, align: 'left', baseline: 'middle' });
+      drawMath(g, 'p_{\\mathrm{sat}}', X(model.ps(0.86)) + 5, Y(0.86), { size: 11, color: th.fg, align: 'left', baseline: 'middle' });
       drawMath(g, 'p_v', X(model.pv(0.5)) + 6, Y(0.5) + (model.has ? -2 : 0), { size: 11, color: th.accent, align: 'left', baseline: 'bottom' });
       if (model.has) drawMath(g, 'S > 3', px + pw - 4, (Y(model.hi) + Y(model.lo)) / 2, { size: 10, color: th.accent, align: 'right', baseline: 'middle' });
     };
@@ -530,7 +530,7 @@ const mod: SceneModule = {
       if (firstIon) aIons.pos = firstIon;
       aDrops.alpha = s === 'track' && firstDrop && wide ? 1 : 0;
       if (firstDrop) aDrops.pos = firstDrop;
-      aAlpha.alpha = s === 'muons' ? 1 : 0;
+      aAlpha.alpha = s === 'muons' && !nrw ? 1 : 0; // phone: the kind text is in the top-left block
       aAlpha.pos = [-W / 2 + 0.5, bandMid, 0];
       aKind.alpha = tracksOn && !nrw ? 1 : 0;
       aKind.el.textContent = kind === 'alpha' ? L('alpha') : kind === 'beta' ? L('beta') : L('muonKind');

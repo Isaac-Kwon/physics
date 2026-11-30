@@ -68,7 +68,11 @@ const mod: SceneModule = {
         txt(g, L('missing'), cx - Math.cos(a) * (L1 + 12), cy + Math.sin(a) * (L1 + 12) - 8, { color: th.accent, align: 'left', alpha: q });
       } else drawSig(g, cx, cy, K, th, sig, prog, th.accent);
       dot(g, cx, cy, 2.5, th.fg, 0.9);
-      if (state === 'photon' || state === 'neutral-hadron') txt(g, L('inferred'), cx + K * 0.2, cy - K * 0.12, { color: th.fg, alpha: 0.6 * prog });
+      if (state === 'photon' || state === 'neutral-hadron') {
+        // phone (compact): the note would run across the rings into the table, so it goes under the onion
+        if (mode === 'compact') txt(g, L('inferred'), 10, 8 + S + 14, { color: th.fg, alpha: 0.7 * prog });
+        else txt(g, L('inferred'), cx + K * 0.2, cy - K * 0.12, { color: th.fg, alpha: 0.6 * prog });
+      }
 
       // table of layers lit
       const two = mode === 'compact';

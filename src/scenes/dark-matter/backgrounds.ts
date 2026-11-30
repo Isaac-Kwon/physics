@@ -93,9 +93,10 @@ const mod: SceneModule = {
       cw = w;
       now = s.t;
       for (const k of STATES) lv[k] = approach(lv[k], k === state ? 1 : 0, s.dt, 0.35);
-      const portrait = w / h < 1.0;
+      const narrow = w < 520; // phone: stack the muon panels, own layout for the radioactivity panels
+      const portrait = w / h < 1.0 || narrow;
       const pad = 14;
-      const Lp = portrait ? { x: pad, y: pad, w: w - 2 * pad, h: (h - 2 * pad) * 0.6 } : { x: pad, y: pad, w: (w - 2 * pad) * 0.6, h: h - 2 * pad };
+      const Lp = portrait ? { x: pad, y: pad, w: w - 2 * pad, h: (h - 2 * pad) * (narrow ? 0.52 : 0.6) } : { x: pad, y: pad, w: (w - 2 * pad) * 0.6, h: h - 2 * pad };
       const Rp = portrait ? { x: pad, y: pad + Lp.h + 8, w: w - 2 * pad, h: h - 2 * pad - Lp.h - 8 } : { x: pad + Lp.w + 20, y: pad, w: w - 2 * pad - Lp.w - 20, h: h - 2 * pad };
       const ts = now - t0;
 
@@ -136,7 +137,7 @@ const mod: SceneModule = {
         }
         txt(g, L('depth'), Lp.x, Lp.y + 12, { color: th.fg, alpha: 0.8 * A });
         // cavern with water tank and detector
-        const cxL = xl + Wm * 0.52;
+        const cxL = xl + Wm * (narrow ? 0.4 : 0.52);
         const cyL = Y(D_LAB);
         const tw = Math.max(56, Math.min(96, Wm * 0.2));
         const th2 = tw * 0.9;
@@ -203,7 +204,11 @@ const mod: SceneModule = {
           txt(g, L('survivor'), sx - 10, cyL + th2 / 2 + 24, { color: th.fg, align: 'center', alpha: 0.8 * A });
         }
         // flux plot
-        const pr = portrait ? { x: Rp.x + 52, y: Rp.y + 16, w: Rp.w - 80, h: Rp.h - 56 } : { x: Rp.x + 56, y: Rp.y + 52, w: Rp.w - 70, h: Rp.h * 0.7 };
+        const pr = narrow
+          ? { x: Rp.x + 44, y: Rp.y + 24, w: Rp.w - 62, h: Rp.h - 24 - 40 }
+          : portrait
+            ? { x: Rp.x + 52, y: Rp.y + 16, w: Rp.w - 80, h: Rp.h - 56 }
+            : { x: Rp.x + 56, y: Rp.y + 52, w: Rp.w - 70, h: Rp.h * 0.7 };
         const pl = plot(
           g,
           ctx,
@@ -221,19 +226,26 @@ const mod: SceneModule = {
         pl.vline(D_LAB, { alpha: 0.35 * A, dash: [2, 3] });
         dot(g, pl.X(0), pl.Y(f0), 3, th.accent, A);
         dot(g, pl.X(D_LAB), pl.Y(f1), 3, th.accent, A);
-        txt(g, L('seaLevel'), pl.X(0) + 8, pl.Y(f0) + 14, { color: th.fg, alpha: 0.85 * A });
+        if (narrow) {
+          // phone: the empty right-hand side of the plot (above the curve) holds the note, wrapped
+          const xr0 = pl.X(D_LAB) + 20;
+          wrap(g, L('seaLevel'), xr0, pr.y - 4, pr.x + pr.w - xr0, th.fg, 0.85 * A, 14);
+        } else txt(g, L('seaLevel'), pl.X(0) + 8, pl.Y(f0) + 14, { color: th.fg, alpha: 0.85 * A });
         txt(g, L('thisLab'), pl.X(D_LAB) - 8, pl.Y(f1) + 16, { color: th.fg, align: 'right', alpha: 0.85 * A });
         arrow(g, pl.X(D_LAB) + 12, pl.Y(f0) + 4, pl.X(D_LAB) + 12, pl.Y(f1) - 4, th.fg, 1, 0.6 * A, 5);
-        txt(g, L('drop'), pl.X(D_LAB) + 20, (pl.Y(f0) + pl.Y(f1)) / 2, { color: th.fg, align: 'left', alpha: 0.9 * A });
+        txt(g, L('drop'), pl.X(D_LAB) + 20, narrow ? pl.Y(1e-5) : (pl.Y(f0) + pl.Y(f1)) / 2, { color: th.fg, align: 'left', alpha: 0.9 * A });
         void DM;
       }
 
       // ============ radioactivity ============
       if (lv.radioactivity > 0.02) {
         const A = lv.radioactivity;
-        const S = Math.min(Lp.w - 20, Lp.h - 100);
-        const bx = Lp.x + (Lp.w - S) / 2;
-        const by = Lp.y + 64;
+        // phone: counters and the wall note run across the top, the square sits left, the plot right, the radon note below
+        let wallEnd = 0;
+        if (narrow) wallEnd = wrap(g, L('wall'), pad, pad + 40, w - 2 * pad, th.fg, 0.8 * A, 15);
+        const S = narrow ? Math.min(160, (w - 2 * pad) * 0.42) : Math.min(Lp.w - 20, Lp.h - 100);
+        const bx = narrow ? pad + 5 : Lp.x + (Lp.w - S) / 2;
+        const by = narrow ? wallEnd + 8 : Lp.y + 64;
         const half = S / 2;
         const cx = bx + half;
         const cy = by + half;
@@ -245,8 +257,9 @@ const mod: SceneModule = {
         g.fillRect(bx, by, S, S);
         g.restore();
         rect(g, bx - 5, by - 5, S + 10, S + 10, th.fg, 3, 0.6 * A, 0);
-        txt(g, L('wall'), bx, by - 16, { color: th.fg, alpha: 0.8 * A });
-        txt(g, L('xenon'), bx + 8, by + S - 12, { color: th.fg, alpha: 0.75 * A });
+        if (!narrow) txt(g, L('wall'), bx, by - 16, { color: th.fg, alpha: 0.8 * A });
+        if (narrow) txt(g, L('xenon'), bx + half, by + half + 14, { color: th.fg, align: 'center', alpha: 0.75 * A });
+        else txt(g, L('xenon'), bx + 8, by + S - 12, { color: th.fg, alpha: 0.75 * A });
         // fiducial volume
         const fh = half - CUT_CM * pxPerCm;
         g.save();
@@ -287,15 +300,22 @@ const mod: SceneModule = {
         }
         txt(g, `${L('fromWalls')} ${ctx.formatNumber(nShow)}`, Lp.x + 4, Lp.y + 12, { color: th.fg, mono: true, alpha: 0.9 * A });
         txt(g, `${L('inFid')} ${ctx.formatNumber(nIn)}`, Lp.x + 4, Lp.y + 28, { color: th.accent, mono: true, alpha: A });
-        txt(g, L('bulk'), bx + S - 4, by + S - 12, { color: th.fg, align: 'right', alpha: 0.75 * A });
+        if (narrow) wrap(g, L('bulk'), pad, by + S + 36, w - 2 * pad, th.fg, 0.75 * A, 15);
+        else txt(g, L('bulk'), bx + S - 4, by + S - 12, { color: th.fg, align: 'right', alpha: 0.75 * A });
         // plot: rate against depth into the xenon
-        const pr = portrait ? { x: Rp.x + 52, y: Rp.y + 20, w: Rp.w - 80, h: Rp.h - 60 } : { x: Rp.x + 52, y: Rp.y + 56, w: Rp.w - 66, h: Rp.h * 0.5 };
+        const px0 = bx + S + 26;
+        const pr = narrow
+          ? { x: px0 + 40, y: by + 22, w: w - pad - 6 - (px0 + 40), h: S - 22 }
+          : portrait
+            ? { x: Rp.x + 52, y: Rp.y + 20, w: Rp.w - 80, h: Rp.h - 60 }
+            : { x: Rp.x + 52, y: Rp.y + 56, w: Rp.w - 66, h: Rp.h * 0.5 };
+        if (narrow) wrap(g, L('rateAxis'), px0, by - 2, w - pad - px0, th.fg, 0.8 * A, 14);
         const pl = plot(
           g,
           ctx,
           pr,
           { min: 0, max: HALF_CM, label: L('distAxis'), ticks: [0, 20, 40, 60].map((v) => ({ v, label: String(v) })) },
-          { min: 1e-6, max: 1, log: true, label: L('rateAxis'), ticks: [1e-6, 1e-4, 1e-2, 1].map((v) => ({ v, label: v === 1 ? '1' : `10${sup(Math.round(Math.log10(v)))}` })) },
+          { min: 1e-6, max: 1, log: true, label: narrow ? undefined : L('rateAxis'), ticks: [1e-6, 1e-4, 1e-2, 1].map((v) => ({ v, label: v === 1 ? '1' : `10${sup(Math.round(Math.log10(v)))}` })) },
         );
         g.save();
         g.globalAlpha = A;
@@ -306,9 +326,17 @@ const mod: SceneModule = {
         g.restore();
         pl.curve((x) => Math.exp(-x / LAMBDA_CM), { color: th.accent, width: 1.5, alpha: A });
         pl.vline(CUT_CM, { alpha: 0.6 * A, dash: [3, 3] });
-        txt(g, L('removed'), pl.X(CUT_CM / 2), pr.y + 10, { color: th.fg, align: 'center', alpha: 0.8 * A });
-        txt(g, L('kept'), pl.X(CUT_CM) + 8, pl.Y(1e-5), { color: th.fg, alpha: 0.8 * A });
-        txt(g, L('selfShield'), pl.X(CUT_CM) + 8, pl.Y(Math.exp(-CUT_CM / LAMBDA_CM)) - 14, { color: th.accent, alpha: A });
+        if (narrow) {
+          // inside the cut band, low down, where the curve is far above it
+          wrap(g, L('removed'), pl.X(0) + 3, pr.y + pr.h - 34, pl.X(CUT_CM) - pl.X(0) - 4, th.fg, 0.8 * A, 14);
+          txt(g, L('kept'), pl.X(CUT_CM) + 8, pl.Y(1e-5), { color: th.fg, alpha: 0.8 * A });
+          const sx = pl.X(CUT_CM) + 8;
+          wrap(g, L('selfShield'), sx, pl.Y(Math.exp(-CUT_CM / LAMBDA_CM)) - 44, pr.x + pr.w - sx, th.accent, A, 14);
+        } else {
+          txt(g, L('removed'), pl.X(CUT_CM / 2), pr.y + 10, { color: th.fg, align: 'center', alpha: 0.8 * A });
+          txt(g, L('kept'), pl.X(CUT_CM) + 8, pl.Y(1e-5), { color: th.fg, alpha: 0.8 * A });
+          txt(g, L('selfShield'), pl.X(CUT_CM) + 8, pl.Y(Math.exp(-CUT_CM / LAMBDA_CM)) - 14, { color: th.accent, alpha: A });
+        }
         if (!portrait) wrap(g, L('radonNote'), Rp.x + 4, pr.y + pr.h + 52, Rp.w - 8, th.fg, 0.75 * A);
       }
     });

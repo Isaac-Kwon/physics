@@ -87,7 +87,10 @@ const mod: SceneModule = {
           g.fillRect(X(1e2), yy, (X(hz) - X(1e2)) * q, 18);
           g.restore();
           txt(g, L(key), X(1e2), yy - 9, { color: col, alpha: 0.95 });
-          txt(g, hz >= 1e6 ? `${nf(hz / 1e6)} MHz` : `${nf(hz / 1e3)} kHz`, X(hz) + 8, yy + 9, { mono: true, color: col, alpha: q });
+          const val = hz >= 1e6 ? `${nf(hz / 1e6)} MHz` : `${nf(hz / 1e3)} kHz`;
+          // a long bar leaves no room to its right on a phone: put the value inside the bar end, in the page colour
+          if (X(hz) + 8 + val.length * 9 > pad + W) txt(g, val, X(hz) - 8, yy + 9, { mono: true, color: th.bg, align: 'right', alpha: q });
+          else txt(g, val, X(hz) + 8, yy + 9, { mono: true, color: col, alpha: q });
         });
         txt(g, `1 : ${nf(F_BX / F_ST)}`, pad + W, by + 59, { mono: true, color: th.fg, align: 'right', alpha: 0.85 * clk.p(1.2, 0.5) });
         txt(g, L('logNote'), pad + W, by + 140, { color: th.fg, align: 'right', alpha: 0.55 });

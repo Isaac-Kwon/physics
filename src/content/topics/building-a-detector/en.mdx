@@ -1,0 +1,229 @@
+---
+topic: building-a-detector
+lang: en
+title: Building a Detector
+subtitle: What it takes to turn a sensor chip into a working instrument, followed through one real tracker
+description: "A sensor is only one part of a detector. Follow ALICE's inner tracker ITS2 from the physics question to its pixel chip, power, cooling, mechanics, production and design method."
+tagline: A sensor chip is the easy part. Everything around it is the detector.
+layers:
+  - { id: hook, title: A chip is not a detector }
+  - { id: requirements, title: From a question to numbers }
+  - { id: sensor, title: Designing the chip }
+  - { id: systems, title: Keeping the chip alive }
+  - { id: production, title: Building twenty-four thousand }
+  - { id: method, title: How a detector is designed }
+references:
+  - title: "Technical Design Report for the Upgrade of the ALICE Inner Tracking System"
+    author: "ALICE Collaboration — J. Phys. G 41 (2014) 087002 (CERN-LHCC-2013-024)"
+    url: "https://doi.org/10.1088/0954-3899/41/8/087002"
+    note: "Design report. The requirements, the chip, the stave, cooling, mechanics and the expected performance. The source of the design numbers on this page."
+  - title: "ALICE upgrades during the LHC Long Shutdown 2"
+    author: "ALICE Collaboration — JINST 19 (2024) P05062"
+    url: "https://doi.org/10.1088/1748-0221/19/05/P05062"
+    note: "Paper. What was actually built: the ALPIDE chip, the ITS2 modules and staves, power, readout, assembly, installation and commissioning."
+  - title: "ALICE Inner Tracking System Upgrade: construction and commissioning"
+    author: "D. Colella for the ALICE Collaboration — arXiv:1912.12188 (2019)"
+    url: "https://arxiv.org/abs/1912.12188"
+    note: "Conference proceedings. Short, with the production numbers: chips tested, yields, sites."
+  - title: "Upgrade of the ALICE Inner Tracking System"
+    author: "F. Reidt for the ALICE Collaboration — PoS (Vertex 2014) 007, arXiv:1411.1802"
+    url: "https://arxiv.org/abs/1411.1802"
+    note: "Conference proceedings. A readable summary of the requirements table and of the prototype chips of 2014."
+  - title: "Material Budget Calculation of the new Inner Tracking System, ALICE"
+    author: "W. Poonsawat, C. Kobdaj, M. Sitta, Y. Yan — arXiv:1706.02110 (2017)"
+    url: "https://arxiv.org/abs/1706.02110"
+    note: "Paper. How the material of each stave component adds up, with the outer-barrel breakdown from the design report."
+  - title: "Particle Detectors: Fundamentals and Applications"
+    author: "Hermann Kolanoski, Norbert Wermes — Oxford University Press (2020)"
+    note: "Textbook. Tracking, vertexing, multiple scattering and the design of silicon trackers, for physics students."
+  - title: "Passage of particles through matter"
+    author: "Particle Data Group — Review of Particle Physics"
+    url: "https://pdg.lbl.gov/"
+    note: "Review. Radiation lengths and the multiple-scattering formula used in the figures."
+asOf: "2025"
+draft: true
+---
+
+<Layer id="hook">
+  <Scene id="bld.hook">
+    <Step state="chip">This is a sensor: one silicon chip, 15 by 30 millimetres, with half a million pixels. On its own it measures nothing.</Step>
+    <Step state="stave">It needs power, a way to send its data out, something to carry its heat away, and something to hold it in place to a few micrometres.</Step>
+    <Step state="barrel">Then it needs twenty-four thousand siblings. ALICE's inner tracker, ITS2, wraps 24,120 of these chips in seven layers around the beam pipe.</Step>
+    <Step state="share">In the outer layers, the silicon chips are a tenth or less of the material a particle has to cross. The rest is everything that makes the silicon work.</Step>
+  </Scene>
+
+  <BigNumber value={24120} unit="pixel chips" caption="The number of ALPIDE chips in ALICE's inner tracking system ITS2, about ten square metres of silicon and 12.5 billion pixels, running since 2022." />
+
+  A detector is not a sensor with a box around it. It is a large engineering project: a chip designed for one purpose, and around it power, cooling, mechanics, readout, production and installation, each designed for the same purpose. This page follows one detector through all of it. Every part pulls on every other, and that is the main thing to take away.
+
+  <Bridge id="bld-hook-to-det-design" />
+</Layer>
+
+<Layer id="requirements">
+  Every detector starts with a question. For ITS2 it was: can we see particles containing charm and beauty quarks, at low momentum, in every lead–lead collision?
+
+  <Figure kind="schematic" caption="Schematic: a short-lived particle decays a fraction of a millimetre from the collision; its daughters miss the collision point. Then the requirements this sets, before (ITS1, until 2018) and after (ITS2). Not to scale.">
+    <Scene id="bld.requirements">
+      <Step state="decay">
+        A D⁰ meson, which contains a charm quark, lives only long enough to fly about a tenth of a millimetre. Then it decays into two lighter particles.
+      </Step>
+      <Step state="miss">
+        Traced back, the two tracks miss the collision point by some tens of micrometres. The detector must measure that miss. Hit precision and scattering in the material both blur it.
+      </Step>
+      <Step state="radius">
+        **Close.** The first layer must sit as near the beam as possible. ALICE shrank its beam pipe and moved the first layer from 39 to 23 millimetres.
+      </Step>
+      <Step state="material">
+        **Thin.** Every layer scatters particles a little. The inner layers may be only 0.3 per cent of a radiation length thick: less than a third of a millimetre of silicon.
+      </Step>
+      <Step state="pitch">
+        **Fine.** Pixels about 30 micrometres on a side, instead of 50 by 425, give points to 5 micrometres and separate tracks in crowded collisions.
+      </Step>
+      <Step state="rate">
+        **Fast.** Fifty thousand lead–lead collisions a second, and all of them read out. The old detector managed about one thousand.
+      </Step>
+      <Step state="radiation">
+        **Tough.** Close to the beam, the chips must survive years of radiation, with a safety factor of ten.
+      </Step>
+      <Step state="table">
+        Together these numbers are the specification. None can be met without touching the others. Designing the detector means meeting all of them at once.
+      </Step>
+    </Scene>
+  </Figure>
+
+  <Deeper title="Why closer and thinner, in one formula">
+    The impact parameter $d_0$ is the distance by which a track, extrapolated back, misses the collision point. Its resolution has two parts,
+
+    $$\sigma_{d_0}^2 \approx \sigma_\text{geom}^2 + \left(r_1\,\theta_0\right)^2, \qquad \theta_0 = \frac{13.6\ \text{MeV}}{\beta c p}\sqrt{\frac{x}{X_0}}\left(1 + 0.038\ln\frac{x}{X_0}\right).$$
+
+    The first part comes from the hit precision and the lever arm of the layers. The second is multiple scattering in the material $x/X_0$ crossed before the first measurement, at radius $r_1$. It grows as $1/p$, so at low momentum it dominates. Halving $r_1$ halves it; quartering the material halves it too. For three layers at 23, 31 and 39 mm with 5 µm points, plus the beryllium beam pipe and a first layer of 0.36 % $X_0$, the formula gives about 40 µm at $p = 0.5$ GeV/c, roughly three times better than ITS1.
+  </Deeper>
+</Layer>
+
+<Layer id="sensor">
+  The pixel chip came next. ALICE could not buy one that met the table, so it designed its own: ALPIDE.
+
+  <Figure kind="schematic" caption="Schematic: the ALPIDE chip, its pixel and its power budget. The layer thicknesses in the cross-section are drawn to scale; the circuit blocks are symbolic.">
+    <Scene id="bld.chip">
+      <Step state="floorplan">
+        **A camera chip, adapted.** ALPIDE is made in a commercial 180-nanometre process built for image sensors, the kind in phone cameras. It has 512 × 1024 pixels, each 27 by 29 micrometres. A thin strip along one edge holds the circuits that talk to the outside world.
+      </Step>
+      <Step state="pixel">
+        **Everything inside the pixel.** Each pixel has its own amplifier, discriminator and memory, sitting next to a tiny collection electrode. They are shielded in a deep well, so they do not steal the charge. A pixel fires when more than about 100 electrons arrive. Its noise is only about 4 electrons.
+      </Step>
+      <Step state="power">
+        **Power is heat.** Each pixel draws only about 40 nanowatts. A whole chip, with its digital logic and its data link, draws about 0.2 watts: about 47 milliwatts per square centimetre. The design report allowed up to 300. Every milliwatt saved here is cooling, cables and material saved later.
+      </Step>
+      <Step state="thin">
+        **Thin enough to bend.** The chips are ground down to 50 micrometres for the inner layers and 100 for the outer ones. Fifty micrometres of silicon is only 0.05 per cent of a radiation length. Such a chip is as flexible as paper and has to be handled with vacuum tools.
+      </Step>
+    </Scene>
+  </Figure>
+
+  Because the sensor and its electronics are one piece of silicon, there are no bump bonds and no separate readout chip, and the chips come out of an ordinary commercial production line. That choice made ten square metres affordable. How the charge is collected inside such a pixel is shown, step by step, on the Semiconductor Detectors page.
+
+  <Bridge id="bld-sensor-to-sc-zoo" />
+</Layer>
+
+<Layer id="systems">
+  A chip on a table is still not a detector. In ITS2, the smallest unit that works on its own is the **stave**: a long strip of chips with its own power, data lines, cooling and support. Take one apart.
+
+  <Explainer id="its2-stave" />
+
+  Seen this way, each layer of the stave is somebody's design project, and each one adds material. The next figure counts that material for an outer-barrel stave, where the numbers are larger and easier to see.
+
+  <Figure kind="schematic" caption="Material of one outer-barrel half-stave of ITS2, by component, from the design report. Then the inner layers of three generations of ALICE trackers. Values in per cent of a radiation length.">
+    <Scene id="bld.material">
+      <Step state="breakdown">
+        **Where the material goes.** A particle crossing an outer stave meets about 0.8 per cent of a radiation length. The largest single part is the aluminium power bus, which has to carry amperes over one and a half metres. Then cooling water, the module, and the carbon frame.
+      </Step>
+      <Step state="silicon">
+        **And the sensor?** The silicon chips themselves are about 0.05 per cent in this table, one fifteenth of the total. The outer chips were finally made 100 micrometres thick, which doubles that: still about a tenth. A detector designer spends most of the material budget on the systems around the sensor.
+      </Step>
+      <Step state="generations">
+        **Three generations.** Per inner layer, ITS1 had about 1.1 per cent, ITS2 0.36 per cent as built, and ITS3 aims for 0.07 per cent, by removing nearly everything except the silicon.
+      </Step>
+    </Scene>
+  </Figure>
+
+  Behind the staves are the services that never appear in a picture of the detector.
+
+  <Figure kind="schematic" caption="Schematic: how power reaches the ITS2 chips and how their data leave. Counts and rates from the ALICE papers; cable routes simplified.">
+    <Scene id="bld.services">
+      <Step state="power">
+        **Power.** 142 power boards outside the detector feed every module with 1.8 volts, plus a small negative voltage for the sensor. Thin cables mean voltage drops, so every supply line passes through its own regulator on the power boards and is monitored from the control room.
+      </Step>
+      <Step state="data">
+        **Data.** Each inner chip sends its hits at 1.2 gigabits per second down up to 8 metres of copper. There, 192 readout boards, one per stave, built around programmable chips (FPGAs), collect them and send them on over optical fibre to the computers of the counting room.
+      </Step>
+      <Step state="rate">
+        **Every collision.** Nothing selects which collisions ITS2 keeps: the chips are read out frame after frame, continuously, and software sorts the stream into events. The chain is designed to saturate only at about 200,000 lead–lead collisions a second, four times what the LHC delivers.
+      </Step>
+    </Scene>
+  </Figure>
+
+  <Bridge id="bld-systems-to-sig-trigger" />
+</Layer>
+
+<Layer id="production">
+  A design that works once must then be built twenty-four thousand times, by people in a dozen countries, without one fault that cannot be found.
+
+  <Figure kind="schematic" caption="Schematic: production of ITS2, from tested chips to installed staves, and its commissioning. Counts, yields and dates from the ALICE papers.">
+    <Scene id="bld.production">
+      <Step state="test">
+        **Test every chip.** From 2017 to 2019 almost 40,000 chips were tested one by one, at CERN and in Korea, About 64 per cent were good enough for the detector; the others failed one test or another. A yield like this has to be planned from the start.
+      </Step>
+      <Step state="modules">
+        **Modules.** A machine aligns the chips to better than 5 micrometres, the flexible circuit is glued on, and every chip is wire-bonded and tested again. Thirteen sites in North America, Europe and Asia did this work. The 2,500 outer modules took 80 weeks.
+      </Step>
+      <Step state="staves">
+        **Staves.** Modules are glued to the cooled carbon structures. Only 73 per cent of the inner staves passed every test; enough were built to fill the inner barrel twice, 95 good staves. The staves are then mounted on their support rings, each positioned to within a few micrometres and measured.
+      </Step>
+      <Step state="install">
+        **Installation.** The outer barrel went into ALICE from March 2021 and the inner barrel in May 2021. The inner half-barrels slid in around the beam pipe with about a millimetre to spare, watched by cameras.
+      </Step>
+      <Step state="commission">
+        **Commissioning.** Then the work moves to software. Thresholds are tuned in every pixel. Noisy pixels, fewer than one in ten thousand, are masked. False hits drop to about one per hundred million pixels per collision, far below what was required. Tracks from cosmic rays, and later from collisions, then align the detector: the measured tracks themselves show where each chip really sits.
+      </Step>
+    </Scene>
+  </Figure>
+
+  <Deeper title="Yield arithmetic">
+    If each of $n$ steps succeeds with probability $y_i$, the fraction of good final objects is $Y = \prod_i y_i$. For outer-barrel modules and staves, ALICE planned with $0.82 \times 0.90 \approx 0.74$ and achieved about $0.84 \times 0.9 \approx 0.76$. The number of parts to order is then the number needed divided by $Y$, plus spares. The same logic applies to chips: 24,120 installed chips with a chip yield of 0.64 and losses in later steps meant testing about 40,000. A detector's schedule is set as much by these yields as by its physics.
+  </Deeper>
+</Layer>
+
+<Layer id="method">
+  How does anyone design something where every part pulls on every other? Not in one pass. The detector is designed in a loop, many times, over about a decade.
+
+  <Figure kind="schematic" caption="Schematic: the design loop of a detector, the couplings between its parts, and the timeline of ITS2. Dates from the ALICE papers.">
+    <Scene id="bld.design-loop">
+      <Step state="loop">
+        **A loop, not a line.** Requirements come from physics. Simulation tests whether a design meets them: the tracking performance, but also heat flow and mechanical sag. Prototypes are built and measured on the bench and in test beams. A design report is reviewed by outside experts. Every step can send the design back to an earlier one. Only then does production start.
+      </Step>
+      <Step state="coupled">
+        **Everything is coupled.** Faster readout needs more power. More power needs more cooling. More cooling means more pipes and water, more material, more scattering, and a worse impact parameter. Smaller pixels mean more circuits per square centimetre, so again more power. A choice made for one part is paid for by another.
+      </Step>
+      <Step state="timeline">
+        **Ten years.** ITS2 went from the conceptual design in 2012 and the design report in 2013 through five generations of prototype chips, from 2012 to 2016, to production from 2017 to 2019, installation in 2021 and first collisions in 2022. The chip was still changing while the cooling and the staves were designed, so they were designed with margins.
+      </Step>
+      <Step state="next">
+        **The next generation.** ITS2's lesson is visible in the material figure: most of it is not silicon. ITS3, planned for the next upgrade, removes almost everything else. Wafer-sized chips, bent into half-cylinders, hold themselves up and are cooled by air.
+      </Step>
+    </Scene>
+  </Figure>
+
+  <Deeper title="The trade-off in numbers">
+    Take the toy model of the stave figure. A layer of $x/X_0 = 0.36\,\%$ contains roughly $0.08\,\%$ of cooling: plate, pipes and water. Doubling that cooling halves the temperature rise of the chips but adds $0.08\,\%$, and at $p = 0.5$ GeV/c the impact-parameter resolution gets worse by a few micrometres, several per cent. At the 300 mW/cm² the design report allowed, the cooling could not be thinned much. At the 47 mW/cm² ALPIDE actually reached, the same plate gives a rise of less than one kelvin ($16\ \text{K cm}^2/\text{W} \times 0.047\ \text{W/cm}^2$), so there is room to take material away. That is the opening ITS3 uses: chips with low power density, cooled by air, with the material left to the silicon.
+  </Deeper>
+
+  A detector is the sum of such decisions. Each one is made for a reason that comes from the physics question at the start, and each one is paid for somewhere else. ALICE's next tracker is the answer to what ITS2 taught.
+
+  <Bridge id="bld-method-to-sc-its3" />
+
+  The arrow also points the other way. Detectors built for physics, such as these pixel chips, later turn into technology for medicine, industry and space, which is the subject of a page of its own.
+
+  <Bridge id="bld-method-to-imp" />
+
+  This page uses simplified pictures and representative numbers, not data. For detail, start with the design report and the papers in the references below.
+</Layer>

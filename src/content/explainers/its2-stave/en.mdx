@@ -1,0 +1,30 @@
+---
+explainer: its2-stave
+lang: en
+topic: building-a-detector
+layer: systems
+scene: bld.stave
+title: "Inside an ITS2 stave"
+summary: "Chips, flex circuit, cold plate and carbon frame of ALICE's inner tracker, taken apart layer by layer"
+---
+
+<Scene id="bld.stave">
+  <Step state="assembled">
+    One inner-barrel stave of ITS2: nine chips in a row, 27 centimetres long and 1.5 centimetres wide. The structure that carries and cools them weighs 1.4 grams. Drag to turn it.
+  </Step>
+  <Step state="flex">
+    **The flexible circuit.** On top of the chips lies a flexible printed circuit of polyimide with aluminium conductors 25 micrometres thick. It brings in 1.8 volts and takes out the data, 1.2 gigabits per second from every chip, through fine wire bonds. Aluminium instead of copper: less material, at the price of more resistance, yet the voltage drops by less than 50 millivolts along the stave.
+  </Step>
+  <Step state="chips">
+    **The chips.** Nine ALPIDE chips, 50 micrometres thin, sit side by side with 150-micrometre gaps, placed to better than 5 micrometres. Together they dissipate about 2 watts.
+  </Step>
+  <Step state="cold-plate">
+    **The cold plate.** The chips are glued to a sheet of high-conductivity carbon fibre with two polyimide pipes inside, a millimetre wide. Water flows through them below atmospheric pressure: if a pipe leaks, it sucks in air instead of spraying water on the electronics. The water must stay above the dew point, and the chips below 30 °C, within 5 K of each other.
+  </Step>
+  <Step state="frame">
+    **The space frame.** A truss of carbon-fibre filaments holds the stave straight and stiff while adding as little material as possible. The stave is fixed only at its two ends, so the frame alone must keep the chips in place to a few micrometres.
+  </Step>
+  <Step state="tradeoff">
+    **The trade-off.** Now operate it. More cooling material keeps the chips cooler, but particles scatter more and the impact parameter gets worse. More power, for faster or finer chips, heats them up. The figure uses a simple model: the temperature rise scales with power and inversely with the cooling material, and scattering follows the standard formula.
+  </Step>
+</Scene>

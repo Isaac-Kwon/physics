@@ -254,6 +254,137 @@ links:
       en: Thousands of tracks per collision, sorted by particle type.
       ko: 충돌 한 번에 수천 개의 궤적을 입자 종류별로.
       it: Migliaia di tracce per collisione, ordinate per tipo di particella.
+  # building-a-detector (wave 10, B12). ko/it reasons are left empty for the translation pass.
+  - id: bld-hook-to-det-design
+    from: building-a-detector#hook
+    to: detectors#design
+    related: true
+    reason:
+      en: The general trade-offs of detector design, from momentum resolution to radiation.
+      ko: ""
+      it: ""
+  - id: bld-sensor-to-sc-zoo
+    from: building-a-detector#sensor
+    to: semiconductor-detectors#zoo
+    related: true
+    reason:
+      en: How a monolithic pixel collects its charge, step by step in 3D.
+      ko: ""
+      it: ""
+  - id: bld-systems-to-sig-trigger
+    from: building-a-detector#systems
+    to: signal-to-data#trigger
+    related: true
+    reason:
+      en: What happens to the data after the readout boards, including continuous readout.
+      ko: ""
+      it: ""
+  - id: bld-method-to-sc-its3
+    from: building-a-detector#method
+    to: semiconductor-detectors#case-its3
+    related: true
+    reason:
+      en: The next generation removes the support systems, leaving almost only silicon.
+      ko: ""
+      it: ""
+  - id: bld-method-to-imp
+    from: building-a-detector#method
+    to: science-to-technology#hook
+    related: true
+    reason:
+      en: The other direction, from detectors built for physics to technology used elsewhere.
+      ko: ""
+      it: ""
+  - id: det-design-to-bld-hook
+    from: detectors#design
+    to: building-a-detector#hook
+    related: true
+    reason:
+      en: One real tracker followed from the physics question to power, cooling, mechanics and production.
+      ko: ""
+      it: ""
+  - id: sc-research-to-bld-systems
+    from: semiconductor-detectors#research
+    to: building-a-detector#systems
+    related: false
+    reason:
+      en: What surrounds a pixel chip in a real detector, from flex circuit to cooling and support.
+      ko: ""
+      it: ""
+  - id: sc-its3-to-bld-method
+    from: semiconductor-detectors#case-its3
+    to: building-a-detector#method
+    related: false
+    reason:
+      en: Why ITS3 removes the support systems, from how ITS2 was designed.
+      ko: ""
+      it: ""
+
+  # --- science-to-technology (wave 10, W10-impact) ---
+  - id: imp-body-to-sc-zoo
+    from: science-to-technology#body
+    to: semiconductor-detectors#zoo
+    related: true
+    reason:
+      en: "How silicon photomultipliers and hybrid pixel chips work, the physics behind PET and Medipix."
+      ko: ""
+      it: ""
+  - id: imp-bragg-to-det-interactions
+    from: science-to-technology#body
+    to: detectors#interactions
+    related: true
+    reason:
+      en: "Why a charged particle loses most energy just before it stops: the Bethe–Bloch curve."
+      ko: ""
+      it: ""
+  - id: imp-reactor-to-nu-detection
+    from: science-to-technology#matter
+    to: neutrinos#detection
+    related: true
+    reason:
+      en: "How a detector catches a reactor antineutrino by inverse beta decay."
+      ko: ""
+      it: ""
+  - id: imp-web-to-sig-storage
+    from: science-to-technology#information
+    to: signal-to-data#storage
+    related: false
+    reason:
+      en: "The data problem that physics collaborations still face: formats, the computing grid, analysis."
+      ko: ""
+      it: ""
+  - id: imp-tes-to-dm-direct
+    from: science-to-technology#information
+    to: dark-matter#direct-detection
+    related: true
+    reason:
+      en: "Cryogenic detectors that read a nuclear recoil as a tiny rise in temperature."
+      ko: ""
+      it: ""
+  - id: imp-pattern-to-bld-requirements
+    from: science-to-technology#pattern
+    to: building-a-detector#requirements
+    related: true
+    reason:
+      en: "The other direction: how a physics goal becomes a list of extreme specifications for engineers."
+      ko: ""
+      it: ""
+  - id: sc-sipm-to-imp-body
+    from: semiconductor-detectors#zoo
+    to: science-to-technology#body
+    related: true
+    reason:
+      en: "From the positron to PET, and other tools that left physics for medicine."
+      ko: ""
+      it: ""
+  - id: sc-hybrid-to-imp-body
+    from: semiconductor-detectors#zoo
+    to: science-to-technology#body
+    related: false
+    reason:
+      en: "How pixel chips built for collider tracking became spectral X-ray imaging and space dosimetry."
+      ko: ""
+      it: ""
 
 primers:
   - { id: ionization, origin: detectors#interactions, usedBy: [semiconductor-detectors#intuition, heavy-ion#detection] }

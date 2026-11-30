@@ -18,6 +18,8 @@ export const TOPIC_IDS = [
   'observation',
   'detectors',
   'signal-to-data',
+  'building-a-detector',
+  'science-to-technology',
 ] as const;
 export type TopicId = (typeof TOPIC_IDS)[number];
 
@@ -186,10 +188,51 @@ export const TOPICS: Record<TopicId, TopicDef> = {
       { id: 'storage', tier: 'T4' },
     ],
   },
+  'building-a-detector': {
+    id: 'building-a-detector',
+    kind: 'tool',
+    scaleLog10: null,
+    accent: '#ff9466',
+    accent2: '#7cc4ff',
+    accentLight: '#b0431a',
+    accent2Light: '#1b62a6',
+    released: true,
+    readingMinutes: 18,
+    heroScene: 'bld.hook',
+    layers: [
+      { id: 'hook', tier: 'T0' },
+      { id: 'requirements', tier: 'T1' },
+      { id: 'sensor', tier: 'T2' },
+      { id: 'systems', tier: 'T3' },
+      { id: 'production', tier: 'T3' },
+      { id: 'method', tier: 'T4' },
+    ],
+  },
+  'science-to-technology': {
+    id: 'science-to-technology',
+    kind: 'tool',
+    scaleLog10: null,
+    accent: '#f2d45c',
+    accent2: '#d7a6ff',
+    accentLight: '#856a00',
+    accent2Light: '#7a3fb0',
+    released: true,
+    readingMinutes: 16,
+    heroScene: 'imp.timeline',
+    layers: [
+      { id: 'hook', tier: 'T0' },
+      { id: 'two-answers', tier: 'T1' },
+      { id: 'body', tier: 'T2' },
+      { id: 'matter', tier: 'T2' },
+      { id: 'information', tier: 'T2' },
+      { id: 'pattern', tier: 'T3' },
+      { id: 'knowing', tier: 'T3' },
+    ],
+  },
 };
 
 /** Display order only, not reading order (PLAN §2.3). */
-export const TOPIC_ORDER: TopicId[] = ['dark-matter', 'neutrinos', 'observation', 'detectors', 'signal-to-data', 'semiconductor-detectors', 'heavy-ion'];
+export const TOPIC_ORDER: TopicId[] = ['dark-matter', 'neutrinos', 'observation', 'detectors', 'signal-to-data', 'building-a-detector', 'science-to-technology', 'semiconductor-detectors', 'heavy-ion'];
 
 export const PRIMER_IDS = [
   'ionization',

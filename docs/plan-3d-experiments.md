@@ -61,7 +61,7 @@ stale keys were removed in `2b0e268`, `78d9bb9`; e.g. old 2D `sc.walkthrough-lga
 - ko/it labels for all wave 7/8 `scene.*` keys (KPS glossary): `2b0e268` (ko), `78d9bb9` (it).
 - MDX fix in en/ko/it for testbeam step 2 ("The cluster size tells about charge sharing": the simulation has no charge
   sharing): `af500c1`.
-- FEEDBACK.md item moved to 해결됨 (2026-11-30).
+- FEEDBACK.md item resolved (2026-11-30), now in `docs/RESOLVED.md`.
 - Session `-52` built `det.walkthrough-dual-readout` and `det.walkthrough-bic` (`56005ca`).
 - Later figures in the same standard: KATRIN (wave 9, `1517f80`), DarkSide-20k/-50 and KNO (wave 11, `0c2fabd`, `186c50a`).
 - Start condition (met): began after session `-2c`'s wave 6 (phone labels + detailed big structures) was committed.

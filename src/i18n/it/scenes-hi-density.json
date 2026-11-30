@@ -1,5 +1,5 @@
 {
-  "scene.hi.phase-diagram-density.xaxis": "densità barionica netta $n_B/n_0$ (scala a radice quadrata)",
+  "scene.hi.phase-diagram-density.xaxis": "densità barionica netta $n_B/n_0$",
   "scene.hi.phase-diagram-density.yaxis": "temperatura T (MeV)",
   "scene.hi.phase-diagram-density.earlyUniverse": "universo primordiale · palla di fuoco di LHC",
   "scene.hi.phase-diagram-density.cooling": "raffreddamento",

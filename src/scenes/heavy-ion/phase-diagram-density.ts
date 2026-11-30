@@ -1,8 +1,9 @@
 /**
  * hi.phase-diagram-density — Canvas2D. The QCD phase diagram, T (MeV) against net baryon density n_B/n_0 (wave 11).
  * Same states and story as hi.phase-diagram (the μ_B version, kept and still in the scene gallery); the model is carried
- * over from ./_hi8-phase.ts through ./_hi11-density.ts (ideal hadron resonance gas). The x axis is a square-root scale
- * (AXIS_POW in _hi11-density.ts) so that the hadron gas (n_B ≲ 0.7 n_0) and neutron-star cores (several n_0) both fit.
+ * over from ./_hi8-phase.ts through ./_hi11-density.ts (ideal hadron resonance gas). The x axis is linear, 0–4 n_0;
+ * AXIS_POW = 0.5 in _hi11-density.ts switches to the first version's square-root scale (0–6 n_0). Label positions that
+ * depend on the scale are in LAY below, one set per scale.
  * States are cumulative: each state adds a feature and keeps the earlier ones (except `horn`, a temporary inset).
  *   axes · early-universe · crossover · nuclear-matter · liquid-gas · neutron-star · unknown-region · first-order · horn ·
  *   critical-point · energy-scan (scrub: √s_NN 5020 → 3 GeV) · freezeout-curve (scrub) · experiments
@@ -21,7 +22,67 @@ import { FONT_MONO, FONT_SANS, plot, plotRect } from '../shared/plot';
 import { HI } from '../../data/heavy-ion';
 import { arrowHead } from './_s1-common';
 import { CP, MU_LATTICE, muOfS, tOfS } from './_hi8-phase';
-import { AXIS_TICKS, CP_N, LG_NC, LG_TC, axU, cpRegion, crossoverLine, lgBranches, mixedEdges, nLattice, nOfS, nPeak, sOfMaxN } from './_hi11-density';
+import { AXIS_TICKS, AXIS_TICKS_NARROW, CP_N, LG_NC, LG_TC, LINEAR, axU, cpRegion, crossoverLine, lgBranches, mixedEdges, nLattice, nOfS, nPeak, sOfMaxN } from './_hi11-density';
+
+/** Label layout as [axis fraction u, T (MeV)] (desktop; `n` = phones where it differs), one set per axis scale. */
+type P = readonly [number, number];
+interface Lay {
+  plasma: P;
+  plasmaN: P;
+  hadronGas: P;
+  crossover: P;
+  crossoverAlign: CanvasTextAlign;
+  tcRange: P;
+  liquidGas: P;
+  liquidGasAlign: CanvasTextAlign;
+  freezeout: P;
+  freezeoutN: P;
+  criticalPoint: P;
+  firstOrder: P;
+  firstOrderN: P;
+  unexplored: P;
+  unexploredN: P;
+  q: P;
+}
+const LAY: Lay = LINEAR
+  ? {
+      plasma: [0.6, 182],
+      plasmaN: [0.74, 192],
+      hadronGas: [0.1, 47],
+      crossover: [0.19, 165],
+      crossoverAlign: 'left',
+      tcRange: [0.19, 153],
+      liquidGas: [0.015, 34],
+      liquidGasAlign: 'left',
+      freezeout: [0.25, 139],
+      freezeoutN: [0.25, 139],
+      criticalPoint: [0.2, 124],
+      firstOrder: [0.45, 96],
+      firstOrderN: [0.45, 96],
+      unexplored: [0.64, 162],
+      unexploredN: [0.6, 156],
+      q: [0.86, 128],
+    }
+  : {
+      plasma: [0.42, 182],
+      plasmaN: [0.74, 192],
+      hadronGas: [0.1, 100],
+      crossover: [0.19, 137],
+      crossoverAlign: 'center',
+      tcRange: [0.012, 121],
+      liquidGas: [0.235, 36],
+      liquidGasAlign: 'right',
+      freezeout: [0.36, 152],
+      freezeoutN: [0.03, 104],
+      criticalPoint: [0.53, 124],
+      firstOrder: [0.53, 96],
+      firstOrderN: [0.5, 96],
+      unexplored: [0.64, 162],
+      unexploredN: [0.6, 156],
+      q: [0.86, 128],
+    };
+/** Merger remnants: a few n_0, tens of MeV (schematic patch). */
+const MERGER_N: P = [2, 4];
 
 const STATES = ['axes', 'early-universe', 'crossover', 'nuclear-matter', 'liquid-gas', 'neutron-star', 'unknown-region', 'first-order', 'horn', 'critical-point', 'energy-scan', 'freezeout-curve', 'experiments'] as const;
 const IX = Object.fromEntries(STATES.map((s, i) => [s, i])) as Record<(typeof STATES)[number], number>;
@@ -126,7 +187,7 @@ const mod: SceneModule = {
     function draw(g: CanvasRenderingContext2D, W: number, H: number) {
       const narrow = W < 520;
       const r = plotRect(W, H, { l: narrow ? 46 : 62, r: narrow ? 26 : 28, t: 34, b: 52 });
-      const ticks = AXIS_TICKS.filter((n) => !narrow || ![0.25, 3, 5].includes(n)).map((n) => ({ v: axU(n), label: fmt(n, 2) }));
+      const ticks = (narrow ? AXIS_TICKS_NARROW : AXIS_TICKS).map((n) => ({ v: axU(n), label: fmt(n, 2) }));
       const p = plot(g, ctx, r, { min: 0, max: 1, label: L('xaxis'), ticks }, { min: 0, max: T_MAX, label: L('yaxis'), ticks: [0, 50, 100, 150, 200].map((v) => ({ v, label: fmt(v) })) });
       p.axes();
       const Y = p.Y;
@@ -237,8 +298,9 @@ const mod: SceneModule = {
         g.globalAlpha = 0.3 * aUnk;
         g.strokeRect(x0, yTop, x1 - x0, yBot - yTop);
         g.restore();
-        txt('?', 0.86, narrow ? 130 : 128, { a: 0.55 * aUnk, align: 'center', size: narrow ? 32 : 44 });
-        txt(L('unexplored'), narrow ? 0.6 : 0.64, narrow ? 156 : 162, { a: 0.8 * aUnk, align: 'center', italic: true });
+        txt('?', LAY.q[0], LAY.q[1], { a: 0.55 * aUnk, align: 'center', size: narrow ? 32 : 44 });
+        const pu = narrow ? LAY.unexploredN : LAY.unexplored;
+        txt(L('unexplored'), pu[0], pu[1], { a: 0.8 * aUnk, align: 'center', italic: true });
       }
       // ---- dense regions (deep red family)
       const aNS = a[IX['neutron-star']];
@@ -260,11 +322,13 @@ const mod: SceneModule = {
         g.fillStyle = '#d96a3a';
         g.globalAlpha = 0.17 * aNS;
         g.beginPath();
-        g.ellipse((XN(2.3) + XN(4.9)) / 2, Y(55), (XN(4.9) - XN(2.3)) / 2, Y(30) - Y(55), 0, 0, Math.PI * 2);
+        const xm0 = XN(MERGER_N[0]);
+        const xm1 = XN(MERGER_N[1]);
+        g.ellipse((xm0 + xm1) / 2, Y(55), (xm1 - xm0) / 2, Y(30) - Y(55), 0, 0, Math.PI * 2);
         g.fill();
         g.restore();
         txt(L('neutronStars'), narrow ? 0.84 : 0.8, 22, { align: 'center', a: 0.9 * aNS });
-        txt(L('mergers'), 0.765, 86, { align: 'center', a: 0.8 * aNS });
+        txtAt(L('mergers'), (xm0 + xm1) / 2, 86, { align: 'center', a: 0.8 * aNS });
       }
       // ---- crossover band (hadron side, mapped from T_c(μ_B))
       if (aCross > 0.01) {
@@ -294,10 +358,11 @@ const mod: SceneModule = {
         g.stroke();
         g.restore();
         const hi = idx === IX.crossover ? 0.95 : 0.8;
-        txt(L('plasma'), narrow ? 0.74 : 0.42, narrow ? 192 : 182, { align: 'center', a: hi * aCross });
-        txt(L('hadronGas'), 0.1, 100, { align: 'center', a: hi * aCross });
-        if (!(narrow && idx >= IX['energy-scan'])) txt(L('crossover'), 0.19, 137, { align: 'center', a: hi * aCross });
-        txt(L('tcRange'), 0.012, 121, { mono: true, a: 0.85 * aCross });
+        const pp = narrow ? LAY.plasmaN : LAY.plasma;
+        txt(L('plasma'), pp[0], pp[1], { align: 'center', a: hi * aCross });
+        txt(L('hadronGas'), LAY.hadronGas[0], LAY.hadronGas[1], { align: 'center', a: hi * aCross });
+        if (!(narrow && idx >= IX['energy-scan'])) txt(L('crossover'), LAY.crossover[0], LAY.crossover[1], { align: LAY.crossoverAlign, a: hi * aCross });
+        txt(L('tcRange'), LAY.tcRange[0], LAY.tcRange[1], { mono: true, a: 0.85 * aCross });
       }
       // ---- early universe / LHC marker (n_B ≈ 0)
       const aEU = a[IX['early-universe']];
@@ -344,8 +409,8 @@ const mod: SceneModule = {
         g.arc(XN(LG_NC), Y(LG_TC), 3.2, 0, Math.PI * 2);
         g.fill();
         g.restore();
-        txt(L('liquidGas'), 0.235, 36, { align: 'right', a: 0.9 * aLG });
-        txt(L('liquidGasT'), 0.235, 26, { align: 'right', mono: true, a: 0.8 * aLG });
+        txt(L('liquidGas'), LAY.liquidGas[0], LAY.liquidGas[1], { align: LAY.liquidGasAlign, a: 0.9 * aLG });
+        txt(L('liquidGasT'), LAY.liquidGas[0], LAY.liquidGas[1] - 10, { align: LAY.liquidGasAlign, mono: true, a: 0.8 * aLG });
       }
       // ---- nuclear matter: (n_0, 0)
       if (aNM > 0.01) {
@@ -375,8 +440,9 @@ const mod: SceneModule = {
         g.setLineDash([7, 5]);
         g.stroke();
         g.restore();
-        txt(L('firstOrder'), narrow ? 0.5 : 0.53, 96, { a: 0.9 * aFO });
-        if (!narrow) txt(L('hypothesis'), 0.53, 84, { a: 0.7 * aFO, italic: true });
+        const pf = narrow ? LAY.firstOrderN : LAY.firstOrder;
+        txt(L('firstOrder'), pf[0], pf[1], { a: 0.9 * aFO });
+        if (!narrow) txt(L('hypothesis'), pf[0], pf[1] - 12, { a: 0.7 * aFO, italic: true });
       }
       const aC = a[IX['critical-point']];
       if (aC > 0.01) {
@@ -399,8 +465,8 @@ const mod: SceneModule = {
         g.lineWidth = 1.8;
         g.stroke();
         g.restore();
-        txt(L('criticalPoint'), narrow ? 0.5 : 0.53, 124, { a: 0.95 * aC });
-        if (!narrow) txt(L('somewhere'), 0.53, 112, { a: 0.7 * aC, italic: true });
+        txt(L('criticalPoint'), LAY.criticalPoint[0], LAY.criticalPoint[1], { a: 0.95 * aC });
+        if (!narrow) txt(L('somewhere'), LAY.criticalPoint[0], LAY.criticalPoint[1] - 12, { a: 0.7 * aC, italic: true });
       }
       // ---- horn (B8): NA49's K⁺/π⁺ maximum, as an inset over the hadron-gas corner, linked to its freeze-out point
       const aH = a[IX.horn];
@@ -508,11 +574,13 @@ const mod: SceneModule = {
             const lab = `${fmt(q.s, 1)} GeV`;
             // 200 GeV sits next to the y axis and under the 'early universe' note: label it below, to the right
             const lowRight = Math.abs(q.s - 200) < 1;
-            const right = Math.abs(q.s - 7.7) < 0.1; // at the turning point: label to the right of the curve
+            // at the turning point, and (linear axis) next to the y axis: label to the right of the point
+            const right = Math.abs(q.s - 7.7) < 0.1 || (LINEAR && q.s < 5);
             txtAt(lab, XN(q.n) + (lowRight || right ? 9 : 0), q.T + (lowRight ? -10 : right ? 0 : 13), { mono: true, a: 0.75 * vis * aCurve, align: lowRight || right ? 'left' : 'center' });
           }
         }
-        txt(L('freezeout'), narrow ? 0.03 : 0.36, narrow ? 104 : 152, { a: 0.9 * aCurve * (idx >= IX.experiments ? 0.5 : 1), align: 'left' });
+        const pz = narrow ? LAY.freezeoutN : LAY.freezeout;
+        txt(L('freezeout'), pz[0], pz[1], { a: 0.9 * aCurve * (idx >= IX.experiments ? 0.5 : 1), align: 'left' });
         // the turning point: the densest freeze-out
         if (idx === iCurve) {
           const kMax = smooth(fracOf(sMax) - 0.02, fracOf(sMax) + 0.02, progD) * aCurve;

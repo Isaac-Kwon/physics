@@ -1,5 +1,5 @@
 {
-  "scene.hi.phase-diagram-density.xaxis": "순 바리온 밀도 $n_B/n_0$ (제곱근 눈금)",
+  "scene.hi.phase-diagram-density.xaxis": "순 바리온 밀도 $n_B/n_0$",
   "scene.hi.phase-diagram-density.yaxis": "온도 T (MeV)",
   "scene.hi.phase-diagram-density.earlyUniverse": "초기 우주 · LHC 불덩이",
   "scene.hi.phase-diagram-density.cooling": "냉각",

@@ -1,5 +1,5 @@
 {
-  "scene.hi.phase-diagram-density.xaxis": "net baryon density $n_B/n_0$ (square-root scale)",
+  "scene.hi.phase-diagram-density.xaxis": "net baryon density $n_B/n_0$",
   "scene.hi.phase-diagram-density.yaxis": "temperature T (MeV)",
   "scene.hi.phase-diagram-density.earlyUniverse": "early universe · LHC fireball",
   "scene.hi.phase-diagram-density.cooling": "cooling",

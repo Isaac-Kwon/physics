@@ -27,12 +27,18 @@ import { CP, CP_REGION, MU_FO_END, MU_LATTICE, muOfS, tcOf, tOfS } from './_hi8-
 export const N0_FM3 = 0.16;
 const HBARC3 = 197.327 ** 3; // MeV³ fm³
 
-/** Axis: n_B / n_0 from 0 to N_MAX on a square-root scale (u = (n/N_MAX)^AXIS_POW); AXIS_POW = 1 gives a linear axis. */
-export const N_MAX = 6;
-export const AXIS_POW = 0.5;
+/**
+ * Axis: n_B / n_0 from 0 to N_MAX, u = (n/N_MAX)^AXIS_POW. AXIS_POW = 1: linear, 0–4 n_0 (current);
+ * AXIS_POW = 0.5: square-root scale, 0–6 n_0 (first version; the scene keeps a label layout for each).
+ */
+export const AXIS_POW: number = 1;
+export const LINEAR = AXIS_POW === 1;
+export const N_MAX = LINEAR ? 4 : 6;
 export const axU = (n: number) => Math.pow(Math.max(0, n) / N_MAX, AXIS_POW);
 export const axN = (u: number) => N_MAX * Math.pow(Math.max(0, u), 1 / AXIS_POW);
-export const AXIS_TICKS = [0, 0.25, 0.5, 1, 2, 3, 4, 5, 6];
+export const AXIS_TICKS = LINEAR ? [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4] : [0, 0.25, 0.5, 1, 2, 3, 4, 5, 6];
+/** Ticks kept on phones. */
+export const AXIS_TICKS_NARROW = LINEAR ? [0, 1, 2, 3, 4] : [0, 0.5, 1, 2, 4, 6];
 
 // [mass (MeV), degeneracy (2J+1)(2I+1), strangeness]
 const BARYONS: readonly (readonly [number, number, number])[] = [

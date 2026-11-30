@@ -78,6 +78,24 @@ const path = stripLang(Astro.url);
           <li class="sep"><a class="plain" href={localizePath(lang, '/glossary/')}>{t('nav.glossary')}</a></li>
           <li><a class="plain" href={localizePath(lang, '/about/')}>{t('nav.about')}</a></li>
           <li><a class="plain" href={localizePath(lang, '/app/')}>{t('offline.pageNav')}</a></li>
+          {/* Phones: the language switch lives here instead of in the bar. */}
+          <li class="sep menu-langs">
+            <div role="group" aria-label={t('nav.language')}>
+              {
+                LANGS.map((l) => (
+                  <a
+                    href={localizePath(l, path)}
+                    lang={l}
+                    hreflang={l}
+                    title={LANG_LABEL[l]}
+                    aria-current={l === lang ? 'true' : undefined}
+                  >
+                    {LANG_SHORT[l]}
+                  </a>
+                ))
+              }
+            </div>
+          </li>
         </ul>
       </details>
 
@@ -249,8 +267,19 @@ const path = stripLang(Astro.url);
     .bar .nav {
       gap: var(--space-3);
     }
+    /* Icon only (the label stays for screen readers), so the home link and topic keep their room. */
     .app-btn {
-      padding: 0 0.5rem;
+      width: 2rem;
+      padding: 0;
+      justify-content: center;
+    }
+    .app-btn span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
     .app-btn--update:not([hidden]) + .app-btn {
       display: none;
@@ -334,11 +363,14 @@ const path = stripLang(Astro.url);
     overflow: hidden;
     container-type: inline-size;
   }
-  /* Very narrow phones: the buttons leave too little room for both; the topic says where you are. */
+  /* Very narrow phones: too little room for both. The home link stays; the topic menu marks where you are. */
   @container (max-width: 9rem) {
-    .brand:has(.crumb) .logo,
+    .crumb,
     .crumb-sep {
       display: none;
+    }
+    .brand:has(.crumb) .logo {
+      flex: 0 1 auto;
     }
   }
   .logo {
@@ -356,10 +388,11 @@ const path = stripLang(Astro.url);
     color: var(--fg-faint);
     font-size: var(--fs-sm);
   }
+  /* No shrink: even a sub-pixel share makes WebKit ellipsize a name that fits. The cap leaves the logo its minimum. */
   .crumb {
-    flex: 0 1 auto;
+    flex: 0 0 auto;
     min-width: 0;
-    max-width: 16rem;
+    max-width: min(16rem, calc(100% - 5rem));
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -487,5 +520,55 @@ const path = stripLang(Astro.url);
   .langs a[aria-current] {
     color: var(--fg);
     font-weight: 600;
+  }
+  .topics li.menu-langs {
+    display: none;
+  }
+
+  /* Phones: the bar keeps the home link, Topics and the icon buttons; languages move into the menu,
+     and the menu spans the header's width (anchored to the sticky header, not to the Topics button). */
+  @media (max-width: 40rem) {
+    .bar > .nav > .langs {
+      display: none;
+    }
+    .topics li.menu-langs {
+      display: block;
+    }
+    .menu-langs > div {
+      display: flex;
+      gap: var(--space-2);
+      padding: 0 var(--space-3);
+    }
+    .topics li.menu-langs a {
+      flex: 1;
+      justify-content: center;
+      padding: var(--space-2);
+      border-radius: var(--radius);
+      color: var(--fg-muted);
+    }
+    .topics li.menu-langs a[aria-current] {
+      color: var(--fg);
+      font-weight: 600;
+      background: var(--bg-raised);
+    }
+    .topics {
+      position: static;
+    }
+    summary {
+      padding: var(--space-3) 0;
+    }
+    .topics ul {
+      left: var(--space-3);
+      right: var(--space-3);
+      top: calc(100% + var(--space-1));
+      width: auto;
+      max-height: calc(100svh - var(--header-h) - var(--space-6));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .topics li a,
+    .topics li .off {
+      padding-block: var(--space-3);
+    }
   }
 </style>

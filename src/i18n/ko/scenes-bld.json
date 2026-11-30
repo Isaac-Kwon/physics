@@ -106,7 +106,7 @@
   "scene.bld.stave.limit": "한계",
   "scene.bld.stave.title": "ITS2 안쪽 배럴 스테이브",
   "scene.bld.stave.assembledLine": "칩 9개 · 구조물 {g} g",
-  "scene.bld.stave.exaggerated": "두께는 8배로 그렸고 프레임은 단순화했습니다.",
+  "scene.bld.stave.exaggerated": "두께는 8배로, 연성 회로 아래 1 mm 간격은 실제 크기로 그렸고 프레임은 단순화했습니다.",
   "scene.bld.stave.flexTitle": "연성 회로",
   "scene.bld.stave.flexLine": "알루미늄 도선, 25 µm · 전압 강하 < 50 mV",
   "scene.bld.stave.bondsNote": "칩마다 패드 67개, 패드마다 와이어 3가닥이 연성 회로의 구멍을 지나 내려갑니다. 구멍 크기는 개략적입니다.",

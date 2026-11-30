@@ -106,7 +106,7 @@
   "scene.bld.stave.limit": "limit",
   "scene.bld.stave.title": "ITS2 inner-barrel stave",
   "scene.bld.stave.assembledLine": "9 chips · structure {g} g",
-  "scene.bld.stave.exaggerated": "Thicknesses drawn 8× thicker; frame simplified.",
+  "scene.bld.stave.exaggerated": "Thicknesses drawn 8× thicker, the 1 mm gap under the flex true size; frame simplified.",
   "scene.bld.stave.flexTitle": "Flexible circuit",
   "scene.bld.stave.flexLine": "aluminium conductors, 25 µm · drop < 50 mV",
   "scene.bld.stave.bondsNote": "67 pads per chip, 3 wires per pad, down through holes in the flex. Hole size schematic.",

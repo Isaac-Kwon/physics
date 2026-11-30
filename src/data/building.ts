@@ -18,6 +18,7 @@
  *              arXiv:1912.12188 (2019) (production numbers and yields).
  *   - SNOEYS:  W. Snoeys, "CMOS monolithic sensors" (DESY, 2017), slides: prototype sequence Explorer → ALPIDE.
  *   - PDG:     Particle Data Group, Review of Particle Physics (D⁰ lifetime, radiation lengths, multiple scattering).
+ *   - ALPIDE:  ALPIDE Operations Manual v0.3 (draft, July 2016): pad types, pad coordinates, which pads may stay unbonded.
  */
 
 export interface BldConst {
@@ -35,6 +36,26 @@ const LS2 = 'ALICE, JINST 19 (2024) P05062, arXiv:2302.01238';
 const COLELLA = 'D. Colella for ALICE, arXiv:1912.12188 (2019)';
 const SNOEYS = 'W. Snoeys, CMOS monolithic sensors, DESY (2017), slides';
 const PDG = 'Particle Data Group, Review of Particle Physics';
+const ALPIDE = 'ALICE ITS ALPIDE development team, ALPIDE Operations Manual, version 0.3 (draft, 25 July 2016)';
+
+/**
+ * ALPIDE type-B pads (the ones the flex is bonded to), pad centres in µm, chip frame of the manual: x along the 30 mm edge,
+ * y across the 15 mm (y = 0 at the periphery edge). One row along the periphery (B), five rows over the matrix (C–G).
+ * `loose`: pads the manual marks as "can be left unconnected" (light grey in its Fig. 2.4). Source: ALPIDE manual v0.3, Table 2.7.
+ */
+export const ALPIDE_PAD_ROWS: readonly { row: string; y: number; x: readonly number[]; loose?: readonly number[] }[] = [
+  {
+    row: 'B',
+    y: 525,
+    x: [1057.62, 2157.62, 4357.62, 5457.62, 6557.62, 7657.62, 8757.62, 9857.62, 12057.62, 13157.62, 16897.62, 17997.62, 20197.62, 21297.62, 22397.62, 23497.62, 24597.62, 25697.62, 26797.62, 27897.62, 28997.62],
+    loose: [0, 1, 4, 5, 18, 19, 20],
+  },
+  { row: 'C', y: 7890.88, x: [2105.16, 3947.28, 5789.4, 7631.52, 9473.64, 11315.76, 13157.88, 15000, 16842.12, 18684.24, 20526.36, 22368.48, 24210.6, 26052.72, 27894.84] },
+  { row: 'D', y: 9906.88, x: [2105.16, 3947.28, 5789.4, 7631.52, 9473.64, 11315.76, 13157.88, 15000, 16842.12, 18684.24, 20526.36, 22368.48, 24210.6, 26052.72, 27894.84] },
+  { row: 'E', y: 11465.92, x: [2105.16, 5789.4, 9473.64, 13157.88, 16842.12, 20526.36, 24210.6, 27894.84] },
+  { row: 'F', y: 13723.84, x: [2105.16, 5789.4, 9473.64, 13157.88, 16842.12, 20526.36, 24210.6, 27894.84] },
+  { row: 'G', y: 14395.84, x: [3947.28, 7631.52, 11315.76, 15000, 18684.24, 22368.48, 26052.72] },
+];
 
 export const BLD = {
   // ---- physics goal --------------------------------------------------------------------------------------------
@@ -103,6 +124,9 @@ export const BLD = {
   IB_STAVE_X0_PCT: { value: 0.29, unit: '% X0', note: 'IB stave material with services, design estimate.', source: `${GOMEZ} (quoting the TDR)` },
   FPC_AL_UM: { value: 25, unit: 'µm', note: 'IB flexible printed circuit: aluminium conductors 25 µm thick, voltage drop < 50 mV over the stave.', source: `${LS2} §3.2.1` },
   FPC_DROP_MV: { value: 50, unit: 'mV', note: 'Voltage drop along the IB flex, below 50 mV.', source: `${LS2} §3.2.1` },
+  PAD_B_UM: { value: 300, unit: 'µm', note: 'ALPIDE type-B pad ("large pad over logic", for the flex): metal 300 µm, passivation opening 290 µm.', source: `${ALPIDE} §2.6, Fig. 2.6` },
+  PADS_BONDED: { value: 67, unit: 'pads', note: '74 type-B pads per chip, less the 7 the manual marks as "can be left unconnected" (B00, B01, B04, B05, B18, B19, B20).', source: `${ALPIDE}, Table 2.7, Fig. 2.4` },
+  WIRES_PER_PAD: { value: 3, unit: 'wires', note: 'Wire bonds per pad, from the flex down through a hole in the flex onto the chip pad.', source: 'ITS2 module assembly, information from the author (no published source checked)' },
   SUPPLY_V: { value: 1.8, unit: 'V', note: 'Analogue and digital supply of the chips.', source: `${LS2} §3.2.3; ${COLELLA}` },
   COOL_DESIGN_W_CM2: { value: [0.1, 0.15], unit: 'W/cm²', note: 'Power the cooling was designed for (0.15 W/cm² with margin), before the final chip existed.', source: GOMEZ },
   COOL_DT_K: { value: 2.4, unit: 'K', note: 'Mean chip − mean water temperature on an IB stave at 0.15 W/cm², 3 L/h (measured on a prototype).', source: GOMEZ },

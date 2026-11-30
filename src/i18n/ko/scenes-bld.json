@@ -109,7 +109,7 @@
   "scene.bld.stave.exaggerated": "두께는 8배로 그렸고 프레임은 단순화했습니다.",
   "scene.bld.stave.flexTitle": "연성 회로",
   "scene.bld.stave.flexLine": "알루미늄 도선, 25 µm · 전압 강하 < 50 mV",
-  "scene.bld.stave.bondsNote": "칩마다 와이어 본딩 몇 개만 그렸습니다.",
+  "scene.bld.stave.bondsNote": "칩마다 패드 67개, 패드마다 와이어 3가닥이 연성 회로의 구멍을 지나 내려갑니다. 구멍 크기는 개략적입니다.",
   "scene.bld.stave.chipsTitle": "ALPIDE 칩 아홉 개",
   "scene.bld.stave.chipsLine": "두께 50 µm · 배치 오차 < 5 µm",
   "scene.bld.stave.plateTitle": "냉각판과 냉각수",

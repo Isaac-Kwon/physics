@@ -109,7 +109,7 @@
   "scene.bld.stave.exaggerated": "Spessori disegnati 8 volte più spessi; telaio semplificato.",
   "scene.bld.stave.flexTitle": "Circuito flessibile",
   "scene.bld.stave.flexLine": "conduttori in alluminio, 25 µm · caduta < 50 mV",
-  "scene.bld.stave.bondsNote": "Disegnati solo alcuni fili di bonding per chip.",
+  "scene.bld.stave.bondsNote": "67 pad per chip, 3 fili per pad, che scendono attraverso fori nel circuito flessibile. Dimensione dei fori schematica.",
   "scene.bld.stave.chipsTitle": "Nove chip ALPIDE",
   "scene.bld.stave.chipsLine": "spessi 50 µm · posizionati con precisione < 5 µm",
   "scene.bld.stave.plateTitle": "Piastra fredda e acqua",

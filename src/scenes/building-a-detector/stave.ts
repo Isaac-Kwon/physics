@@ -4,11 +4,16 @@
  *
  * Geometry (1 unit = 10 mm; stave along x). Sources in src/data/building.ts:
  *   stave 271 × 15 mm, 9 ALPIDE chips 30 × 15 mm with 150 µm gaps (LS2 paper, Table 4 and §3.2.1); periphery strip 1.2 mm
- *   along one long edge; flexible printed circuit (polyimide, aluminium conductors 25 µm) on top of the chips, wire-bonded,
- *   extended past one end to its connector; carbon-fibre cold plate with two polyimide water pipes; carbon-fibre space
- *   frame (truss) under it. Stave structure 1.4 g (Gómez Marzoa / Gargiulo 2014, quoting the TDR).
+ *   along one long edge; flexible printed circuit (polyimide, aluminium conductors 25 µm) on top of the chips, as wide as
+ *   the chips, extended past one end to its connector; carbon-fibre cold plate with two polyimide water pipes; carbon-fibre
+ *   space frame (truss) under it. Stave structure 1.4 g (Gómez Marzoa / Gargiulo 2014, quoting the TDR).
+ * Wire bonds (ALPIDE manual v0.3, Table 2.7 / Fig. 2.4, via ALPIDE_PAD_ROWS): each chip has 74 type-B pads (300 µm), one row
+ *   along the periphery and five rows over the matrix, at their true positions; 67 of them are bonded (the 7 the manual
+ *   marks "can be left unconnected" are drawn but not bonded). Over every bonded pad the flex has a hole, and 3 wires per
+ *   pad go from the flex top down through the hole onto the pad (3 per pad: information from the author). The hole size
+ *   (0.6 mm) and the side the wires land on are schematic. In the exploded states the wires stretch between flex and chips.
  * Drawn, not to scale: all thicknesses ×8 (chip 50 µm, flex ~100 µm); pipe bore ~1 mm; the truss height (~7 mm) and its
- *   filament pattern are schematic; only a few wire bonds per chip are drawn.
+ *   filament pattern are schematic; the flex conductors are a few schematic lines.
  * States: assembled · flex · chips · cold-plate · frame (exploded, the named layer highlighted, camera moves to it) ·
  *   tradeoff (reassembled; sliders: power density 20–300 mW/cm², cooling material ×0.25–2).
  * Trade-off model (TOY in building.ts, an estimate made for this page): chip temperature = inlet water + rise of the water
@@ -25,7 +30,7 @@ import { createFigureControls } from '../shared/figure-controls';
 import { plot } from '../shared/plot';
 import { fillTextMath } from '../shared/math-label';
 import { dprCap } from '../../lib/device';
-import { BLD, TOY, d0ResolutionUm } from '../../data/building';
+import { BLD, TOY, ALPIDE_PAD_ROWS, d0ResolutionUm } from '../../data/building';
 import { clamp, smooth } from '../shared/canvas2d';
 
 const STATES = ['assembled', 'flex', 'chips', 'cold-plate', 'frame', 'tradeoff'] as const;
@@ -47,6 +52,17 @@ const PIPE_Z = 0.36;
 const FRAME_H = 0.7;
 const PERI = 1.2 / U;
 const FPC_EXT = 2.2; // flex continues past the stave end to its connector
+const PAD = ((BLD.PAD_B_UM.value as number) / 1000) / U; // pad side (300 µm)
+const HOLE_R = 0.3 / U; // bonding hole in the flex, radius 0.3 mm (schematic)
+const WIRES = BLD.WIRES_PER_PAD.value as number;
+const WIRE_DX = 0.09 / U; // spacing of the wires on one pad (90 µm)
+const LAND = HOLE_R + 0.2 / U; // where a wire lands on the flex, from the hole centre
+const LOOP = 0.04; // loop height above the flex (drawn, thickness scale)
+/** Chip-local pad centre (µm, manual frame) → stave x, z for chip i. Periphery edge (y = 0) at z = +W/2. */
+const padXZ = (i: number, xu: number, yu: number): [number, number] => [
+  -HALF + i * (CH_L + GAP) + GAP / 2 + (xu / 30000) * (CH_L - GAP),
+  W / 2 - (yu / 15000) * W,
+];
 
 // layer stack (y of the bottom face, assembled): frame below the plate, then plate, chips, flex
 const Y_PLATE = -T_PLATE;
@@ -113,41 +129,85 @@ const mod: SceneModule = {
     for (const gr of Object.values(groups)) scene.add(gr);
 
     // ---------------- flex (FPC) ----------------
+    // pads of every chip at their manual positions; the bonded ones get a hole in the flex and three wires
+    const allPads: [number, number][] = [];
+    const bonded: { x: number; z: number; edge: boolean }[] = [];
+    for (let i = 0; i < NCH; i++)
+      for (const r of ALPIDE_PAD_ROWS)
+        r.x.forEach((xu, k) => {
+          const [x, z] = padXZ(i, xu, r.y);
+          allPads.push([x, z]);
+          if (!r.loose?.includes(k)) bonded.push({ x, z, edge: r.row === 'B' });
+        });
+    // the "wire bonds" label sits at a periphery-row pad of the first chip (B08), halfway between flex and chip
+    const [bondLabelX, bondLabelZ] = padXZ(0, ALPIDE_PAD_ROWS[0].x[8], ALPIDE_PAD_ROWS[0].y);
     const fpcMat = reg(new THREE.MeshBasicMaterial({ color: colFpc, vertexColors: true }), 'fpc', 0.92);
-    const fpcLen = 2 * HALF + FPC_EXT;
-    const fpc = new THREE.Mesh(shade(new THREE.BoxGeometry(fpcLen, T_FPC, W * 0.82)), fpcMat);
-    fpc.position.set(-FPC_EXT / 2, Y_FPC + T_FPC / 2, -W * 0.09);
-    groups.fpc.add(fpc);
-    // conductors (aluminium) as lines on top of the flex
+    // one flex segment per chip (shape in the (x, −z) plane with the holes, extruded upwards)
+    for (let i = 0; i < NCH; i++) {
+      const xa = -HALF + i * (CH_L + GAP);
+      const xb = i === NCH - 1 ? HALF : xa + CH_L + GAP;
+      const sh = new THREE.Shape();
+      sh.moveTo(xa, -W / 2);
+      sh.lineTo(xb, -W / 2);
+      sh.lineTo(xb, W / 2);
+      sh.lineTo(xa, W / 2);
+      sh.closePath();
+      for (const p of bonded) {
+        if (p.x < xa || p.x >= xb) continue;
+        const h = new THREE.Path();
+        h.absarc(p.x, -p.z, HOLE_R, 0, Math.PI * 2, true);
+        sh.holes.push(h);
+      }
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: T_FPC, bevelEnabled: false, curveSegments: 6 });
+      geo.rotateX(-Math.PI / 2); // extrusion → +y, shape y → −z
+      geo.translate(0, Y_FPC, 0);
+      groups.fpc.add(new THREE.Mesh(shade(geo), fpcMat));
+    }
+    const fpcExt = new THREE.Mesh(shade(new THREE.BoxGeometry(FPC_EXT, T_FPC, W)), fpcMat);
+    fpcExt.position.set(-HALF - FPC_EXT / 2, Y_FPC + T_FPC / 2, 0);
+    groups.fpc.add(fpcExt);
+    // conductors (aluminium) as lines on top of the flex, in the band free of holes (over the lower half of the matrix)
     const traceMat = reg(new THREE.LineBasicMaterial({ color: c.accent }), 'fpc', 0.85);
     const tr: THREE.Vector3[] = [];
     for (let k = 0; k < 7; k++) {
-      const z = -W * 0.45 + (k * W * 0.7) / 6;
+      const z = W * (0.04 + k * 0.06);
       tr.push(new THREE.Vector3(-HALF - FPC_EXT, Y_FPC + T_FPC + 0.002, z), new THREE.Vector3(HALF - 0.1, Y_FPC + T_FPC + 0.002, z));
     }
     groups.fpc.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(tr), traceMat));
-    // wire bonds: small arcs from the flex edge down onto each chip's periphery strip (drawn 6 per chip)
+    // wire bonds: from each bonded pad up through its hole, a short loop over the flex, landing beside the hole;
+    // every vertex carries t (0 = moves with the flex, 1 = with the chips) so the wires stretch when exploded
     const bondMat = reg(new THREE.LineBasicMaterial({ color: c.fg }), 'fpc', 0.8);
-    const bonds: THREE.Vector3[] = [];
-    for (let i = 0; i < NCH; i++) {
-      const x0 = -HALF + i * (CH_L + GAP) + GAP / 2;
-      for (let k = 0; k < 6; k++) {
-        const x = x0 + 0.3 + (k * (CH_L - 0.6)) / 5;
-        const zA = -W * 0.09 + W * 0.41;
-        const zB = W / 2 - PERI / 2;
-        const pts = 6;
-        for (let s = 0; s < pts; s++) {
-          const a = s / pts;
-          const b = (s + 1) / pts;
-          const yy = (t: number) => Y_FPC + T_FPC * (1 - t) + Math.sin(Math.PI * t) * 0.06 - (OFF.fpc - OFF.chips) * 0 * t;
-          bonds.push(new THREE.Vector3(x, yy(a), zA + (zB - zA) * a), new THREE.Vector3(x, yy(b), zA + (zB - zA) * b));
+    const yTopF = Y_FPC + T_FPC;
+    const yPad = Y_CHIP + T_CHIP;
+    const bonds: number[] = [];
+    const bondTs: number[] = [];
+    const putB = (x: number, y: number, z: number) => {
+      bonds.push(x, y, z);
+      bondTs.push(y >= yTopF ? 0 : clamp((yTopF - y) / (yTopF - yPad)));
+    };
+    const NARC = 5;
+    for (const p of bonded) {
+      const dir = p.edge ? -1 : 1; // periphery row lands towards the chip middle, the matrix rows towards the periphery side
+      for (let w = 0; w < WIRES; w++) {
+        const x = p.x + (w - (WIRES - 1) / 2) * WIRE_DX;
+        putB(x, yPad, p.z);
+        putB(x, yTopF + LOOP, p.z);
+        for (let s = 0; s < NARC; s++) {
+          const u0 = s / NARC;
+          const u1 = (s + 1) / NARC;
+          putB(x, yTopF + LOOP * (1 - u0 * u0), p.z + dir * LAND * u0);
+          putB(x, yTopF + LOOP * (1 - u1 * u1), p.z + dir * LAND * u1);
         }
       }
     }
-    const bondGeo = new THREE.BufferGeometry().setFromPoints(bonds);
+    const bondGeo = new THREE.BufferGeometry();
+    bondGeo.setAttribute('position', new THREE.Float32BufferAttribute(bonds, 3));
     const bondLines = new THREE.LineSegments(bondGeo, bondMat);
+    bondLines.frustumCulled = false; // vertices move with the explode
     scene.add(bondLines); // positioned between flex and chips each frame
-    const bondBase = Float32Array.from(bondGeo.getAttribute('position').array as Float32Array);
+    const bondBase = Float32Array.from(bonds);
+    const bondT = Float32Array.from(bondTs);
+    let bondEx = NaN;
 
     // ---------------- chips ----------------
     const chipMats: THREE.MeshBasicMaterial[] = [];
@@ -173,6 +233,14 @@ const mod: SceneModule = {
       }
     }
     groups.chips.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(regPts), reg(new THREE.LineBasicMaterial({ color: c.fg }), 'chips', 0.14)));
+    // bonding pads (type B, 300 µm), all 74 per chip, as small squares on the chip top
+    const padTri: number[] = [];
+    const yPd = Y_CHIP + T_CHIP + 0.003;
+    const ph = PAD / 2;
+    for (const [x, z] of allPads) padTri.push(x - ph, yPd, z - ph, x - ph, yPd, z + ph, x + ph, yPd, z + ph, x - ph, yPd, z - ph, x + ph, yPd, z + ph, x + ph, yPd, z - ph);
+    const padGeo = new THREE.BufferGeometry();
+    padGeo.setAttribute('position', new THREE.Float32BufferAttribute(padTri, 3));
+    groups.chips.add(new THREE.Mesh(padGeo, reg(new THREE.MeshBasicMaterial({ color: c.fg, side: THREE.DoubleSide }), 'chips', 0.6)));
 
     // ---------------- cold plate + pipes + water ----------------
     const plateMat = reg(new THREE.MeshBasicMaterial({ color: colPlate, vertexColors: true }), 'plate', 0.9);
@@ -341,7 +409,8 @@ const mod: SceneModule = {
       const whole = Math.max(36, 30 / Math.max(0.55, asp));
       switch (s) {
         case 'flex':
-          return { az: -0.75, polar: 0.95, radius: Math.max(10, 8 / Math.max(0.55, asp)), target: [-HALF - 0.2, 1.2, 0] };
+          // close on the first chip: holes, pads and wires readable; the start of the connector tail still in view
+          return { az: -0.75, polar: 0.95, radius: Math.max(4.6, 3.6 / Math.max(0.55, asp)), target: [-HALF + 1.2, 1.65, 0.1] };
         case 'chips':
           return { az: -0.5, polar: 0.82, radius: Math.max(13, 11 / Math.max(0.55, asp)), target: [-HALF + 3, 0.9, 0] };
         case 'cold-plate':
@@ -395,17 +464,16 @@ const mod: SceneModule = {
       groups.fpc.position.y = OFF.fpc * lv.ex;
       groups.chips.position.y = OFF.chips * lv.ex;
       groups.plate.position.y = OFF.plate * lv.ex;
-      // wire bonds stretch from the flex edge down to the chips
-      const pa = bondGeo.getAttribute('position') as THREE.BufferAttribute;
-      const dyF = OFF.fpc * lv.ex;
-      const dyC = OFF.chips * lv.ex;
-      for (let i = 0; i < pa.count; i++) {
-        const zA = -W * 0.09 + W * 0.41;
-        const zB = W / 2 - PERI / 2;
-        const t = clamp((bondBase[3 * i + 2] - zA) / (zB - zA));
-        pa.setY(i, bondBase[3 * i + 1] + dyF * (1 - t) + dyC * t);
+      // wire bonds stretch from the flex, through its holes, down to the pads
+      if (lv.ex !== bondEx) {
+        bondEx = lv.ex;
+        const pa = bondGeo.getAttribute('position') as THREE.BufferAttribute;
+        const arr = pa.array as Float32Array;
+        const dyF = OFF.fpc * lv.ex;
+        const dyC = OFF.chips * lv.ex;
+        for (let i = 0; i < pa.count; i++) arr[3 * i + 1] = bondBase[3 * i + 1] + dyF * (1 - bondT[i]) + dyC * bondT[i];
+        pa.needsUpdate = true;
       }
-      pa.needsUpdate = true;
       // water flow (slowed 10×: 1 m/s → 1 unit per 0.1 s real → 1 unit per s shown)
       const flowing = !reduced && (state === 'cold-plate' || state === 'tradeoff' || state === 'assembled');
       if (flowing) {
@@ -540,13 +608,13 @@ const mod: SceneModule = {
       const yP = Y_PLATE + T_PLATE / 2 + OFF.plate * ex;
       const zoomed = s === 'flex' || s === 'chips' || s === 'cold-plate';
       // whole-stave states: labels at the right end; zoomed states: next to the part in view
-      aFpc.pos = zoomed ? [-HALF - 0.9, yF, -W * 0.5] : s === 'frame' ? [xr - 0.3, yF, 0] : [-HALF - FPC_EXT - 0.1, yF, 0];
+      aFpc.pos = zoomed ? [-HALF + 2.4, yF, -W * 0.5] :s === 'frame' ? [xr - 0.3, yF, 0] : [-HALF - FPC_EXT - 0.1, yF, 0];
       aChips.pos = zoomed ? [-HALF + 4.6, yC, W / 2] : [xr, yC, 0];
       aPlate.pos = zoomed ? [HALF - 2.6, yP, -W / 2] : [xr + 0.6, Y_PLATE + OFF.plate * ex, 0];
       aWater.pos = [HALF - 3.4, yP, PIPE_Z];
       aFrame.pos = nar ? [HALF * 0.2, Y_PLATE - FRAME_H, W / 2] : [xr, Y_PLATE - FRAME_H / 2, 0];
-      aPower.pos = [-HALF - FPC_EXT + 0.15, yF, W * 0.25];
-      aBond.pos = [-HALF + 0.6, Y_FPC + OFF.fpc * ex * 0.55, W * 0.45];
+      aPower.pos = [-HALF - 0.8, yF, W * 0.25];
+      aBond.pos = [bondLabelX, Y_FPC + (OFF.chips + 0.5 * (OFF.fpc - OFF.chips)) * ex, bondLabelZ];
       aGap.pos = [-HALF + CH_L + GAP / 2, Y_CHIP + T_CHIP + OFF.chips * ex, -W / 2];
       const show = new Set<(typeof anchors)[number]>();
       const exploded = ex > 0.5;

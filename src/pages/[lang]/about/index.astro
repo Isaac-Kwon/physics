@@ -19,7 +19,7 @@ const sections = ['purpose', 'credits', 'license'] as const;
           {s === 'credits' ? (
             <p>
               {t('footer.madeBy')}{' '}
-              <a href="https://isaack.dev/about/" rel="author">Minjae Isaac Kwon</a>
+              <a href="https://isaack.dev/about/" rel="author noopener" target="_blank">Minjae Isaac Kwon</a>
             </p>
           ) : (
             <p>{t(`chrome.about.${s}`)}</p>

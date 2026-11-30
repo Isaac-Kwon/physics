@@ -65,6 +65,7 @@ until then. Only new files exist so far: this plan and `src/scenes/shared/figure
 | nu | `nu.lartpc` | DUNE | 2D (pseudo-3D) | **3D**: far-detector module, drift, wire planes → 3D event; control: purity, new event |
 | nu | `nu.cevns` | COHERENT | 2D | **3D**: SNS target, 20 m, CsI[Na] crystal in shielding; control: new pulse |
 | nu | `nu.dbd-spectrum` | LEGEND | 2D | **3D**: Ge detector strings in LAr; event in one detector → spectrum inset; control: resolution |
+| nu | `nu.katrin` (new, wave 9) | KATRIN | — | **3D** (wave 9, B14): 70 m beamline (WGTS → DPS/CPS chicanes → pre- and main spectrometer → FPD), electrons spiralling along the flux tube, MAC-E filter; insets: tritium flow, B along the beam, integral spectrum, endpoint vs m_ν, eV-sterile kink and exclusion plane, keV sterile with TRISTAN, relic-ν line; controls: barrier, new scan, m_ν, m₄ and mixing |
 | det | `det.walkthrough-calorimeter` | CMS ECAL | 2D | **3D**: PbWO₄ crystal barrel → one 5×5 array, shower, light, APDs; control: energy |
 | det | `det.walkthrough-rich` | LHCb RICH | 2D | **3D**: radiator, mirrors, photodetector planes, ring; control: particle (π/K/p), momentum |
 | det | `det.walkthrough-dual-readout` (new) | DREAM / RD52 → IDEA dual-readout calorimeter | — | **3D**, built by session `-52` (own files, `scenes-det-5.json`) |

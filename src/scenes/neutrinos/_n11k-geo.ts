@@ -124,11 +124,22 @@ export function coastSegs(): number[] {
   return out;
 }
 
-/** Lines of latitude / longitude every `step` degrees over the map region. */
+/** Map region: centred on the middle of the beam path from J-PARC to Korea (36.2° N 134.5° E for Bisul, 36.5° N 134.8° E
+ *  for Bohyun), wide enough for Kyushu to Hokkaido and the whole Korean peninsula. */
+export const MAP_C: LL2 = [36.3, 134.6];
+const MAP_HALF: LL2 = [10, 12]; // degrees of latitude / longitude either side of the centre
+/** The map's border and lines of latitude / longitude every `step` degrees inside it. */
 export function graticuleSegs(step = 2): number[] {
   const out: number[] = [];
-  for (let la = 30; la <= 46; la += step) for (let lo = 122; lo < 146; lo += 0.5) out.push(...W(la, lo), ...W(la, lo + 0.5));
-  for (let lo = 122; lo <= 146; lo += step) for (let la = 30; la < 46; la += 0.5) out.push(...W(la, lo), ...W(la + 0.5, lo));
+  const [la0, la1] = [MAP_C[0] - MAP_HALF[0], MAP_C[0] + MAP_HALF[0]];
+  const [lo0, lo1] = [MAP_C[1] - MAP_HALF[1], MAP_C[1] + MAP_HALF[1]];
+  const lats = [la0, la1];
+  const lons = [lo0, lo1];
+  for (let la = Math.ceil(la0 / step) * step; la < la1; la += step) lats.push(la);
+  for (let lo = Math.ceil(lo0 / step) * step; lo < lo1; lo += step) lons.push(lo);
+  const d = 0.5;
+  for (const la of lats) for (let lo = lo0; lo < lo1 - 1e-9; lo += d) out.push(...W(la, lo), ...W(la, Math.min(lo1, lo + d)));
+  for (const lo of lons) for (let la = la0; la < la1 - 1e-9; la += d) out.push(...W(la, lo), ...W(Math.min(la1, la + d), lo));
   return out;
 }
 

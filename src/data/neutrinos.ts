@@ -335,6 +335,16 @@ export const NU = {
   DUNE_VDRIFT_MM_US: { value: 1.6, unit: 'mm/µs', note: 'Electron drift speed at 500 V/cm (cathode at −180 kV); 2.2 ms for the full drift.', source: 'DUNE Far Detector TDR Vol. IV, JINST 15 (2020) T08010' },
   DUNE_APA: { value: 150, unit: '', note: 'Anode plane assemblies per module, each 6 m × 2.3 m, 2,560 channels; induction wires U, V at ±35.7°, collection X vertical, pitch about 4.7 mm.', source: 'DUNE Far Detector TDR Vol. IV, JINST 15 (2020) T08010' },
   DUNE_LIFETIME_MS: { value: 3, unit: 'ms', note: 'Required electron lifetime (≈ 0.1 ppb O2-equivalent; lifetime ≈ 0.3 ms / ppb).', source: 'DUNE Far Detector TDR Vol. IV, JINST 15 (2020) T08010' },
+  /** W8-dune: nu.lartpc 3D (DUNE far detector) */
+  DUNE_FD_H_M: { value: 14.0, unit: 'm', note: 'Inner height of one far-detector cryostat (inner 62.0 m × 15.1 m × 14.0 m; outer steel structure 65.8 m × 18.9 m wide × 17.8 m high).', source: 'DUNE FD TDR Vol. III (arXiv:2002.03008) and Vol. IV (arXiv:2002.03010)' },
+  DUNE_TPC_M: { value: [58.2, 12.0], unit: 'm', note: 'Horizontal-drift TPC: length and height of each of the five walls (three anode, two cathode), 3.5 m apart; active 58.2 × 14.0 × 12.0 m.', source: 'DUNE FD TDR Vol. IV, arXiv:2002.03010' },
+  DUNE_APA_M: { value: [2.3, 6.0], unit: 'm', note: 'One anode plane assembly, width × height; 25 along the wall and two high, 50 per wall, 150 per module.', source: 'DUNE FD TDR Vol. IV, arXiv:2002.03010' },
+  DUNE_WIRE_DEG: { value: 35.7, unit: '°', note: 'Induction wires U and V at ±35.7° to the vertical collection wires X; pitch about 4.7 mm (U, V) and 4.8 mm (X).', source: 'DUNE FD TDR Vol. IV, arXiv:2002.03010' },
+  DUNE_FIELD_V_CM: { value: 500, unit: 'V/cm', note: 'Drift field of the horizontal-drift module, cathode at −180 kV.', source: 'DUNE FD TDR Vol. IV, arXiv:2002.03010' },
+  DUNE_PDS_PER_APA: { value: 10, unit: '', note: 'X-ARAPUCA photon-detector bars in each APA frame (209 cm × 12 cm), 1,500 per module; they see the 128 nm argon scintillation within nanoseconds and give the event start time t0.', source: 'DUNE FD TDR Vol. IV, arXiv:2002.03010' },
+  DUNE_VD_DRIFT_M: { value: 6.5, unit: 'm', note: 'Vertical-drift module (FD2): a horizontal cathode at mid-height (−294 kV, 450 V/cm) and two 6.5 m drift volumes read by perforated PCB strip planes top and bottom (views at −30°, +30°, 90°; pitch about 7.5 mm and 5 mm); active 60.0 × 13.5 × 13.0 m.', source: 'DUNE FD2 Vertical Drift TDR, arXiv:2312.03130' },
+  DUNE_CAVERN_M: { value: [152, 20], unit: 'm', note: 'Each of the two detector caverns on the 4,850 ft level (about 500 ft long, 65 ft wide, 90 ft high), two modules per cavern; a central utility cavern (about 191 × 20 × 11 m) between them.', source: 'Fermilab news, 2022-08 "Excavation of huge caverns for DUNE particle detector is underway"' },
+  DUNE_LEVEL_M: { value: 1478, unit: 'm', note: 'Depth of the 4,850 ft level of the Sanford Underground Research Facility (same level as the Homestake experiment).', source: 'Sanford Lab; DUNE FD TDR Vol. I, arXiv:2002.02967' },
 } as const satisfies Record<string, NuConst>;
 
 export type NuKey = keyof typeof NU;

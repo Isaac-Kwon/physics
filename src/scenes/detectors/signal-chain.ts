@@ -2,7 +2,9 @@
  * det.signal-chain — from a trace in matter to an electrical signal.
  *  charge: gas tube (a 3 cm tube, 100 pairs/cm; electrons drift at constant speed to the wire, avalanche gain 10⁴) and a 50 µm silicon wafer
  *    (80 pairs/µm, 3.6 eV per pair, electrons ≈ 3× faster than holes); collected charge on a log axis.
- *  scintillation: flash → light guide → PMT (10 dynodes × gain 4 = 4¹⁰ ≈ 10⁶) and a SiPM (cells that fire on one photon).
+ *  scintillation: flash → light guide → PMT drawn as a linear-focused tube (glass envelope, photocathode, focusing electrode, 10 curved dynodes in two staggered rows,
+ *    anode): one photoelectron hops along dashed arcs from dynode to dynode, bunch 1, 4, 16, 64 … ≈ 10⁶ (10 × gain 4 = 4¹⁰), 9 s cycle with a 4.5 s cascade;
+ *    and a SiPM (cells that fire on one photon).
  *  cherenkov: same radiator/air-gap/sensor-plane geometry as det.matter-block, plus the ring fit and the way back to β.
  *  timing: time of flight π vs K at 2 GeV/c over 1 m (Δt = 92 ps) against a 30 ps resolution; light travels 3 mm in 10 ps.
  */
@@ -197,118 +199,229 @@ const mod: SceneModule = {
     // ------------------------------------------------------------------ scintillation chain
     const scint = (g: G, A: Rect, e: Env) => {
       const VW = 640;
-      const VH = 270;
+      const VH = 352;
       const s = Math.min((A.w - 8) / VW, (A.h - 8) / VH);
       const ox = A.x + (A.w - VW * s) / 2;
       const oy = A.y + (A.h - VH * s) / 2;
       const P = (x: number, y: number): [number, number] => [ox + x * s, oy + y * s];
       const small = s < 0.8;
-      const ph = e.reduced ? 0.6 : (e.t % 3.4) / 3.4;
+      const CYC = 9; // s; the cascade itself takes 0.5 × 9 = 4.5 s, 11 hops
+      const ph = e.reduced ? 0.6 : (e.t % CYC) / CYC;
       const line2 = (x0: number, y0: number, x1: number, y1: number, a: number, w = 1) => {
         const [a0, b0] = P(x0, y0);
         const [a1, b1] = P(x1, y1);
         line(g, a0, b0, a1, b1, fg, a, w);
       };
-      const T = (str: string, x: number, y: number, o: Parameters<typeof txt>[4] = {}) => {
+      const T = (str: string, x: number, y: number, o: Parameters<typeof txt>[4] = {}, dx = 0, dy = 0) => {
         const [px, py] = P(x, y);
-        txt(g, str, px, py, o);
+        txt(g, str, px + dx, py + dy, o);
       };
+      type V = [number, number];
+      // polyline through virtual points
+      const stroke = (pts: V[], col: string, a: number, w: number, dash: number[] = []) => {
+        g.save();
+        g.globalAlpha = a;
+        g.strokeStyle = col;
+        g.lineWidth = w;
+        g.setLineDash(dash);
+        g.beginPath();
+        pts.forEach(([x, y], i) => {
+          const [px, py] = P(x, y);
+          i ? g.lineTo(px, py) : g.moveTo(px, py);
+        });
+        g.stroke();
+        g.restore();
+      };
+      const bez = (p0: V, c: V, p2: V, t: number): V => [(1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p2[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * c[1] + t * t * p2[1]];
+      const arcPts = (p0: V, c: V, p2: V): V[] => Array.from({ length: 21 }, (_, i) => bez(p0, c, p2, i / 20));
       // crystal
-      const [cx0, cy0] = P(22, 52);
+      const [cx0, cy0] = P(22, 77);
       g.strokeStyle = rgba(fg, 0.6);
       g.lineWidth = 1;
       g.strokeRect(cx0, cy0, 92 * s, 88 * s);
       g.fillStyle = rgba(accent, 0.06);
       g.fillRect(cx0, cy0, 92 * s, 88 * s);
-      T(L('crystal'), 22, 38, { alpha: 0.9, bold: true });
+      T(L('crystal'), 22, 64, { alpha: 0.9, bold: true });
       // light guide
       g.strokeStyle = rgba(fg, 0.5);
       g.beginPath();
-      const poly: [number, number][] = [[114, 52], [178, 82], [178, 110], [114, 140]];
+      const poly: V[] = [[114, 77], [176, 103], [176, 139], [114, 165]];
       poly.forEach(([x, y], i) => {
         const [px, py] = P(x, y);
         i ? g.lineTo(px, py) : g.moveTo(px, py);
       });
       g.closePath();
       g.stroke();
-      T(L('lightGuide'), 146, 40, { align: 'center', alpha: 0.75 });
+      T(L('lightGuide'), 146, 90, { align: 'center', alpha: 0.75 }, 0, -10);
       // incoming particle and flash
-      const [p0x, p0y] = P(0, 96);
-      const [p1x, p1y] = P(22 + 92 * clamp(ph / 0.1), 96);
+      const [p0x, p0y] = P(0, 121);
+      const [p1x, p1y] = P(22 + 92 * clamp(ph / 0.05), 121);
       line(g, p0x, p0y, p1x, p1y, accent, 0.95, 1.5);
-      const flash = smooth(0.08, 0.14, ph) * (1 - smooth(0.2, 0.5, ph));
-      const [fx, fy] = P(68, 96);
+      const flash = smooth(0.04, 0.07, ph) * (1 - smooth(0.1, 0.2, ph));
+      const [fx, fy] = P(68, 121);
       glow(g, fx, fy, 46 * s, accent, 0.7 * flash);
       // photons in transit: along the guide to the PMT and down to the SiPM
       g.save();
       lightOp(g);
       for (let i = 0; i < 18; i++) {
-        const t = clamp((ph - 0.12 - hash01(i) * 0.15) / 0.3);
+        const t = clamp((ph - 0.06 - hash01(i) * 0.06) / 0.12);
         if (t <= 0 || t >= 1) continue;
-        const [qx, qy] = P(68 + (192 - 68) * t, 96 + (hash01(i + 40) - 0.5) * 36 * (1 - t));
+        const [qx, qy] = P(68 + (172 - 68) * t, 121 + (hash01(i + 40) - 0.5) * 36 * (1 - t));
         dot(g, qx, qy, 1.5, accent2, 0.9);
       }
       for (let i = 0; i < 8; i++) {
-        const t = clamp((ph - 0.12 - hash01(i + 90) * 0.12) / 0.2);
+        const t = clamp((ph - 0.06 - hash01(i + 90) * 0.06) / 0.1);
         if (t <= 0 || t >= 1) continue;
-        const [qx, qy] = P(30 + hash01(i + 70) * 70, 140 + (170 - 140) * t);
+        const [qx, qy] = P(30 + hash01(i + 70) * 70, 165 + (258 - 165) * t);
         dot(g, qx, qy, 1.5, accent2, 0.9);
       }
       g.restore();
-      // PMT: photocathode, 10 dynodes (gain 4 each), anode
-      const [bx0, by0] = P(178, 64);
-      g.strokeStyle = rgba(fg, 0.55);
-      g.strokeRect(bx0, by0, 262 * s, 64 * s);
-      line2(180, 66, 180, 126, 0.95, 3);
-      g.save();
-      g.strokeStyle = accent;
-      g.lineWidth = 3;
-      const [pc0x, pc0y] = P(180, 66);
-      const [pc1x, pc1y] = P(180, 126);
-      g.beginPath();
-      g.moveTo(pc0x, pc0y);
-      g.lineTo(pc1x, pc1y);
-      g.stroke();
-      g.restore();
-      T(L('photocathode'), 180, 154, { align: 'left', alpha: 0.8 });
-      const nDyn = 10;
-      const dyn = (i: number): [number, number, number, number] => {
-        const x = 204 + i * 21;
-        const top = i % 2 === 0;
-        return top ? [x - 6, 70, x + 6, 84] : [x - 6, 122, x + 6, 108];
-      };
-      for (let i = 0; i < nDyn; i++) {
-        const [a0, b0, a1, b1] = dyn(i);
-        line2(a0, b0, a1, b1, 0.85, 2);
+
+      // ---- PMT: glass envelope (rounded ends), window + photocathode, focusing electrode, 10 curved dynodes, anode
+      const TX0 = 176;
+      const TX1 = 628;
+      const TY0 = 66;
+      const TY1 = 176;
+      {
+        const [a0, b0] = P(TX0, TY0);
+        const [a1, b1] = P(TX1, TY1);
+        const r = 30 * s;
+        g.strokeStyle = rgba(fg, 0.55);
+        g.lineWidth = 1.25;
+        g.beginPath();
+        g.moveTo(a0 + r, b0);
+        g.lineTo(a1 - r, b0);
+        g.arcTo(a1, b0, a1, b0 + r, r);
+        g.lineTo(a1, b1 - r);
+        g.arcTo(a1, b1, a1 - r, b1, r);
+        g.lineTo(a0 + r, b1);
+        g.arcTo(a0, b1, a0, b1 - r, r);
+        g.lineTo(a0, b0 + r);
+        g.arcTo(a0, b0, a0 + r, b0, r);
+        g.closePath();
+        g.stroke();
       }
-      const [anx, any] = P(424, 96);
-      g.fillStyle = rgba(fg, 0.9);
-      g.fillRect(anx - 2, any - 14 * s, 3, 28 * s);
-      // electron multiplication: counts 4^i, drawn dots min(count, 7)
-      const tE = clamp((ph - 0.3) / 0.45) * (nDyn + 1);
-      for (let i = 0; i <= nDyn; i++) {
-        if (tE < i) break;
-        const cnt = 4 ** i;
-        const nd = Math.min(7, cnt);
-        const xm = i === 0 ? 184 : 204 + (i - 1) * 21 + 10;
-        for (let j = 0; j < nd; j++) dot(g, ...P(xm + (hash01(i * 11 + j) - 0.5) * 6, 96 + (hash01(i * 17 + j) - 0.5) * 30), 1.4, accent, 0.9);
-        if (i <= 3 || i === nDyn) {
-          const lab = i === 0 ? '1' : i === nDyn ? '≈ 10⁶' : String(cnt);
-          T(lab, i === nDyn ? 404 : xm, i % 2 === 0 ? 140 : 56, { mono: true, align: 'center', alpha: 0.9, color: accent });
+      const AX = 121; // tube axis
+      const CATH: V = [190, AX];
+      // photocathode: thin coloured layer on the inside of the window (slightly curved)
+      stroke(arcPts([194, 93], [184, AX], [194, 149]), accent, 0.95, 3);
+      // focusing electrode: a short funnel
+      line2(198, 101, 224, 109, 0.7, 2);
+      line2(198, 141, 224, 133, 0.7, 2);
+      const XD = (i: number) => 250 + i * 37;
+      const nDyn = 10;
+      const lowerRow = (i: number) => i % 2 === 0; // D1 lower, D2 upper, ...
+      const node = (k: number): V => (k === 0 ? CATH : k === nDyn + 1 ? [606, AX] : lowerRow(k - 1) ? [XD(k - 1), 159] : [XD(k - 1), 82]);
+      for (let i = 0; i < nDyn; i++) {
+        const x = XD(i);
+        const lo = lowerRow(i);
+        const yb = lo ? 155 : 87;
+        stroke(arcPts([x - 13, yb], [x, lo ? 167 : 73], [x + 13, yb]), fg, 0.85, 2.2);
+      }
+      line2(610, AX - 17, 610, AX + 17, 0.9, 3);
+      // trajectories: one arc per hop, leaving a dynode steeply and arriving at the next
+      const hop = (k: number): [V, V, V] => {
+        const p0 = node(k);
+        const p2 = node(k + 1);
+        return [p0, [p0[0] + 0.2 * (p2[0] - p0[0]), p0[1] + 0.75 * (p2[1] - p0[1])], p2];
+      };
+      for (let k = 0; k <= nDyn; k++) {
+        const [p0, c, p2] = hop(k);
+        stroke(arcPts(p0, c, p2), fg, 0.3, 1, [3, 4]);
+      }
+      // the one photon reaches the photocathode (it is the only photon in the tube)
+      {
+        const tp = e.reduced ? 0.4 : clamp((ph - 0.17) / 0.1);
+        if (e.reduced || (tp > 0 && tp < 1)) {
+          const xp = 140 + (178 - 140) * tp;
+          const pts: V[] = Array.from({ length: 25 }, (_, i) => [xp + (i / 24) * 14, AX + 2.5 * Math.sin((i / 24) * Math.PI * 4)]);
+          stroke(pts, accent2, 0.95, 1.5);
         }
       }
-      T('PMT', 310, 54, { align: 'center', alpha: 0.85, bold: true });
-      T(`${L('dynodes')}: $4^{10} \\approx 10^6$`, 440, small ? 176 : 154, { align: 'right', alpha: 0.75 });
+      // electron cascade: bunch size 4^k leaves node k; at most 13 dots are drawn
+      const started = e.reduced || ph >= 0.27;
+      const u = e.reduced ? nDyn + 1 : clamp((ph - 0.28) / 0.5) * (nDyn + 1);
+      const bunch = (k: number, f: number) => {
+        const [p0, c, p2] = hop(k);
+        const nd = Math.min(13, 4 ** k);
+        for (let j = 0; j < nd; j++) {
+          const tj = nd === 1 ? f : clamp(f + (hash01(k * 31 + j) - 0.5) * 0.16);
+          const [x, y] = bez(p0, c, p2, tj);
+          const [x2, y2] = bez(p0, c, p2, Math.min(1, tj + 0.02));
+          const [x1, y1] = bez(p0, c, p2, Math.max(0, tj - 0.02));
+          const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+          const off = (hash01(k * 17 + j + 3) - 0.5) * (nd === 1 ? 0 : 3 + nd * 0.9);
+          const [qx, qy] = P(x - ((y2 - y1) / len) * off, y + ((x2 - x1) / len) * off);
+          dot(g, qx, qy, nd === 1 ? 2.2 : 1.6, accent, 0.95);
+        }
+      };
+      if (started) {
+        if (e.reduced) {
+          for (let k = 0; k <= nDyn; k++) {
+            const [p0, c, p2] = hop(k);
+            stroke(arcPts(p0, c, p2), accent, 0.35, 1.2);
+            bunch(k, 0.5);
+          }
+        } else {
+          const kc = Math.min(nDyn, Math.floor(u));
+          for (let k = 0; k < kc; k++) {
+            const [p0, c, p2] = hop(k);
+            stroke(arcPts(p0, c, p2), accent, 0.3, 1.2);
+          }
+          bunch(kc, u >= nDyn + 1 ? 1 : u - kc);
+          for (let k = 0; k <= nDyn; k++) {
+            const d = u - k; // a flash where the bunch has just arrived
+            if (d >= 0 && d < 0.6) {
+              const [fx2, fy2] = P(...node(k));
+              glow(g, fx2, fy2, 12 * s + 4, accent, 0.8 * (1 - d / 0.6));
+            }
+          }
+        }
+      }
+      // running counts, outside the tube next to the node the bunch leaves (lower row: below, upper row: above)
+      const countAt = (k: number, lab: string) => {
+        if (!started || !(e.reduced || u >= k)) return;
+        const up = k >= 1 && k <= nDyn && !lowerRow(k - 1);
+        const [x] = node(k);
+        T(lab, x, up ? TY0 : TY1, { mono: true, align: 'center', alpha: 0.95, color: accent }, 0, up ? -14 : 14);
+      };
+      countAt(0, '1');
+      countAt(1, '4');
+      countAt(2, '16');
+      countAt(3, '64');
+      countAt(nDyn + 1, '≈ 10⁶');
+      // names
+      T('D1', XD(0), TY1, { mono: true, align: 'center', alpha: 0.8 }, 0, 28);
+      T('D10', XD(9), TY0, { mono: true, align: 'center', alpha: 0.8 }, 0, -28);
+      T(L('photocathode'), TX0, TY0, { align: 'left', alpha: 0.8, color: accent }, 0, -28);
+      T('PMT', 400, TY0, { align: 'center', alpha: 0.85, bold: true }, 0, -28);
+      T(L('anode'), 610, TY0, { align: 'center', alpha: 0.8 }, 0, -14);
+      if (!small) {
+        T(`${L('dynodes')}: $4^{10} \\approx 10^6$`, TX0, TY1, { align: 'left', alpha: 0.75 }, 0, 44);
+        T(L('voltageCue'), TX0, TY1, { align: 'left', alpha: 0.7, mono: true }, 0, 60);
+      }
+      // legend: photon vs electron
+      {
+        const ly = small ? 44 : 60;
+        const [lx0, lyy] = P(small ? TX0 : TX1, TY1);
+        const pw = 56;
+        const ew = 66;
+        const x0 = small ? lx0 : lx0 - pw - ew - 20;
+        dot(g, x0 + 4, lyy + ly, 3, accent2, 0.95);
+        txt(g, L('photon'), x0 + 12, lyy + ly, { alpha: 0.75 });
+        dot(g, x0 + pw + 14, lyy + ly, 3, accent, 0.95);
+        txt(g, L('electron'), x0 + pw + 22, lyy + ly, { alpha: 0.75 });
+      }
       // SiPM: grid of cells, each fires on one photon
       const cell = 12;
       const gx = 22;
-      const gy = 182;
+      const gy = 266;
       const nC = 6;
-      T(L('sipm'), 22, 174, { alpha: 0.9, bold: true });
+      T(L('sipm'), 22, 256, { alpha: 0.9, bold: true });
       for (let i = 0; i < nC; i++)
         for (let j = 0; j < nC; j++) {
           const [qx, qy] = P(gx + i * cell, gy + 8 + j * cell);
-          const fired = ph > 0.3 && hash01(i * 9 + j + 5) < 0.28 * smooth(0.3, 0.45, ph);
+          const fired = ph > 0.14 && hash01(i * 9 + j + 5) < 0.28 * smooth(0.14, 0.22, ph);
           g.strokeStyle = rgba(fg, 0.4);
           g.lineWidth = 1;
           g.strokeRect(qx, qy, (cell - 2) * s, (cell - 2) * s);
@@ -317,9 +430,10 @@ const mod: SceneModule = {
             g.fillRect(qx + 1, qy + 1, (cell - 4) * s, (cell - 4) * s);
           }
         }
-      if (!small) para(g, L('sipmNote'), ...P(112, 200), 210 * s, { alpha: 0.75, lh: 15 });
+      if (!small) para(g, L('sipmNote'), ...P(112, 268), 210 * s, { alpha: 0.75, lh: 15 });
       // flow caption
-      para(g, L('flow'), ...P(340, 205), (VW - 340) * s, { alpha: 0.8, lh: 16 });
+      if (small) para(g, L('flow'), ...P(112, TY1 + 62 / s), (VW - 112 - 8) * s, { alpha: 0.8, lh: 16 });
+      else para(g, L('flow'), ...P(340, 268), (VW - 340) * s, { alpha: 0.8, lh: 16 });
       void arrow;
     };
 

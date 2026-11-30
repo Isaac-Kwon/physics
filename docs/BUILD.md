@@ -301,3 +301,23 @@ scenes in `src/scenes/<id>/` (ids `<prefix>.<name>`), strings in new `src/i18n/e
 |---|---|---|---|---|
 | W10-build | Opus | `building-a-detector` (`bld`) — PLAN §10 **B12** | its topics.ts entry, its content folder, `src/scenes/building-a-detector/**`, `scenes-bld.json`, `src/data/building.ts` (new; may import `src/data/semiconductor.ts` read-only), its connections.yaml entries, Bridge stubs in other topics' en.mdx only where PLAN B12 says (small Edits) | 4631 |
 | W10-impact | Opus | `science-to-technology` (`imp`) — PLAN §10 **B15** incl. the user's purpose note (첨단과학 as the goal that pulls engineering past optimisation; discovery-first cases like PET; no overclaiming) | its topics.ts entry, its content folder, `src/scenes/science-to-technology/**`, `scenes-imp.json`, `src/data/impact.ts` (new), its connections.yaml entries, Bridge stubs in other topics' en.mdx where PLAN B15 says (small Edits) | 4632 |
+
+---
+
+# Wave 11 — KNO, DarkSide, dual-readout fibre layout (2026-11-30, user request)
+
+User request: add **KNO** (Korea Neutrino Observatory — proposed, *not built*), add **DarkSide-20k** (DarkSide-50 too if
+useful), and fix the dual-readout calorimeter: **one fibre per hole, the two fibre kinds alternate from hole to hole** (not
+several fibres in one hole). Same rules as waves 8–10 (en only, no screenshot reading, small Edits to shared files, no
+commits, build + check-content 0 errors except the expected ko/it lag of new explainers + shoot.mjs exit 0, own build dir
+and port). New 3D figures follow docs/plan-3d-experiments.md "The standard"; new explainers follow the existing ones
+(`src/content/explainers/<id>/en.mdx` + `<Explainer id>` in the topic page).
+
+| Track | Model | Items | Paths (write ONLY here) | Port |
+|---|---|---|---|---|
+| W11-dr | Sonnet | dual-readout: one fibre per hole, S and C alternating (RD52 / IDEA capillary style) in the 3D close-up, the model's fibre lattice, the HUD strings and the step text | `src/scenes/detectors/walkthrough-dual-readout.ts`, `src/scenes/detectors/_d7c-dr-*.ts`, `src/data/detectors-calo.ts` (dual-readout constants only), `src/i18n/en/scenes-det-5.json` (dual-readout keys), `src/content/explainers/dual-readout/en.mdx`, dual-readout lines in `docs/review-d7c-calorimeters.md` | 4641 |
+| W11-kno | Opus | new explainer `kno` + operable 3D figure `nu.kno` (proposal: site, detector concept, J-PARC beam at the second oscillation maximum, physics reach), mention in neutrinos page table/setups | new `src/scenes/neutrinos/kno.ts` (+ `_n11k-*.ts`), new `src/i18n/en/scenes-nu-11k.json`, new `src/content/explainers/kno/en.mdx`, `src/data/neutrinos.ts` (small Edits), neutrinos `en.mdx` (one `<Explainer>` line + KNO in table/setups text), `src/content/connections.yaml` (own entries), `docs/plan-3d-experiments.md` (one row) | 4642 |
+| W11-ds | Opus | new explainer `darkside` + operable 3D figure `dm.darkside` (DS-20k under construction at LNGS: argon TPC, SiPM planes, underground argon, pulse-shape discrimination, neutron veto; DarkSide-50 results), the `argon-psd` step updated | new `src/scenes/dark-matter/darkside.ts` (+ `_dm11-*.ts`), new `src/i18n/en/scenes-dm-11.json`, new `src/content/explainers/darkside/en.mdx`, `src/data/dark-matter.ts` (small Edits; create if missing), dark-matter `en.mdx` (one `<Explainer>` line + the argon-psd step), `src/content/connections.yaml` (own entries), `docs/plan-3d-experiments.md` (one row) | 4643 |
+
+W11-kno and W11-ds both may add to `connections.yaml` and `docs/plan-3d-experiments.md`: small Edits, re-read on "file
+modified". Then a Haiku ko/it pass per track (KPS glossary rules above), lead review, one commit per track, push.

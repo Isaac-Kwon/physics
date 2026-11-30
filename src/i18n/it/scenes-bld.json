@@ -106,7 +106,7 @@
   "scene.bld.stave.limit": "limite",
   "scene.bld.stave.title": "Stave interno di ITS2",
   "scene.bld.stave.assembledLine": "9 chip · struttura {g} g",
-  "scene.bld.stave.exaggerated": "Spessori disegnati 8 volte più spessi, lo spazio di 1 mm sotto il circuito flessibile in scala reale; telaio semplificato.",
+  "scene.bld.stave.exaggerated": "Spessori disegnati 8 volte più spessi, lo spazio sotto il circuito flessibile in scala reale; telaio semplificato.",
   "scene.bld.stave.flexTitle": "Circuito flessibile",
   "scene.bld.stave.flexLine": "conduttori in alluminio, 25 µm · caduta < 50 mV",
   "scene.bld.stave.bondsNote": "67 pad per chip, 3 fili per pad, che scendono attraverso fori nel circuito flessibile. Dimensione dei fori schematica.",

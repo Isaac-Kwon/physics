@@ -1,0 +1,33 @@
+---
+explainer: kno
+lang: en
+topic: neutrinos
+layer: ghost
+scene: nu.kno
+title: "KNO (proposed)"
+summary: "A proposed detector in Korea for the J-PARC beam, at the second oscillation maximum. Not built, as of 2025/2026"
+---
+
+<Walkthrough scene="nu.kno" experiment="KNO, the Korea Neutrino Observatory: a proposal, not built and not under construction (as of 2025/2026)" also="Super-Kamiokande and Hyper-Kamiokande (under construction) at Kamioka, the near end of the same beam; T2HKK, the 2016–18 study of a second Hyper-K detector in Korea; ESSnuSB in Europe, another proposal aimed at the second oscillation maximum.">
+  <Step state="proposal" kind="goal">
+    Measure CP violation and the mass ordering with one beam at two distances. KNO, the Korea Neutrino Observatory, is a proposal, not an experiment: as of 2025/2026 it is not funded, not under construction, and no site has been chosen. The idea starts in Japan. The J-PARC accelerator sends a neutrino beam 295 km to Kamioka: to Super-Kamiokande now, and to Hyper-Kamiokande from about 2027–28. The beam does not stop there. Aimed slightly downward, it passes under Japan and comes out in the sea, and South Korea, 1,000–1,300 km away, lies 1–3° from its axis. A 2016–18 study by the Hyper-K proto-collaboration and Korean physicists listed six mountains; Mt. Bisul near Daegu and Mt. Bohyun near Yeongcheon were studied most. Drag the figure to turn it.
+  </Step>
+  <Step state="beam" kind="signal">
+    Neutrinos need no tunnel. The figure draws the paths to scale: 295 km to Kamioka and about 1,100 km to Korea (1,088 km to Mt. Bisul), straight through the rock and at most about 23 km deep. Kamioka sits 2.5° off the beam's axis, Mt. Bisul only 1.3°, so it would get a broader beam that reaches higher energies. Distance has a price: the beam spreads, and at nearly four times the distance each square metre receives about 13 times fewer neutrinos. Switch the site to compare.
+  </Step>
+  <Step state="maxima" kind="trick">
+    Why go so far? The beam is tuned so that its neutrinos, about 0.6 GeV, reach Kamioka at the first oscillation maximum, where most muon neutrinos have changed flavour. At about 1,100 km the same energies sit at the second maximum: the oscillation has gone round once more. The CP phase $\delta_{CP}$ shifts the oscillation a little on every turn, so its effect grows. Near the second maximum it changes the chance of finding an electron neutrino about three times as much as at the first. Move $\delta_{CP}$, or switch to antineutrinos, and watch the Korean curve move. The catch: far fewer events, and a narrow maximum that needs a good energy measurement.
+  </Step>
+  <Step state="ordering" kind="trick">
+    The mass ordering is the other open question. Electrons in the rock change the oscillation of neutrinos and antineutrinos in opposite directions, and the direction depends on the ordering. Plot the chance for neutrinos against the chance for antineutrinos: as $\delta_{CP}$ goes round, each ordering traces an ellipse. Over 295 km the two ellipses overlap, so some values of $\delta_{CP}$ look like the other ordering. A Korean site closer to the axis also sees neutrinos of about 2 GeV, near its first maximum, where 1,100 km of rock pulls the ellipses apart. In the 2016–18 study, a tank at Mt. Bisul would reject the wrong ordering at 5σ or more for any $\delta_{CP}$ with the beam alone, and pin down $\delta_{CP}$ to about 14°, against 17–22° with tanks only in Japan (10 years, simplified uncertainties). These are projections for a design, not results.
+  </Step>
+  <Step state="detector" kind="signal">
+    The detector would be a water Cherenkov tank like Hyper-Kamiokande's, inside a mountain. Both candidate sites would put about 1,000 m of rock above it, reached by a gently sloping tunnel 2.8 km (Bisul) or 3.9 km (Bohyun) long. The study assumed a copy of Hyper-K, about 260,000 tonnes of water. The figure draws Hyper-K's tank as it is being built, 68 m across and 71 m high, with Super-Kamiokande beside it for scale. Later talks mention up to about 500,000 tonnes, and gadolinium in the water to catch neutrons. None of this is a final design.
+  </Step>
+  <Step state="event" kind="readout">
+    A beam neutrino that interacts in the water makes a charged particle, and its <Term id="cherenkov-radiation">Cherenkov light</Term> lights a ring of <Term id="photomultiplier">photomultipliers</Term>, as in Super-Kamiokande. A sharp ring means a muon. A fuzzy ring means an electron, from an electron neutrino that appeared on the way. The neutrinos come from a known direction and arrive 3.6 milliseconds after each pulse leaves J-PARC, so the detector knows when to look. Choose the neutrino and try new events.
+  </Step>
+  <Step state="beyond" kind="goal">
+    A deep tank does more than watch a beam. Under 1,000 m of rock instead of Hyper-K's 650 m, about five times fewer cosmic muons cross it, and fewer of the radioactive nuclei they leave behind fake low-energy signals. That matters for neutrinos from the Sun, and for the faint, steady glow of all past supernovae: the study expected about 5σ evidence for it in ten years, against about 4σ at Hyper-K's site. A detector far from Kamioka would see a burst from a supernova in our Galaxy through a different amount of Earth, and it would add mass for atmospheric neutrinos, proton decay and dark-matter searches. Switch the rock to compare the muon rates.
+  </Step>
+</Walkthrough>

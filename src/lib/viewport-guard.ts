@@ -4,8 +4,12 @@
  * the strip outside the old width are then lost until the app is relaunched (the header buttons sit there).
  * Not caused by our code (reproduces on the home page, which loads no scroll code).
  *
- * Workaround attempt: whenever the installed app returns to the foreground, re-apply the viewport <meta> so WebKit
- * recomputes the viewport itself (no window resize needed). It changes nothing when the viewport is already right.
+ * Recorded on an iPad (iPadOS 18.7): the window went to 592 px (half of landscape) and back to 1194, and WebKit kept
+ * the 592 px visual viewport as a zoom of 2 although nobody pinched. In that state pointer and touch events for the
+ * same tap carry different coordinates and taps on the right part of the screen miss (the header buttons).
+ *
+ * Workaround: after a window resize or a return to the app, if the page is zoomed with no pinch in progress, clamp
+ * the viewport <meta> to scale 1 for a moment (WebKit snaps the zoom back), then restore it so pinch-zoom still works.
  *
  * Diagnostics (off by default): ?debug=vp, or tap the footer's last line 5 times. Shows the viewport numbers and every
  * tap (position, target), and keeps a log across relaunches (localStorage) with a Copy button.
@@ -65,20 +69,36 @@ function log(tag: string, extra = '') {
   render();
 }
 
-/** Re-apply the viewport meta (a changed string makes WebKit re-parse it, then restore the original). */
-function reapplyViewport(reason: string) {
+/** Fingers on the screen now; ≥2 means the reader may be pinch-zooming, so their zoom is left alone. */
+let fingers = 0;
+
+/** Zoomed although nobody pinched: WebKit kept the visual viewport of a transient narrower window. */
+function zoomStuck(): boolean {
+  const vv = window.visualViewport;
+  if (!vv || fingers >= 2) return false;
+  return Math.abs(vv.scale - 1) > 0.02 || vv.width < document.documentElement.clientWidth - 2;
+}
+
+/** Force zoom back to 1: clamp the viewport meta to scale 1 for a moment, then restore it (pinch-zoom works again). */
+function resetZoom(reason: string) {
   const m = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
   if (!m) return;
   const orig = m.dataset.orig ?? m.content;
   m.dataset.orig = orig;
-  log(`reapply:${reason}:before`);
-  m.content = `${orig}, viewport-fit=auto`;
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => {
-      m.content = orig;
-      requestAnimationFrame(() => log(`reapply:${reason}:after`));
-    }),
-  );
+  log(`reset:${reason}:before`);
+  m.content = `${orig}, minimum-scale=1, maximum-scale=1`;
+  setTimeout(() => {
+    m.content = orig;
+    log(`reset:${reason}:after`);
+  }, 400);
+}
+
+let checkTimer = 0;
+function checkSoon(reason: string, delay = 300) {
+  clearTimeout(checkTimer);
+  checkTimer = window.setTimeout(() => {
+    if (zoomStuck()) resetZoom(reason);
+  }, delay);
 }
 
 function mountOverlay() {
@@ -146,7 +166,16 @@ function mountOverlay() {
   addEventListener('pointerdown', onTap, { capture: true, passive: true });
   addEventListener('touchstart', onTap, { capture: true, passive: true });
   addEventListener('resize', () => log('resize'), { passive: true });
-  window.visualViewport?.addEventListener('resize', () => log('vv-resize'), { passive: true });
+  // Pinch animations fire this every frame: log only when it settles.
+  let vvTimer = 0;
+  window.visualViewport?.addEventListener(
+    'resize',
+    () => {
+      clearTimeout(vvTimer);
+      vvTimer = window.setTimeout(() => log('vv-settled'), 250);
+    },
+    { passive: true },
+  );
   setInterval(() => render?.(), 1000);
   log('debug-on', `standalone ${isStandalone()} · ${metrics()}`);
 }
@@ -175,15 +204,19 @@ export function initViewportGuard() {
     });
   }
 
-  const standalone = isStandalone();
-  document.addEventListener('visibilitychange', () => {
-    log(`visibility:${document.visibilityState}`);
-    if (standalone && document.visibilityState === 'visible') reapplyViewport('visible');
-  });
-  addEventListener('pageshow', (e) => {
-    log(`pageshow${e.persisted ? ':bfcache' : ''}`);
-    if (standalone && e.persisted) reapplyViewport('pageshow');
-  });
+  const track = (e: TouchEvent) => (fingers = e.touches.length);
+  addEventListener('touchstart', track, { capture: true, passive: true });
+  addEventListener('touchend', track, { capture: true, passive: true });
+  addEventListener('touchcancel', track, { capture: true, passive: true });
+
+  // The window size changed (Split View, screenshot/share sheet, rotation): if the zoom changed with it, undo that.
+  if (isStandalone()) {
+    addEventListener('resize', () => checkSoon('resize'), { passive: true });
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && checkSoon('visible'));
+    addEventListener('pageshow', () => checkSoon('pageshow'));
+  }
+  document.addEventListener('visibilitychange', () => log(`visibility:${document.visibilityState}`));
+  addEventListener('pageshow', (e) => log(`pageshow${e.persisted ? ':bfcache' : ''}`));
   addEventListener('focus', () => log('focus'));
   addEventListener('blur', () => log('blur'));
 }

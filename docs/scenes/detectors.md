@@ -131,6 +131,17 @@ States: `charge`, `scintillation`, `cherenkov`, `timing`.
 - `cherenkov`: cone of light hits a photon-sensor plane as a ring; ring radius readout.
 - `timing`: two timing layers with a particle crossing; stopwatch Δt ~ 30 ps ↔ ~ 1 cm light-travel distance scale (3 mm per 10 ps, `DET.LIGHT_CM_PER_NS`).
 
+### `det.pmt` — P9-style 3D (inside a photomultiplier; wave 11, `src/scenes/detectors/pmt.ts`, model `_pmt-model.ts`, labels `scenes-det-pmt.json`)
+Placed right after the `scintillation`/`cherenkov` `det.signal-chain` block. A 2-inch head-on tube to scale (Ø 51 mm, 110 mm glass + 10 mm pins),
+flat window with the bialkali cathode (Ø 46 mm) on its inner face, funnel focusing electrode + aperture plate, 10 linear-focused dynodes
+(cylindrical-section sheets, two staggered rows facing each other), anode plate, two support plates, 14 pins with leads. Rotatable everywhere.
+States: `cathode`, `first`, `cascade`, `gain`.
+- `cathode`: whole tube, dimension lines; photon (wavy line) → photoelectron with QE 25 % (New photon samples it; tally photons / photoelectrons).
+- `first`: fan of photoelectrons from 10 cathode points converging through the aperture onto D1, one dashed path lost on the aperture plate; CE 90 % (New photon samples it; tally).
+- `cascade`: near-2D side view of the chain; the bunch hops D1 → … → D10 → anode at 0.45 s per stage, ≤ 60 electrons drawn per bunch, true counts per dynode in the HUD (δ = 4 → 4¹⁰ ≈ 1.0 × 10⁶). New photon: stage-by-stage Poisson (seeded), count vs average, spread √(1/(δ−1)) ≈ 58 %.
+- `gain`: oblique view, all bunches frozen half-way; HV slider 700–1400 V, equal division over 11 gaps, δ = 4 (V/1000 V)^0.75, G = δ¹⁰ ∝ V^7.5 (+10 % HV ≈ ×2); 2D inset log G vs HV.
+Reduced motion: every hop drawn as a path with its bunch half-way; no animation.
+
 ### `det.walkthrough-calorimeter` — P9 (crystal ECAL; cyan)
 Cross-section of one crystal (long axis horizontal, 25 X₀ ruler, `DET.X0_PBWO4_CM`) next to a 3×3 crystal front view.
 States: `goal`, `shower`, `light`, `photosensor`, `sum`, `containment`.

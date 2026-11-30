@@ -192,3 +192,68 @@ samp,
   font-family: var(--font-sans);
   color: var(--accent-text);
 }
+/* Memo (hidden, src/lib/memo.ts): one memo per slide, fixed at the bottom left. */
+.memo {
+  position: fixed;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  z-index: calc(var(--z-gauge) + 1);
+  width: min(22rem, calc(100vw - 2 * var(--space-3)));
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  box-shadow: 0 2px 12px var(--shadow);
+  font-size: var(--fs-sm);
+}
+.memo[hidden] {
+  display: none;
+}
+.memo__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.memo__id {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--fg);
+}
+.memo__count {
+  margin-right: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--fg-faint);
+}
+.memo__bar button {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+.memo__bar button:hover,
+.memo__bar button:focus-visible {
+  color: var(--fg);
+  border-color: var(--fg-faint);
+}
+.memo textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--fg);
+  font: inherit;
+  line-height: 1.45;
+}
+.memo textarea:disabled {
+  opacity: 0.5;
+}

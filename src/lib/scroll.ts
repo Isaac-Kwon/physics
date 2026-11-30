@@ -338,6 +338,8 @@ export async function initScrolly(): Promise<void> {
 
   const { initSlideNumbers } = await import('./slide-numbers');
   initSlideNumbers();
+  const { initMemo } = await import('./memo');
+  initMemo();
   initDeepLink();
 
   // Images/fonts/sticky layout may shift positions after load.

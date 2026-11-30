@@ -33,7 +33,9 @@ export const getController = (root: HTMLElement) => controllers.get(root);
  */
 function readTheme(el: HTMLElement): SceneContext['theme'] {
   const probe = document.createElement('span');
-  probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none';
+  // transition:none: the reduced-motion rule gives every element a 0.01ms transition, so a colour read right after setting it
+  // returned the previous value and every theme colour came out the same (figures blank under reduced motion).
+  probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;transition:none !important';
   el.appendChild(probe);
   const v = (name: string, fallback: string) => {
     probe.style.color = fallback;

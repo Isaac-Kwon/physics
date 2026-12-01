@@ -3,13 +3,17 @@
  * positron range).
  *   annihilation: a tracer nucleus emits a positron; it travels about a millimetre (drawn longer), meets an electron
  *                 and both vanish into two 511 keV photons going in opposite directions. Repeats with new angles.
- *   coincidence:  a ring of detector blocks (scintillator crystals read by photosensors). Two blocks firing within a
- *                 few nanoseconds = one annihilation somewhere on the line between them (the line of response). A
- *                 photon whose partner escaped the ring is not used.
- *   image:        many lines from many decays; where they cross, the tracer is concentrated (two spots, one larger).
+ *   coincidence:  a ring of detector blocks, each a row of scintillator crystals read by photosensors. Two crystals
+ *                 firing within a few nanoseconds = one annihilation somewhere on the line between their centres (the
+ *                 line of response). The scanner knows only which crystal fired, so every line it draws joins two
+ *                 crystal centres — not the exact points where the photons hit. A photon whose partner escaped the
+ *                 ring is not used.
+ *   image:        many lines from many decays, each between two crystal centres; where they cross, the tracer is
+ *                 concentrated (two spots, one larger).
  *   tof:          time of flight: the difference in arrival times places the annihilation along the line to within
  *                 Δx = cΔt/2 — with Δt = 400 ps, about 6 cm. Each event becomes a short segment, not a whole line.
- * Ring: 76 cm across (a whole-body bore), 48 blocks. Under reduced motion each state shows its end frame.
+ * Ring: 76 cm across (a whole-body bore), 48 blocks of 4 crystals (fewer, wider crystals than a real scanner, so they
+ * can be seen). Under reduced motion each state shows its end frame.
  */
 import type { SceneInstance, SceneModule, SetStateOptions } from '../shared/types';
 import { createCanvas2D, gaussian, mulberry32 } from '../shared/canvas2d';
@@ -20,6 +24,9 @@ const STATES = ['annihilation', 'coincidence', 'image', 'tof'] as const;
 type St = (typeof STATES)[number];
 const RING_CM = 38; // radius
 const BLOCKS = 48;
+const CRYS = 4; // crystals per block (drawn; a real block has many more, smaller ones)
+const FILL = 0.86; // share of a block's angle taken by crystals; the rest is the gap to the next block
+const CRYS_SPAN = FILL / CRYS; // one crystal, in units of a block's angle
 // tracer spots (cm, slice coordinates) and relative activity
 const SPOTS = [
   { x: -7, y: -5, s: 1.6, wgt: 0.62 },
@@ -31,7 +38,27 @@ interface Ev {
   y: number;
   a: number; // photon direction
   dt: number; // TOF measurement error, cm along the line
+  ca?: number; // crystals the two photons hit (index around the ring)
+  cb?: number;
 }
+
+const TAU = Math.PI * 2;
+// which crystal a photon reaching the ring at (x, y) lands in; a hit in a gap goes to the nearer crystal
+const crystalOf = (x: number, y: number) => {
+  const u = (((Math.atan2(y, x) + TAU) % TAU) / TAU) * BLOCKS;
+  let i = Math.floor(u) % BLOCKS;
+  const f = u - Math.floor(u);
+  let j: number;
+  if (f < FILL) j = Math.min(CRYS - 1, Math.floor(f / CRYS_SPAN));
+  else if (f - FILL < (1 - FILL) / 2) j = CRYS - 1;
+  else {
+    i = (i + 1) % BLOCKS;
+    j = 0;
+  }
+  return i * CRYS + j;
+};
+// angle of a crystal's centre
+const crystalAngle = (c: number) => ((Math.floor(c / CRYS) + ((c % CRYS) + 0.5) * CRYS_SPAN) / BLOCKS) * TAU;
 
 const mod: SceneModule = {
   states: STATES,
@@ -66,10 +93,16 @@ const mod: SceneModule = {
       const t2 = -b - s;
       return [e.x + t1 * dx, e.y + t1 * dy, e.x + t2 * dx, e.y + t2 * dy];
     };
-    const blockOf = (x: number, y: number) => {
-      const a = (Math.atan2(y, x) + Math.PI * 2) % (Math.PI * 2);
-      return Math.floor((a / (Math.PI * 2)) * BLOCKS);
+    // the line the scanner draws for an event: from crystal centre to crystal centre
+    const hitCrystals = (e: Ev): [number, number] => {
+      if (e.ca === undefined || e.cb === undefined) {
+        const [ax, ay, bx, by] = chord(e);
+        e.ca = crystalOf(ax, ay);
+        e.cb = crystalOf(bx, by);
+      }
+      return [e.ca, e.cb];
     };
+    for (const e of events) hitCrystals(e);
     let tRun = 0;
 
     const c = createCanvas2D(ctx, (g, s) => {
@@ -82,7 +115,11 @@ const mod: SceneModule = {
       const cy = narrow ? h - R - 22 : h / 2;
       const k = R / RING_CM;
       const P = (x: number, y: number): [number, number] => [cx + x * k, cy - y * k];
-      const fired = new Set<number>();
+      // crystal centres sit in the middle of the drawn ring band (radius R + 4 px)
+      const rc = (R + 4) / k;
+      const C = (c: number): [number, number] => [rc * Math.cos(crystalAngle(c)), rc * Math.sin(crystalAngle(c))];
+      const fired = new Set<number>(); // crystals in a coincidence
+      const firedSingle = new Set<number>(); // a crystal hit by a photon without partner
       const lx = narrow ? 12 : cx + R + 36; // legend column
       const ly = narrow ? 18 : cy - R * 0.6;
       const legW = Math.max(120, w - lx - 12);
@@ -149,9 +186,15 @@ const mod: SceneModule = {
         dot(g, sx, sy, 3, th.accent, 1);
         const b = clk.p(1.0, 0.6);
         if (q >= 1) {
-          fired.add(blockOf(ax, ay));
-          fired.add(blockOf(bx, by));
-          line(g, pax, pay, pbx, pby, th.fg, 1, 0.55 * b, [4, 4]);
+          // the line of response joins the centres of the two crystals that fired, not the photons' exact hits
+          const [ca, cb] = hitCrystals(e);
+          fired.add(ca);
+          fired.add(cb);
+          const [lax, lay] = P(...C(ca));
+          const [lbx, lby] = P(...C(cb));
+          line(g, lax, lay, lbx, lby, th.fg, 1, 0.75 * b, [4, 4]);
+          dot(g, lax, lay, 2.4, th.fg, b);
+          dot(g, lbx, lby, 2.4, th.fg, b);
         }
         leg(L('lor'), { color: th.fg, alpha: 0.95 * b });
         leg(L('window'), { color: th.fg, alpha: 0.7 * b });
@@ -164,7 +207,7 @@ const mod: SceneModule = {
         if (q2 > 0) {
           line(g, s2x, s2y, s2x + (p2x - s2x) * q2, s2y + (p2y - s2y) * q2, th.accent2, 1.2, 0.9);
           dot(g, s2x, s2y, 2.6, th.accent2, 1);
-          if (q2 >= 1) fired.add(blockOf(cx2, cy2) + 1000);
+          if (q2 >= 1) firedSingle.add(crystalOf(cx2, cy2));
           leg(L('single'), { color: th.accent2, alpha: 0.95 * clk.p(2.4, 0.5) });
         }
       } else {
@@ -174,17 +217,20 @@ const mod: SceneModule = {
         g.globalCompositeOperation = op;
         for (let i = 0; i < shown; i++) {
           const e = events[i];
+          const [ca, cb] = hitCrystals(e);
+          const [ax, ay] = C(ca);
+          const [bx, by] = C(cb);
           if (tof) {
-            const dx = Math.cos(e.a);
-            const dy = Math.sin(e.a);
+            // the segment lies on the crystal-to-crystal line, around where the timing puts the annihilation
+            const len = Math.hypot(bx - ax, by - ay);
+            const dx = (bx - ax) / len;
+            const dy = (by - ay) / len;
             const half = 3; // cm: ±FWHM/2 drawn as the segment
-            const mxp = e.x + e.dt * dx;
-            const myp = e.y + e.dt * dy;
-            const [ax, ay] = P(mxp - half * dx, myp - half * dy);
-            const [bx, by] = P(mxp + half * dx, myp + half * dy);
-            line(g, ax, ay, bx, by, th.accent, 1.2, dark ? 0.35 : 0.4);
+            const s0 = (e.x - ax) * dx + (e.y - ay) * dy + e.dt;
+            const [p1x, p1y] = P(ax + (s0 - half) * dx, ay + (s0 - half) * dy);
+            const [p2x, p2y] = P(ax + (s0 + half) * dx, ay + (s0 + half) * dy);
+            line(g, p1x, p1y, p2x, p2y, th.accent, 1.2, dark ? 0.35 : 0.4);
           } else {
-            const [ax, ay, bx, by] = chord(e);
             const [pax, pay] = P(ax, ay);
             const [pbx, pby] = P(bx, by);
             line(g, pax, pay, pbx, pby, th.accent, 1, dark ? 0.05 : 0.06);
@@ -202,15 +248,19 @@ const mod: SceneModule = {
         }
       }
 
-      // detector ring
-      for (let i = 0; i < BLOCKS; i++) {
-        const a0 = (i / BLOCKS) * Math.PI * 2;
-        const a1 = ((i + 0.86) / BLOCKS) * Math.PI * 2;
-        const hit = fired.has(i) || fired.has(i + 1000);
+      // detector ring: blocks, each a row of crystals with a hairline between them
+      const gapC = CRYS_SPAN * 0.1;
+      for (let c = 0; c < BLOCKS * CRYS; c++) {
+        const i = Math.floor(c / CRYS);
+        const j = c % CRYS;
+        const a0 = ((i + j * CRYS_SPAN + gapC / 2) / BLOCKS) * TAU;
+        const a1 = ((i + (j + 1) * CRYS_SPAN - gapC / 2) / BLOCKS) * TAU;
+        const single = firedSingle.has(c);
+        const hit = single || fired.has(c);
         g.save();
-        g.strokeStyle = hit ? (fired.has(i + 1000) ? th.accent2 : th.accent) : th.fg;
+        g.strokeStyle = hit ? (single ? th.accent2 : th.accent) : th.fg;
         g.globalAlpha = hit ? 1 : 0.4;
-        g.lineWidth = hit ? 7 : 6;
+        g.lineWidth = hit ? 8 : 6;
         g.beginPath();
         // angle in canvas space is mirrored in y
         g.arc(cx, cy, R + 4, -a1, -a0);

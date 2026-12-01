@@ -118,7 +118,7 @@
   "scene.imp.pet.positron": "A positron travels about a millimetre (drawn longer)",
   "scene.imp.pet.photons": "It meets an electron: two 511 keV photons, back to back",
   "scene.imp.pet.notToScale": "Repeats with a new direction each time",
-  "scene.imp.pet.lor": "Two blocks fire together: one line of response",
+  "scene.imp.pet.lor": "Two crystals fire together: one line of response, centre to centre",
   "scene.imp.pet.window": "\"Together\" means within a few nanoseconds",
   "scene.imp.pet.single": "One photon alone: its partner left the ring, not used",
   "scene.imp.pet.crossings": "Where many lines cross, the tracer is concentrated",

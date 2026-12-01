@@ -118,7 +118,7 @@
   "scene.imp.pet.positron": "양전자는 약 1 mm 나아갑니다 (더 길게 그림)",
   "scene.imp.pet.photons": "전자를 만나 511 keV 광자 두 개가 반대 방향으로 나옵니다",
   "scene.imp.pet.notToScale": "매번 새 방향으로 반복됩니다",
-  "scene.imp.pet.lor": "블록 두 개가 함께 반응: 반응선 하나",
+  "scene.imp.pet.lor": "결정 두 개가 함께 반응: 두 결정의 중심을 잇는 반응선 하나",
   "scene.imp.pet.window": "\"함께\"는 수 나노초 이내를 뜻합니다",
   "scene.imp.pet.single": "광자 하나만: 짝이 고리를 벗어나 쓰지 않음",
   "scene.imp.pet.crossings": "선이 많이 만나는 곳에 추적자가 모여 있습니다",

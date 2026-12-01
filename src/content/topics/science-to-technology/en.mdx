@@ -213,7 +213,7 @@ draft: true
       {/* @m:ne208 */}
 
       <Step state="coincidence">
-        A ring of detector blocks surrounds the patient: crystals that turn a photon into a flash of light, read by photosensors. When two blocks fire within a few nanoseconds, the annihilation happened somewhere on the line between them. A photon whose partner was lost is not used.
+        A ring of detector blocks surrounds the patient: crystals that turn a photon into a flash of light, read by photosensors. The detectors record where and when a photon was stopped, not the direction it came from. That is enough: when two blocks fire within a few nanoseconds, the annihilation happened somewhere on the line between them. A photon whose partner was lost is not used.
       </Step>
 
       {/* @m:d2hn2 */}
@@ -240,6 +240,18 @@ draft: true
     The rest energy of an electron, and of a positron, is $m_e c^2 = 511$ keV. The pair is nearly at rest when it annihilates, so its total energy $2m_ec^2$ goes into photons, and its total momentum is nearly zero. Two photons of equal energy, flying in opposite directions, satisfy both. A small leftover momentum tilts the pair by a fraction of a degree, which slightly blurs the image.
 
     With time of flight, a difference $\Delta t$ in arrival times moves the point by $\Delta x = c\,\Delta t/2$ from the middle of the line. With $c = 30$ cm/ns, $\Delta t = 400$ ps gives $\Delta x = 6$ cm.
+  </Deeper>
+
+  {/* @m:uyyfg */}
+
+  <Deeper title="Drawing lines without knowing directions">
+    A detector block cannot tell where a photon came from. The 511 keV photon is stopped inside one crystal and its energy turns into a flash of visible light; the photosensors see only that light, never the photon itself. A block holds many small crystals that share a few photosensors, and the way the light divides among them tells which crystal it was. Each photon therefore leaves a place, a time and an energy, but no direction.
+
+    Two places are enough for a line. Because the two photons leave back to back, the two crystals that fired together and the annihilation all lie on one straight line, the line of response. This is sometimes called electronic collimation. A camera that sees one photon at a time (SPECT) must get the direction another way: a lead collimator lets through only photons travelling along its holes and absorbs the rest, so most photons are lost.
+
+    One event gives one line, not a point; crossings appear only when many lines are put together. The simplest way is back-projection: draw every line across the picture and add them up, as in the figure above. That alone gives a blurred picture, because each line also adds a little to every place it passes that holds no tracer. Scanners therefore sharpen the sum with a filter (filtered back-projection), or start from a trial picture and correct it step by step until the lines it would produce match the recorded ones (iterative reconstruction). With time of flight, each line is drawn only near its measured point.
+
+    Not every line is a true one. A photon can scatter in the body and change direction before it reaches the ring, and two photons from different annihilations can fall into the same time window by chance. Both draw a line through a place where nothing happened. Scanners reject photons that lost energy on the way and subtract an estimate of the chance coincidences.
   </Deeper>
 
   {/* @m:ngei4 */}

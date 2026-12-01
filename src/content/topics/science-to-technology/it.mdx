@@ -213,7 +213,7 @@ draft: true
       {/* @m:jx3b9 */}
 
       <Step state="coincidence">
-        Un anello di blocchi di rivelazione circonda il paziente: cristalli che trasformano un fotone in un lampo di luce, letto da fotosensori. Quando due blocchi scattano entro pochi nanosecondi, l'annichilazione è avvenuta da qualche parte sulla retta che li unisce. Un fotone il cui partner è andato perso non viene usato.
+        Un anello di blocchi di rivelazione circonda il paziente: cristalli che trasformano un fotone in un lampo di luce, letto da fotosensori. I rivelatori registrano dove e quando un fotone si è fermato, non la direzione da cui è arrivato. Basta questo: quando due blocchi scattano entro pochi nanosecondi, l'annichilazione è avvenuta da qualche parte sulla retta che li unisce. Un fotone il cui partner è andato perso non viene usato.
       </Step>
 
       {/* @m:crm5h */}
@@ -240,6 +240,18 @@ draft: true
     L'energia di riposo di un elettrone, e di un positrone, è $m_e c^2 = 511$ keV. La coppia è quasi ferma quando si annichila, quindi la sua energia totale $2m_ec^2$ va nei fotoni, e il suo momento totale è quasi zero. Due fotoni di uguale energia, che volano in direzioni opposte, soddisfano entrambe le condizioni. Un piccolo momento residuo inclina la coppia di una frazione di grado, il che sfoca leggermente l'immagine.
 
     Con il tempo di volo, una differenza $\Delta t$ nei tempi di arrivo sposta il punto di $\Delta x = c\,\Delta t/2$ dal centro della retta. Con $c = 30$ cm/ns, $\Delta t = 400$ ps dà $\Delta x = 6$ cm.
+  </Deeper>
+
+  {/* @m:xnc8h */}
+
+  <Deeper title="Tracciare rette senza conoscere le direzioni">
+    Un blocco di rivelazione non sa da dove arriva un fotone. Il fotone da 511 keV si ferma dentro un cristallo e la sua energia diventa un lampo di luce visibile; i fotosensori vedono solo quella luce, mai il fotone stesso. Un blocco contiene molti piccoli cristalli che condividono pochi fotosensori, e il modo in cui la luce si divide tra loro dice quale cristallo era. Ogni fotone lascia quindi un luogo, un tempo e un'energia, ma nessuna direzione.
+
+    Due luoghi bastano per una retta. Poiché i due fotoni partono in direzioni opposte, i due cristalli che hanno scattato insieme e l'annichilazione stanno su una sola retta, la linea di risposta (line of response). Questo si chiama a volte collimazione elettronica. Una camera che vede un fotone alla volta (SPECT) deve ottenere la direzione in un altro modo: un collimatore di piombo lascia passare solo i fotoni che viaggiano lungo i suoi fori e assorbe gli altri, così la maggior parte dei fotoni va persa.
+
+    Un evento dà una retta, non un punto; gli incroci compaiono solo mettendo insieme molte rette. Il modo più semplice è la retroproiezione (back-projection): tracciare ogni retta sull'immagine e sommarle, come nella figura sopra. Da sola dà un'immagine sfocata, perché ogni retta aggiunge un poco anche a ogni punto attraversato in cui non c'è tracciante. Gli scanner quindi rendono nitida la somma con un filtro (retroproiezione filtrata), oppure partono da un'immagine di prova e la correggono passo dopo passo finché le rette che produrrebbe coincidono con quelle registrate (ricostruzione iterativa). Con il tempo di volo, ogni retta viene tracciata solo vicino al punto misurato.
+
+    Non tutte le rette sono vere. Un fotone può diffondersi nel corpo e cambiare direzione prima di raggiungere l'anello, e due fotoni di annichilazioni diverse possono cadere per caso nella stessa finestra temporale. Entrambi tracciano una retta attraverso un punto dove non è successo nulla. Gli scanner scartano i fotoni che hanno perso energia lungo il percorso e sottraggono una stima delle coincidenze casuali.
   </Deeper>
 
   {/* @m:t5lym */}

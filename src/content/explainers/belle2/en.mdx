@@ -1,0 +1,55 @@
+---
+explainer: belle2
+lang: en
+topic: detectors
+scene: det.belle2
+title: "Belle II"
+summary: "Electrons meet positrons at SuperKEKB (KEK, Japan) to make pairs of B mesons. Belle II measures where they decay, to study how matter and antimatter differ"
+---
+
+{/* @m:fohgs */}
+
+<Walkthrough scene="det.belle2" experiment="Belle II at SuperKEKB, KEK, Tsukuba (Japan): taking physics data since 2019, most recently from January to June 2026; an upgrade of the accelerator and detector is planned around 2032" also="Belle (KEKB, 1999–2010) at the same laboratory, whose crystals and magnet Belle II reuses; BaBar (PEP-II at SLAC, California), the other asymmetric B factory; LHCb at CERN, which studies B mesons made in proton collisions.">
+
+  {/* @m:twj3n */}
+
+  <Step state="collide" kind="goal">
+    Find out how matter and antimatter differ, and look for particles too heavy or too elusive to have been seen. Belle II stands at the one collision point of SuperKEKB, a pair of storage rings at the KEK laboratory in Tsukuba, Japan. Electrons of 7 GeV meet positrons of 4 GeV. Their total energy, 10.58 GeV, is tuned to the $\Upsilon(4S)$, a short-lived state that turns at once, almost always, into a B meson and its antiparticle. B mesons contain a bottom quark. In their decays the symmetry between matter and antimatter (CP symmetry) is broken most clearly, and rare decays could show new particles through small changes in how often they happen. Because the energy of the collision is known exactly, Belle II can also find what is missing: neutrinos, or particles of a dark sector that leave no trace. Belle II has taken physics data since 2019. In May 2026 its $\Upsilon(4S)$ sample overtook that of its predecessor Belle, and at the end of June 2026 SuperKEKB set a world record for luminosity, $5.3 \times 10^{34}\,\mathrm{cm^{-2}\,s^{-1}}$. The figure draws the detector to scale with a wedge cut away, and one simulated event. Drag it to turn it.
+  </Step>
+
+  {/* @m:lavnz */}
+
+  <Step state="boost" kind="trick">
+    Time becomes distance. CP violation shows up in when the two B mesons decay relative to each other: the difference $\Delta t$ is about a picosecond, too short to time. But the electrons carry more energy than the positrons, so the pair moves forward ($\beta\gamma = 0.28$), and the B that decays later does so farther along the beam: $\Delta z \approx \beta\gamma c\,\Delta t$. At SuperKEKB the two decay points lie on average about 130 µm apart. At KEKB, where Belle used 8 GeV on 3.5 GeV, they lay about 200 µm apart. Which of the two was a $B^0$ and which a $\bar B^0$ is told by the decay products of the other B, the tag: the charge of a kaon, for example. The inset shows why $\Delta t$ matters for $B^0 \to J/\psi\, K^0_S$: tagged $B^0$ and $\bar B^0$ follow different curves in $\Delta t$, but the areas under the two curves are equal. Without $\Delta t$ the difference averages away. Switch the beams to equal energies: the pair is then at rest, and the order of the two decays is lost.
+  </Step>
+
+  {/* @m:b2peg */}
+
+  <Step state="vertex" kind="signal">
+    Find the two decay points. Just outside the beryllium beam pipe, 10 mm in radius, two layers of pixel sensors (PXD) sit at 14 and 22 mm from the beam line. Four layers of double-sided silicon strip sensors (SVD) follow, from 39 to 135 mm. Each pixel is a DEPFET: a transistor built into the silicon amplifies the charge right where it is collected. That lets the sensors be thinned to 75 µm, so they scatter the particles as little as possible. The hits of each track are extrapolated back towards the beam. The figure then zooms into the collision point, where the tracks of each B meet. Watch the scale bar go from tens of centimetres to a fraction of a millimetre.
+  </Step>
+
+  {/* @m:4xwsl */}
+
+  <Step state="tracking" kind="signal">
+    Measure the momenta. Around the silicon, a <Term id="tracker">drift chamber</Term> filled with helium and ethane, from 160 to 1,130 mm in radius, holds 14,336 sense wires in 56 layers. A charged particle ionises the gas. The electrons drift to the nearest wire, and their drift time tells how far from the wire the track passed: the small circles. In some layers the wires are slightly skewed, which gives the position along the beam. In the 1.5 T field of the solenoid the track bends into a helix. Its radius $R$ gives the momentum across the field: $p_T = 0.3\,B\,R$, in GeV/c, tesla and metres. Slow tracks curl up inside the chamber.
+  </Step>
+
+  {/* @m:wq9mx */}
+
+  <Step state="pid" kind="signal">
+    Tell kaons from pions. At the same momentum a kaon is slower than a pion, so in a transparent material it emits <Term id="cherenkov-radiation">Cherenkov light</Term> at a smaller angle. In the barrel, 16 quartz modules form the TOP counter (time of propagation). Each module is about 2.7 m long with its mirror and prism, 45 cm wide and 2 cm thick. Total internal reflection traps the light in the bar and carries it to photon sensors at the back end, which time each photon to about 100 ps. Where across the bar a photon arrives, and when, depends on the Cherenkov angle. The inset compares the detected photons with the patterns expected for a pion and for a kaon. Switch the particle to compare. In the forward end cap the ARICH uses two layers of aerogel with slightly different refractive indices, 1.045 and 1.055, so that their rings of light fall on top of each other and stay sharp. It is designed to separate pions from kaons from 0.4 to about 4 GeV/c.
+  </Step>
+
+  {/* @m:jetk8 */}
+
+  <Step state="calo" kind="signal">
+    Catch photons and electrons, and see what goes through. Outside the particle identification, a <Term id="calorimeter">calorimeter</Term> of 8,736 caesium iodide crystals doped with thallium, each 30 cm long, stops photons and electrons and turns their energy into light. The colours show the energy per crystal. A photon leaves a cluster without a track; an electron leaves a track and all its energy. Beyond the solenoid, the KLM interleaves iron plates 4.7 cm thick with detector layers. A muon loses little in the crystals and goes on through many plates. A neutral $K^0_L$ leaves no track at all; it shows up as a cluster of hits in the iron.
+  </Step>
+
+  {/* @m:83ooh */}
+
+  <Step state="event" kind="readout">
+    Put it together. A <Term id="trigger">trigger</Term> decides within microseconds whether a collision is worth keeping, here because of its tracks and the energy in the crystals. Software then rebuilds the whole event: the tracks, what each particle is, the photons and the two decay vertices. The beam energy is known, so a correctly rebuilt B meson must carry exactly the beam energy in the collision frame. Two numbers test that, the beam-constrained mass $M_{bc}$ and the energy difference $\Delta E$, and a real B lands in the small box of the inset. Choose the signal decay. $B^0 \to J/\psi\, K^0_S$ measures CP violation. $B^0 \to K^{*0}\gamma$ is a rare decay through a quantum loop, where new heavy particles could join in. In $B \to \tau\nu$ the neutrinos escape, so Belle II rebuilds the other B completely and finds the energy that nothing in the detector saw. The events are simulated and simplified: the real detector also sees many particles from the beams themselves.
+  </Step>
+</Walkthrough>

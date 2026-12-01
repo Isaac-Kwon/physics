@@ -14,13 +14,4 @@ export interface PlannedExplainer {
 }
 
 export const PLANNED_EXPLAINERS: PlannedExplainer[] = [
-  {
-    slug: 'belle2',
-    title: { ko: 'Belle II', en: 'Belle II', it: 'Belle II' },
-    summary: {
-      ko: '일본 KEK의 SuperKEKB 전자–양전자 충돌에서 B 중간자의 드문 붕괴를 찾는 실험',
-      en: 'Electron–positron collisions at SuperKEKB (KEK, Japan), searching for rare decays of B mesons',
-      it: 'Collisioni elettrone–positrone a SuperKEKB (KEK, Giappone), alla ricerca di decadimenti rari dei mesoni B',
-    },
-  },
 ];

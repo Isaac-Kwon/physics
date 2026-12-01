@@ -1,0 +1,55 @@
+---
+explainer: belle2
+lang: it
+topic: detectors
+scene: det.belle2
+title: "Belle II"
+summary: "Elettroni e positroni si scontrano in SuperKEKB (KEK, Giappone) e producono coppie di mesoni B. Belle II misura dove decadono, per studiare come materia e antimateria differiscono"
+---
+
+{/* @m:95a41 */}
+
+<Walkthrough scene="det.belle2" experiment="Belle II a SuperKEKB, KEK, Tsukuba (Giappone): raccoglie dati di fisica dal 2019, più recentemente da gennaio a giugno 2026; un potenziamento dell'acceleratore e del rivelatore è previsto intorno al 2032" also="Belle (KEKB, 1999–2010) nello stesso laboratorio, di cui Belle II riutilizza i cristalli e il magnete; BaBar (PEP-II allo SLAC, California), l'altra fabbrica di mesoni B asimmetrica; LHCb al CERN, che studia i mesoni B prodotti nelle collisioni di protoni.">
+
+  {/* @m:azlqr */}
+
+  <Step state="collide" kind="goal">
+    Scoprire come materia e antimateria differiscono, e cercare particelle troppo pesanti o troppo sfuggenti per essere state viste. Belle II si trova sull'unico punto di collisione di SuperKEKB, una coppia di anelli di accumulazione del laboratorio KEK a Tsukuba, in Giappone. Elettroni da 7 GeV incontrano positroni da 4 GeV. La loro energia totale, 10,58 GeV, è sintonizzata sulla $\Upsilon(4S)$, uno stato di breve vita che si trasforma subito, quasi sempre, in un mesone B e nella sua antiparticella. I mesoni B contengono un quark bottom. Nei loro decadimenti la simmetria tra materia e antimateria (simmetria CP) si rompe nel modo più netto, e i decadimenti rari potrebbero rivelare nuove particelle attraverso piccole variazioni della loro frequenza. Poiché l'energia della collisione è nota con esattezza, Belle II può anche trovare ciò che manca: neutrini, o particelle di un settore oscuro che non lasciano traccia. Belle II raccoglie dati di fisica dal 2019. Nel maggio 2026 il suo campione di $\Upsilon(4S)$ ha superato quello del predecessore Belle, e alla fine di giugno 2026 SuperKEKB ha stabilito un record mondiale di luminosità, $5.3 \times 10^{34}\,\mathrm{cm^{-2}\,s^{-1}}$. La figura disegna il rivelatore in scala, con uno spicchio tagliato via, e un evento simulato. Trascinala per ruotarla.
+  </Step>
+
+  {/* @m:q4130 */}
+
+  <Step state="boost" kind="trick">
+    Il tempo diventa distanza. La violazione di CP si manifesta nel modo in cui i due mesoni B decadono l'uno rispetto all'altro: la differenza $\Delta t$ è di circa un picosecondo, troppo breve per essere misurata. Però gli elettroni portano più energia dei positroni, quindi la coppia si muove in avanti ($\beta\gamma = 0.28$), e il B che decade più tardi lo fa più lontano lungo il fascio: $\Delta z \approx \beta\gamma c\,\Delta t$. In SuperKEKB i due punti di decadimento distano in media circa 130 µm. In KEKB, dove Belle usava 8 GeV contro 3,5 GeV, distavano circa 200 µm. Quale dei due fosse un $B^0$ e quale un $\bar B^0$ lo dice il tag, cioè il prodotto di decadimento dell'altro B: per esempio la carica di un kaone. Il riquadro mostra perché $\Delta t$ conta per $B^0 \to J/\psi\, K^0_S$: i $B^0$ e i $\bar B^0$ taggati seguono curve diverse in $\Delta t$, ma le aree sotto le due curve sono uguali. Senza $\Delta t$ la differenza si annulla in media. Porta i fasci a energie uguali: la coppia resta ferma e l'ordine dei due decadimenti si perde.
+  </Step>
+
+  {/* @m:odsz6 */}
+
+  <Step state="vertex" kind="signal">
+    Trova i due punti di decadimento. Appena fuori dal tubo del fascio di berillio, di raggio 10 mm, due strati di sensori a pixel (PXD) si trovano a 14 e 22 mm dalla linea del fascio. Seguono quattro strati di sensori a strisce di silicio a doppia faccia (SVD), da 39 a 135 mm. Ogni pixel è un DEPFET: un transistor integrato nel silicio amplifica la carica proprio nel punto in cui viene raccolta. Ciò permette di assottigliare i sensori fino a 75 µm, così da diffondere il meno possibile le particelle. Gli hit di ogni traccia vengono estrapolati all'indietro verso il fascio. La figura poi ingrandisce il punto di collisione, dove le tracce di ciascun B si incontrano. Guarda la barra di scala passare da decine di centimetri a una frazione di millimetro.
+  </Step>
+
+  {/* @m:pl5q9 */}
+
+  <Step state="tracking" kind="signal">
+    Misura gli impulsi. Attorno al silicio, una <Term id="tracker">camera a deriva</Term> riempita di elio ed etano, da 160 a 1.130 mm di raggio, contiene 14.336 fili sensibili in 56 strati. Una particella carica ionizza il gas. Gli elettroni derivano verso il filo più vicino, e il loro tempo di deriva dice a quale distanza dal filo è passata la traccia: i piccoli cerchi. In alcuni strati i fili sono leggermente inclinati, il che dà la posizione lungo il fascio. Nel campo di 1,5 T del solenoide la traccia si piega in un'elica. Il suo raggio $R$ dà l'impulso trasverso al campo: $p_T = 0.3\,B\,R$, in GeV/c, tesla e metri. Le tracce lente si arricciano dentro la camera.
+  </Step>
+
+  {/* @m:6nh0n */}
+
+  <Step state="pid" kind="signal">
+    Distingui i kaoni dai pioni. A parità di impulso un kaone è più lento di un pione, quindi in un materiale trasparente emette <Term id="cherenkov-radiation">luce Čerenkov</Term> con un angolo più piccolo. Nel barile, 16 moduli di quarzo formano il contatore TOP (tempo di propagazione). Ogni modulo è lungo circa 2,7 m con il suo specchio e il prisma, largo 45 cm e spesso 2 cm. La riflessione totale interna intrappola la luce nella barra e la porta ai sensori di fotoni all'estremità posteriore, che misurano il tempo di ogni fotone con una precisione di circa 100 ps. Dove, attraverso la barra, arriva un fotone, e quando, dipende dall'angolo Čerenkov. Il riquadro confronta i fotoni rivelati con i profili attesi per un pione e per un kaone. Cambia la particella per confrontare. Nel end-cap anteriore, l'ARICH usa due strati di aerogel con indici di rifrazione leggermente diversi, 1,045 e 1,055, così che i loro anelli di luce cadano uno sull'altro e restino nitidi. È progettato per separare pioni da kaoni da 0,4 a circa 4 GeV/c.
+  </Step>
+
+  {/* @m:isg4s */}
+
+  <Step state="calo" kind="signal">
+    Cattura fotoni ed elettroni, e vedi cosa attraversa. Oltre l'identificazione delle particelle, un <Term id="calorimeter">calorimetro</Term> di 8.736 cristalli di ioduro di cesio drogato con tallio, ciascuno lungo 30 cm, ferma fotoni ed elettroni e trasforma la loro energia in luce. I colori mostrano l'energia per cristallo. Un fotone lascia un ammasso senza traccia; un elettrone lascia una traccia e tutta la sua energia. Oltre il solenoide, il KLM alterna piastre di ferro spesse 4,7 cm con strati di rivelazione. Un muone perde poca energia nei cristalli e prosegue attraverso molte piastre. Un $K^0_L$ neutro non lascia alcuna traccia: appare come un ammasso di hit nel ferro.
+  </Step>
+
+  {/* @m:cnt7k */}
+
+  <Step state="event" kind="readout">
+    Metti tutto insieme. Un <Term id="trigger">trigger</Term> decide in microsecondi se una collisione vale la pena di essere conservata, qui per le sue tracce e per l'energia nei cristalli. Il software ricostruisce poi l'intero evento: le tracce, di che particella si tratta, i fotoni e i due vertici di decadimento. L'energia del fascio è nota, quindi un mesone B ricostruito correttamente deve portare esattamente l'energia del fascio nel sistema di riferimento della collisione. Due numeri verificano questo, la massa vincolata al fascio $M_{bc}$ e la differenza di energia $\Delta E$, e un B reale cade nel piccolo riquadro del grafico. Scegli il decadimento del segnale. $B^0 \to J/\psi\, K^0_S$ misura la violazione di CP. $B^0 \to K^{*0}\gamma$ è un decadimento raro attraverso un loop quantistico, in cui potrebbero entrare nuove particelle pesanti. In $B \to \tau\nu$ i neutrini sfuggono, quindi Belle II ricostruisce completamente l'altro B e trova l'energia che nulla nel rivelatore ha visto. Gli eventi sono simulati e semplificati: il rivelatore reale vede anche molte particelle provenienti dagli stessi fasci.
+  </Step>
+</Walkthrough>

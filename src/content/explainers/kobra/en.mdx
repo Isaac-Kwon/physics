@@ -1,0 +1,55 @@
+---
+explainer: kobra
+lang: en
+topic: heavy-ion
+scene: hi.kobra
+title: "KoBRA at RAON"
+summary: "Low-energy nuclear physics in Korea: a spectrometer that makes, sorts and identifies rare isotopes. Beam since 2023, user experiments since 2024"
+---
+
+{/* @m:2qzqm */}
+
+<Walkthrough scene="hi.kobra" experiment="KoBRA at RAON (Institute for Rare Isotope Science, IBS, Daejeon): first beam in 2023, user experiments since 2024" also="SHARAQ at RIKEN and SECAR at FRIB, whose curved-edge magnets and Wien-filter design KoBRA's designers cite.">
+
+  {/* @m:7hzne */}
+
+  <Step state="rare" kind="goal">
+    This page is about rare isotopes, not about the quark–gluon plasma of the heavy-ion topic. Most combinations of protons and neutrons that hold together at all are unstable: they decay, many within seconds. Such rare isotopes show whether the rules that shape stable nuclei still hold when the balance of protons and neutrons is pushed far off, and stars pass through them when they make the elements. KoBRA, the Korea Broad acceptance Recoil spectrometer and Apparatus, makes rare isotopes from a beam, sorts them and identifies them one by one. It stands at RAON, the heavy-ion accelerator of the Institute for Rare Isotope Science (IRIS) of the Institute for Basic Science in Daejeon. This is low-energy nuclear physics: KoBRA was designed for beams of 1 to 40 MeV per nucleon, to study nuclear structure, nuclear reactions and nuclear astrophysics. It was installed in 2021, took its first beam in 2023, and has served user experiments since 2024. Drag the figure to turn it.
+  </Step>
+
+  {/* @m:g5vj8 */}
+
+  <Step state="production" kind="signal">
+    RAON's low-energy superconducting linac, SCL3, accelerates argon-40 to 16.5 MeV per nucleon, almost a fifth of the speed of light. At the entrance of KoBRA, the focus F0, the beam hits a graphite foil 0.1 mm thick. A few argon nuclei graze carbon nuclei and lose or swap nucleons. Out come lighter nuclei, many of them unstable, flying forward at nearly the beam's speed. Most of the beam passes through untouched and must not enter. Two small magnets in front of the target, the beam swinger, tilt the beam onto the foil (by up to 12°), so that it misses KoBRA's opening and stops in a dump. Products thrown out at a small angle do enter. Try a new event: the chart shows which nuclei it made.
+  </Step>
+
+  {/* @m:debhk */}
+
+  <Step state="rigidity" kind="trick">
+    The products are sorted with magnets. In a magnetic field an ion moves on a circle whose radius depends on its momentum per charge. Field times radius, Bρ, is called the magnetic rigidity, and KoBRA can be set anywhere from 0.25 to 3 T m. Two dipoles bend the ions by 45° each on a 2 m radius. Between them, at the focus F1, the ions are spread out by momentum, 41 mm for every percent, and a slit there passes a band of ±4 %. Anything stiffer or softer ends on the slit or on a magnet's wall. All products move at about the same speed, so one Bρ setting picks a narrow band of mass per charge, A/Q. Move Bρ and watch other nuclei get through.
+  </Step>
+
+  {/* @m:qxfc0 */}
+
+  <Step state="identify" kind="readout">
+    What reaches the final focus, F3, is still a mix of nuclei with similar A/Q, so each one is identified as it arrives (<Term id="particle-identification">particle identification</Term>). Three measurements do it. The position at F1 gives each ion's exact Bρ. Two thin <Term id="scintillator">plastic scintillators</Term>, at F2 and F3, time its flight between them, which gives its speed. A thin silicon detector measures how much energy it loses, which grows as $Z^2/v^2$ (<Term id="bethe-bloch">Bethe–Bloch</Term>). Speed and Bρ give A/Q; speed and energy loss give the charge Z. On a plot of Z against A/Q each isotope makes its own spot. This is how KoBRA's first argon beam produced and identified light rare isotopes in 2023; in 2024 an argon beam made isotopes of elements up to chlorine, Z = 17.
+  </Step>
+
+  {/* @m:pd48l */}
+
+  <Step state="isol" kind="signal">
+    RAON has a second source of rare isotopes, the ISOL system: protons hit a target, and the isotopes made inside are extracted almost at rest. In August 2024 sodium-25, which lives about a minute, came from ISOL, was ionised further, accelerated by SCL3 to about 16.4 MeV per nucleon, and sent through KoBRA. Argon and nitrogen ions came with it. With the same A/Q the linac gives them the same speed, so they also have the same Bρ, and magnets alone cannot tell them apart. KoBRA identified all three and removed the others with an energy degrader at F1: a foil that slows each ion by an amount that grows with $Z^2$. After it, the second dipole bends the ions apart, and only the sodium gets through to F2. Switch the degrader to compare.
+  </Step>
+
+  {/* @m:6959a */}
+
+  <Step state="recoil" kind="trick">
+    KoBRA was also designed for a harder task: measuring directly the capture reactions that make elements in hot stars, in which a nucleus captures a proton or another light nucleus and gives off a gamma ray. A heavy beam hits a light target, and the rare product keeps the beam's momentum. In the magnets it therefore looks just like the beam, which is far more intense. But the product is heavier, so it is slower. A Wien filter, crossed electric and magnetic fields 2.5 m long between F2 and F3, lets only one speed fly straight, so the beam is steered off the path while the products pass. This step is design, not a result: the Wien filter was being manufactured in 2023, and no report we found says it has been installed. Switch it in the figure to see the idea.
+  </Step>
+
+  {/* @m:7ad27 */}
+
+  <Step state="status" kind="goal">
+    Built and running is the separator from F0 to F3, installed in 2021 without the Wien filter. RAON's low-energy linac was commissioned in May 2023, and KoBRA's first beam followed from 31 May to 2 June 2023. In 2024 KoBRA made heavier isotopes, received the first ISOL beam, and hosted its first user experiments, three of them. A second call for proposals followed in 2025, and beam time for users is planned through 2026, with international users from 2028. A selected isotope can itself become a beam on a reaction target at F3. A second stage behind F3, to sort the products of those reactions, was sketched in 2015 and is still a plan (dashed). RAON's high-energy section, which would give faster rare-isotope beams, is still in development.
+  </Step>
+</Walkthrough>

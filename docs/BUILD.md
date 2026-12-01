@@ -321,3 +321,47 @@ and port). New 3D figures follow docs/plan-3d-experiments.md "The standard"; new
 
 W11-kno and W11-ds both may add to `connections.yaml` and `docs/plan-3d-experiments.md`: small Edits, re-read on "file
 modified". Then a Haiku ko/it pass per track (KPS glossary rules above), lead review, one commit per track, push.
+
+---
+
+# Wave 12 — index-only explainers: Belle II, KoBRA, LAMPS (2026-12-01, user request, PLAN §10 B21)
+
+External request, user decision: these three go **only into the index and their own pages** (`/<lang>/contents/<slug>/`),
+**not into any topic page**. So the explainer frontmatter has **no `layer`** (index-only, see `src/content.config.ts`) and
+nobody adds an `<Explainer>` to a topic MDX. `topic` only groups the page and gives its accent colour. Plan and scope:
+`docs/plan-index-only-experiments.md` §B. Same rules as waves 8–11 (en only, no screenshot reading, small Edits to shared
+files, no commits, build + check-content 0 errors except the expected ko/it lag of your new explainer + shoot.mjs exit 0,
+own build dir and port). New 3D figures follow `docs/plan-3d-experiments.md` "The standard".
+
+| Track | Model | Explainer (topic) · scene id | Paths (write ONLY here) | Port |
+|---|---|---|---|---|
+| W12-belle2 | Opus | `belle2` (`detectors`) · `det.belle2` | new `src/scenes/detectors/belle2.ts` (+ `_d12b-*.ts`), new `src/i18n/en/scenes-det-12b.json`, new `src/content/explainers/belle2/en.mdx`, `src/data/detectors.ts` (small Edits, own block), `docs/plan-3d-experiments.md` (one row) | 4651 |
+| W12-kobra | Opus | `kobra` (`heavy-ion`) · `hi.kobra` | new `src/scenes/heavy-ion/kobra.ts` (+ `_hi12k-*.ts`), new `src/i18n/en/scenes-hi-12k.json`, new `src/content/explainers/kobra/en.mdx`, `src/data/heavy-ion.ts` (small Edits, own block), `docs/plan-3d-experiments.md` (one row) | 4652 |
+| W12-lamps | Opus | `lamps` (`heavy-ion`) · `hi.lamps` | new `src/scenes/heavy-ion/lamps.ts` (+ `_hi12l-*.ts`), new `src/i18n/en/scenes-hi-12l.json`, new `src/content/explainers/lamps/en.mdx`, `src/data/heavy-ion.ts` (small Edits, own block), `docs/plan-3d-experiments.md` (one row) | 4653 |
+
+Extra rules for this wave:
+- New MDX needs memo anchors: after writing `en.mdx`, run `node scripts/memo-ids.mjs --write` (adds `{/* @m:… */}` lines
+  to files that miss them). Never copy a marker line from another file: ids must be unique site-wide.
+- Status must be explicit where it matters (as KNO does): what is running, what is commissioning, what is planned, as of
+  2025/2026, from an official source. Do not present a planned capability as a result.
+- Numbers on the page only with a source in `src/data/<topic>.ts`; numbers you could not source shape the figure only and
+  are not printed in text, HUD or captions.
+- Do not edit `src/data/planned-explainers.ts` (the lead removes the "in preparation" entry when the track lands).
+- KoBRA and LAMPS both edit `src/data/heavy-ion.ts` and `docs/plan-3d-experiments.md`: small Edits in your own block,
+  re-read on "file modified".
+
+### Wave 12 — division of labour (user request 2026-12-01: Opus / Sonnet / Haiku by workload, 3D modelling included)
+
+Per experiment `<slug>` ∈ {belle2, kobra, lamps}; `<pfx>` = `_d12b` / `_hi12k` / `_hi12l` (directory as in the table above).
+
+| Role | Model | Owns | Output |
+|---|---|---|---|
+| research | Sonnet | `docs/research/w12-<slug>.md` (new) | sourced fact sheet: status as of 2025/2026, physics goals, every number (with URL / paper + page/table), and a **geometry table** for modelling (component, shape, dimensions, positions, counts, materials, units) |
+| design + scene | Opus (W12-<slug> above) | main scene file `<slug>.ts`, `<pfx>-phys.ts` / event generation, camera states, controls, `scenes-*.json`, `en.mdx`; writes the **geometry contract** `docs/research/w12-<slug>-geo-contract.md` (exports, signatures, group / mesh names, units, LOD via `ctx.quality`, what each state needs to show or hide) and a stub `<pfx>-geo.ts` with those exports | the figure and the text |
+| geometry | Sonnet (started by the lead once the contract exists) | `<pfx>-geo.ts` (+ `<pfx>-geo-*.ts`) only | detector meshes built to the contract and the fact sheet (InstancedMesh for repeated parts, dispose everything, light/dark materials per O12) |
+| data + checks + translation | Haiku | constant block in `src/data/<topic>.ts` from the fact sheet; later `ko.mdx`, `it.mdx` and ko/it scene strings | sourced constants; translations per "Korean terminology" |
+
+Hand-offs go through the lead: Opus tells the lead (SendMessage to `main`) when the contract and stub are written; the lead
+starts the geometry agent. Opus imports from `<pfx>-geo.ts` and does not edit it after hand-off (ask the lead).
+Until the fact sheet lands, Opus may use rough placeholder dimensions; numbers printed on the page come from the fact
+sheet only.

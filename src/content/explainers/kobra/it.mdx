@@ -1,0 +1,55 @@
+---
+explainer: kobra
+lang: it
+topic: heavy-ion
+scene: hi.kobra
+title: "KoBRA al RAON"
+summary: "Fisica nucleare a bassa energia in Corea: uno spettrometro che produce, seleziona e identifica isotopi rari. Fascio dal 2023, esperimenti di utenti dal 2024"
+---
+
+{/* @m:1zkfm */}
+
+<Walkthrough scene="hi.kobra" experiment="KoBRA al RAON (Institute for Rare Isotope Science, IBS, Daejeon): primo fascio nel 2023, esperimenti di utenti dal 2024" also="SHARAQ al RIKEN e SECAR al FRIB, dei quali i progettisti di KoBRA citano i magneti a bordo curvo e il progetto del filtro di Wien.">
+
+  {/* @m:qzrla */}
+
+  <Step state="rare" kind="goal">
+    Questa pagina parla di isotopi rari, non del plasma quark–gluoni del tema heavy-ion. La maggior parte delle combinazioni di protoni e neutroni che riescono a tenersi insieme sono instabili: decadono, molte in pochi secondi. Questi isotopi rari mostrano se le regole che modellano i nuclei stabili valgono ancora quando l'equilibrio tra protoni e neutroni viene spinto molto lontano, e le stelle ci passano attraverso quando producono gli elementi. KoBRA, il Korea Broad acceptance Recoil spectrometer and Apparatus, produce isotopi rari da un fascio, li seleziona e li identifica uno per uno. Si trova al RAON, l'acceleratore di ioni pesanti dell'Institute for Rare Isotope Science (IRIS) dell'Institute for Basic Science a Daejeon. È fisica nucleare a bassa energia: KoBRA è stato progettato per fasci da 1 a 40 MeV per nucleone, per studiare la struttura nucleare, le reazioni nucleari e l'astrofisica nucleare. È stato installato nel 2021, ha ricevuto il primo fascio nel 2023 e ospita esperimenti di utenti dal 2024. Trascina la figura per ruotarla.
+  </Step>
+
+  {/* @m:6ezbb */}
+
+  <Step state="production" kind="signal">
+    Il linac superconduttore a bassa energia di RAON, SCL3, accelera l'argon-40 a 16,5 MeV per nucleone, quasi un quinto della velocità della luce. All'ingresso di KoBRA, il fuoco F0, il fascio colpisce una lamina di grafite spessa 0,1 mm. Pochi nuclei di argon sfiorano nuclei di carbonio e perdono o scambiano nucleoni. Ne escono nuclei più leggeri, molti dei quali instabili, che volano in avanti quasi alla velocità del fascio. La maggior parte del fascio attraversa la lamina senza essere toccata e non deve entrare. Due piccoli magneti davanti al bersaglio, il deviatore del fascio (beam swinger), inclinano il fascio sulla lamina (fino a 12°), così che manchi l'apertura di KoBRA e si fermi in un beam dump. I prodotti emessi con un piccolo angolo entrano. Prova un nuovo evento: il grafico mostra quali nuclei ha prodotto.
+  </Step>
+
+  {/* @m:vdu4z */}
+
+  <Step state="rigidity" kind="trick">
+    I prodotti vengono selezionati con dei magneti. In un campo magnetico uno ione si muove su un cerchio il cui raggio dipende dalla quantità di moto per carica. Il prodotto di campo e raggio, Bρ, si chiama rigidità magnetica, e KoBRA può essere impostato tra 0,25 e 3 T m. Due dipoli piegano gli ioni di 45° ciascuno su un raggio di 2 m. Tra di essi, nel fuoco F1, gli ioni si separano per quantità di moto, 41 mm per ogni percento, e una fenditura lì lascia passare una fascia di ±4 %. Quelli con Bρ troppo alto o troppo basso finiscono sulla fenditura o sulla parete di un magnete. Tutti i prodotti si muovono più o meno alla stessa velocità, quindi un'impostazione di Bρ seleziona una stretta fascia di rapporto massa/carica, A/Q. Muovi Bρ e guarda quali altri nuclei passano.
+  </Step>
+
+  {/* @m:mkam6 */}
+
+  <Step state="identify" kind="readout">
+    Ciò che arriva al fuoco finale, F3, è ancora una miscela di nuclei con A/Q simili, quindi ognuno viene identificato al suo arrivo (<Term id="particle-identification">identificazione delle particelle</Term>). Tre misure lo fanno. La posizione in F1 dà il Bρ esatto di ciascuno ione. Due sottili <Term id="scintillator">scintillatori plastici</Term>, in F2 e F3, misurano il tempo di volo tra di essi, che dà la velocità. Un sottile rivelatore al silicio misura quanta energia perde, che cresce come $Z^2/v^2$ (<Term id="bethe-bloch">Bethe–Bloch</Term>). Velocità e Bρ danno A/Q; velocità e perdita di energia danno la carica Z. Su un grafico di Z contro A/Q ogni isotopo forma il proprio punto. È così che il primo fascio di argon di KoBRA ha prodotto e identificato isotopi rari leggeri nel 2023; nel 2024 un fascio di argon ha prodotto isotopi di elementi fino al cloro, Z = 17.
+  </Step>
+
+  {/* @m:49i2n */}
+
+  <Step state="isol" kind="signal">
+    RAON ha una seconda sorgente di isotopi rari, il sistema ISOL: protoni colpiscono un bersaglio, e gli isotopi che si formano al suo interno vengono estratti quasi fermi. Nell'agosto 2024 il sodio-25, che vive circa un minuto, è arrivato da ISOL, è stato ulteriormente ionizzato, accelerato da SCL3 a circa 16,4 MeV per nucleone e inviato attraverso KoBRA. Insieme ad esso arrivavano ioni di argon e azoto. Con lo stesso A/Q il linac dà loro la stessa velocità, quindi hanno anche lo stesso Bρ, e i soli magneti non possono distinguerli. KoBRA ha identificato tutti e tre e ha eliminato gli altri con un degradatore di energia in F1: una lamina che rallenta ogni ione di una quantità che cresce con $Z^2$. Dopo di essa, il secondo dipolo separa gli ioni, e solo il sodio passa fino a F2. Attiva il degradatore per confrontare.
+  </Step>
+
+  {/* @m:atkal */}
+
+  <Step state="recoil" kind="trick">
+    KoBRA era progettato anche per un compito più difficile: misurare direttamente le reazioni di cattura che producono elementi nelle stelle calde, in cui un nucleo cattura un protone o un altro nucleo leggero ed emette un raggio gamma. Un fascio pesante colpisce un bersaglio leggero, e il prodotto raro conserva la quantità di moto del fascio. Nei magneti appare quindi come il fascio, che è molto più intenso. Ma il prodotto è più pesante, quindi è più lento. Un filtro di Wien, campi elettrico e magnetico incrociati lunghi 2,5 m tra F2 e F3, lascia passare in linea retta una sola velocità, così il fascio viene deviato fuori dal percorso mentre i prodotti passano. Questo passo è progetto, non un risultato: il filtro di Wien era in costruzione nel 2023, e nessun rapporto trovato dice che sia stato installato. Attivalo nella figura per vedere l'idea.
+  </Step>
+
+  {/* @m:g2dyx */}
+
+  <Step state="status" kind="goal">
+    Costruito e in funzione è il separatore da F0 a F3, installato nel 2021 senza il filtro di Wien. Il linac a bassa energia di RAON è stato messo in servizio nel maggio 2023, e il primo fascio di KoBRA è seguito dal 31 maggio al 2 giugno 2023. Nel 2024 KoBRA ha prodotto isotopi più pesanti, ha ricevuto il primo fascio ISOL e ha ospitato i suoi primi esperimenti di utenti, tre. Un secondo bando di proposte è seguito nel 2025, e il tempo di fascio per gli utenti è previsto fino al 2026, con utenti internazionali dal 2028. Un isotopo selezionato può diventare esso stesso un fascio su un bersaglio di reazione in F3. Una seconda fase dopo F3, per selezionare i prodotti di quelle reazioni, era stata abbozzata nel 2015 ed è ancora un piano (tratteggiata). La sezione ad alta energia di RAON, che darebbe fasci di isotopi rari più veloci, è ancora in sviluppo.
+  </Step>
+</Walkthrough>

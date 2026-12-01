@@ -24,15 +24,6 @@ export const PLANNED_EXPLAINERS: PlannedExplainer[] = [
     },
   },
   {
-    slug: 'kobra',
-    title: { ko: 'KoBRA', en: 'KoBRA', it: 'KoBRA' },
-    summary: {
-      ko: '기초과학연구원 중이온가속기연구소 라온(RAON)의 반동 분광기: 저에너지 빔 반응에서 생긴 희귀 동위원소를 골라내 연구',
-      en: 'Recoil spectrometer at RAON, the heavy-ion accelerator of IBS in Korea: picks out rare isotopes made in low-energy beam reactions',
-      it: "Spettrometro di rinculo a RAON, l'acceleratore di ioni pesanti dell'IBS in Corea: seleziona gli isotopi rari prodotti in reazioni a bassa energia",
-    },
-  },
-  {
     slug: 'lamps',
     title: { ko: 'LAMPS', en: 'LAMPS', it: 'LAMPS' },
     summary: {

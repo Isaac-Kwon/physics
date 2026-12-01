@@ -63,8 +63,10 @@ test.describe('contents', () => {
     await page.goto('ko/contents/');
     const last = page.locator('#own-title ~ .group').last();
     await expect(last.locator('h3')).toHaveText('토픽 페이지 밖의 설명');
-    await expect(last.locator('.own__title--planned')).toHaveText(['Belle II', 'KoBRA', 'LAMPS']);
-    await expect(last.locator('.own__place').first()).toHaveText('준비 중');
+    // built index-only explainers are links; announced ones (src/data/planned-explainers.ts) are marked 준비 중
+    await expect(last.locator('a.own__title[href$="/ko/contents/kobra/"]')).toHaveCount(1);
+    const planned = last.locator('li:has(.own__title--planned)');
+    for (const li of await planned.all()) await expect(li.locator('.own__place')).toHaveText('준비 중');
   });
 
   test('explainer page opens at contents/<slug>/ and links back to its place', async ({ page }) => {

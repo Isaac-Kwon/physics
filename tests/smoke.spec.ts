@@ -59,6 +59,14 @@ test.describe('contents', () => {
     await expect(page.locator('a.own__title[href$="/en/contents/alice/"]')).toHaveCount(1);
   });
 
+  test('index ends with the explainers outside the topic pages, announced ones without a link', async ({ page }) => {
+    await page.goto('ko/contents/');
+    const last = page.locator('#own-title ~ .group').last();
+    await expect(last.locator('h3')).toHaveText('토픽 페이지 밖의 설명');
+    await expect(last.locator('.own__title--planned')).toHaveText(['Belle II', 'KoBRA', 'LAMPS']);
+    await expect(last.locator('.own__place').first()).toHaveText('준비 중');
+  });
+
   test('explainer page opens at contents/<slug>/ and links back to its place', async ({ page }) => {
     const response = await page.goto('en/contents/alice/');
     expect(response?.status()).toBe(200);

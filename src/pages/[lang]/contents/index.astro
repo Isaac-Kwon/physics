@@ -2,7 +2,8 @@
 /**
  * Explanation index (PLAN §10 B2, B21): /<lang>/contents/ — what the site actually explains, not a term glossary.
  *  1. Experiments and detectors, one at a time — the standalone explainer pages /<lang>/contents/<slug>/ (B1), the
- *     main axis, by topic. Index-only explainers (in no topic page) come last in their topic group, marked as such.
+ *     main axis, by topic. Last group, "Outside the topic pages": index-only explainers (no place in a topic page)
+ *     and the announced ones not built yet (src/data/planned-explainers.ts, no link, "in preparation").
  *  2. Topic by topic — every layer, and inside it the named units in page order: 3D explainers, Deeper boxes,
  *     interactive figures (widgets) and primers.
  * Every entry jumps to its place: an explainer page, a layer anchor, or an anchor that
@@ -12,6 +13,7 @@
 import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { TOPICS, TOPIC_ORDER, type TopicId } from '../../../data/topics';
+import { PLANNED_EXPLAINERS } from '../../../data/planned-explainers';
 import { explainerHref, explainersFor, placeHref, unitSlug, type Explainer } from '../../../lib/explainers';
 import { LANGS, localizePath, useT, type Lang } from '../../../i18n';
 
@@ -91,9 +93,14 @@ const topics = await Promise.all(
     id,
     title: t(`topic.${id}.title`),
     layers: await layersOf(id),
-    explainers: explainers.filter((e: Explainer) => e.data.topic === id),
+    explainers: explainers.filter((e: Explainer) => e.data.topic === id && !!e.data.layer),
   })),
 );
+type OutsideRow = { title: string; summary: string; href?: string };
+const outside: OutsideRow[] = [
+  ...explainers.filter((e) => !e.data.layer).map((e) => ({ title: e.data.title, summary: e.data.summary, href: explainerHref(lang, e) })),
+  ...PLANNED_EXPLAINERS.filter((p) => !bySlug.has(p.slug)).map((p) => ({ title: p.title[lang], summary: p.summary[lang] })),
+].sort((a, b) => a.title.localeCompare(b.title, lang));
 const kindLabel = {
   explainer: t('chrome.index.kind.explainer'),
   deeper: t('deeper.label'),
@@ -117,27 +124,42 @@ const kindLabel = {
             <div class="group">
               <h3>{tp.title}</h3>
               <ul class="own">
-                {tp.explainers.map((e) => {
-                  const place = placeHref(lang, e);
-                  return (
-                    <li>
-                      <a class="own__title" href={explainerHref(lang, e)}>
-                        {e.data.title}
-                      </a>
-                      <span class="own__summary">{e.data.summary}</span>
-                      {place ? (
-                        <a class="own__place" href={place}>
-                          {t('chrome.index.inPlace')}
-                        </a>
-                      ) : (
-                        <span class="own__place">{t('chrome.index.ownOnly')}</span>
-                      )}
-                    </li>
-                  );
-                })}
+                {tp.explainers.map((e) => (
+                  <li>
+                    <a class="own__title" href={explainerHref(lang, e)}>
+                      {e.data.title}
+                    </a>
+                    <span class="own__summary">{e.data.summary}</span>
+                    <a class="own__place" href={placeHref(lang, e)}>
+                      {t('chrome.index.inPlace')}
+                    </a>
+                  </li>
+                ))}
               </ul>
             </div>
           ))
+      }
+      {
+        outside.length > 0 && (
+          <div class="group">
+            <h3>{t('chrome.index.outsideTitle')}</h3>
+            <ul class="own">
+              {outside.map((o) => (
+                <li>
+                  {o.href ? (
+                    <a class="own__title" href={o.href}>
+                      {o.title}
+                    </a>
+                  ) : (
+                    <span class="own__title own__title--planned">{o.title}</span>
+                  )}
+                  <span class="own__summary">{o.summary}</span>
+                  {!o.href && <span class="own__place">{t('chrome.index.planned')}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
       }
     </section>
 
@@ -249,6 +271,11 @@ const kindLabel = {
   }
   .own__title:hover {
     text-decoration: underline;
+  }
+  .own__title--planned,
+  .own__title--planned:hover {
+    color: var(--fg-muted);
+    text-decoration: none;
   }
   .own__summary {
     grid-column: 1;

@@ -25,7 +25,7 @@ export default defineConfig({
   integrations: [
     mdx(),
     svelte(),
-    sitemap({ i18n: { defaultLocale: 'en', locales: { ko: 'ko-KR', en: 'en-US', it: 'it-IT' } } }),
+    sitemap({ filter: (page) => !page.endsWith('/memo/'), i18n: { defaultLocale: 'en', locales: { ko: 'ko-KR', en: 'en-US', it: 'it-IT' } } }),
     offlineManifest(), // last: hashes the finished dist/ (PWA offline copy)
   ],
 });

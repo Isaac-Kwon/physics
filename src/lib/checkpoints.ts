@@ -331,7 +331,7 @@ export function prev() {
  * from the slide being glided to, so three quick presses move three slides. PageUp from part-way into a slide
  * first returns to that slide's start.
  */
-function pageStep(dir: 1 | -1) {
+export function pageStep(dir: 1 | -1) {
   const T = getTargets(true);
   const y = scrollY;
   let i: number;

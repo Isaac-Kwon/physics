@@ -12,6 +12,12 @@
  *  - ⋯: copy all / copy this page as Markdown, download a .md file, import (paste or pick an exported file; memos of
  *    the same slide are overwritten, others kept), clear all.
  *  - The panel is dragged by its bar (position remembered, kept inside the window); a double click on the bar resets it.
+ *  - Memo window (desktop browsers and the installed app; not on touch devices), src/lib/memo-window.ts:
+ *      ⧉            the editor moves to a window of its own (the panel here hides), with an optional pane showing all
+ *                   memos read only (Markdown or rendered preview);
+ *      ⋯ → All memos in a window   the panel stays here, the window shows all memos only.
+ *    The window follows this tab's current slide; PageDown / PageUp in it turn this page. Closing it (or "Back to
+ *    page") brings the panel back. Store, labels and the message format: src/lib/memo-store.ts.
  *
  * Export format: `exported time: …`, then per page `# <page title>` and per memo `[3.4]` + a fenced block. Pages are
  * matched by title on import; a page not seen in this browser yet is kept under its title and joined to the page on
@@ -20,78 +26,17 @@
  * Not linked anywhere. Switched on and off by typing m e m o (physical keys, so the Korean IME does not matter)
  * outside a form field, or with `?memo=1` / `?memo=0`; the state is remembered.
  */
-import { list, currentIndex, go, type Slide } from './checkpoints';
+import { list, currentIndex, go, pageStep, type Slide } from './checkpoints';
+import {
+  BY_TITLE, CHANNEL, KEY_DATA, KEY_ON, KEY_POS, KEY_VIEW, L, byId, canPopOut, exportMarkdown, fill, hrefOf, idsOf,
+  parseMarkdown, read, same, saveMemo, stamp, total, winName, winUrl, write, type LinkMsg,
+} from './memo-store';
 
-const KEY_ON = 'physics.memo.on';
-const KEY_DATA = 'physics.memo';
-const KEY_POS = 'physics.memo.pos';
 const SEQ = ['KeyM', 'KeyE', 'KeyM', 'KeyO'];
-const BY_TITLE = 'title:';
-
-const LABELS = {
-  en: {
-    name: 'Memo', field: 'Memo for this slide', total: 'Memos on all pages', hide: 'Hide memo',
-    prev: 'Previous memo', next: 'Next memo', list: 'List', more: 'More',
-    copy: 'Copy all', copyPage: 'Copy this page', copied: 'Copied', download: 'Download .md', import: 'Import', clear: 'Clear all',
-    importHint: 'Paste exported Markdown here, or pick a file', file: 'File…', importRun: 'Import', cancel: 'Cancel',
-    importNone: 'No memos found in this text.', importConfirm: 'Import {n} memos? {m} memos on the same slides will be replaced.', importConfirmNew: 'Import {n} memos?', imported: '{n} imported',
-    thisPage: 'This page', notVisited: 'not opened in this browser yet', empty: 'No memos yet.',
-    quote: 'Quote in memo', unsaved: 'not saved (storage full)', confirm: 'Delete all {n} memos on all pages?',
-  },
-  ko: {
-    name: '메모', field: '이 슬라이드 메모', total: '모든 페이지의 메모 수', hide: '메모 숨기기',
-    prev: '이전 메모', next: '다음 메모', list: '목록', more: '더 보기',
-    copy: '전체 복사', copyPage: '이 페이지 복사', copied: '복사됨', download: '.md 받기', import: '가져오기', clear: '모두 지우기',
-    importHint: '내보낸 Markdown을 붙여넣거나 파일을 고르세요', file: '파일…', importRun: '가져오기', cancel: '취소',
-    importNone: '이 글에서 메모를 찾지 못했습니다.', importConfirm: '메모 {n}개를 가져올까요? 같은 슬라이드의 메모 {m}개는 덮어씁니다.', importConfirmNew: '메모 {n}개를 가져올까요?', imported: '{n}개 가져옴',
-    thisPage: '이 페이지', notVisited: '이 브라우저에서 아직 안 연 페이지', empty: '메모가 없습니다.',
-    quote: '메모에 인용', unsaved: '저장 안 됨 (저장 공간 부족)', confirm: '모든 페이지의 메모 {n}개를 지울까요?',
-  },
-  it: {
-    name: 'Appunti', field: 'Appunto per questa slide', total: 'Appunti su tutte le pagine', hide: 'Nascondi appunti',
-    prev: 'Appunto precedente', next: 'Appunto successivo', list: 'Elenco', more: 'Altro',
-    copy: 'Copia tutto', copyPage: 'Copia questa pagina', copied: 'Copiato', download: 'Scarica .md', import: 'Importa', clear: 'Cancella tutto',
-    importHint: 'Incolla qui il Markdown esportato o scegli un file', file: 'File…', importRun: 'Importa', cancel: 'Annulla',
-    importNone: 'Nessun appunto trovato in questo testo.', importConfirm: 'Importare {n} appunti? {m} appunti sulle stesse slide saranno sostituiti.', importConfirmNew: 'Importare {n} appunti?', imported: '{n} importati',
-    thisPage: 'Questa pagina', notVisited: 'non ancora aperta in questo browser', empty: 'Ancora nessun appunto.',
-    quote: 'Cita negli appunti', unsaved: 'non salvato (memoria piena)', confirm: 'Eliminare tutti i {n} appunti di tutte le pagine?',
-  },
-};
-type Labels = (typeof LABELS)['en'];
-const L = (): Labels => LABELS[document.documentElement.lang.slice(0, 2) as keyof typeof LABELS] ?? LABELS.en;
-const fill = (s: string, v: Record<string, number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
-
-// ---- store --------------------------------------------------------------------------------------------------------
-/** Key: page path (no trailing slash), or `title:<page title>` for an imported page not opened here yet. */
-type Store = Record<string, { title: string; memos: Record<string, string> }>;
-
-const read = (): Store => {
-  try {
-    return JSON.parse(localStorage.getItem(KEY_DATA) ?? '{}') as Store;
-  } catch {
-    return {};
-  }
-};
-const write = (s: Store) => {
-  try {
-    localStorage.setItem(KEY_DATA, JSON.stringify(s));
-    return true;
-  } catch {
-    return false; // storage full or blocked
-  }
-};
 
 const page = () => location.pathname.replace(/\/+$/, '') || '/';
 const title = () => (document.querySelector('.hero h1')?.textContent ?? document.title).replace(/\s+/g, ' ').trim();
-const byId = (a: string, b: string) => {
-  const [a1 = 0, a2 = 0] = a.split('.').map(Number);
-  const [b1 = 0, b2 = 0] = b.split('.').map(Number);
-  return a1 - b1 || a2 - b2; // the title slide's id is "0"
-};
-const idsOf = (memos: Record<string, string> = {}) => Object.keys(memos).filter((id) => memos[id].trim()).sort(byId);
 const pageIds = () => idsOf(read()[page()]?.memos);
-/** Titles are matched loosely on import (case and spacing). */
-const same = (a: string, b: string) => a.replace(/\s+/g, ' ').trim().toLowerCase() === b.replace(/\s+/g, ' ').trim().toLowerCase();
 
 /** An imported page kept under its title becomes this page on its first visit (fills only slides without a memo). */
 function adopt() {
@@ -107,61 +52,7 @@ function adopt() {
   write(s);
 }
 
-// ---- Markdown -----------------------------------------------------------------------------------------------------
-/** `2026-12-01 18:00:07 +0100` in local time. */
-function stamp(d = new Date()) {
-  const p = (n: number) => String(n).padStart(2, '0');
-  const off = -d.getTimezoneOffset();
-  const a = Math.abs(off);
-  return (
-    `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} ` +
-    `${off >= 0 ? '+' : '-'}${p(Math.floor(a / 60))}${p(a % 60)}`
-  );
-}
-
-export function exportMarkdown(only?: string): string {
-  const out = [`exported time: ${stamp()}`];
-  for (const [key, { title: t, memos }] of Object.entries(read())) {
-    if (only && key !== only) continue;
-    const ids = idsOf(memos);
-    if (!ids.length) continue;
-    out.push(`# ${t}`);
-    for (const id of ids) {
-      const text = memos[id].replace(/\s+$/, '');
-      // a fence longer than any backtick run inside the memo
-      const runs = text.match(/`{3,}/g) ?? [];
-      const fence = '`'.repeat(Math.max(3, ...runs.map((r) => r.length + 1)));
-      out.push(`[${id}]`, fence, text, fence);
-    }
-  }
-  return out.join('\n') + '\n';
-}
-
-/** Inverse of exportMarkdown: pages (by title) with their memos. */
-export function parseMarkdown(md: string): { title: string; memos: Record<string, string> }[] {
-  const lines = md.replace(/\r\n?/g, '\n').split('\n');
-  const out: { title: string; memos: Record<string, string> }[] = [];
-  let cur: (typeof out)[number] | null = null;
-  for (let i = 0; i < lines.length; i++) {
-    const h = /^# (.+)$/.exec(lines[i]);
-    if (h) {
-      cur = { title: h[1].replace(/\s+/g, ' ').trim(), memos: {} };
-      out.push(cur);
-      continue;
-    }
-    const m = /^\[(\d+(?:\.\d+)?)\]\s*$/.exec(lines[i]);
-    const f = m && /^(`{3,})\s*$/.exec(lines[i + 1] ?? '');
-    if (!cur || !m || !f) continue;
-    let j = i + 2;
-    const body: string[] = [];
-    while (j < lines.length && lines[j].trimEnd() !== f[1]) body.push(lines[j++]);
-    if (j >= lines.length) break; // unclosed fence
-    if (body.join('').trim()) cur.memos[m[1]] = body.join('\n');
-    i = j;
-  }
-  return out.filter((p) => Object.keys(p.memos).length);
-}
-
+// ---- import -----------------------------------------------------------------------------------------------------
 /** Merge parsed pages into the store; returns counts (or null when cancelled). */
 function importMarkdown(md: string): { n: number; m: number } | null {
   const pages = parseMarkdown(md);
@@ -203,12 +94,6 @@ let slideId = '';
 
 const $ = <T extends HTMLElement>(sel: string) => panel!.querySelector<T>(sel)!;
 
-function total() {
-  let n = 0;
-  for (const p of Object.values(read())) n += idsOf(p.memos).length;
-  return n;
-}
-
 function show(s: Slide | undefined) {
   if (!field || !label) return;
   slideId = s?.id ?? '';
@@ -237,20 +122,16 @@ function refresh() {
 let paging = false;
 
 function follow() {
-  if (!on || (document.activeElement === field && !paging)) return;
+  if (!on) return;
+  sendState();
+  if (document.activeElement === field && !paging) return;
   show(list()[currentIndex()]);
   refresh();
 }
 
 function save() {
   if (!field || !slideId) return;
-  const s = read();
-  const p = (s[page()] ??= { title: title(), memos: {} });
-  p.title = title();
-  if (field.value.trim()) p.memos[slideId] = field.value;
-  else delete p.memos[slideId];
-  if (!Object.keys(p.memos).length) delete s[page()];
-  const ok = write(s);
+  const ok = saveMemo(page(), title(), slideId, field.value);
   panel?.classList.toggle('is-unsaved', !ok);
   if (label) label.textContent = ok ? `${L().name} ${slideId}` : `⚠ ${L().name} ${slideId} · ${L().unsaved}`;
   refresh();
@@ -323,7 +204,7 @@ function renderList() {
         continue;
       }
       const a = row(document.createElement('a'), id, p.memos[id]) as HTMLAnchorElement;
-      a.href = `${key}/${id.includes('.') ? `#s-${id.replace('.', '-')}` : ''}`;
+      a.href = hrefOf(key, id)!;
     }
   }
 }
@@ -447,6 +328,7 @@ function build() {
       <button type="button" data-act="prev" aria-label="${l.prev}" title="${l.prev}">‹</button>
       <button type="button" data-act="next" aria-label="${l.next}" title="${l.next}">›</button>
       <button type="button" data-act="list" aria-expanded="false">${l.list}</button>
+      <button type="button" data-act="pop" class="memo__win" aria-label="${l.popOut}" title="${l.popOut}">⧉</button>
       <button type="button" data-act="more" aria-expanded="false" aria-label="${l.more}" title="${l.more}">⋯</button>
       <button type="button" data-act="close" aria-label="${l.hide}" title="${l.hide}">×</button>
     </div>
@@ -455,6 +337,7 @@ function build() {
       <button type="button" data-act="copy">${l.copy}</button>
       <button type="button" data-act="copy-page">${l.copyPage}</button>
       <button type="button" data-act="download">${l.download}</button>
+      <button type="button" data-act="view-win" class="memo__win">${l.viewWin}</button>
       <button type="button" data-act="import" aria-expanded="false">${l.import}</button>
       <button type="button" data-act="clear">${l.clear}</button>
     </div>
@@ -495,6 +378,8 @@ function build() {
     if (!b) return;
     const act = b.dataset.act;
     if (act === 'close') set(false);
+    else if (act === 'pop') openWin(true, viewerPref());
+    else if (act === 'view-win') openWin(false, true);
     else if (act === 'prev' || act === 'next') {
       const cur = slideId || list()[currentIndex()]?.id || '0';
       const ids = pageIds();
@@ -525,6 +410,7 @@ function build() {
       refresh();
     }
   });
+  if (!canPopOut()) panel.querySelectorAll<HTMLElement>('.memo__win').forEach((b) => b.remove());
   document.body.append(panel);
   draggable($('.memo__bar'));
 }
@@ -583,13 +469,24 @@ function quote() {
   if (!text) return;
   const s = slideOf(quoteRange.startContainer) ?? list()[currentIndex()];
   if (!s) return;
-  show(s);
   const q = text
     .split('\n')
     .map((x) => `> ${x}`)
     .join('\n');
-  const old = field.value.replace(/\s+$/, '');
-  field.value = `${old ? `${old}\n\n` : ''}${q}\n\n`;
+  const join = (was: string) => {
+    const old = was.replace(/\s+$/, '');
+    return `${old ? `${old}\n\n` : ''}${q}\n\n`;
+  };
+  if (winEditor) {
+    // the editor is in the memo window: write the store here; the window shows that slide with its new text
+    saveMemo(page(), title(), s.id, join(read()[page()]?.memos[s.id] ?? ''));
+    post({ t: 'quote', host: hostId, slide: s.id });
+    getSelection()?.removeAllRanges();
+    refresh();
+    return;
+  }
+  show(s);
+  field.value = join(field.value);
   save();
   getSelection()?.removeAllRanges();
   field.focus();
@@ -614,11 +511,129 @@ function initQuote() {
   addEventListener('scroll', () => requestAnimationFrame(placeQuote), { passive: true });
 }
 
+// ---- memo window: the editor and / or all memos in a window of their own (src/lib/memo-window.ts) -----------------
+/** This tab's id (kept across pages of the tab), so a window follows its own tab only. */
+let hostId = '';
+let channel: BroadcastChannel | null = null;
+/** The memo window holds the editor (the panel here is hidden). */
+let winEditor = false;
+let winSeen = 0;
+let winRef: Window | null = null;
+let byeTimer = 0;
+const KEY_HOST = 'physics.memo.host'; // sessionStorage
+const KEY_WIN = 'physics.memo.win'; // sessionStorage: '1' while the window holds the editor (no flash on the next page)
+/** Without a beat for this long a window we cannot see (opened from an earlier page of the tab) counts as closed;
+ *  a minimised window's timers may run only once a minute. */
+const WIN_TIMEOUT = 75_000;
+
+const post = (m: LinkMsg) => channel?.postMessage(m);
+function sendState() {
+  if (!on || !channel) return;
+  const s = list()[currentIndex()];
+  post({ t: 'state', host: hostId, page: page(), title: title(), slide: s?.id ?? '', lang: document.documentElement.lang });
+}
+const viewerPref = () => {
+  try {
+    return (JSON.parse(localStorage.getItem(KEY_VIEW) ?? '{}') as { pane?: boolean }).pane === true;
+  } catch {
+    return false;
+  }
+};
+
+function setWinEditor(v: boolean) {
+  if (v === winEditor) return;
+  winEditor = v;
+  try {
+    if (v) sessionStorage.setItem(KEY_WIN, '1');
+    else sessionStorage.removeItem(KEY_WIN);
+  } catch {
+    /* storage unavailable */
+  }
+  if (!v && field) show(list()[currentIndex()]);
+  apply();
+}
+
+/** Open (or switch) this tab's memo window: mode 2 = editor (+ viewer pane), mode 3 = viewer only. */
+function openWin(editor: boolean, viewer: boolean) {
+  if (!channel) return;
+  const name = winName(hostId);
+  const url = winUrl(hostId, editor, viewer, document.documentElement.lang);
+  // a window that answered lately is switched in place; otherwise open (or reload) it by name
+  if (winRef ? !winRef.closed : Date.now() - winSeen < 6000) {
+    post({ t: 'mode', host: hostId, editor, viewer });
+    winRef?.focus();
+  } else {
+    const w = window.open(url, name, `popup,width=${viewer ? 960 : 480},height=${Math.min(760, screen.availHeight - 80)}`);
+    if (!w) {
+      alert(L().blocked);
+      return;
+    }
+    winRef = w;
+    w.focus();
+  }
+  winSeen = Date.now();
+  setWinEditor(editor);
+}
+
+function winAlive() {
+  if (winRef) return !winRef.closed;
+  return Date.now() - winSeen < WIN_TIMEOUT;
+}
+
+function onLink(m: LinkMsg) {
+  if (m.host !== hostId || !on) return;
+  if (m.t === 'beat') {
+    winSeen = Date.now();
+    clearTimeout(byeTimer);
+    setWinEditor(m.editor);
+  } else if (m.t === 'ask') sendState();
+  else if (m.t === 'key') pageStep(m.dir);
+  else if (m.t === 'go') goTo(m.id);
+  else if (m.t === 'open') {
+    const u = new URL(m.href, location.href);
+    if (u.origin === location.origin && u.pathname.startsWith(import.meta.env.BASE_URL)) location.assign(u.href);
+  } else if (m.t === 'bye' && m.from === 'win') {
+    // closed, or reloading (then a beat follows at once)
+    clearTimeout(byeTimer);
+    byeTimer = window.setTimeout(() => {
+      winRef = null;
+      winSeen = 0;
+      setWinEditor(false);
+    }, 900);
+  }
+}
+
+function initLink() {
+  if (typeof BroadcastChannel === 'undefined') return;
+  try {
+    hostId = sessionStorage.getItem(KEY_HOST) ?? '';
+    if (!hostId) sessionStorage.setItem(KEY_HOST, (hostId = Math.random().toString(36).slice(2, 10)));
+    // the window held the editor on the previous page of this tab: keep the panel hidden until it answers
+    if (sessionStorage.getItem(KEY_WIN) === '1') {
+      winEditor = true;
+      winSeen = Date.now() - WIN_TIMEOUT + 3000;
+    }
+  } catch {
+    hostId ||= Math.random().toString(36).slice(2, 10);
+  }
+  channel = new BroadcastChannel(CHANNEL);
+  channel.addEventListener('message', (e: MessageEvent<LinkMsg>) => onLink(e.data));
+  setInterval(() => {
+    if (winEditor && !winAlive()) {
+      winRef = null;
+      setWinEditor(false);
+    }
+  }, 1000);
+  addEventListener('pagehide', () => post({ t: 'bye', host: hostId, from: 'host' }));
+  addEventListener('pageshow', (e) => e.persisted && sendState()); // back from the bfcache
+}
+
 // ---- on / off -----------------------------------------------------------------------------------------------------
 function apply() {
   if (on && !panel) build();
-  if (panel) panel.hidden = !on;
+  if (panel) panel.hidden = !on || winEditor;
   if (on) {
+    sendState();
     adopt();
     place();
     show(list()[currentIndex()]);
@@ -630,6 +645,10 @@ function apply() {
 }
 function set(v: boolean) {
   on = v;
+  if (!on) {
+    winRef = null; // the window closes itself when the memo is switched off
+    setWinEditor(false);
+  }
   try {
     localStorage.setItem(KEY_ON, on ? '1' : '0');
   } catch {
@@ -642,6 +661,7 @@ let started = false;
 export function initMemo() {
   if (started) return;
   started = true;
+  initLink();
   initQuote();
   const p = new URLSearchParams(location.search).get('memo');
   if (p === '1' || p === '0') set(p === '1');

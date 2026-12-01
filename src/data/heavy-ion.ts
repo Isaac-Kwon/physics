@@ -373,3 +373,49 @@ export const KOBRA = {
   KOBRA_PID_RES: { value: [0.8, 0.1], unit: 'mm, ns (FWHM)', note: 'Detector resolutions (FWHM): PPAC position 0.8 mm (20 × 20 cm² prototype, 3 MeV/nucleon 12C and 16O beams), plastic scintillator timing 0.1 ns, silicon energy 1.6 % (alpha source). Large PPAC 40 × 20 cm² at F1, small PPACs 10 × 10 cm² at F2 and F3, 16-strip silicon 5 × 5 cm².', source: `${KOBRA_NIMB}, §5` },
   KOBRA_STATUS: { value: [2021, 2026], unit: 'year', note: 'Installed June 2021 without the Wien filter (a beam pipe in its place). RAON is run by the Institute for Rare Isotope Science (IRIS) of the Institute for Basic Science (IBS) in Daejeon, established July 2022. Low-energy linac SCL3 commissioned 23 May 2023. KoBRA first beam 31 May – 2 June 2023 (40Ar9+, 16.5 MeV/nucleon); 2024 40Ar8+ and the ISOL 25Na beam. First user experiments 2024 ("five experiments done: KoBRA, CLaSsy"); second call for proposals Jan 2025, PAC May 2025; SCL3 beam time for users planned in 2025 (>300 h) and 2026 (500 h); international users from 2028 (plan). Wien filter: "being manufactured" (2023); whether installed by 2025/2026 not found. Stage 2 (F3 → F5) is a 2015 concept; the 2023 paper only plans to design an extension.', source: `${RAON_2025}; ${RAON_ANPHA}; ${KOBRA_NIMB}, §1, §7; C.-B. Moon, arXiv:1601.07271, Fig. 3` },
 } as const satisfies Record<string, HiConst>;
+
+// ------------------------------------------------------------------------------------------------ LAMPS (RAON), w12
+// Sourced constants from docs/research/w12-lamps.md (fact sheet). Slide numbers are the deck footers.
+// LampsConst widens HiConst's value so that 3- and 4-element arrays fit (the HiConst value type allows a pair only).
+type LampsConst = Omit<HiConst, 'value'> & { value: number | readonly number[] };
+const LAMPS_H25_SRC = 'B. Hong, "Status of LAMPS at RAON", HALO-40, Beijing, 12–18 Oct 2025, slides';
+const LAMPS_H24_SRC = 'B. Hong, "Status of LAMPS for Nuclear Symmetry Energy at RAON", NuSYM2024, GANIL, Sep 2024, slides';
+const LAMPS_K26A_SRC = 'Y. J. Kim (IRIS), "TPC for LAMPS Detector System at RAON", Particle Detector Workshop 2026, 7 Feb 2026, slides';
+const LAMPS_K26B_SRC = 'Y. J. Kim (IRIS), RAON experimental systems talk, Korean Nuclear Physics 10-Year Plan Town Hall, 13 Mar 2026, slides';
+const LAMPS_T26_SRC = 'IBS accelerator construction group, "Development status and schedule of the high-energy acceleration section", Town Hall, 13 Mar 2026, slides';
+const LAMPS_S25_SRC = 'T. Shin (IRIS), "Status and Overview of RAON", EMIS 2025, slides';
+const LAMPS_CL26_SRC = 'IBS RISP project page, centers.ibs.re.kr/html/risp_kr/project/project_0202.html';
+const LAMPS_L18_SRC = 'Lee Jong-won, "LAMPS at RAON", ATHIC 2018, Hefei, slides';
+const LAMPS_L19_SRC = 'Lee Jong-won, "Summary of research activities and achievements at LAMPS", Future particle accelerator workshop, 9 Jul 2019, slides';
+const LAMPS_C23_SRC = 'C. S. Lee, H. S. Lee, Y. J. Kim, "Design and Fabrication of LAMPS TPC", TPC workshop 2023 (TAMU), slides';
+const LAMPS_B24_SRC = 'H. Kim et al., "Performance of the prototype beam drift chamber for LAMPS at RAON with proton and Carbon-12 beams", arXiv:2412.08662';
+const LAMPS_NIMA_SRC = 'H. Shim et al., Nucl. Instrum. Meth. A 927 (2019) 280';
+const LAMPS_R26_SRC = 'RIKEN Close-up, 19 Aug 2026, riken.jp/pr/closeup/2026/20260819_1/';
+const LAMPS_U26_SRC = 'T. Uesaka (RIKEN), "Knockout reaction studies of few-nucleon correlations in nuclei", 2nd IBS Conference on Exotic Nuclei, 22–24 Jul 2026, slides';
+export const LAMPS = {
+  LAMPS_STATUS: {
+    value: [2021, 2035],
+    unit: 'year',
+    note: 'Built and installed in RAON\'s high-energy experimental hall (magnet installed 2021), but it has never had beam from RAON: its only data are cosmic muons (TPC without magnetic field) and component tests at other facilities. It needs the high-energy linac SCL2, which is not built: SCL2 is in preliminary R&D to 2027, the construction project is a proposal "(안)" for 2029–2034, and operation of the 200 MeV/u stage is targeted for 2035. The spokesperson\'s slides (2024, 2025) say "~2030 or later". The neutron detector array was moved to RIKEN in 2025 and used in a joint SAMURAI experiment that started in May 2026.',
+    source: `${LAMPS_H25_SRC}, slide 9 (magnet 2021) and slide 27; ${LAMPS_H24_SRC}, slide 25; ${LAMPS_T26_SRC}, pp. 19–20; ${LAMPS_R26_SRC}; ${LAMPS_U26_SRC}`,
+  },
+  LAMPS_SOLENOID_T: { value: 1, unit: 'T', note: 'Maximum field of the superconducting solenoid, along the beam axis.', source: `${LAMPS_H25_SRC}, slide 9` },
+  LAMPS_SOLENOID_BORE_M: { value: 1.61, unit: 'm', note: 'Bore diameter (the 2018 requirement slide reads "inner radius 1600 mm", most likely a diameter).', source: `${LAMPS_H25_SRC}, slide 9; ${LAMPS_L18_SRC}, slide 13` },
+  LAMPS_SOLENOID_DIM_M: { value: [3.0, 2.2, 2.25], unit: 'm', note: 'Outer size of the cryostat, length × width × height (a rectangular box, not a cylinder).', source: `${LAMPS_H25_SRC}, slide 9` },
+  LAMPS_TPC_R_M: { value: [0.105, 0.5035], unit: 'm', note: 'Active radii of the TPC, inner to outer (final design: inner 100 mm, outer 535 mm).', source: `${LAMPS_K26A_SRC}, final-design slide` },
+  LAMPS_TPC_DRIFT_M: { value: 1.2, unit: 'm', note: 'Maximum drift length; readout is only at the upstream end.', source: `${LAMPS_K26A_SRC}, final-design slide; ${LAMPS_C23_SRC}, slide 2` },
+  LAMPS_TPC_PADS: { value: 21584, unit: '', note: 'Readout channels: 8 sectors × 2,698 pads.', source: `${LAMPS_K26A_SRC}; ${LAMPS_H25_SRC}, slide 11` },
+  LAMPS_TPC_PAD_MM: { value: [3, 10], unit: 'mm', note: 'Pad size, about 3 × 10 mm².', source: `${LAMPS_K26A_SRC}; ${LAMPS_H25_SRC}, slide 11` },
+  LAMPS_TPC_SECTORS: { value: 8, unit: '', note: 'Readout sectors on the upstream end.', source: `${LAMPS_K26A_SRC}; ${LAMPS_H25_SRC}, slide 11` },
+  LAMPS_TPC_VDRIFT_CM_US: { value: 6, unit: 'cm/µs', note: '> 6 cm/µs, P-20 gas.', source: `${LAMPS_K26A_SRC}` },
+  LAMPS_TPC_GEMS: { value: 4, unit: '', note: 'Quadruple GEM amplification (four foils).', source: `${LAMPS_C23_SRC}, GEM slide; ${LAMPS_H25_SRC}, slide 11` },
+  LAMPS_NDA_BARS: { value: [160, 20], unit: '', note: '160 neutron bars and 20 veto bars (2018); 60 more veto bars were added in 2022.', source: `${LAMPS_L18_SRC}, slide 14; ${LAMPS_K26B_SRC}` },
+  LAMPS_NDA_BAR_CM: { value: [10, 10, 200], unit: 'cm', note: 'Neutron bars (BC408), 100 × 100 × 2,000 mm³.', source: `${LAMPS_H24_SRC}, slide 15; ${LAMPS_L18_SRC}, slide 14` },
+  LAMPS_NDA_DEPTH_CM: { value: 80, unit: 'cm', note: 'Total depth of the neutron array (four stages of 20 cm).', source: `${LAMPS_L18_SRC}, slide 14; ${LAMPS_R26_SRC}` },
+  LAMPS_NDA_DIST_M: { value: 15, unit: 'm', note: 'Flight path from the target to the NDA (design slides 2018–2019). Other snippets give 10 m and 8–15 m; not resolved.', source: `${LAMPS_L18_SRC}, slides 9 and 14; ${LAMPS_L19_SRC}, slide 8` },
+  LAMPS_NDA_TIME_RES_PS: { value: 309, unit: 'ps (FWHM)', note: 'Time resolution of the NDA prototype, cosmic-muon test.', source: `${LAMPS_H25_SRC}, slide 16; ${LAMPS_NIMA_SRC}` },
+  LAMPS_BEAM_MAX_MEV_U: { value: 250, unit: 'MeV/u', note: 'Design maximum energy for ¹³²Sn; intensity up to 10⁸ pps (the TPC takes only about 10⁴–10⁵ pps).', source: `${LAMPS_H25_SRC}, slide 8; ${LAMPS_H24_SRC}, slide 8` },
+  RAON_SCL2_MEV_U: { value: 200, unit: 'MeV/u', note: 'SCL2 output energy for uranium (design; input 18.5 MeV/u). SCL2 is not built.', source: `${LAMPS_S25_SRC}, SCL2 slide; ${LAMPS_CL26_SRC}` },
+  LAMPS_SYSTEMS_NZ: { value: [1.18, 1.24, 1.48, 1.56], unit: '', note: 'N/Z of the example systems ¹⁰⁶Sn+¹¹²Sn, ¹¹²Sn+¹¹²Sn, ¹²⁴Sn+¹²⁴Sn and ¹³²Sn+¹²⁴Sn.', source: `${LAMPS_K26B_SRC}` },
+  LAMPS_DENSITY_RHO0: { value: 2, unit: '× ρ0', note: 'Up to about twice normal nuclear density (ρ0 = 0.16 fm⁻³), expected with ¹³²Sn beams up to 250 MeV/u.', source: `${LAMPS_B24_SRC}, sec. 1` },
+} as const satisfies Record<string, LampsConst>;

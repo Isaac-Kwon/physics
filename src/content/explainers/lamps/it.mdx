@@ -1,0 +1,55 @@
+---
+explainer: lamps
+lang: it
+topic: heavy-ion
+scene: hi.lamps
+title: "LAMPS (costruito, senza fascio)"
+summary: "Uno spettrometro al RAON in Corea per materia nucleare densa e ricca di neutroni, e l'energia di simmetria. Costruito e provato con muoni cosmici; nessun fascio ancora, al 2026"
+---
+
+{/* @m:bz2o2 */}
+
+<Walkthrough scene="hi.lamps" experiment="LAMPS, il Large Acceptance Multi-Purpose Spectrometer al RAON (Institute for Basic Science, Corea): costruito e installato, provato solo con muoni cosmici; attende il linac ad alta energia del RAON, che non è costruito (al 2026)" also="SπRIT al RIKEN, una camera a proiezione temporale nel magnete SAMURAI per collisioni di stagno con fasci di isotopi rari; FOPI-LAND e ASY-EOS al GSI, che hanno confrontato il flusso di neutroni e protoni; HiRA e le pareti di neutroni LANA all'NSCL, ora FRIB.">
+
+  {/* @m:2k7a2 */}
+
+  <Step state="goal" kind="goal">
+    Comprimere la materia nucleare oltre la sua densità normale, con più neutroni che protoni, e scoprire come cambia la sua energia. La pagina «Fisica degli ioni pesanti» riguarda soprattutto il plasma di quark e gluoni, prodotto in collisioni a centinaia di GeV per coppia di nucleoni e oltre. LAMPS lavora molto più in basso, fino a 250 MeV per nucleone: niente plasma, ma materia nucleare ordinaria, compressa per un istante a circa il doppio della sua densità normale. La domanda riguarda l'*energia di simmetria*: l'energia extra che la materia nucleare paga quando i neutroni superano i protoni. Vicino alla densità normale è abbastanza nota. Al di sopra, nessuno sa quanto ripidamente cresca. Le stelle di neutroni sono fatte esattamente di questa materia, quindi la risposta stabilisce quanto è grande una stella di neutroni di una data massa. LAMPS, il Large Acceptance Multi-Purpose Spectrometer, si trova al RAON, l'acceleratore di isotopi rari dell'Institute for Basic Science (IBS) in Corea. È costruito, ma non ha ancora ricevuto un fascio (ultimo passo). Trascina la figura per ruotarla.
+  </Step>
+
+  {/* @m:8t55u */}
+
+  <Step state="collision" kind="signal">
+    Un fascio di nuclei di stagno colpisce un bersaglio di stagno. RAON è progettato per produrre isotopi rari come lo stagno-132, con 82 neutroni e 50 protoni, molto più ricco di neutroni di qualsiasi stagno stabile. In una collisione frontale i due nuclei si sovrappongono e vengono compressi per un tempo brevissimo. Poi la zona calda e densa si disperde in protoni, neutroni, nuclei leggeri (deuteroni, trizi, elio-3, particelle alfa) e alcuni pioni, che sono rari a queste energie. Quanto forte la zona densa spinge neutroni e protoni a separarsi dipende dall'energia di simmetria. Passa dalla coppia ricca di neutroni a quella povera di neutroni, e prova nuovi eventi.
+  </Step>
+
+  {/* @m:bso3b */}
+
+  <Step state="tpc" kind="signal">
+    Le particelle cariche vengono tracciate in una <Term id="tpc">camera a proiezione temporale (TPC)</Term> all'interno di un solenoide superconduttore da 1 tesla. La camera è un barile riempito di gas, lungo 1,2 m, con il bersaglio al suo interno vicino all'estremità a monte. Una particella carica ionizza il gas lungo il suo percorso. Un campo elettrico fa derivare gli elettroni liberati lungo l'asse del fascio fino all'estremità a monte, dove quattro lamine GEM li moltiplicano e 21.584 pad li leggono. Il pad dà due coordinate, il tempo di arrivo la terza. Il campo magnetico curva ogni traccia: il raggio dà la quantità di moto, il verso della curvatura la carica.
+  </Step>
+
+  {/* @m:egh8x */}
+
+  <Step state="pid" kind="signal">
+    Quale particella ha lasciato una traccia? La quantità di moto da sola non basta. I pad misurano anche quanta carica la traccia lascia per centimetro, cioè la sua perdita di energia (<Term id="bethe-bloch">dE/dx</Term>). A parità di quantità di moto, una particella più pesante e più lenta perde di più, e un nucleo di elio, con il doppio della carica, quattro volte tanto. Riportata in grafico contro la quantità di moto per carica, ogni tipo di particella cade su una propria fascia: pioni, protoni, deuteroni, trizi, elio-3, alfa. Le barre di tempo di volo attorno alla camera aggiungono il tempo di volo. Prova nuovi eventi e guarda riempirsi le fasce.
+  </Step>
+
+  {/* @m:q1ca8 */}
+
+  <Step state="neutrons" kind="signal">
+    I neutroni non hanno carica e non lasciano traccia, eppure la domanda riguarda i neutroni. È stato costruito per loro un array rivelatore: 160 barre di <Term id="scintillator">scintillatore plastico</Term>, 10 × 10 cm e lunghe 2 m, impilate in un blocco con una faccia di 2 × 2 m e profondo 80 cm, previsto a 15 m a valle del bersaglio. Un neutrone che colpisce un nucleo di idrogeno nella plastica mette in moto un protone, e il protone produce un lampo di luce in una barra. La barra dà la posizione, il lampo il tempo di volo: distanza diviso tempo è la velocità del neutrone, quindi la sua energia. Una parete di veto davanti scatta per le particelle cariche, quindi un lampo dietro un veto silenzioso è un neutrone. Solo pochi neutroni raggiungono una parete di 2 m a 15 m di distanza; questo evento è uno di quelli in cui qualcuno ci arriva. La figura mostra l'array dove era stato previsto al RAON. Dal 2025 si trova al RIKEN in Giappone, e nel maggio 2026 è stato usato lì in un esperimento congiunto con lo spettrometro SAMURAI.
+  </Step>
+
+  {/* @m:vznx1 */}
+
+  <Step state="ratios" kind="trick">
+    Il trucco è confrontare. Fai collidere una coppia ricca di neutroni (stagno-132 su stagno-124, N/Z = 1,56) e una povera di neutroni (stagno-106 su stagno-112, N/Z = 1,18), e misura i rapporti: neutroni su protoni, pioni negativi su positivi. Molti effetti che non dipendono da neutroni e protoni si annullano quando lo stesso rapporto viene confrontato tra le due coppie. In molti calcoli di modelli di trasporto, un'energia di simmetria rigida, che cresce ripidamente con la densità, spinge più neutroni fuori dalla zona densa. Una morbida lascia la zona densa più ricca di neutroni, e questo produce più π⁻ che π⁺. I calcoli non concordano su quanto siano grandi questi effetti. Cambia coppia e modello. Il riquadro è un modello illustrativo con l'effetto ingrandito, non dati e non un calcolo reale.
+  </Step>
+
+  {/* @m:zy1kw */}
+
+  <Step state="status" kind="readout">
+    Cosa verrebbe misurato: i rapporti neutroni-protoni e π⁻-π⁺, il flusso di neutroni, protoni e nuclei leggeri, e come cambiano con N/Z e con l'energia del fascio. Questi valori vengono confrontati con calcoli di modelli di trasporto, che seguono la collisione nucleone per nucleone per una data energia di simmetria; le energie di simmetria che si adattano ai dati sono il risultato. Nulla di tutto questo è ancora avvenuto. Al 2026 ogni parte di LAMPS è costruita e installata nella sala sperimentale ad alta energia del RAON, il magnete dal 2021. Non ha mai ricevuto un fascio: i suoi unici dati sono muoni cosmici, e la camera finora ha funzionato senza campo magnetico. LAMPS ha bisogno del linac ad alta energia del RAON, SCL2, che non è costruito. Il linac a bassa energia serve gli utenti dal 2024. Per SCL2 l'istituto sta svolgendo R&S preliminare fino al 2027. Il suo piano propone la costruzione dal 2029 al 2034, con funzionamento previsto nel 2035. Le slide del portavoce di LAMPS nel 2024 e nel 2025 dicevano "~2030 or later". Nessuna delle due date è un calendario approvato o finanziato. Prova un nuovo muone cosmico: è ciò che LAMPS vede davvero oggi.
+  </Step>
+</Walkthrough>

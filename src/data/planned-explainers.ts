@@ -23,13 +23,4 @@ export const PLANNED_EXPLAINERS: PlannedExplainer[] = [
       it: 'Collisioni elettrone–positrone a SuperKEKB (KEK, Giappone), alla ricerca di decadimenti rari dei mesoni B',
     },
   },
-  {
-    slug: 'lamps',
-    title: { ko: 'LAMPS', en: 'LAMPS', it: 'LAMPS' },
-    summary: {
-      ko: '라온(RAON)의 대수용각 다목적 분광기: 중이온 충돌로 고밀도 핵물질의 성질(대칭 에너지)을 연구',
-      en: 'Large-acceptance multipurpose spectrometer at RAON: heavy-ion collisions to study dense nuclear matter (the symmetry energy)',
-      it: "Spettrometro multiuso a grande accettanza a RAON: collisioni di ioni pesanti per studiare la materia nucleare densa (l'energia di simmetria)",
-    },
-  },
 ];

@@ -1,0 +1,55 @@
+---
+explainer: lamps
+lang: en
+topic: heavy-ion
+scene: hi.lamps
+title: "LAMPS (built, no beam yet)"
+summary: "A spectrometer at RAON in Korea for dense, neutron-rich nuclear matter and the symmetry energy. Built and tested with cosmic muons; no beam yet, as of 2026"
+---
+
+{/* @m:pdbyv */}
+
+<Walkthrough scene="hi.lamps" experiment="LAMPS, the Large Acceptance Multi-Purpose Spectrometer at RAON (Institute for Basic Science, Korea): built and installed, tested only with cosmic muons; it waits for RAON's high-energy linac, which is not built (as of 2026)" also="SπRIT at RIKEN, a time projection chamber in the SAMURAI magnet for tin collisions with rare-isotope beams; FOPI-LAND and ASY-EOS at GSI, which compared the flow of neutrons and protons; HiRA and the LANA neutron walls at NSCL, now FRIB.">
+
+  {/* @m:ddsvj */}
+
+  <Step state="goal" kind="goal">
+    Squeeze nuclear matter beyond its normal density, with more neutrons than protons, and find out how its energy changes. The heavy-ion topic is mostly about the quark–gluon plasma, made in collisions at hundreds of GeV per nucleon pair and more. LAMPS works far lower, up to 250 MeV per nucleon: no plasma, but ordinary nuclear matter pressed for a moment to about twice its normal density. The question is the *symmetry energy*: the extra energy nuclear matter pays when neutrons outnumber protons. Near normal density it is fairly well known. Above it, nobody knows how steeply it rises. Neutron stars are made of exactly this matter, so the answer sets how large a neutron star of a given mass is. LAMPS, the Large Acceptance Multi-Purpose Spectrometer, stands at RAON, the rare-isotope accelerator of the Institute for Basic Science (IBS) in Korea. It is built, but it has not yet had a beam (last step). Drag the figure to turn it.
+  </Step>
+
+  {/* @m:7nysj */}
+
+  <Step state="collision" kind="signal">
+    A beam of tin nuclei hits a tin target. RAON is designed to make rare isotopes such as tin-132, with 82 neutrons to 50 protons, far more neutron-rich than any stable tin. In a head-on collision the two nuclei overlap and are compressed for a very short time. Then the hot, dense zone flies apart into protons, neutrons, light nuclei (deuterons, tritons, helium-3, alpha particles) and a few pions, which are rare at these energies. How hard the dense zone pushes neutrons and protons apart depends on the symmetry energy. Switch between the neutron-rich and the neutron-poor pair, and try new events.
+  </Step>
+
+  {/* @m:lczgb */}
+
+  <Step state="tpc" kind="signal">
+    Charged particles are tracked in a <Term id="tpc">time projection chamber</Term> inside a superconducting solenoid of 1 tesla. The chamber is a gas-filled barrel, 1.2 m long, with the target inside it near its upstream end. A charged particle ionises the gas along its path. An electric field makes the freed electrons drift along the beam axis to the upstream end, where four GEM foils multiply them and 21,584 pads read them out. The pad gives two coordinates, the arrival time the third. The magnetic field curls every track: the radius gives the momentum, the direction of the curl gives the charge.
+  </Step>
+
+  {/* @m:i6tez */}
+
+  <Step state="pid" kind="signal">
+    Which particle made a track? The momentum alone cannot tell. The pads also measure how much charge the track left per centimetre, its energy loss (<Term id="bethe-bloch">dE/dx</Term>). At the same momentum a heavier, slower particle loses more, and a helium nucleus, with twice the charge, four times as much. Plotted against momentum per charge, every kind of particle falls on its own band: pions, protons, deuterons, tritons, helium-3, alphas. Time-of-flight bars around the chamber add the flight time. Try new events and watch the bands fill.
+  </Step>
+
+  {/* @m:vqkzx */}
+
+  <Step state="neutrons" kind="signal">
+    Neutrons carry no charge and leave no track, yet the question is about neutrons. A neutron detector array was built for them: 160 plastic <Term id="scintillator">scintillator</Term> bars, 10 × 10 cm and 2 m long, stacked into a block with a face of 2 × 2 m and 80 cm deep, planned 15 m downstream of the target. A neutron that strikes a hydrogen nucleus in the plastic sets a proton moving, and the proton makes a flash of light in one bar. The bar gives the position, the flash the time of flight: distance over time is the neutron's speed, and so its energy. A veto wall in front fires for charged particles, so a flash behind a silent veto is a neutron. Only a few neutrons reach a 2 m wall 15 m away; this event is one in which some do. The figure shows the array where it was planned at RAON. Since 2025 it has been at RIKEN in Japan, and in May 2026 it was used there in a joint experiment with the SAMURAI spectrometer.
+  </Step>
+
+  {/* @m:91bvx */}
+
+  <Step state="ratios" kind="trick">
+    The trick is to compare. Collide a neutron-rich pair (tin-132 on tin-124, N/Z = 1.56) and a neutron-poor one (tin-106 on tin-112, N/Z = 1.18), and measure ratios: neutrons to protons, negative to positive pions. Many effects that do not care about neutrons and protons cancel when the same ratio is compared between the two pairs. In many transport calculations, a stiff symmetry energy, one that rises steeply with density, pushes more neutrons out of the dense zone. A soft one leaves the dense zone richer in neutrons, and that makes more π⁻ than π⁺. Calculations do not all agree on how large these effects are. Switch the pair and the model. The inset is an illustrative model with the effect enlarged, not data and not a real calculation.
+  </Step>
+
+  {/* @m:t8hjh */}
+
+  <Step state="status" kind="readout">
+    What would be measured: neutron-to-proton and π⁻-to-π⁺ ratios, the flow of neutrons, protons and light nuclei, and how they change with N/Z and beam energy. These are compared with transport-model calculations, which follow the collision nucleon by nucleon for a chosen symmetry energy; the symmetry energies that fit the data are the result. None of this has happened yet. As of 2026 every part of LAMPS is built and installed in RAON's high-energy experimental hall, the magnet since 2021. It has never had a beam: its only data are cosmic muons, and the chamber has so far run without magnetic field. LAMPS needs RAON's high-energy linac, SCL2, which is not built. The low-energy linac has served users since 2024. For SCL2 the institute is doing preliminary R&D until 2027. Its plan proposes construction from 2029 to 2034, with operation targeted for 2035. The LAMPS spokesperson's slides in 2024 and 2025 said "~2030 or later". Neither date is an approved, funded schedule. Try a new cosmic muon: it is what LAMPS really sees today.
+  </Step>
+</Walkthrough>

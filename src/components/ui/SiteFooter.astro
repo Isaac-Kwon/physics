@@ -19,12 +19,13 @@ const t = useT(lang);
     <p class="credit">
       {t('footer.madeBy')}{' '}<a href="https://isaack.dev/about/" rel="author noopener" target="_blank">Minjae Isaac Kwon</a>{' · '}<a href="https://isaack.dev/" rel="noopener" target="_blank">isaack.dev</a>
     </p>
-    <p class="credit">
-      {t('footer.star.lead')}<a href="https://github.com/Isaac-Kwon/physics" rel="noopener" target="_blank">{t('footer.star.link')}</a>{t('footer.star.tail')}
-    </p>
     <p data-debug-toggle>{t('footer.license')}</p>
+    <a class="star" href="https://github.com/Isaac-Kwon/physics" rel="noopener" target="_blank" title={t('footer.star')} aria-label={t('footer.star')}>
+      <span class="label"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 .8l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L.8 6.1l5-.7z" /></svg>Star</span><span class="count" data-gh-stars hidden></span>
+    </a>
   </div>
 </footer>
+
 
 <style>
   .site-footer {
@@ -69,5 +70,37 @@ const t = useT(lang);
   }
   .credit {
     margin-bottom: var(--space-1);
+  }
+  /* GitHub-style star button: hairline box, count in a second cell. */
+  .star {
+    display: inline-flex;
+    align-items: stretch;
+    min-height: 24px;
+    margin-top: var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--fg-muted);
+    font-size: var(--fs-sm);
+    line-height: 1;
+  }
+  .star:hover {
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .star .label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+  }
+  .count {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-1) var(--space-2);
+    border-left: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+  .count[hidden] {
+    display: none;
   }
 </style>

@@ -172,7 +172,9 @@ const path = stripLang(Astro.url);
 
 <script>
   import { initInstall } from '../../lib/install-guide';
+  import { initStars } from '../../lib/gh-stars';
   initInstall();
+  initStars(); // the star count in SiteFooter
 
   // "Update" appears when the copy saved on this device is older than the site, or a downloaded update awaits a reload.
   // It only looks (offline-version.json: a few bytes) and links to the App page, where the reader updates. It looks on

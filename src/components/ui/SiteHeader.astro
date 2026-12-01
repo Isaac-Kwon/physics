@@ -1,7 +1,8 @@
 ---
 import { LANGS, LANG_LABEL, LANG_SHORT, localizePath, stripLang, useT, type Lang } from '../../i18n';
 import { TOPICS, TOPIC_ORDER, type TopicId } from '../../data/topics';
-import InstallGuide from './InstallGuide.astro';
+// The install guide itself lives on the App page (InstallGuide.astro); its styles ship with every page.
+import '../../styles/install-guide.css';
 interface Props {
   lang: Lang;
   topic?: TopicId;
@@ -45,7 +46,15 @@ const path = stripLang(Astro.url);
           </svg>
           <span>{t('offline.updateShort')}</span>
         </a>
-        <button class="app-btn" type="button" data-install hidden aria-haspopup="dialog" title={t('offline.install')}>
+        <button
+          class="app-btn"
+          type="button"
+          data-install
+          data-guide={localizePath(lang, '/app/')}
+          hidden
+          aria-haspopup="dialog"
+          title={t('offline.install')}
+        >
           <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
             <path d="M8 2v7.5M5 6.75 8 9.75l3-3M2.75 11v1.5c0 .55.45 1 1 1h8.5c.55 0 1-.45 1-1V11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
           </svg>
@@ -159,10 +168,12 @@ const path = stripLang(Astro.url);
       </button>
     </nav>
   </div>
-  <InstallGuide lang={lang} />
 </header>
 
 <script>
+  import { initInstall } from '../../lib/install-guide';
+  initInstall();
+
   // "Update" appears when the copy saved on this device is older than the site, or a downloaded update awaits a reload.
   // It only looks (offline-version.json: a few bytes) and links to the App page, where the reader updates. It looks on
   // page load, when the tab is shown or focused again, and every CHECK_EVERY_MIN minutes while the page is open.

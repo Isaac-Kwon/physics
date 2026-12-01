@@ -5,6 +5,7 @@
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import OfflinePanel from '../../../components/ui/OfflinePanel.astro';
+import InstallGuide from '../../../components/ui/InstallGuide.astro';
 import { LANGS, useT, type Lang } from '../../../i18n';
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
@@ -52,6 +53,8 @@ const HOW = ['chromium', 'iphone', 'mac', 'android', 'firefox'] as const;
       <OfflinePanel lang={lang} autoCheck />
     </section>
   </div>
+  <!-- The only copy of the install guide; other pages fetch it from here (src/lib/install-guide.ts). -->
+  <InstallGuide lang={lang} />
 </BaseLayout>
 
 <script>

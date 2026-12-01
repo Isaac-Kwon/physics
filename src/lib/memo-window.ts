@@ -23,7 +23,7 @@ const WIDE = 760; // px: editor and all memos side by side from this width
 const q = new URLSearchParams(location.search);
 const hostId = q.get('host') ?? '';
 let editor = q.get('editor') !== '0';
-let pref: { fmt: 'preview' | 'md'; pane: boolean } = { fmt: 'preview', pane: false };
+let pref: { fmt: 'preview' | 'md'; scope: 'page' | 'all'; pane: boolean } = { fmt: 'preview', scope: 'all', pane: false };
 try {
   pref = { ...pref, ...(JSON.parse(localStorage.getItem(KEY_VIEW) ?? '{}') as Partial<typeof pref>) };
 } catch {
@@ -75,6 +75,10 @@ function build() {
             <button type="button" data-fmt="preview">${l.preview}</button>
             <button type="button" data-fmt="md">${l.markdown}</button>
           </span>
+          <span class="mw__seg" role="group">
+            <button type="button" data-scope="page">${l.thisPage}</button>
+            <button type="button" data-scope="all">${l.allPages}</button>
+          </span>
           <span class="mw__ro">${l.readOnly}</span>
           <button type="button" data-act="copy">${l.copy}</button>
         </div>
@@ -95,6 +99,8 @@ function layout() {
   root.querySelectorAll<HTMLElement>('[data-view]').forEach((el) => (el.hidden = editor));
   $('[data-act="pane"]').setAttribute('aria-pressed', String(viewer));
   root.querySelectorAll<HTMLButtonElement>('[data-fmt]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fmt === pref.fmt)));
+  root.querySelectorAll<HTMLButtonElement>('[data-scope]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scope === pref.scope)));
+  $('[data-act="copy"]').textContent = pref.scope === 'page' ? L().copyPage : L().copy;
   $('.mw__note').hidden = !!host;
   const u = new URL(location.href);
   u.searchParams.set('editor', editor ? '1' : '0');
@@ -203,10 +209,13 @@ function toHtml(md: string) {
   return h;
 }
 
-/** Pages with memos, the host's page first. */
+/** The page window's page; kept when that window closes, so "This page" still shows it. */
+let lastPage = '';
+/** Pages with memos: the page window's page only ("This page"), or all with that page first ("All pages"). */
 function pages(s: Store) {
   const keys = Object.keys(s).filter((k) => keysOf(s[k]).length);
-  return host && keys.includes(host.page) ? [host.page, ...keys.filter((k) => k !== host!.page)] : keys;
+  if (pref.scope === 'page') return keys.includes(lastPage) ? [lastPage] : [];
+  return keys.includes(lastPage) ? [lastPage, ...keys.filter((k) => k !== lastPage)] : keys;
 }
 
 /** The memo's number (or its Markdown head line); a button that turns the page window there. */
@@ -310,7 +319,7 @@ const soon = () => {
 };
 
 function copyAll(b: HTMLButtonElement) {
-  const md = exportMarkdown();
+  const md = pref.scope === 'page' ? exportMarkdown(lastPage || '-') : exportMarkdown();
   const was = b.textContent;
   navigator.clipboard?.writeText(md).then(
     () => {
@@ -329,6 +338,7 @@ function onLink(m: LinkMsg) {
     const relabel = lang && lang !== document.documentElement.lang.slice(0, 2);
     const moved = host?.page !== m.page;
     host = { page: m.page, title: m.title, key: m.key, num: m.num, idx: m.idx, at: m.at };
+    lastPage = m.page;
     if (relabel) {
       document.documentElement.lang = m.lang;
       build();
@@ -373,6 +383,14 @@ function onKey(e: KeyboardEvent) {
 
 function onClick(e: MouseEvent) {
   const t = e.target as HTMLElement;
+  const scope = t.closest<HTMLButtonElement>('[data-scope]');
+  if (scope) {
+    pref.scope = scope.dataset.scope as typeof pref.scope;
+    out.scrollTop = 0;
+    savePref();
+    layout();
+    return;
+  }
   const fmt = t.closest<HTMLButtonElement>('[data-fmt]');
   if (fmt) {
     pref.fmt = fmt.dataset.fmt as typeof pref.fmt;

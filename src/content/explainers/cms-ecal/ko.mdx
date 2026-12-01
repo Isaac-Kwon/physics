@@ -8,22 +8,42 @@ title: "CMS 전자기 열량계"
 summary: "텅스텐산 납 결정으로 전자와 광자의 에너지 재기"
 ---
 
+{/* @m:zat02 */}
+
 <Walkthrough scene="det.walkthrough-calorimeter" experiment="the CMS electromagnetic calorimeter" also="ATLAS(납판 사이의 액체 아르곤), ALICE PHOS, 그리고 모든 충돌기와 고정 표적 실험의 열량계.">
+
+  {/* @m:kwaqj */}
+
   <Step state="goal" kind="goal">
     밀도 높은 섬광 결정 덩어리 안에서 전자 하나나 광자 하나를 완전히 멈춰 세워 그 에너지를 잽니다.
   </Step>
+
+  {/* @m:ks529 */}
+
   <Step state="shower" kind="signal">
     입자는 복사 길이가 1 센티미터도 안 되는 텅스텐산 납 결정으로 들어갑니다. 몇 센티미터 안에 샤워가 시작되고, 샤워는 복사 길이 약 25개, 곧 깊이 약 23 cm의 결정을 채웁니다. 뒤로 빠져나가는 에너지는 없습니다.
   </Step>
+
+  {/* @m:oyhxq */}
+
   <Step state="light" kind="signal">
     샤워의 하전 입자들이 결정을 들뜨게 하고, 결정은 섬광을 냅니다. 빛의 양은 쌓인 에너지에 비례하므로, 전체 빛은 들어온 입자의 에너지에 비례합니다.
   </Step>
+
+  {/* @m:j08ix */}
+
   <Step state="photosensor" kind="signal">
     결정 뒷면에 붙인 광센서가 빛을 전하로 바꿉니다. 결정의 폭은 몇 센티미터이므로 결정 하나는 샤워의 가로 방향 분포 가운데 작은 부분을 읽으며, 그 약 90 %가 반지름 2 cm의 몰리에르 반지름 안에 들어옵니다.
   </Step>
+
+  {/* @m:3d64w */}
+
   <Step state="sum" kind="readout">
     샤워 둘레 결정들의 신호를 더합니다. 합이 에너지를 주고, 분포의 무게 중심이 결정 하나보다 정밀하게 위치를 줍니다.
   </Step>
+
+  {/* @m:79rb6 */}
+
   <Step state="containment" kind="trick">
     샤워가 통째로 흡수되므로 에너지가 클수록 입자가 많습니다. 그래서 통계적 요동이 더 많은 입자 수에 대해 상대적으로 작아지므로 에너지가 클수록 상대 정밀도가 좋아집니다.
   </Step>

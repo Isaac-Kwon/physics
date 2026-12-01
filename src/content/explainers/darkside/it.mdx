@@ -8,28 +8,54 @@ title: "DarkSide-20k"
 summary: "Una camera a proiezione temporale ad argon liquido che distingue la materia oscura dal fondo dal tempo della sua luce"
 ---
 
+{/* @m:7jkeh */}
+
 <Walkthrough scene="dm.darkside" experiment="DarkSide-20k" also="DarkSide-50 (il suo predecessore al Gran Sasso, 2013–2019) e DEAP-3600 (un rivelatore ad argon a fase singola allo SNOLAB). ARGO è il prossimo passo previsto.">
+
+  {/* @m:fxqak */}
+
   <Step state="goal" kind="goal">
     La stessa idea di XENONnT, una camera a proiezione temporale con liquido sotto e gas sopra, ma riempita di argon. DarkSide-20k è in costruzione nel laboratorio del Gran Sasso, nell'Hall C, in Italia. La sua camera ottagonale, larga 3,5 m e alta 3,5 m, conterrà 49,7 tonnellate di argon, di cui le 20 tonnellate centrali contano per la ricerca. È collocata in un recipiente d'acciaio pieno di altro argon, all'interno di un grande criostato di argon ordinario.
   </Step>
+
+  {/* @m:ri3yh */}
+
   <Step state="why-argon">
     Perché l'argon? È circa l'1 % dell'aria, quindi costa una frazione minima dello xeno, e un rivelatore può crescere fino a decine o centinaia di tonnellate. Anche la sua luce porta un'etichetta che distingue i due tipi di rinculo (più avanti). Il problema è il ³⁹Ar, un isotopo radioattivo prodotto dai raggi cosmici nell'atmosfera. L'argon dell'aria ha circa un decadimento al secondo per ogni chilogrammo. In 50 tonnellate fanno 50.000 decadimenti al secondo, circa 190 mentre gli elettroni di un singolo evento derivano verso l'alto. La camera sarebbe sommersa.
   </Step>
+
+  {/* @m:vv2r5 */}
+
   <Step state="underground-argon" kind="trick">
     La soluzione è un argon che non ha mai visto il cielo. Pozzi profondi di anidride carbonica in Colorado contengono argon schermato dai raggi cosmici. DarkSide-50 ne ha misurato il ³⁹Ar: circa 1400 volte meno che nell'argon dell'aria. L'impianto di Urania, in Colorado, lo estrae dal gas del pozzo, circa 250 kg al giorno. L'impianto di Aria, in Sardegna, una colonna di distillazione da 350 m in un pozzo di miniera, lo purifica ulteriormente. Ne servono circa 100 tonnellate. Con l'argon sotterraneo, un decadimento in una finestra di deriva diventa raro. Passa dall'uno all'altro e confronta.
   </Step>
+
+  {/* @m:i0isn */}
+
   <Step state="readout" kind="readout">
     I segnali sono quelli di una camera a xeno: un lampo nel liquido (S1), elettroni che derivano verso l'alto a 0,93 mm per microsecondo in un campo di 200 V/cm (fino a 3,7 ms su 3,5 m), e un secondo lampo più intenso (S2) quando attraversano la sacca di gas di 7 mm. La novità è il sensore di luce. Invece dei tubi fotomoltiplicatori, due piani di <Term id="photomultiplier">SiPM</Term> coprono la parte superiore e inferiore, circa 10 m² ciascuno: 264 unità per piano, ognuna di 20 cm di lato, con 384 SiPM al suo interno. Lavorano alla temperatura dell'argon, −186 °C, sono molto puliti dal punto di vista radioattivo e costano meno per metro quadrato dei tubi.
   </Step>
+
+  {/* @m:j6zsk */}
+
   <Step state="psd" kind="trick">
     Il trucco è il tempo. L'argon emette la sua luce in due modi: una componente veloce che si spegne in circa 7 nanosecondi e una lenta che dura circa 1,5 microsecondi. Un <Term id="nuclear-recoil">rinculo nucleare</Term> concentra la sua energia in una traccia densa e produce soprattutto luce veloce. Un rinculo elettronico, come un decadimento di ³⁹Ar, produce soprattutto luce lenta. Quindi la frazione di luce che arriva nei primi 90 ns, f₉₀, è circa 0,7 per i rinculi nucleari e circa 0,3 per quelli elettronici. Nello xeno la componente lenta dura solo circa 25 ns, troppo vicina a quella veloce, quindi lì il metodo funziona molto peggio. Per essere puliti in dieci anni, la forma dell'impulso deve respingere i rinculi elettronici a un livello di circa uno su 10⁸ o meglio. DarkSide-50 ha ottenuto uno su 1,5 × 10⁷ con argon atmosferico, e DEAP-3600 ha misurato circa 4 su 10⁹. Il prezzo: servono abbastanza fotoni, quindi le ricerche con l'argon partono da energie di rinculo più alte e sono adatte a materia oscura più pesante.
   </Step>
+
+  {/* @m:v1pgp */}
+
   <Step state="vetoes">
     Il fondo più pericoloso è il neutrone: produce un rinculo nucleare, proprio come la materia oscura. Per questo le pareti della camera sono di 15 cm di acrilico caricato con gadolinio. Un neutrone che diffonde nell'argon si rallenta nell'acrilico ed è catturato dal gadolinio, che rilascia circa 8 MeV di raggi gamma. Questi accendono i 32 t di argon sotterraneo attorno alla camera, osservati da altre 120 unità SiPM: l'evento viene scartato. Fuori dal recipiente d'acciaio, circa 650 t di argon atmosferico in un criostato a membrana (del tipo costruito per ProtoDUNE al CERN e per le navi che trasportano gas liquefatti) formano il veto esterno per i muoni cosmici. L'obiettivo è meno di 0,1 eventi di neutroni in tutta la ricerca.
   </Step>
+
+  {/* @m:fmdb4 */}
+
   <Step state="ds50">
     DarkSide-50 ha provato tutto questo al Gran Sasso dal 2013 al 2019, con una camera di 36 cm di diametro che conteneva 46 kg di argon, all'interno di una sfera di 4 m di scintillatore liquido in una vasca d'acqua da 11 m. È stato il primo a funzionare con argon sotterraneo e ne ha misurato il ³⁹Ar. In 532 giorni di presa dati non ha trovato alcun evento nella sua regione di ricerca. Si è anche rivolto alla materia oscura leggera: senza la luce S1, troppo debole in quel caso, ha contato segnali S2 di pochi elettroni da soli. Nel 2023 questo ha dato i limiti più forti dell'epoca per particelle tra circa 1,2 e 3,6 GeV.
   </Step>
+
+  {/* @m:fxmm5 */}
+
   <Step state="status">
     Il criostato di DarkSide-20k è stato costruito nel 2023–2024, e le sue unità SiPM sono in produzione dal 2025. Il riempimento e i primi dati sono previsti tra la fine del 2026 e il 2028, a seconda della fonte. Con 200 tonnellate·anno, circa dieci anni di dati, l'obiettivo è raggiungere una sezione d'urto WIMP-nucleone di 6 × 10⁻⁴⁸ cm² a 1 TeV, oppure scoprire un segnale circa tre volte più forte. I gruppi che lavorano con l'argon si sono uniti nella Global Argon Dark Matter Collaboration, che prevede ARGO come prossimo passo: circa 300 tonnellate di argon nella regione di ricerca, allo SNOLAB in Canada.
   </Step>

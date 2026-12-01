@@ -4,14 +4,16 @@ import { getLangFromUrl, useT } from '../../i18n';
 interface Props {
   name: string;
   [prop: string]: unknown;
+  /** Memo anchor (src/lib/remark-memo-anchors.mjs). */
+  'data-m'?: string;
 }
-const { name, ...props } = Astro.props;
+const { name, 'data-m': dataM, ...props } = Astro.props;
 const lang = getLangFromUrl(Astro.url);
 const t = useT(lang);
 const exists = Object.keys(import.meta.glob('../widgets/*.svelte')).some((p) => p.endsWith(`/${name}.svelte`));
 ---
 
-<div class="widget" data-widget={name} data-lang={lang} data-props={JSON.stringify(props)} data-missing={exists ? undefined : ''}>
+<div class="widget" data-widget={name} data-m={dataM} data-lang={lang} data-props={JSON.stringify(props)} data-missing={exists ? undefined : ''}>
   <p class="widget__status">{exists ? t('scrolly.widget.loading') : t('scrolly.widget.missing', { name })}</p>
 </div>
 

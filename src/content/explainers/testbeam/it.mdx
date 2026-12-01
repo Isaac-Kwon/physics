@@ -8,13 +8,24 @@ title: "Il test su fascio"
 summary: "Un telescopio a fascio misura l'efficienza e la risoluzione di un nuovo sensore"
 ---
 
+{/* @m:cw9vi */}
+
 <Scene id="sc.testbeam">
+
+  {/* @m:x2uas */}
+
   <Step state="telescope">
     Un «telescopio di fascio» è una fila di piani di pixel di precisione con il dispositivo da collaudare (DUT) nel mezzo. Un fascio di particelle li attraversa tutti. Ogni piano fornisce un punto, e una retta passante per i piani di riferimento prevede dove la particella dovrebbe colpire il DUT.
   </Step>
+
+  {/* @m:fw380 */}
+
   <Step state="track">
     Un software collega gli hit in una traccia, la estrapola fino al DUT e verifica se anche il DUT si è acceso. La frazione di volte in cui è successo è l'efficienza. In questa figura ogni hit sul DUT accende un singolo pixel; in un sensore reale la carica è spesso condivisa da alcuni pixel vicini, e la dimensione di quel cluster viene registrata anch'essa.
   </Step>
+
+  {/* @m:8o6s7 */}
+
   <Step state="residual">
     La distanza tra il punto previsto e quello misurato è il residuo. Raccogliendone molti, i residui formano un istogramma a campana. La sua larghezza dà la risoluzione di posizione, una volta sottratta l'incertezza del telescopio stesso.
   </Step>

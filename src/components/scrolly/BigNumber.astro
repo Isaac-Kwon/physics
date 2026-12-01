@@ -8,13 +8,15 @@ interface Props {
   unit?: string;
   approx?: boolean;
   caption?: string;
+  /** Memo anchor (src/lib/remark-memo-anchors.mjs). */
+  'data-m'?: string;
 }
 const { value, unit, approx = false, caption } = Astro.props;
 const lang = getLangFromUrl(Astro.url);
 const text = formatSci(lang, value);
 ---
 
-<figure class="bignum" data-bignumber data-value={value} data-lang={lang} data-approx={approx ? '' : undefined}>
+<figure class="bignum" data-bignumber data-m={Astro.props['data-m']} data-value={value} data-lang={lang} data-approx={approx ? '' : undefined}>
   <div class="bignum__row" role="img" aria-label={`${approx ? '~' : ''}${text} ${unit ?? ''}`}>
     {approx && <span class="bignum__approx" aria-hidden="true">~</span>}
     <span class="bignum__value" aria-hidden="true" data-bignumber-text>{text}</span>

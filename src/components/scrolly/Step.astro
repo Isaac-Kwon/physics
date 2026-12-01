@@ -5,12 +5,14 @@ interface Props {
   state?: string;
   /** Walkthrough only: goal | signal | readout | trick */
   kind?: 'goal' | 'signal' | 'readout' | 'trick';
+  /** Memo anchor (src/lib/remark-memo-anchors.mjs). */
+  'data-m'?: string;
 }
 const { state, kind } = Astro.props;
 const t = useT(getLangFromUrl(Astro.url));
 ---
 
-<div class="step" data-step data-state={state} data-kind={kind}>
+<div class="step" data-step data-m={Astro.props['data-m']} data-state={state} data-kind={kind}>
   <div class="step__card">
     {kind && <p class="step__kind">{t(`scrolly.kind.${kind}`)}</p>}
     <slot />

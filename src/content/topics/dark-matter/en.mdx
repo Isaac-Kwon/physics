@@ -40,36 +40,72 @@ draft: true
 ---
 
 <Layer id="hook">
+
+  {/* @m:mzg60 */}
+
   <Scene id="dm.hook" mode="scrub">
+
+    {/* @m:bh6ps */}
+
     <Step state="galaxy-visible">A spiral galaxy: billions of stars, glowing gas, dust.</Step>
+
+    {/* @m:lgue5 */}
+
     <Step state="halo-reveal">Weigh it by its gravity, and a vast invisible halo appears, many times larger and heavier than everything we see.</Step>
+
+    {/* @m:gdpe2 */}
+
     <Step state="rotation-curve">The stars at its edge circle too fast for the visible matter alone.</Step>
   </Scene>
+
+  {/* @m:15dyf */}
+
   <BigNumber value={85} unit="%" approx caption="of all matter in the universe is dark: it gives off no light we can see. In the whole energy budget, ordinary matter is only about 5 %, dark matter about 27 %, and dark energy the rest (as of Planck)." />
 </Layer>
 
 <Layer id="evidence">
+
+  {/* @m:0136e */}
+
   <Scene id="dm.evidence">
+
+    {/* @m:q110h */}
+
     <Step state="coma">
       1933: Fritz Zwicky weighs the Coma galaxy cluster by how fast its galaxies move. They move far too fast for the light we see. The cluster should have flown apart. Something unseen is adding gravity.
     </Step>
+
+    {/* @m:ame5b */}
+
     <Step state="rotation">
       1970s: Vera Rubin and Kent Ford measure the <Term id="rotation-curve">rotation curve</Term>, the speed of stars against distance. Far out, stars should slow down like outer planets. They do not. The speed stays flat: mass continues where light does not.
     </Step>
   </Scene>
 
+  {/* @m:4o7i0 */}
+
   <Figure kind="schematic" caption="Schematic: orbital speed against distance from the galactic centre, from simple model functions. The visible disc alone gives a falling curve. Adding a dark halo keeps the curve flat. Not real data.">
     <Scene id="dm.rotation">
+
+      {/* @m:p03sw */}
+
       <Step state="disc-only">
         With only the visible disc, speed rises and then falls with distance, roughly as one over the square root of the radius.
       </Step>
+
+      {/* @m:s6ks2 */}
+
       <Step state="with-halo">
         Add a halo whose mass keeps growing with radius, and the curve stays flat. That is what is observed.
       </Step>
     </Scene>
   </Figure>
 
+  {/* @m:fsec7 */}
+
   <Widget name="RotationCurve" />
+
+  {/* @m:ydne7 */}
 
   <Deeper title="Rotation curves and halo shapes">
     For a circular orbit, gravity supplies the centripetal force:
@@ -85,17 +121,30 @@ draft: true
     which falls as $r^{-1}$ near the centre and $r^{-3}$ far out, while the speed stays roughly flat over the observed range. The widget uses a simpler core-and-plateau halo. Real discs are not spheres, so the formula for $M(r)$ is an approximation.
   </Deeper>
 
+  {/* @m:kop6o */}
+
   <Scene id="dm.evidence">
+
+    {/* @m:zyuc7 */}
+
     <Step state="lensing">
       Mass bends light (<Term id="gravitational-lensing">gravitational lensing</Term>). A cluster in front of a distant galaxy acts as a lens, smearing it into arcs. The bending weighs the cluster, whatever it is made of: several times more than its stars and gas.
     </Step>
+
+    {/* @m:1x85q */}
+
     <Step state="bullet">
       Two clusters collided. Their hot gas, glowing in X-rays, slammed together and stayed near the middle. But lensing shows most of the mass passed straight through, along with the galaxies. The mass is not where the visible matter is.
     </Step>
+
+    {/* @m:4ker3 */}
+
     <Step state="cmb">
       In the infant universe, ordinary matter was tied to light and could not clump. The ripples in the microwave background fit only if extra matter, blind to light, was already gathering. Without it, galaxies could not have grown in time.
     </Step>
   </Scene>
+
+  {/* @m:1ofah */}
 
   <Deeper title="What the measurements add up to">
     Weak gravitational lensing deflects light by an angle $\alpha \approx 4GM/(c^2 b)$ for a light ray passing a mass $M$ at distance $b$. Mapping many distorted background galaxies gives a map of the mass.
@@ -105,31 +154,57 @@ draft: true
     Independent methods (clusters, lensing, the microwave background, galaxy rotation) give consistent answers. That agreement is the strongest argument.
   </Deeper>
 
+  {/* @m:ml9af */}
+
   <Bridge id="hi-universe-to-dm-evidence" />
 </Layer>
 
 <Layer id="candidates">
+
+  {/* @m:sx88t */}
+
   <Primer id="standard-model" />
 
+  {/* @m:qz51f */}
+
   <Scene id="dm.candidates">
+
+    {/* @m:1pfyp */}
+
     <Step state="axis">
       Whatever <Term id="dark-matter">dark matter</Term> is, it is not made of any Standard Model particle we know. So what is it? The candidates span a staggering range of masses, from far lighter than an electron to many times heavier than the Sun: about 90 powers of ten.
     </Step>
+
+    {/* @m:y1def */}
+
     <Step state="axion">
       <Term id="axion">Axions</Term> are extremely light, of order a millionth to a thousandth of an electronvolt. They were proposed to solve an unrelated puzzle in the strong force, and would fill space as a wave rather than as separate particles. Lighter still: "fuzzy" dark matter.
     </Step>
+
+    {/* @m:bko3q */}
+
     <Step state="wimp">
       <Term id="wimp">WIMPs</Term>: weakly interacting massive particles, with masses of roughly 1 GeV to 10 TeV. A particle that feels only gravity and the weak force, and was made in the hot early universe, would be left over today in about the right amount. This "WIMP miracle" made them the favourite for decades.
     </Step>
+
+    {/* @m:s6w27 */}
+
     <Step state="sterile">
       Sterile neutrinos: heavier cousins of the neutrinos that do not even feel the weak force, with masses around a kiloelectronvolt. They would decay extremely slowly into an X-ray photon and a neutrino, which telescopes could see.
     </Step>
+
+    {/* @m:phyy1 */}
+
     <Step state="pbh">
       Primordial black holes: black holes made in the first second of the universe, not from dying stars. They are not new particles at all. Observations rule out most masses, but some windows are still open.
     </Step>
   </Scene>
 
+  {/* @m:660m3 */}
+
   <Primer id="weak-interaction" />
+
+  {/* @m:wqx91 */}
 
   <Deeper title="What does cold mean, and why a particle?">
     "Cold" means moving slowly compared with light when structure began to form. Fast, "hot" particles such as ordinary neutrinos would smear out small clumps, but we see small dwarf galaxies. So most dark matter is cold or nearly so.
@@ -141,34 +216,64 @@ draft: true
     Modified gravity (MOND, Milgrom 1983) changes the force law at very low accelerations instead of adding mass. It describes galaxy rotation curves surprisingly well. But it struggles with galaxy clusters, the Bullet Cluster and the microwave background, where it still seems to need unseen mass. That is why most physicists prefer particle dark matter. The question is still tested, not closed.
   </Deeper>
 
+  {/* @m:6657n */}
+
   **We know dark matter is there through gravity. No other force has yet shown us anything.**
 </Layer>
 
 <Layer id="search">
+
+  {/* @m:6ew55 */}
+
   <Scene id="dm.channels">
+
+    {/* @m:rj42l */}
+
     <Step state="direct">
       Draw one interaction: a dark-matter particle χ meets an ordinary particle. This kind of drawing is a Feynman diagram: read it with time running along the big arrow, and watch the dashed line, which shows one moment in time and crosses the particles that exist at that moment. Here time runs top to bottom. Before the interaction the two particles are far apart, and as the line moves down the gap between them shrinks until they meet. Then a dark-matter particle has hit an atomic nucleus and bounced off. We build a detector to see that one recoil: direct detection.
     </Step>
+
+    {/* @m:bi9nw */}
+
     <Step state="indirect">
       Turn the time arrow: read the same diagram left to right, and the dashed line now sweeps sideways. Two dark-matter particles close in on each other, meet and annihilate into ordinary particles. Where dark matter is dense, such as the centre of our galaxy, telescopes can look for the gamma rays, antimatter or neutrinos: indirect detection.
     </Step>
+
+    {/* @m:d456o */}
+
     <Step state="collider">
       Turn the time arrow once more: read it right to left. Two ordinary particles are smashed together hard enough that dark matter could be made. It would fly out of the detector unseen, leaving missing energy: collider searches at the LHC.
     </Step>
   </Scene>
 
+  {/* @m:q5owl */}
+
   Each way has its own strength. Direct detection is the most sensitive for heavy particles. Indirect detection probes the cosmos. Colliders reach light ones and do not depend on the dark matter being around us. A real discovery would need more than one.
 </Layer>
 
 <Layer id="direct-detection">
+
+  {/* @m:evfrb */}
+
   <Primer id="scintillation" />
+
+  {/* @m:0yjqs */}
+
   <Primer id="tpc" />
+
+  {/* @m:7im52 */}
 
   Earth is not at rest. The Sun carries us around the galaxy at about 230 km/s, through a halo of dark matter with a local density of about 0.3 GeV per cubic centimetre. For a 100 GeV particle, that is only about three particles per thousand cubic centimetres. Yet about 70,000 of them cross every square centimetre each second. Nearly all pass straight through. We hope for one that does not.
 
+  {/* @m:4807q */}
+
   <Explainer id="xenonnt" />
 
+  {/* @m:0frbs */}
+
   <Widget name="ErNrClassifier" />
+
+  {/* @m:r2wej */}
 
   <Deeper title="Recoil kinematics for a heavy particle">
     A dark-matter particle of mass $m_\chi$ and speed $v$ scatters elastically off a nucleus of mass $m_N$. In the centre-of-mass frame it transfers momentum $q = 2\mu v \sin(\theta/2)$, with the reduced mass $\mu = m_\chi m_N/(m_\chi + m_N)$. The nucleus recoils with
@@ -180,66 +285,119 @@ draft: true
     The recoil spectrum is falling and nearly exponential, so a low detector threshold matters. The event rate also grows with the target nucleus roughly as $A^2$ for a spin-independent interaction (the nucleons act coherently), one reason why xenon ($A \approx 131$) is a good target.
   </Deeper>
 
+  {/* @m:dmrwk */}
+
   <Bridge id="dm-tpc-to-det-measurement" />
+
+  {/* @m:yifre */}
 
   Xenon is not the only way. Each technique below trades something for something else.
 
+  {/* @m:5chzg */}
+
   <Scene id="dm.technique-cards">
+
+    {/* @m:fkeye */}
+
     <Step state="bolometer">
       Cryogenic bolometers (CRESST, SuperCDMS): a crystal cooled to a few thousandths of a degree above absolute zero. A recoil of a few keV puts a tiny amount of heat into a crystal that can hardly store any at that temperature, so its temperature ticks up by about a millionth of a degree, and then falls back. A sensitive thermometer on the crystal reads that tick: the detector is literally a thermometer. Light or charge read out in parallel separates nuclear from electron recoils. Because the energy is so well measured, thresholds can be very low, ideal for light dark matter.
     </Step>
+
+    {/* @m:f6uk7 */}
+
     <Step state="ccd">
       Skipper CCDs (SENSEI, DAMIC-M): silicon sensors that can measure each pixel's charge many times and so count single electrons. A very light dark-matter particle can free an electron or two, far too little for xenon to notice. They search for dark matter much lighter than a proton.
     </Step>
+
+    {/* @m:weekx */}
+
     <Step state="bubble">
       Bubble chambers (PICO): a liquid held just below its boiling point. A nuclear recoil deposits enough energy in a tiny spot to start a bubble, which is photographed. Electron recoils from radioactivity are too sparse to make bubbles, so the chamber is blind to most background. It is a good way to search for spin-dependent interactions.
     </Step>
+
+    {/* @m:wxemj */}
+
     <Step state="nai-modulation">
       Annual modulation: Earth orbits the Sun, and in June the orbital motion adds to the Sun's motion through the halo, while in December it subtracts. A dark-matter signal should rise and fall once a year. DAMA/LIBRA, a set of sodium iodide crystals, reports exactly such a modulation. Others using the same material (COSINE-100, ANAIS-112) have not confirmed it, and the tension has grown. It is unresolved (as of 2025).
     </Step>
+
+    {/* @m:kt5cc */}
+
     <Step state="argon-psd">
       Liquid argon (DarkSide-50, DEAP-3600, DarkSide-20k): argon light fades in two ways, a fast part of about 7 ns and a slow part of about 1.5 µs. Nuclear recoils make mostly the fast part; electron recoils mostly the slow part. The share of light in the first 90 ns alone rejects electron recoils by a factor of ten million and more. The catch, radioactive ³⁹Ar in argon from the air, is solved with argon from underground. DarkSide-20k, below, follows it step by step.
     </Step>
   </Scene>
 
+  {/* @m:tl6ns */}
+
   <Explainer id="darkside" />
 
+  {/* @m:dongi */}
+
   <Bridge id="dm-ccd-to-sc-zoo" />
+
+  {/* @m:xx7x7 */}
 
   <Primer id="silicon-sensor" />
 </Layer>
 
 <Layer id="frontier">
+
+  {/* @m:ggfx7 */}
+
   <Scene id="dm.backgrounds">
+
+    {/* @m:344uc */}
+
     <Step state="muons">
       Cosmic rays strike the atmosphere and make muons that rain down at about one per square centimetre per minute and go through anything. A rare-event detector must go <Term id="underground-laboratory">underground</Term>: with one to two kilometres of rock above, the muon flux drops by a factor of a million or more. Whatever muons remain are tagged by a surrounding water tank that lights up (Cherenkov light).
     </Step>
+
+    {/* @m:45e8d */}
+
     <Step state="radioactivity">
       Then comes the detector's own radioactivity: trace uranium, thorium and potassium in steel and glass, radon gas in the air, and radioactive krypton in the xenon itself. Everything near the detector is selected for radiopurity, some of it made of copper electroformed underground. Shielding comes from water, and from the liquid xenon itself: the fiducial volume.
     </Step>
   </Scene>
 
+  {/* @m:xt525 */}
+
   <Gallery>
+
+    {/* @m:8aqjq */}
+
     <GalleryItem title="Italy: LNGS, Gran Sasso">
       Beneath a mountain in the Apennines, about 1.4 km of rock. Hosts XENONnT, DarkSide and many other low-background experiments.
 
       <Scene id="dm.lab-depth" state="lngs" />
     </GalleryItem>
+
+    {/* @m:je7eg */}
+
     <GalleryItem title="Korea: Yemilab, Jeongseon">
       Built in a mine in Gangwon Province and opened in 2022, about 1 km of rock. Hosts a dark-matter programme based on sodium iodide crystals, and is a base for neutrino and neutrinoless double-beta decay searches.
 
       <Scene id="dm.lab-depth" state="yemilab" />
     </GalleryItem>
+
+    {/* @m:ued8c */}
+
     <GalleryItem title="USA: SURF, Sanford Underground Research Facility">
       A former gold mine in South Dakota, about 1.5 km deep. Hosts LZ.
 
       <Scene id="dm.lab-depth" state="surf" />
     </GalleryItem>
+
+    {/* @m:yhiiz */}
+
     <GalleryItem title="Canada: SNOLAB">
       In an active nickel mine near Sudbury, about 2 km deep. Hosts PICO and SuperCDMS.
 
       <Scene id="dm.lab-depth" state="snolab" />
     </GalleryItem>
+
+    {/* @m:bdkby */}
+
     <GalleryItem title="China: CJPL, Jinping">
       Under a mountain, with about 2.4 km of rock. Hosts PandaX.
 
@@ -247,40 +405,72 @@ draft: true
     </GalleryItem>
   </Gallery>
 
+  {/* @m:9omd9 */}
+
   <Scene id="dm.exclusion">
+
+    {/* @m:91d13 */}
+
     <Step state="axes">
       Experiments report not discoveries but limits. The plot has the particle mass on one axis and the strength of its interaction with nuclei (a cross-section) on the other. A curve shows the weakest interaction an experiment could have seen. Everything above it is ruled out, under the assumptions of the analysis.
     </Step>
   </Scene>
 
+  {/* @m:q293u */}
+
   <Figure kind="schematic" caption="Schematic: exclusion limits on the interaction strength against dark-matter mass. Each generation of experiment draws a lower curve and excludes more. The shaded band at the bottom is the neutrino fog. Not real data.">
     <Scene id="dm.exclusion">
+
+      {/* @m:p9pcc */}
+
       <Step state="early">
         Early experiments rule out only strong interactions. The best sensitivity is near a mass of tens of GeV, where the dark-matter recoil is best matched to the target nucleus. For lighter or heavier masses, the curve rises.
       </Step>
+
+      {/* @m:1z3j9 */}
+
       <Step state="improving">
         Over decades, bigger and cleaner detectors push the curve down by many orders of magnitude, and the signal is not seen. The simplest WIMP models, and many others, are now ruled out. This is real progress even without a discovery.
       </Step>
+
+      {/* @m:wrqbf */}
+
       <Step state="neutrino-fog">
         Near the bottom, the curve meets a floor. Neutrinos from the Sun and the atmosphere bounce off nuclei in a similar way: coherent elastic neutrino–nucleus scattering. Below this "neutrino fog", a recoil could be a neutrino. Getting through needs a directional detector or a very different idea. Xenon experiments reported first hints of solar neutrinos in 2024.
       </Step>
     </Scene>
   </Figure>
 
+  {/* @m:df6mk */}
+
   <Bridge id="dm-fog-to-nu-cevns" />
+
+  {/* @m:igrhe */}
 
   <Explainer id="admx" />
 
+  {/* @m:jicdo */}
+
   <Scene id="dm.indirect">
+
+    {/* @m:zt7mm */}
+
     <Step state="annihilation">
       Indirect detection looks where dark matter is dense. If two particles can annihilate, the centre of our galaxy, dwarf galaxies and clusters would glow in gamma rays, and make extra positrons and antiprotons. Satellites such as Fermi-LAT and the AMS-02 detector on the space station search for such an excess.
     </Step>
+
+    {/* @m:80swb */}
+
     <Step state="sky">
       Interesting excesses have appeared, such as a glow of gamma rays at the galactic centre and an excess of cosmic positrons. But ordinary astrophysics, for example pulsars, can also explain them. So far none is conclusive.
     </Step>
   </Scene>
 
+  {/* @m:zcl4r */}
+
   No dark-matter particle has been seen after four decades of direct searches (as of 2025). That is information: the simplest WIMPs are nearly ruled out, and the field is widening to lighter particles, axions and other ideas. The next generation of liquid-xenon detectors (XLZD, with a design of about 60 to 100 tonnes, merging the XENON, LZ and DARWIN groups) aims to reach the neutrino fog. Dark matter may be a single particle, many, or something we have not imagined. Gravity says it is there. We are still waiting for it to knock.
+
+  {/* @m:9zlx4 */}
 
   This page uses simplified pictures and no real data. For detail, start with the Particle Data Group review and Bertone and Hooper's history in the references below.
 </Layer>

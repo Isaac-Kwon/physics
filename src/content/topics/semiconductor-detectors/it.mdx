@@ -37,53 +37,109 @@ draft: true
 ---
 
 <Layer id="hook">
+
+  {/* @m:7l89x */}
+
   <Scene id="sc.hook" mode="scrub">
+
+    {/* @m:bru4n */}
+
     <Step state="wafer">Una fetta di silicio, lo stesso materiale della fotocamera del tuo telefono.</Step>
+
+    {/* @m:64eui */}
+
     <Step state="chips">Tagliata in un centinaio di chip, ciascuno grande quanto un francobollo.</Step>
+
+    {/* @m:9mwl0 */}
+
     <Step state="staves">I chip vengono incollati in lunghe e sottili «stave».</Step>
+
+    {/* @m:9zkj4 */}
+
     <Step state="barrel">Gli stave avvolgono il tubo del fascio, a pochi centimetri dalla collisione.</Step>
   </Scene>
+
+  {/* @m:h2al5 */}
+
   <BigNumber value={1e10} unit="pixel" approx caption="Il solo tracciatore interno di ALICE: più di dieci miliardi di pixel su circa 10 metri quadrati di silicio. Ogni pixel misura poche decine di micrometri, meno di metà di un capello." />
 </Layer>
 
 <Layer id="intuition">
+
+  {/* @m:w70d3 */}
+
   <Primer id="ionization" />
 
+  {/* @m:5j9yw */}
+
   <Scene id="sc.charge-ladder">
+
+    {/* @m:8pz94 */}
+
     <Step state="ladder">
       Immaginiamo il silicio come un edificio con il piano terra pieno e il primo piano vuoto. Gli elettroni sono bloccati al piano di sotto. Per saltare da un piano all'altro, un elettrone ha bisogno di una piccola quantità di energia, sempre la stessa.
     </Step>
+
+    {/* @m:xjl6p */}
+
     <Step state="kick">
       Una particella che attraversa il silicio a gran velocità dà agli elettroni quella spinta. Alcuni saltano al piano superiore, dove possono muoversi liberamente.
     </Step>
+
+    {/* @m:lt7u1 */}
+
     <Step state="hole">
       Ogni salto lascia un posto vuoto al piano di sotto, una «lacuna». La lacuna si comporta come una carica positiva che può muoversi anch'essa. Una <Term id="electron-hole-pair">coppia elettrone-lacuna</Term> è l'unità del segnale.
     </Step>
   </Scene>
 
+  {/* @m:n8uzf */}
+
   <Scene id="sc.camera-vs-particle">
+
+    {/* @m:gb0sq */}
+
     <Step state="camera">
       La fotocamera di un telefono fa la stessa cosa con la luce. Ogni pixel raccoglie le coppie create da migliaia di fotoni nell'arco di una frazione di secondo, e l'immagine è la somma.
     </Step>
+
+    {/* @m:295li */}
+
     <Step state="particle">
       Un rivelatore di particelle ha un problema diverso. Una sola particella, che passa in pochi picosecondi, deve lasciare un segno netto in un punto preciso e in un istante preciso. E ci riesce: una singola particella veloce lascia decine di migliaia di coppie.
     </Step>
   </Scene>
 
+  {/* @m:jd9cj */}
+
   <Scene id="sc.mip-charge">
+
+    {/* @m:k1vvu */}
+
     <Step state="crossing">
       Prendiamo una particella carica veloce che perde quasi la minima energia possibile per una particella: una «particella al minimo di ionizzazione», o MIP. Facciamola attraversare un sensore di silicio spesso 300 micrometri, circa tre volte lo spessore di un foglio di carta.
     </Step>
+
+    {/* @m:wkpf5 */}
+
     <Step state="pairs">
       Libera circa 80 coppie elettrone-lacuna per ogni micrometro percorso. Su 300 micrometri fanno più di 20 000 coppie. Un'elettronica può misurarle.
     </Step>
   </Scene>
 
+  {/* @m:snuhm */}
+
   <Widget name="MipCharge" />
+
+  {/* @m:otshn */}
 
   <Bridge id="sc-mip-to-det-interactions" />
 
+  {/* @m:25o52 */}
+
   **Il silicio trasforma il passaggio di una particella in un pacchetto di carica che si può contare. Il resto di questa pagina racconta come raccogliere quella carica e che cosa costruirci.**
+
+  {/* @m:3dvvw */}
 
   <Deeper title="Perché 80 coppie per micrometro?">
     La perdita media di energia di una particella al minimo di ionizzazione nel silicio è circa $3{,}9\ \text{MeV/cm}$, cioè $0{,}39\ \text{keV}/\mu\text{m}$. Dividendo per l'energia necessaria per coppia, $w \approx 3{,}6\ \text{eV}$, si ottengono in media circa 108 coppie per micrometro. Il valore *più probabile* è più basso, circa 75-80, perché la distribuzione della perdita di energia (una distribuzione di Landau) ha una lunga coda di perdite rare e grandi che spingono in alto la media. I rivelatori rispondono al valore più probabile, perciò citiamo circa 80.
@@ -93,20 +149,37 @@ draft: true
 </Layer>
 
 <Layer id="mechanism">
+
+  {/* @m:2n5f9 */}
+
   <Scene id="sc.band-gap">
+
+    {/* @m:yu3ln */}
+
     <Step state="bands">
       In un cristallo, le energie permesse agli elettroni formano delle bande. Nel silicio la banda di valenza, piena, e la banda di conduzione, vuota, sono separate da una <Term id="band-gap">banda proibita</Term> (gap) di 1,12 eV. Un <Term id="semiconductor">semiconduttore</Term> ha una banda proibita abbastanza piccola da essere superata con una spinta modesta, ma abbastanza grande perché a temperatura ambiente quasi nessun elettrone la attraversi da solo.
     </Step>
+
+    {/* @m:bipn1 */}
+
     <Step state="pair-energy">
       A una particella servono in media 3,6 eV per creare una coppia, circa tre volte il gap. Il resto va in vibrazioni del reticolo. In un gas ne servono circa 30, quindi a parità di energia depositata il silicio dà circa dieci volte più carica.
     </Step>
+
+    {/* @m:f61s7 */}
+
     <Step state="n-type">
       Il silicio puro ha pochi portatori di carica liberi. Li aggiungiamo di proposito. Sostituendo una minuscola frazione degli atomi di silicio con il fosforo (in un sensore per rivelatori, circa un atomo su dieci miliardi), che ha un elettrone in più, si ottiene silicio di tipo n, con elettroni liberi.
     </Step>
+
+    {/* @m:u5xyd */}
+
     <Step state="p-type">
       Sostituendo invece con il boro, a cui manca un elettrone, si ottiene il tipo p: lacune mobili. Questo è il drogaggio.
     </Step>
   </Scene>
+
+  {/* @m:egqub */}
 
   <Deeper title="Portatori intrinseci, e perché il gap conta">
     Nel silicio puro, a temperatura $T$, la densità di portatori eccitati termicamente è
@@ -116,22 +189,40 @@ draft: true
     contro $5\times 10^{22}$ atomi per cm³. In un sensore da 300 µm sono migliaia di portatori termici sotto ogni pixel da 50 µm, paragonabili al segnale di una MIP: ecco perché bisogna spazzarli via (nei passi successivi). Il germanio ha $E_g = 0{,}67$ eV e così tanti portatori termici che deve essere raffreddato con azoto liquido. Empiricamente, l'energia di creazione di una coppia segue $w \approx 2{,}8\,E_g + 0{,}6\ \text{eV}$, vicino a 3,6 eV per il silicio.
   </Deeper>
 
+  {/* @m:q5ura */}
+
   <Scene id="sc.junction">
+
+    {/* @m:377rg */}
+
     <Step state="contact">
       Ora mettiamo accanto silicio di tipo p e silicio di tipo n. Gli elettroni del lato n vanno a riempire le lacune del lato p. Vicino al confine si annullano a vicenda.
     </Step>
+
+    {/* @m:1a1qj */}
+
     <Step state="depletion">
       Resta un sottile strato senza cariche libere, soltanto gli atomi fissi e carichi: la <Term id="depletion-region">regione di svuotamento</Term>. Attraverso di essa c'è un campo elettrico. Ogni coppia creata al suo interno viene separata subito, prima di potersi ricombinare. Questo strato è il volume attivo di un rivelatore.
     </Step>
+
+    {/* @m:ca8rb */}
+
     <Step state="reverse-bias">
       Colleghiamo una batteria in modo che il lato n sia positivo. È la <Term id="reverse-bias">polarizzazione inversa</Term>. Allontana ancora di più i portatori liberi dal confine, e lo strato svuotato si ispessisce.
     </Step>
+
+    {/* @m:fult3 */}
+
     <Step state="full-depletion">
       A una tensione abbastanza alta lo strato attraversa l'intero sensore. Oltre questa «tensione di svuotamento completo», il campo continua a crescere e la carica viene raccolta più in fretta. Provate voi.
     </Step>
   </Scene>
 
+  {/* @m:rgv7l */}
+
   <Widget name="BiasDepletion" />
+
+  {/* @m:zsv1s */}
 
   <Deeper title="La larghezza della regione di svuotamento">
     Risolviamo l'equazione di Poisson per una giunzione brusca in cui il drogaggio da un lato è molto più basso che dall'altro (un rivelatore tipico: volume poco drogato, con drogaggio effettivo $N_{\text{eff}}$). La larghezza svuotata è
@@ -145,29 +236,53 @@ draft: true
     In termini di resistività, $W \propto \sqrt{\rho V}$: il silicio ad alta resistività (poco drogato) si svuota più in profondità a parità di tensione. Il sensore svuotato si comporta come un condensatore a facce piane, $C = \varepsilon A / W$, ed è così che le misure $C$–$V$ trovano $V_{fd}$ (si veda lo strato sulla ricerca).
   </Deeper>
 
+  {/* @m:ie1rs */}
+
   <Scene id="sc.drift">
+
+    {/* @m:aduyq */}
+
     <Step state="mip-crossing">
       Una particella attraversa il sensore svuotato e lascia una sottile linea di coppie lungo il suo percorso.
     </Step>
+
+    {/* @m:8cflb */}
+
     <Step state="drift">
       Il campo spinge gli elettroni verso l'elettrodo positivo e le lacune verso quello negativo. Si muovono nel cristallo con una velocità proporzionale al campo, urtando di continuo contro il reticolo. È la deriva.
     </Step>
+
+    {/* @m:73iai */}
+
     <Step state="speed">
       Gli elettroni sono circa tre volte più mobili delle lacune. Su un sensore da 300 micrometri, gli elettroni arrivano in pochi nanosecondi e le lacune in qualche decina di nanosecondi. È abbastanza veloce per rivelatori che contano decine di milioni di particelle al secondo.
     </Step>
   </Scene>
 
+  {/* @m:cj7lk */}
+
   <Scene id="sc.signal-induction">
+
+    {/* @m:po724 */}
+
     <Step state="weighting-field">
       Quando compare il segnale? Non quando le cariche raggiungono l'elettrodo. Ogni carica in movimento induce una corrente sugli elettrodi fin da subito, in proporzione a quanto fortemente l'elettrodo «vede» la carica in quella posizione.
     </Step>
+
+    {/* @m:da3hl */}
+
     <Step state="moving-charge">
       Vicino a un piccolo elettrodo di pixel la sensibilità è massima. Una carica vicina al pixel contribuisce molto, una lontana quasi per nulla. Così la maggior parte del segnale si forma nell'ultimo tratto prima del pixel.
     </Step>
+
+    {/* @m:e4tu3 */}
+
     <Step state="pulse">
       Sommando elettroni e lacune si ottiene un breve impulso di corrente, di pochi nanosecondi. L'area sotto l'impulso è la carica totale. La sua forma racconta come si è mossa la carica.
     </Step>
   </Scene>
+
+  {/* @m:ewdvk */}
 
   <Deeper title="Il teorema di Shockley–Ramo">
     Sia $\mathbf{E}_w(\mathbf{x})$ il *campo di peso*: il campo elettrico che si avrebbe se l'elettrodo di lettura fosse al potenziale unitario e tutti gli altri a zero. Una carica $q$ che si muove con velocità $\mathbf{v}$ induce su quell'elettrodo una corrente
@@ -179,22 +294,40 @@ draft: true
     La velocità di deriva è $v = \mu E$ a campo basso, con $\mu_e \approx 1400$ e $\mu_h \approx 450\ \text{cm}^2/\text{Vs}$ nel silicio, e satura a circa $10^7$ cm/s (100 µm per ns) a campo alto. In un campo magnetico, i portatori derivano con l'angolo di Lorentz $\tan\theta_L\approx \mu_H B$ rispetto al campo, il che sposta la posizione misurata.
   </Deeper>
 
+  {/* @m:jjedh */}
+
   <Scene id="sc.charge-sharing">
+
+    {/* @m:rfqpn */}
+
     <Step state="cloud">
       Mentre deriva, la carica si allarga per diffusione in una nuvola. Dopo aver attraversato qualche centinaio di micrometri, è larga tipicamente una decina di micrometri.
     </Step>
+
+    {/* @m:8el11 */}
+
     <Step state="pixels">
       Se la particella passa vicino al confine tra due pixel, la nuvola viene divisa tra i vicini. Due pixel si accendono, ciascuno con una parte della carica.
     </Step>
+
+    {/* @m:8j2ci */}
+
     <Step state="centroid">
       Pesando la posizione di ogni pixel con la sua carica si ottiene il baricentro della nuvola. Questo localizza la particella meglio della dimensione del pixel. Una buona lettura analogica arriva ad alcuni micrometri.
     </Step>
+
+    {/* @m:nq6sd */}
+
     <Step state="binary">
       Se l'elettronica dice solo «colpito» o «non colpito», l'informazione sulla carica va persa. L'hit è allora in un punto qualsiasi del pixel, e l'errore è il passo diviso per la radice quadrata di 12.
     </Step>
   </Scene>
 
+  {/* @m:v54c7 */}
+
   <Widget name="ChargeSharing" />
+
+  {/* @m:t6mfj */}
 
   <Deeper title="La diffusione e la risoluzione binaria">
     La larghezza della nuvola cresce come $\sigma = \sqrt{2Dt}$ con $D = \mu k_BT/q$ (relazione di Einstein). Per gli elettroni, $D\approx 36\ \text{cm}^2/\text{s}$, quindi dopo $t = 10$ ns, $\sigma \approx 8\ \mu\text{m}$.
@@ -202,31 +335,60 @@ draft: true
     Una particella che colpisce con uguale probabilità un punto qualsiasi di un pixel di larghezza $p$, letto come «colpito al centro del pixel», ha un errore con varianza $\int_{-p/2}^{p/2} x^2\,dx/p = p^2/12$, quindi $\sigma_x = p/\sqrt{12}\approx 0{,}29\,p$. Un passo di 50 µm dà 14 µm. Se la nuvola è condivisa e le cariche sono misurate, l'interpolazione può migliorare il risultato di diverse volte.
   </Deeper>
 
+  {/* @m:i4lc0 */}
+
   **Riassumendo: si droga il silicio per fare una giunzione, la si polarizza inversamente per svuotare uno strato, si lascia che la particella lo riempia di coppie e si legge l'impulso indotto dal loro moto.**
 
+  {/* @m:cclp8 */}
+
   <Primer id="silicon-sensor" />
+
+  {/* @m:mfvqa */}
+
   <Bridge id="sc-mechanism-to-sig-pulse" />
 
 </Layer>
 
 <Layer id="zoo">
+
+  {/* @m:q2hb2 */}
+
   Ogni rivelatore di questo zoo segue la stessa ricetta: un volume svuotato trasforma una particella in coppie, e gli elettrodi leggono la carica. Ciò che cambia è un'astuzia per ciascuno. Seguiremo una particella attraverso tre di essi, poi faremo un rapido giro degli altri.
 
+  {/* @m:ti7ux */}
+
   <Scene id="sc.strip">
+
+    {/* @m:ay0az */}
+
     <Step state="strips">
       **Microstrip.** Si taglia l'elettrodo in lunghe strisce parallele, larghe decine di micrometri e lunghe vari centimetri. Ogni striscia fornisce una coordinata. Un solo sensore copre una grande area con poche centinaia di canali di lettura, quindi le strisce costano poco. Si usano nei grandi tracciatori esterni.
     </Step>
+
+    {/* @m:79cxj */}
+
     <Step state="stereo">
       Per una seconda coordinata si incollano due strati con le strisce inclinate di un piccolo angolo. Una particella accende una striscia in ciascuno strato, e il punto in cui le due strisce si incrociano dà la posizione. Il prezzo da pagare sono gli incroci «fantasma» quando arrivano molte particelle insieme.
     </Step>
   </Scene>
 
+  {/* @m:jyk8j */}
+
   <Explainer id="atlas-pixel" />
+
+  {/* @m:ed8w5 */}
+
   <Bridge id="sc-hybrid-to-imp-body" />
+
+  {/* @m:5fnu6 */}
 
   <Explainer id="alice-its2" />
 
+  {/* @m:nb4cn */}
+
   <Explainer id="atlas-hgtd" />
+
+  {/* @m:2l78f */}
 
   <Deeper title="Perché la risoluzione temporale dipende da guadagno, rumore e spessore">
     Il jitter di un attraversamento di soglia è il rumore diviso per la pendenza del segnale: $\sigma_t \approx \sigma_n / (dV/dt)$. Il guadagno aumenta $dV/dt$ senza aumentare il rumore dell'elettronica, quindi $\sigma_t$ diminuisce. I sensori sottili rendono breve l'impulso e ripida la sua pendenza, ma riducono anche la carica, da qui il ricorso al guadagno. Un secondo termine, dovuto alle fluttuazioni di dove e come la carica viene depositata lungo la traccia (fluttuazioni di Landau), impone un limite minimo di alcune decine di picosecondi per sensori più spessi di circa 50 µm.
@@ -234,32 +396,64 @@ draft: true
     In un LGAD la moltiplicazione nello strato di guadagno è $M = \exp\!\big(\int \alpha(E)\,dx\big)$, con il coefficiente di ionizzazione per impatto $\alpha(E)$ che sale rapidamente con il campo vicino a $3\times 10^{5}$ V/cm. Il guadagno è quindi molto sensibile alla tensione di polarizzazione e alla temperatura.
   </Deeper>
 
+  {/* @m:xt0av */}
+
   Il resto dello zoo cambia il materiale, oppure ciò che si legge.
 
+  {/* @m:muyvv */}
+
   <Scene id="sc.zoo-more">
+
+    {/* @m:gktc7 */}
+
     <Step state="hpge">
       **Germanio iperpuro (HPGe).** Un grande cristallo raffreddato di germanio ultrapuro, spesso centimetri, usato come un unico enorme diodo. La sua piccola banda proibita (0,67 eV) dà più coppie per keV rispetto al silicio, quindi la carica fluttua meno. Offre la migliore risoluzione in energia tra i rivelatori comuni per i raggi gamma, circa lo 0,2 % a 1 MeV. Viene raffreddato a circa 77 K per sopprimere i portatori termici. Il germanio si usa nella spettroscopia nucleare e nella caccia al doppio decadimento beta senza neutrini.
     </Step>
+
+    {/* @m:2pket */}
+
     <Step state="ccd">
       **Dispositivo ad accoppiamento di carica (CCD).** Un chip di silicio i cui elettrodi fanno da secchi. La carica di ogni pixel viene passata, secchio dopo secchio, a un unico amplificatore di uscita. È quello che c'è in una fotocamera e nei telescopi. I CCD al silicio di grado scientifico raggiungono un rumore molto basso e sanno registrare singoli fotoni visibili.
     </Step>
+
+    {/* @m:j65a3 */}
+
     <Step state="skipper">
       **CCD skipper.** Un CCD modificato il cui stadio di uscita può misurare più e più volte lo stesso pacchetto di carica senza distruggerlo. Mediando N misure, il rumore diminuisce come $1/\sqrt{N}$ finché si distingue un singolo elettrone. Poiché nel silicio basta circa 1 eV per liberare un elettrone, un chip simile può accorgersi di depositi di energia molto piccoli. Si usa nelle ricerche di materia oscura come SENSEI e DAMIC-M.
     </Step>
+
+    {/* @m:bgqz8 */}
+
     <Step state="sipm">
       **Fotomoltiplicatore al silicio (SiPM).** Una matrice di minuscoli diodi polarizzati appena oltre la soglia di breakdown (modo Geiger). Un singolo fotone innesca in una cella una valanga completa di circa un milione di elettroni. Ogni cella è un interruttore acceso/spento, e la somma conta i fotoni. I SiPM leggono gli scintillatori nei tomografi PET e nella fisica delle particelle.
     </Step>
+
+    {/* @m:jza9d */}
+
     <Step state="3d">
       **Sensori 3D.** Invece di elettrodi piani sulla superficie, si scavano sottili colonne che attraversano tutto il silicio. La carica deriva allora lateralmente, per una breve distanza tra le colonne, e viene raccolta in fretta; inoltre l'intrappolamento dopo un forte irraggiamento conta meno. Una parte dello strato di pixel più interno di ATLAS usa sensori 3D.
     </Step>
+
+    {/* @m:erhua */}
+
     <Step state="wide-gap">
       **Materiali a banda larga.** Il diamante (5,5 eV), il carburo di silicio e il nitruro di gallio sono più difficili da danneggiare e lavorano anche a caldo, al prezzo di meno coppie per MeV. Il loro impiego principale è il monitoraggio di fasci intensi.
     </Step>
   </Scene>
 
+  {/* @m:koltq */}
+
   <Bridge id="sc-hpge-to-nu-frontier" />
+
+  {/* @m:safg0 */}
+
   <Bridge id="sc-ccd-to-dm-direct" />
+
+  {/* @m:g0ccb */}
+
   <Bridge id="sc-sipm-to-imp-body" />
+
+  {/* @m:ui79y */}
 
   <Deeper title="Risoluzione in energia e fattore di Fano">
     Per $N = E/w$ coppie create da eventi indipendenti, la statistica di conteggio darebbe $\sigma_N = \sqrt{N}$. I passaggi che creano le coppie non sono indipendenti, perché l'energia totale è fissata, e la varianza si riduce a $\sigma_N^2 = F N$, con il fattore di Fano $F\approx 0{,}1$ per silicio e germanio. La risoluzione in energia intrinseca è allora
@@ -268,50 +462,92 @@ draft: true
 
     Per il germanio ($w=2{,}96$ eV) a 1,33 MeV, $\sigma_E\approx 0{,}6$ keV (FWHM $\approx 1{,}5$ keV) dalla sola statistica, e i rivelatori reali raggiungono una FWHM di circa 2 keV una volta inclusi il rumore elettronico e la raccolta incompleta. Uno scintillatore con fotomoltiplicatore dà un risultato circa dieci volte peggiore. I rivelatori al silicio funzionano allo stesso modo, con il rumore elettronico (da qualche decina a centinaia di elettroni) che di solito costituisce il limite.
   </Deeper>
+
+  {/* @m:y7yjd */}
+
   <Bridge id="sc-zoo-to-sig-pulse" />
 
 </Layer>
 
 <Layer id="research">
+
+  {/* @m:dafog */}
+
   Gran parte dell'anno di un fisico dei rivelatori non è dedicata a guardare i dati dell'esperimento. È dedicata ai sensori, molto prima che arrivino vicino a un esperimento. Ecco il percorso di un sensore, dall'idea al rivelatore. Lo chiamiamo la filiera.
 
+  {/* @m:d0gth */}
+
   <Scene id="sc.lab-pipeline">
+
+    {/* @m:yn37q */}
+
     <Step state="tcad">
       **1. Simulare.** Prima di costruire qualunque cosa, una simulazione del dispositivo (TCAD) risolve il campo elettrico, lo svuotamento e la raccolta di carica all'interno del silicio, con modelli per il danno da radiazione. Una simulazione delle particelle (Geant4, insieme al framework Allpix²) segue una particella attraverso il sensore e l'elettronica, e prevede che cosa vedrebbe la lettura.
     </Step>
+
+    {/* @m:uslmb */}
+
     <Step state="asic">
       **2. Progettare la lettura.** Un segnale debole deve essere amplificato, formato e confrontato con una soglia. Amplificando di più si ottiene più rumore; abbassando la soglia, il rumore comincia ad accendere pixel da solo; spendendo più potenza, il rivelatore si scalda. Scegliere il compromesso è il compito del progettista di circuiti.
     </Step>
+
+    {/* @m:9s68l */}
+
     <Step state="probe">
       **3. Collaudare i wafer.** Dopo la fabbricazione, una probe station tocca i contatti di ogni sensore. Due misure sono standard: corrente in funzione della tensione (I–V) e capacità in funzione della tensione (C–V). Insieme danno la tensione di breakdown e la tensione che svuota completamente il sensore.
     </Step>
+
+    {/* @m:2in0z */}
+
     <Step state="source">
       **4. Sorgenti radioattive.** Una sorgente di ⁹⁰Sr emette elettroni che si comportano quasi come MIP. Una sorgente di ⁵⁵Fe emette raggi X da 5,9 keV che liberano ciascuno circa 1600 coppie, una carica nota e comoda per calibrare il guadagno di un chip.
     </Step>
+
+    {/* @m:rwbe7 */}
+
     <Step state="tct">
       **5. Scansioni laser.** Un laser infrarosso focalizzato genera carica in un punto scelto. Facendolo scorrere sul sensore, o focalizzandolo a profondità diverse con l'assorbimento a due fotoni (TPA-TCT), si ottiene una mappa di quanto bene viene raccolta la carica, in profondità e in posizione.
     </Step>
+
+    {/* @m:xuoii */}
+
     <Step state="testbeam">
       **6. Test su fascio.** Il sensore viene portato a un acceleratore (per esempio DESY o l'SPS del CERN) e posto in un fascio di particelle vere e veloci, tra piani di riferimento. È la prova vera, e la prossima sezione ne parla.
     </Step>
+
+    {/* @m:tzuqt */}
+
     <Step state="irradiation">
       **7. Irraggiamento.** Il sensore viene bombardato con neutroni o protoni per invecchiarlo, come farebbero anni di funzionamento. Poi viene collaudato di nuovo.
     </Step>
+
+    {/* @m:qec5m */}
+
     <Step state="integration">
       **8. Costruire il rivelatore.** Molti sensori vengono montati su supporti leggeri, collegati con wire bonding, raffreddati e connessi a un sistema di lettura. È tanto ingegneria meccanica e termica quanto fisica.
     </Step>
   </Scene>
 
+  {/* @m:viokz */}
+
   <Figure kind="schematic" caption="Schema: corrente (I–V) e capacità (C–V) di un sensore polarizzato inversamente, in funzione della tensione di polarizzazione.">
     <Scene id="sc.iv-curve">
+
+      {/* @m:ylvy7 */}
+
       <Step state="iv">
         La curva I–V di un buon sensore è piatta e piccola, decine di nanoampere per centimetro quadrato, fino al breakdown. Poi la corrente schizza in alto. Il sensore deve funzionare ben al di sotto di questa tensione.
       </Step>
+
+      {/* @m:aa6v0 */}
+
       <Step state="cv">
         Nella C–V, la capacità diminuisce man mano che lo strato di svuotamento cresce, e resta piatta quando il sensore è completamente svuotato. Il ginocchio dà la tensione di svuotamento completo.
       </Step>
     </Scene>
   </Figure>
+
+  {/* @m:l1q6y */}
 
   <Deeper title="Leggere la C–V e il rumore dai principi primi">
     Per un diodo svuotato di area $A$, $C = \varepsilon A/W$, quindi usando $W\propto\sqrt{V}$ sotto lo svuotamento completo, $1/C^2 \propto V$ con pendenza $2/(q\varepsilon A^2 N_{\text{eff}})$, da cui si ricava $N_{\text{eff}}$. Sopra $V_{fd}$, $C = \varepsilon A/d$ è costante.
@@ -321,11 +557,19 @@ draft: true
     Una formazione breve favorisce la velocità ma alza il primo termine (serie), una formazione lunga lo abbassa ma alza il secondo (parallelo), e quindi esiste un ottimo. Una soglia fissata a circa cinque volte l'ENC rende rari i colpi di rumore. Scansionando la soglia e contando i colpi si traccia una funzione errore a forma di S, la «curva a S», la cui larghezza è il rumore.
   </Deeper>
 
+  {/* @m:z5qfh */}
+
   <Primer id="magnetic-tracking" />
+
+  {/* @m:p98fn */}
 
   <Explainer id="testbeam" />
 
+  {/* @m:rr8at */}
+
   <Widget name="TestbeamResiduals" />
+
+  {/* @m:jvxuw */}
 
   <Deeper title="Dalla larghezza dei residui alla risoluzione">
     Il residuo combina l'errore proprio del DUT con l'incertezza della previsione della traccia:
@@ -335,23 +579,42 @@ draft: true
     Un impulso del fascio più alto diffonde meno, ed è per questo che si cercano test su fascio con energie di diversi GeV. I framework software (per esempio EUDAQ per l'acquisizione dei dati e Corryvreckan per l'analisi) sono una parte importante del lavoro.
   </Deeper>
 
+  {/* @m:bxbv2 */}
+
   <Scene id="sc.radiation-damage">
+
+    {/* @m:ss29x */}
+
     <Step state="defects">
       Una particella veloce a volte colpisce un nucleo di silicio con forza sufficiente a strappare un atomo dalla sua posizione. Resta un difetto nel cristallo. Nel cuore di un rivelatore di un collider questo accade miliardi di volte. Il danno da radiazione si misura in «equivalenti di neutroni da 1 MeV» per centimetro quadrato, un flusso integrato standard.
     </Step>
+
+    {/* @m:4r9c7 */}
+
     <Step state="leakage">
       I difetti creano livelli di energia dentro la banda proibita. Gli elettroni salgono più facilmente, il che aumenta la corrente di fuga in proporzione al flusso integrato.
     </Step>
+
+    {/* @m:9ur79 */}
+
     <Step state="doping">
       Alcuni difetti agiscono anche da droganti carichi, quindi il drogaggio effettivo del volume cambia, e con esso la tensione di svuotamento completo. Ad alti flussi integrati, il sensore richiede una tensione molto più alta per svuotarsi.
     </Step>
+
+    {/* @m:zfvse */}
+
     <Step state="trapping">
       Altri difetti intrappolano elettroni e lacune durante la deriva. La carica intrappolata non raggiunge mai l'elettrodo, e il segnale si riduce.
     </Step>
+
+    {/* @m:qeosz */}
+
     <Step state="anneal">
       I difetti evolvono nel tempo, e il calore accelera il processo. Alcuni guariscono, altri peggiorano. Per questo un sensore si tiene freddo, il che riduce anche la corrente di fuga, e il piano prevede periodi di riscaldamento.
     </Step>
   </Scene>
+
+  {/* @m:q8ern */}
 
   <Deeper title="La scala del danno, in numeri">
     Nell'ipotesi della perdita di energia non ionizzante (NIEL), il danno scala con l'energia di spostamento e non con il tipo di particella, quindi i flussi integrati si esprimono in equivalenti di neutroni da 1 MeV, $\Phi_{eq}$. L'aumento della corrente di fuga è
@@ -359,22 +622,41 @@ draft: true
     e si dimezza per ogni 7 K circa di raffreddamento. L'intrappolamento accorcia la vita media dei portatori come $1/\tau_{\text{eff}} = \beta\,\Phi_{eq}$ con $\beta\sim 5\times10^{-16}\ \text{cm}^2/\text{ns}$, quindi a $\Phi_{eq} = 10^{15}\ \text{cm}^{-2}$ il tempo di intrappolamento è circa 2 ns, più breve del tempo di raccolta di un sensore spesso. Gli strati interni dei tracciatori di HL-LHC sono progettati per circa $10^{16}$. I rivelatori lontani dal fascio vedono $10^{13}$ o meno.
   </Deeper>
 
+  {/* @m:o65tt */}
+
   **I giorni di fascio a un test su fascio sono una piccola parte del lavoro. Ciò che lo rende possibile sono i mesi di simulazioni e di misure al banco che lo precedono, e il raffreddamento e la meccanica che lo seguono.**
+
+  {/* @m:dv8ye */}
 
   <Bridge id="sc-research-to-bld-systems" />
 </Layer>
 
 <Layer id="case-its3">
+
+  {/* @m:a23zy */}
+
   <Explainer id="its2-to-its3" />
+
+  {/* @m:oh531 */}
 
   <Figure kind="schematic" caption="Schema: un sensore piatto delle dimensioni di un wafer si piega in un semicilindro. Non in scala.">
     <Scene id="sc.its3-bending">
+
+      {/* @m:b0883 */}
+
       <Step state="wafer">Un sensore piatto e assottigliato, grande quanto un wafer, un po' più lungo di un righello.</Step>
+
+      {/* @m:df6fm */}
+
       <Step state="half-cylinder">Piegato al raggio dello strato, mantiene la sua forma.</Step>
     </Scene>
   </Figure>
 
+  {/* @m:7093i */}
+
   <Explainer id="alice-its3" />
+
+  {/* @m:bije8 */}
 
   <Deeper title="La risoluzione sul parametro d'impatto">
     Per due strati ai raggi $r_1 < r_2$, con risoluzioni di posizione $\sigma_1,\sigma_2$, e trascurando lo scattering, l'errore di estrapolazione al vertice è
@@ -384,27 +666,52 @@ draft: true
     quindi il primo termine migliora con hit più precisi e un braccio di leva $r_2-r_1$ lungo rispetto a $r_1$, il secondo con un $r_1$ più piccolo e un $x/X_0$ più basso. ITS3 guadagna su tutti questi fronti: pixel più piccoli, $r_1$ da circa 2,2 cm a 1,9 cm e dallo 0,35 % allo 0,07 % di $X_0$. Insieme danno il fattore circa due citato sopra; il termine di materiale pesa di più a basso impulso, dove lo scattering conta. I numeri sono indicativi: dipendono dal progetto finale.
   </Deeper>
 
+  {/* @m:5hgzk */}
+
   **A che punto siamo (al 2025)?** ITS3 è nella fase di ingegnerizzazione e di prototipazione. I primi sensori delle dimensioni di un wafer e i prototipi piegati sono stati collaudati, anche in fascio. L'installazione è prevista durante il lungo arresto che precede il Run 4 di LHC, alla fine del decennio. Le date cambiano, quindi consultate le pagine di ALICE.
 
+  {/* @m:ne7k5 */}
+
   <Bridge id="sc-its3-to-hi-detection" />
+
+  {/* @m:wssht */}
+
   <Bridge id="sc-its3-to-bld-method" />
+
+  {/* @m:erdmc */}
 
   <Explainer id="cbm-silicon" />
 
+  {/* @m:ny2vb */}
+
   <Scene id="sc.future">
+
+    {/* @m:t9pug */}
+
     <Step state="timing-4d">
       **Quattro dimensioni.** I tracciatori di oggi forniscono tre coordinate spaziali per ogni hit. Sensori che danno anche un tempo con precisione di decine di picosecondi, come gli LGAD e i MAPS veloci, ne aggiungerebbero una quarta. Alle frequenze più alte, il tempo è il modo per distinguere collisioni sovrapposte.
     </Step>
+
+    {/* @m:6tt0e */}
+
     <Step state="alice3">
       **ALICE 3.** Un esperimento di ioni pesanti di prossima generazione proposto per gli anni 2030, costruito quasi interamente in silicio. Il suo rivelatore di vertice sarebbe dentro il tubo del fascio, diviso in quattro petali, ciascuno con un quarto di tre strati nel proprio contenitore sottile sotto vuoto. Durante l'iniezione del fascio servono circa 15 mm di spazio, quindi i petali scorrono verso l'esterno come le lamelle di un diaframma di fotocamera; una volta stabili i fasci, si richiudono e il primo strato è a soli 5 mm dal fascio. Nel 2025 il progetto è ancora allo stadio di progettazione.
     </Step>
+
+    {/* @m:ivejs */}
+
     <Step state="fcc">
       **Futuri collider.** Proposte come il collisore elettrone-positrone FCC-ee richiedono rivelatori di vertice con ancora meno materiale e una risoluzione di pochi micrometri, che i sensori monolitici sono i candidati principali a fornire.
     </Step>
+
+    {/* @m:dm3hx */}
+
     <Step state="beyond">
       **Oltre il collider.** I tracciatori al silicio volano nei telescopi spaziali e negli esperimenti sui raggi cosmici, e i chip a pixel ibridi sono usati per l'imaging negli ospedali e per il monitoraggio delle radiazioni. La fisica di questa pagina è la stessa ovunque.
     </Step>
   </Scene>
+
+  {/* @m:tel4t */}
 
   Questa pagina usa immagini semplificate e nessun dato reale. Per approfondire, cominciate dai testi di Spieler e di Lutz e dai capitoli di rassegna sui rivelatori al silicio nei riferimenti qui sotto.
 </Layer>

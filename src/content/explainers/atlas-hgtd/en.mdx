@@ -8,22 +8,42 @@ title: "The ATLAS High-Granularity Timing Detector"
 summary: "LGAD sensors time each particle to tens of picoseconds"
 ---
 
+{/* @m:13sut */}
+
 <Walkthrough scene="sc.walkthrough-lgad" experiment="ATLAS High-Granularity Timing Detector (HGTD)" also="Same principle: CMS endcap timing layer (ETL). Timing layers add a clock to tracking.">
+
+  {/* @m:380ad */}
+
   <Step state="goal" kind="goal">
     Stamp the time of a particle's arrival to a few tens of picoseconds, so we can tell apart particles from collisions that overlap in space but not in time.
   </Step>
+
+  {/* @m:ofksf */}
+
   <Step state="drift" kind="signal">
     A thin silicon sensor, only about 50 micrometres thick, makes pairs as usual. Thin means a short drift and a short pulse.
   </Step>
+
+  {/* @m:l6gi1 */}
+
   <Step state="gain-layer" kind="signal">
     Near the electrode sits an extra, specially doped layer with a strong field. Electrons crossing it gain enough energy to knock out more pairs: an avalanche. The signal is multiplied about ten to thirty times.
   </Step>
+
+  {/* @m:apwnc */}
+
   <Step state="fast-edge" kind="signal">
     A bigger pulse has a steeper rising edge, and a steeper edge can be timed to a small fraction of the pulse width. The thin sensor keeps the edge sharp.
   </Step>
+
+  {/* @m:gi7vq */}
+
   <Step state="timestamp" kind="readout">
     The electronics note the moment the edge crosses a threshold. The time of arrival, good to roughly 30 to 50 picoseconds, is saved with the hit.
   </Step>
+
+  {/* @m:z3xmf */}
+
   <Step state="trick" kind="trick">
     The gain is kept low, about 20, not the thousands of a Geiger counter. It is just enough to lift the edge above the noise, and the pulse stays proportional to the original charge.
   </Step>

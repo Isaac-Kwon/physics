@@ -37,53 +37,109 @@ draft: true
 ---
 
 <Layer id="hook">
+
+  {/* @m:89xgu */}
+
   <Scene id="sc.hook" mode="scrub">
+
+    {/* @m:skqgu */}
+
     <Step state="wafer">A silicon wafer, the same material as your phone's camera.</Step>
+
+    {/* @m:xrjjf */}
+
     <Step state="chips">Cut into about a hundred chips, each the size of a postage stamp.</Step>
+
+    {/* @m:cvri5 */}
+
     <Step state="staves">The chips are glued into long, thin ladders.</Step>
+
+    {/* @m:xgopl */}
+
     <Step state="barrel">Ladders wrap around the beam pipe, a few centimetres from the collision.</Step>
   </Scene>
+
+  {/* @m:jfu93 */}
+
   <BigNumber value={1e10} unit="pixels" approx caption="ALICE's inner tracker, on its own: more than ten billion pixels on about 10 square metres of silicon. Each pixel is a few tens of micrometres across, thinner than half a hair." />
 </Layer>
 
 <Layer id="intuition">
+
+  {/* @m:1hz2a */}
+
   <Primer id="ionization" />
 
+  {/* @m:gd5t9 */}
+
   <Scene id="sc.charge-ladder">
+
+    {/* @m:fpy5k */}
+
     <Step state="ladder">
       Think of silicon as a building with a full ground floor and an empty first floor. The electrons are stuck downstairs. To jump the gap between floors, an electron needs a small, fixed amount of energy.
     </Step>
+
+    {/* @m:srouz */}
+
     <Step state="kick">
       A particle racing through silicon gives electrons that kick. Some of them jump to the upper floor, where they can move freely.
     </Step>
+
+    {/* @m:g1kqf */}
+
     <Step state="hole">
       Each jump leaves an empty seat downstairs, a "hole". The hole behaves like a positive charge that can move too. One <Term id="electron-hole-pair">electron–hole pair</Term> is the unit of signal.
     </Step>
   </Scene>
 
+  {/* @m:5ql5d */}
+
   <Scene id="sc.camera-vs-particle">
+
+    {/* @m:pfmhj */}
+
     <Step state="camera">
       A phone camera does the same thing with light. Each pixel collects the pairs made by thousands of photons over a fraction of a second, and the picture is the sum.
     </Step>
+
+    {/* @m:pjqr0 */}
+
     <Step state="particle">
       A particle detector faces a different problem. One particle, passing in a few picoseconds, has to leave a clear mark in one place at one time. It does: a single fast particle leaves tens of thousands of pairs.
     </Step>
   </Scene>
 
+  {/* @m:gxhwy */}
+
   <Scene id="sc.mip-charge">
+
+    {/* @m:1faox */}
+
     <Step state="crossing">
       Take a fast charged particle that loses almost the minimum energy that any particle does: a "minimum-ionizing particle", or MIP. Send it through a silicon sensor 300 micrometres thick, about three times the thickness of a sheet of paper.
     </Step>
+
+    {/* @m:2xtzi */}
+
     <Step state="pairs">
       It frees about 80 electron–hole pairs for every micrometre it travels. Over 300 micrometres that adds up to more than 20,000 pairs. Electronics can measure that.
     </Step>
   </Scene>
 
+  {/* @m:lc80u */}
+
   <Widget name="MipCharge" />
+
+  {/* @m:lop7p */}
 
   <Bridge id="sc-mip-to-det-interactions" />
 
+  {/* @m:buq3g */}
+
   **Silicon turns a particle's passage into a packet of charge you can count. The rest of this page is about how to collect that charge, and what to build with it.**
+
+  {/* @m:zeqlb */}
 
   <Deeper title="Why 80 pairs per micrometre?">
     The mean energy loss of a minimum-ionizing particle in silicon is about $3.9\ \text{MeV/cm}$, or $0.39\ \text{keV}/\mu\text{m}$. Dividing by the energy needed per pair, $w \approx 3.6\ \text{eV}$, gives about 108 pairs per micrometre on average. The *most probable* value is lower, about 75 to 80, because the energy-loss distribution (a Landau distribution) has a long tail of rare, large losses that pull the mean up. Detectors respond to the most probable value, so we quote about 80.
@@ -93,20 +149,37 @@ draft: true
 </Layer>
 
 <Layer id="mechanism">
+
+  {/* @m:uajjr */}
+
   <Scene id="sc.band-gap">
+
+    {/* @m:v0zna */}
+
     <Step state="bands">
       In a crystal, the allowed electron energies form bands. In silicon the full valence band and the empty conduction band are separated by a <Term id="band-gap">band gap</Term> of 1.12 eV. A <Term id="semiconductor">semiconductor</Term> has a gap small enough to cross with a modest kick, but large enough that almost no electron crosses by itself at room temperature.
     </Step>
+
+    {/* @m:z2bz3 */}
+
     <Step state="pair-energy">
       A particle needs on average 3.6 eV to make one pair, about three times the gap. The rest goes into lattice vibrations. In a gas it costs about 30 eV, so silicon gives roughly ten times more charge for the same energy deposited.
     </Step>
+
+    {/* @m:hdkl1 */}
+
     <Step state="n-type">
       Pure silicon has few free carriers. We add them on purpose. Replace a tiny fraction of the silicon atoms with phosphorus, which has one extra electron, and you get n-type silicon with free electrons. In a detector sensor the fraction is minute: about one atom in ten billion.
     </Step>
+
+    {/* @m:h00zf */}
+
     <Step state="p-type">
       Replace silicon with boron, which is one electron short, and you get p-type: mobile holes. This is doping.
     </Step>
   </Scene>
+
+  {/* @m:xm9o4 */}
 
   <Deeper title="Intrinsic carriers, and why the gap matters">
     In pure silicon at temperature $T$ the density of thermally excited carriers is
@@ -116,22 +189,40 @@ draft: true
     against $5\times 10^{22}$ atoms per cm³. In a 300 µm sensor that is thousands of thermal carriers under each 50 µm pixel, comparable with a MIP's signal, which is why we must sweep them out (next steps). Germanium has $E_g = 0.67$ eV and so many thermal carriers that it has to be cooled with liquid nitrogen. Empirically the pair-creation energy follows $w \approx 2.8\,E_g + 0.6\ \text{eV}$, close to 3.6 eV for silicon.
   </Deeper>
 
+  {/* @m:5hede */}
+
   <Scene id="sc.junction">
+
+    {/* @m:vu0r4 */}
+
     <Step state="contact">
       Now put p-type and n-type silicon side by side. Electrons from the n side wander over to fill holes on the p side. Near the boundary they cancel.
     </Step>
+
+    {/* @m:7qkz3 */}
+
     <Step state="depletion">
       What is left is a thin layer with no free charges, only the fixed, charged atoms: the <Term id="depletion-region">depletion region</Term>. It has an electric field across it. Any pair made inside it is separated at once, before it can recombine. This layer is the active volume of a detector.
     </Step>
+
+    {/* @m:pt6nw */}
+
     <Step state="reverse-bias">
       Connect a battery so that the n side is positive. This is <Term id="reverse-bias">reverse bias</Term>. It pulls free carriers further away from the boundary, so the depleted layer grows thicker.
     </Step>
+
+    {/* @m:2rngj */}
+
     <Step state="full-depletion">
       At a high enough voltage the layer spans the whole sensor. Beyond this "full depletion voltage", the field keeps growing and charge is collected faster. Try it.
     </Step>
   </Scene>
 
+  {/* @m:b62md */}
+
   <Widget name="BiasDepletion" />
+
+  {/* @m:61g2y */}
 
   <Deeper title="The depletion width">
     Solve Poisson's equation for an abrupt junction with the doping on one side much lower than on the other (a typical detector: lightly doped bulk, effective doping $N_{\text{eff}}$). The depleted width is
@@ -145,29 +236,53 @@ draft: true
     In terms of resistivity, $W \propto \sqrt{\rho V}$: high-resistivity silicon (low doping) depletes deeper at the same voltage. The depleted sensor acts as a parallel-plate capacitor, $C = \varepsilon A / W$, which is how $C$–$V$ measurements find $V_{fd}$ (see the research layer).
   </Deeper>
 
+  {/* @m:2jbf8 */}
+
   <Scene id="sc.drift">
+
+    {/* @m:ky2u1 */}
+
     <Step state="mip-crossing">
       A particle crosses the depleted sensor and leaves a thin line of pairs along its path.
     </Step>
+
+    {/* @m:3sk6q */}
+
     <Step state="drift">
       The field pushes electrons toward the positive electrode and holes toward the negative one. They move through the crystal at a speed proportional to the field, constantly bumping into the lattice.
     </Step>
+
+    {/* @m:od13x */}
+
     <Step state="speed">
       Electrons are about three times more mobile than holes. Across a 300 micrometre sensor, the electrons arrive in a few nanoseconds and the holes in tens of nanoseconds. That is fast enough for detectors that count tens of millions of particles per second.
     </Step>
   </Scene>
 
+  {/* @m:4tawz */}
+
   <Scene id="sc.signal-induction">
+
+    {/* @m:ol4xp */}
+
     <Step state="weighting-field">
       When does the signal appear? Not when the charges reach the electrode. Each moving charge induces a current on the electrodes as soon as it moves, in proportion to how strongly the electrode "sees" the charge at that position.
     </Step>
+
+    {/* @m:wm38z */}
+
     <Step state="moving-charge">
       Near a small pixel electrode the sensitivity is steepest. A charge close to the pixel contributes a lot, a charge far away almost nothing. So most of the signal is made in the last stretch before the pixel.
     </Step>
+
+    {/* @m:2h4ic */}
+
     <Step state="pulse">
       Add up electrons and holes and you get a short current pulse lasting a few nanoseconds. The area under the pulse is the total charge. Its shape tells you how the charge moved.
     </Step>
   </Scene>
+
+  {/* @m:qq78i */}
 
   <Deeper title="The Shockley–Ramo theorem">
     Let $\mathbf{E}_w(\mathbf{x})$ be the *weighting field*: the electric field you would get if the readout electrode were at unit potential and every other electrode at zero. A charge $q$ moving with velocity $\mathbf{v}$ induces a current on that electrode
@@ -179,22 +294,40 @@ draft: true
     Drift velocity is $v = \mu E$ at low field, with $\mu_e \approx 1400$ and $\mu_h \approx 450\ \text{cm}^2/\text{Vs}$ in silicon, and saturates at about $10^7$ cm/s (100 µm per ns) at high field. In a magnetic field, carriers drift at the Lorentz angle $\tan\theta_L\approx \mu_H B$ to the field, which shifts the measured position.
   </Deeper>
 
+  {/* @m:umotl */}
+
   <Scene id="sc.charge-sharing">
+
+    {/* @m:8ll88 */}
+
     <Step state="cloud">
       While the charge drifts, it spreads by diffusion into a cloud. After crossing a few hundred micrometres it is typically about ten micrometres wide.
     </Step>
+
+    {/* @m:j738v */}
+
     <Step state="pixels">
       If the particle passes near a boundary between pixels, the cloud is shared between neighbours. Two pixels fire, each with part of the charge.
     </Step>
+
+    {/* @m:qht7v */}
+
     <Step state="centroid">
       Weigh each pixel's position by its charge and you get the cloud's centre of gravity. This locates the particle better than the pixel size. A good analogue readout reaches a few micrometres.
     </Step>
+
+    {/* @m:izhom */}
+
     <Step state="binary">
       If the electronics only say "hit" or "no hit", you lose the charge information. A hit is then somewhere in the pixel, and the error is the pitch divided by the square root of 12.
     </Step>
   </Scene>
 
+  {/* @m:xt3sy */}
+
   <Widget name="ChargeSharing" />
+
+  {/* @m:lv03y */}
 
   <Deeper title="Diffusion and the binary resolution">
     The cloud's width grows as $\sigma = \sqrt{2Dt}$ with $D = \mu k_BT/q$ (Einstein relation). For electrons, $D\approx 36\ \text{cm}^2/\text{s}$, so after $t = 10$ ns, $\sigma \approx 8\ \mu\text{m}$.
@@ -202,31 +335,60 @@ draft: true
     A particle equally likely to hit anywhere in a pixel of width $p$, read out as "hit at the pixel centre", has an error with variance $\int_{-p/2}^{p/2} x^2\,dx/p = p^2/12$, so $\sigma_x = p/\sqrt{12}\approx 0.29\,p$. A 50 µm pitch gives 14 µm. If the cloud is shared and charges are measured, interpolating can improve this several times.
   </Deeper>
 
+  {/* @m:fujzq */}
+
   **Summary: dope silicon to make a junction, reverse-bias it to empty out a layer, let the particle fill that layer with pairs, and read the pulse that their motion induces.**
 
+  {/* @m:l95b4 */}
+
   <Primer id="silicon-sensor" />
+
+  {/* @m:q1obc */}
+
   <Bridge id="sc-mechanism-to-sig-pulse" />
 
 </Layer>
 
 <Layer id="zoo">
+
+  {/* @m:u59u8 */}
+
   Every detector in this zoo follows the same recipe: a depleted volume turns a particle into pairs, and electrodes read the charge. What differs is one clever trick each. We follow one particle through three of them, then take a quick tour of the rest.
 
+  {/* @m:7174r */}
+
   <Scene id="sc.strip">
+
+    {/* @m:uct76 */}
+
     <Step state="strips">
       **Strips.** Cut the electrode into long parallel strips, tens of micrometres wide and several centimetres long. Each strip gives one coordinate. A single sensor covers a large area with only a few hundred readout channels, so strips are cheap. They are used in the large outer trackers.
     </Step>
+
+    {/* @m:kjj9c */}
+
     <Step state="stereo">
       For a second coordinate, glue two layers with strips tilted by a small angle. A particle fires one strip in each layer, and where the two strips cross gives the position. The price is "ghost" crossings when many particles arrive together.
     </Step>
   </Scene>
 
+  {/* @m:7ip6s */}
+
   <Explainer id="atlas-pixel" />
+
+  {/* @m:uh13e */}
+
   <Bridge id="sc-hybrid-to-imp-body" />
+
+  {/* @m:rv5iv */}
 
   <Explainer id="alice-its2" />
 
+  {/* @m:217v8 */}
+
   <Explainer id="atlas-hgtd" />
+
+  {/* @m:n8pp5 */}
 
   <Deeper title="Why time resolution depends on gain, noise and thickness">
     The jitter of a threshold crossing is the noise divided by the slope of the signal: $\sigma_t \approx \sigma_n / (dV/dt)$. Gain raises $dV/dt$ without raising the electronics noise, so $\sigma_t$ falls. Thin sensors make the pulse short and its slope high, but also reduce the charge, hence the use of gain. A second term, from fluctuations in where and how the charge is deposited along the track (Landau fluctuations), puts a floor of a few tens of picoseconds for sensors thicker than about 50 µm.
@@ -234,32 +396,64 @@ draft: true
     In an LGAD the multiplication in the gain layer is $M = \exp\!\big(\int \alpha(E)\,dx\big)$ with the impact-ionization coefficient $\alpha(E)$ rising steeply with field near $3\times 10^{5}$ V/cm. Gain is therefore very sensitive to bias voltage and temperature.
   </Deeper>
 
+  {/* @m:l5u6p */}
+
   The rest of the zoo changes the material, or what is read.
 
+  {/* @m:d35qb */}
+
   <Scene id="sc.zoo-more">
+
+    {/* @m:fitqk */}
+
     <Step state="hpge">
       **High-purity germanium (HPGe).** A big, cooled crystal of ultra-pure germanium, centimetres thick, used as one giant diode. Its small gap (0.67 eV) gives more pairs per keV than silicon, so the charge fluctuates less. It gives the best energy resolution of any common detector for gamma rays, about 0.2 % at 1 MeV. It is cooled to about 77 K to suppress thermal carriers. Germanium is used in nuclear spectroscopy, and in the hunt for neutrinoless double-beta decay.
     </Step>
+
+    {/* @m:e9j22 */}
+
     <Step state="ccd">
       **Charge-coupled device (CCD).** A silicon chip whose electrodes act as buckets. The charge from a pixel is passed, bucket by bucket, to a single output amplifier. This is what is in a camera, and in telescopes. Science-grade silicon CCDs reach very low noise and can register single visible photons.
     </Step>
+
+    {/* @m:lafo6 */}
+
     <Step state="skipper">
       **Skipper CCD.** A modified CCD whose output stage can measure the same charge packet again and again without destroying it. Averaging N measurements cuts the noise as $1/\sqrt{N}$ until a single electron stands out. Because silicon needs only about 1 eV to free an electron, such a chip can notice very small energy deposits. It is used in dark-matter searches such as SENSEI and DAMIC-M.
     </Step>
+
+    {/* @m:805fa */}
+
     <Step state="sipm">
       **Silicon photomultiplier (SiPM).** A grid of tiny diodes biased just above breakdown (Geiger mode). A single photon triggers a full avalanche of about a million electrons in one cell. Each cell is an on/off switch, and the sum counts photons. SiPMs read out scintillators in PET scanners and in particle physics.
     </Step>
+
+    {/* @m:gmgrf */}
+
     <Step state="3d">
       **3D sensors.** Instead of flat electrodes on the surface, thin columns are etched all the way through the silicon. The charge then drifts sideways, a short distance between columns, so it is collected fast, and trapping after heavy irradiation matters less. Part of ATLAS's innermost pixel layer uses 3D sensors.
     </Step>
+
+    {/* @m:9g25y */}
+
     <Step state="wide-gap">
       **Wide-gap materials.** Diamond (5.5 eV), silicon carbide and gallium nitride are harder to damage and work hot, at the price of fewer pairs per MeV. Their main use is monitoring intense beams.
     </Step>
   </Scene>
 
+  {/* @m:ax7f3 */}
+
   <Bridge id="sc-hpge-to-nu-frontier" />
+
+  {/* @m:l4fkq */}
+
   <Bridge id="sc-ccd-to-dm-direct" />
+
+  {/* @m:263qm */}
+
   <Bridge id="sc-sipm-to-imp-body" />
+
+  {/* @m:4m0vo */}
 
   <Deeper title="Energy resolution and the Fano factor">
     For $N = E/w$ pairs created by independent events, counting statistics would give $\sigma_N = \sqrt{N}$. The pair-making steps are not independent, since the total energy is fixed, and the variance is reduced to $\sigma_N^2 = F N$, with the Fano factor $F\approx 0.1$ for silicon and germanium. The intrinsic energy resolution is then
@@ -268,50 +462,92 @@ draft: true
 
     For germanium ($w=2.96$ eV) at 1.33 MeV, $\sigma_E\approx 0.6$ keV (FWHM $\approx 1.5$ keV) from the statistics alone, and real detectors reach a FWHM of about 2 keV once electronic noise and incomplete collection are included. A scintillator with a photomultiplier gives roughly ten times worse. Silicon detectors operate in the same way, with electronic noise (a few tens to hundreds of electrons) usually the limit.
   </Deeper>
+
+  {/* @m:jlsfn */}
+
   <Bridge id="sc-zoo-to-sig-pulse" />
 
 </Layer>
 
 <Layer id="research">
+
+  {/* @m:jwozk */}
+
   Most of a detector physicist's year is not spent looking at data from the experiment. It is spent on sensors before they are anywhere near an experiment. Here is the path of one sensor, from idea to detector. We call it the pipeline.
 
+  {/* @m:xlt3v */}
+
   <Scene id="sc.lab-pipeline">
+
+    {/* @m:xc61k */}
+
     <Step state="tcad">
       **1. Simulate.** Before anything is built, a device simulation (TCAD) solves the electric field, depletion and charge collection inside the silicon, with models for radiation damage. A particle simulation (Geant4, together with the Allpix² framework) follows a particle through the sensor and electronics, and predicts what the readout would see.
     </Step>
+
+    {/* @m:jlkbb */}
+
     <Step state="asic">
       **2. Design the readout.** A small signal has to be amplified, shaped, and compared with a threshold. Amplify more and you get noise; lower the threshold and noise starts to fire pixels by itself; spend more power and the detector heats. Choosing the compromise is the circuit designer's job.
     </Step>
+
+    {/* @m:pvre7 */}
+
     <Step state="probe">
       **3. Probe the wafers.** After fabrication, a probe station touches pads on each sensor. Two measurements are standard: current versus voltage (I–V) and capacitance versus voltage (C–V). Together they find the breakdown voltage and the voltage that fully depletes the sensor.
     </Step>
+
+    {/* @m:0sesa */}
+
     <Step state="source">
       **4. Radioactive sources.** A ⁹⁰Sr source emits electrons that behave almost like MIPs. A ⁵⁵Fe source emits 5.9 keV X-rays that each free about 1,600 pairs, which is a convenient, known charge for calibrating a chip's gain.
     </Step>
+
+    {/* @m:honjz */}
+
     <Step state="tct">
       **5. Laser scans.** A focused infrared laser makes charge at a chosen point. Scanning it across the sensor, or focusing it at different depths with two-photon absorption (TPA-TCT), gives a map of how well charge is collected, in depth and in position.
     </Step>
+
+    {/* @m:zbv51 */}
+
     <Step state="testbeam">
       **6. Test beam.** The sensor is taken to an accelerator (DESY or CERN's SPS, for example) and placed in a beam of real, fast particles, between reference planes. This is the real test, and the next section is about it.
     </Step>
+
+    {/* @m:x9swj */}
+
     <Step state="irradiation">
       **7. Irradiation.** The sensor is bombarded with neutrons or protons to age it, as years of running would. Then it is tested again.
     </Step>
+
+    {/* @m:l3dg2 */}
+
     <Step state="integration">
       **8. Build the detector.** Many sensors are mounted on lightweight supports, wire-bonded, cooled, and connected to a readout system. It is as much mechanical and thermal engineering as physics.
     </Step>
   </Scene>
 
+  {/* @m:9jblr */}
+
   <Figure kind="schematic" caption="Schematic: current (I–V) and capacitance (C–V) of a reverse-biased sensor versus bias voltage.">
     <Scene id="sc.iv-curve">
+
+      {/* @m:xsgyb */}
+
       <Step state="iv">
         The I–V curve of a good sensor is flat and small, tens of nanoamperes per square centimetre, until breakdown. Then the current shoots up. The sensor must work well below this voltage.
       </Step>
+
+      {/* @m:foi3k */}
+
       <Step state="cv">
         In C–V, the capacitance falls as the depletion layer grows, and stays flat once the sensor is fully depleted. The knee gives the full depletion voltage.
       </Step>
     </Scene>
   </Figure>
+
+  {/* @m:kb4u1 */}
 
   <Deeper title="Reading C–V and noise from first principles">
     For a depleted diode of area $A$, $C = \varepsilon A/W$, so using $W\propto\sqrt{V}$ below full depletion, $1/C^2 \propto V$ with slope $2/(q\varepsilon A^2 N_{\text{eff}})$, which gives $N_{\text{eff}}$. Above $V_{fd}$, $C = \varepsilon A/d$ is constant.
@@ -321,11 +557,19 @@ draft: true
     Short shaping favours speed but raises the first (series) term, long shaping lowers it but raises the second (parallel) term, and so there is an optimum. A threshold set at about five times ENC makes noise hits rare. Scanning the threshold and counting hits traces an S-shaped error function, the "S-curve", whose width is the noise.
   </Deeper>
 
+  {/* @m:z2u1g */}
+
   <Primer id="magnetic-tracking" />
+
+  {/* @m:l9eg8 */}
 
   <Explainer id="testbeam" />
 
+  {/* @m:6wwbm */}
+
   <Widget name="TestbeamResiduals" />
+
+  {/* @m:3v9bw */}
 
   <Deeper title="From residual width to resolution">
     The residual combines the DUT's own error with the uncertainty of the track prediction:
@@ -335,23 +579,42 @@ draft: true
     A higher beam momentum scatters less, which is why test beams with energies of several GeV are sought. Software frameworks (for instance EUDAQ for data taking and Corryvreckan for analysis) are a large part of the work.
   </Deeper>
 
+  {/* @m:pfxhg */}
+
   <Scene id="sc.radiation-damage">
+
+    {/* @m:aj18b */}
+
     <Step state="defects">
       A fast particle sometimes hits a silicon nucleus hard enough to knock an atom out of its place. This leaves a defect in the crystal. At the heart of a collider detector this happens billions of times. The damage is measured in "1 MeV neutron equivalent" per square centimetre, a standard fluence.
     </Step>
+
+    {/* @m:7qa7i */}
+
     <Step state="leakage">
       Defects create energy levels inside the gap. Electrons hop up more easily, which raises the leakage current in proportion to the fluence.
     </Step>
+
+    {/* @m:b65c8 */}
+
     <Step state="doping">
       Some defects also act as charged dopants, so the effective doping of the bulk changes, and with it the full depletion voltage. At high fluence the sensor needs a much higher voltage to deplete.
     </Step>
+
+    {/* @m:apx7o */}
+
     <Step state="trapping">
       Other defects trap electrons and holes while they drift. Trapped charge never reaches the electrode, and the signal shrinks.
     </Step>
+
+    {/* @m:fu5yz */}
+
     <Step state="anneal">
       Defects change over time, and warmth speeds that up. Some heal, and some get worse. So a sensor is kept cold, which also reduces leakage, and the plan includes warm-up periods.
     </Step>
   </Scene>
+
+  {/* @m:a59g2 */}
 
   <Deeper title="Damage scaling, in numbers">
     Under the non-ionizing energy loss (NIEL) hypothesis, damage scales with the displacement energy and not with the particle type, so fluences are expressed as 1 MeV neutron equivalents $\Phi_{eq}$. The increase of leakage current is
@@ -359,22 +622,41 @@ draft: true
     and falls by half for roughly every 7 K of cooling. Trapping shortens the carrier lifetime as $1/\tau_{\text{eff}} = \beta\,\Phi_{eq}$ with $\beta\sim 5\times10^{-16}\ \text{cm}^2/\text{ns}$, so at $\Phi_{eq} = 10^{15}\ \text{cm}^{-2}$ the trapping time is about 2 ns, shorter than the collection time of a thick sensor. Inner layers of the HL-LHC trackers are designed for about $10^{16}$. Detectors that are far from the beam see $10^{13}$ or less.
   </Deeper>
 
+  {/* @m:c8i5m */}
+
   **The days of beam time at a test beam are a small part of the work. What makes it work is the months of simulation and bench measurements before it, and the cooling and mechanics after.**
+
+  {/* @m:5v3vn */}
 
   <Bridge id="sc-research-to-bld-systems" />
 </Layer>
 
 <Layer id="case-its3">
+
+  {/* @m:m62si */}
+
   <Explainer id="its2-to-its3" />
+
+  {/* @m:cwe0j */}
 
   <Figure kind="schematic" caption="Schematic: a flat wafer-scale sensor bends into a half-cylinder. Not to scale.">
     <Scene id="sc.its3-bending">
+
+      {/* @m:3qnf3 */}
+
       <Step state="wafer">A flat, thinned wafer-scale sensor, a bit longer than a ruler.</Step>
+
+      {/* @m:lfngl */}
+
       <Step state="half-cylinder">Bent to the radius of the layer, it holds its shape.</Step>
     </Scene>
   </Figure>
 
+  {/* @m:q8wjt */}
+
   <Explainer id="alice-its3" />
+
+  {/* @m:w8ea9 */}
 
   <Deeper title="Impact parameter resolution">
     For two layers at radii $r_1 < r_2$, with position resolution $\sigma_1,\sigma_2$, and ignoring scattering, the extrapolation error at the vertex is
@@ -384,27 +666,52 @@ draft: true
     so the first term improves with better hits and a long lever arm $r_2-r_1$ compared with $r_1$, and the second with smaller $r_1$ and lower $x/X_0$. ITS3 gains on all of these at once: smaller pixels, $r_1$ from about 2.2 cm to 1.9 cm, and 0.35 % to 0.07 % $X_0$. Together they give the factor of about two quoted above; the material term matters most at low momentum, where scattering matters. Treat the numbers as indicative: they depend on the final design.
   </Deeper>
 
+  {/* @m:yh9l2 */}
+
   **Where do we stand (as of 2025)?** ITS3 is in its engineering and prototyping phase. The first wafer-scale sensors and bent prototypes have been tested, including in beams. Installation is planned for the long shutdown that precedes LHC Run 4, at the end of the decade. Dates move, so check the ALICE pages.
 
+  {/* @m:e3wn2 */}
+
   <Bridge id="sc-its3-to-hi-detection" />
+
+  {/* @m:pow88 */}
+
   <Bridge id="sc-its3-to-bld-method" />
+
+  {/* @m:jlg58 */}
 
   <Explainer id="cbm-silicon" />
 
+  {/* @m:fdqf8 */}
+
   <Scene id="sc.future">
+
+    {/* @m:zohia */}
+
     <Step state="timing-4d">
       **Four dimensions.** Today's trackers give three spatial coordinates per hit. Sensors that also give a time to tens of picoseconds, such as LGADs and fast MAPS, would add a fourth. At the highest rates, time is the way to tell overlapping collisions apart.
     </Step>
+
+    {/* @m:jmv2a */}
+
     <Step state="alice3">
       **ALICE 3.** A proposed next-generation heavy-ion experiment for the 2030s, built almost entirely of silicon. Its vertex detector would sit inside the beam pipe, split into four petals, each holding a quarter of three layers in its own thin vacuum case. While the beam is injected it needs about 15 mm of room, so the petals slide outwards like the blades of a camera iris; once the beams are stable they close, and the first layer is only 5 mm from the beam. As of 2025 it is at the design stage.
     </Step>
+
+    {/* @m:r6z7y */}
+
     <Step state="fcc">
       **Future colliders.** Proposals such as the FCC-ee electron–positron collider ask for vertex detectors with even less material and a few micrometres of resolution, which monolithic sensors are the leading candidates to provide.
     </Step>
+
+    {/* @m:8kb8r */}
+
     <Step state="beyond">
       **Beyond the collider.** Silicon trackers fly in space telescopes and cosmic-ray experiments, and hybrid pixel chips are used for imaging in hospitals and for radiation monitoring. The physics of this page is the same everywhere.
     </Step>
   </Scene>
+
+  {/* @m:8qqg7 */}
 
   This page uses simplified pictures and no real data. For depth, start with the textbooks by Spieler and Lutz, and the review chapters on silicon detectors in the references below.
 </Layer>

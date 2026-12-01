@@ -43,42 +43,87 @@ draft: true
 ---
 
 <Layer id="hook">
+
+  {/* @m:ff0ln */}
+
   <Scene id="sig.hook">
+
+    {/* @m:250ts */}
+
     <Step state="hits">Questo è tutto ciò che un rivelatore vede di una collisione. Non particelle, ma hit. Ogni punto è un sensore che ha registrato un segnale.</Step>
+
+    {/* @m:8msrr */}
+
     <Step state="pileup">A LHC decine di coppie di protoni collidono nello stesso istante. I loro hit si sovrappongono tutti.</Step>
+
+    {/* @m:z7zd6 */}
+
     <Step state="stream">Venticinque nanosecondi dopo, si incrociano i pacchetti di protoni successivi. Poi quelli dopo ancora. Fino a quaranta milioni di volte al secondo.</Step>
+
+    {/* @m:3157h */}
+
     <Step state="keep">Meno di un incrocio su diecimila può essere conservato. La scelta va fatta in pochi microsecondi. Ciò che non viene tenuto è perso per sempre.</Step>
   </Scene>
 
+  {/* @m:wtlf2 */}
+
   <BigNumber value={40} unit="terabyte al secondo" approx caption="Ciò che un grande rivelatore di LHC dovrebbe scrivere se conservasse tutto: circa un megabyte per incrocio, quaranta milioni di incroci al secondo. Quello che arriva davvero alla memorizzazione è di pochi gigabyte al secondo." />
 
+  {/* @m:jpue5 */}
+
   La pagina [Rivelatori](../detectors/) mostra come una particella lascia una traccia nella materia. Questa pagina parte da dove l'altra finisce: da un piccolo impulso elettrico. Cinque passi lo trasformano in fisica: formare l'impulso, trasformarlo in numeri, decidere se tenerlo, ricostruire le particelle e conservare il risultato dove migliaia di persone possano analizzarlo.
+
+  {/* @m:mb422 */}
 
   <Bridge id="sig-hook-to-det-measurement" />
 </Layer>
 
 <Layer id="pulse">
+
+  {/* @m:fmth7 */}
+
   Partiamo da un sensore e una particella.
 
+  {/* @m:lxxkt */}
+
   <Scene id="sig.pulse">
+
+    {/* @m:iwc55 */}
+
     <Step state="current">
       Una particella carica attraversa un sottile sensore di silicio e libera circa 22.000 elettroni. Mentre questi si spostano verso gli elettrodi, scorre per qualche nanosecondo una piccolissima corrente. La carica totale è di circa 3,5 femtocoulomb.
     </Step>
+
+    {/* @m:epyar */}
+
     <Step state="preamp">
       È troppo poca per essere inviata lungo un cavo. Un **preamplificatore di carica**, proprio accanto al sensore, la raccoglie su un minuscolo condensatore. La sua uscita compie un salto di tensione proporzionale alla carica.
     </Step>
+
+    {/* @m:wqjmw */}
+
     <Step state="shaper">
       Un **formatore** (shaper) trasforma poi il gradino in una gobba regolare, lunga alcune decine di nanosecondi. La sua altezza misura ancora la carica. La sua durata stabilisce quanto presto il canale è pronto per la particella successiva.
     </Step>
+
+    {/* @m:dumc9 */}
+
     <Step state="noise">
       Ogni amplificatore aggiunge anche del **rumore**, oscillazioni casuali dovute all'agitazione termica degli elettroni. In un buon canale di silicio il rumore vale circa mille elettroni o meno. Il segnale lo supera nettamente.
     </Step>
+
+    {/* @m:y0cey */}
+
     <Step state="threshold">
       Un comparatore, il **discriminatore**, pone una sola domanda: la gobba supera una soglia? Se si fissa la soglia a circa cinque volte il rumore, il rumore non la supera quasi mai, mentre una particella vera quasi sempre.
     </Step>
   </Scene>
 
+  {/* @m:nvqlr */}
+
   La stessa catena serve per ogni tipo di sensore. Un filo in un gas o un fotomoltiplicatore forniscono già un impulso più grande, ma anche questo viene amplificato, formato e confrontato con una soglia. Perché la corrente scorre mentre le cariche si muovono, e non solo quando arrivano, è spiegato nella pagina [Rivelatori a semiconduttore](../semiconductor-detectors/#mechanism).
+
+  {/* @m:zwx6j */}
 
   <Deeper title="L'impulso formato e la soglia sul rumore, in numeri">
     Un preamplificatore di carica con capacità di retroazione $C_f$ trasforma una carica $Q$ in un gradino di tensione $V = Q/C_f$. Per $Q = 3.5$ fC e $C_f = 0.1$ pF si ottengono 35 mV. Uno stadio derivatore (CR) e uno integratore (RC) con la stessa costante di tempo $\tau$ trasformano il gradino in
@@ -90,32 +135,59 @@ draft: true
     Per un rumore gaussiano di larghezza $\sigma$, la probabilità che un campione superi $5\sigma$ è circa $3\times 10^{-7}$. Anche con $10^8$ canali sono solo alcune decine di hit di rumore per incrocio, contro migliaia di hit veri. Come il rumore dipenda dal tempo di formazione e dalla capacità del sensore è calcolato nella pagina sui rivelatori a semiconduttore.
   </Deeper>
 
+  {/* @m:5238e */}
+
   <Bridge id="sig-pulse-to-sc-mechanism" />
 </Layer>
 
 <Layer id="digitize">
+
+  {/* @m:vovob */}
+
   Una soglia dice sì o no. Spesso vogliamo sapere anche quanto, e quando. È il compito dei digitalizzatori.
 
+  {/* @m:9uwpa */}
+
   <Scene id="sig.digitize">
+
+    {/* @m:y9dd7 */}
+
     <Step state="sample">
       **Campionamento.** Un convertitore analogico-digitale (ADC) misura la tensione a istanti fissi, qui ogni 25 nanosecondi, al ritmo dell'orologio del collisionatore. Ogni misura diventa un numero intero, contato in conteggi ADC. Un ADC a 12 bit ha 4096 livelli.
     </Step>
+
+    {/* @m:d1ah7 */}
+
     <Step state="amplitude">
       **Quanto.** Bastano pochi campioni attorno al massimo. La forma dell'impulso è nota in anticipo, quindi una somma pesata dei campioni ne dà l'altezza con meno rumore di qualunque campione singolo. L'altezza è proporzionale alla carica, e quindi all'energia depositata.
     </Step>
+
+    {/* @m:lta10 */}
+
     <Step state="time">
       **Quando.** Un convertitore tempo-digitale (TDC) registra quando l'impulso supera una soglia, con passi di decine di picosecondi. Ma un impulso grande supera la soglia prima di uno piccolo partito nello stesso istante. Questo *time walk* si corregge con l'ampiezza misurata. Il massimo, invece, arriva allo stesso istante per qualunque altezza.
     </Step>
+
+    {/* @m:kqifh */}
+
     <Step state="pedestal">
       **Il punto zero.** Senza alcuna particella, un ADC non legge zero. Ogni canale legge la propria linea di base, il *piedistallo*, più il rumore. I piedistalli si misurano in eventi senza fascio e si sottraggono. La larghezza del piedistallo di un canale è il suo rumore.
     </Step>
+
+    {/* @m:d48bc */}
+
     <Step state="zero-suppression">
       **Buttare via gli zeri.** In un incrocio la maggior parte dei canali non vede nulla. Così l'elettronica invia solo i canali sopra soglia, ciascuno con il suo indirizzo. Spesso meno di un canale su cento è colpito, quindi la sola *soppressione degli zeri* riduce i dati di un fattore grande.
     </Step>
+
+    {/* @m:xj7z6 */}
+
     <Step state="calibration">
       **Mettere d'accordo i canali.** Due canali non hanno mai esattamente lo stesso guadagno. Una carica nota, iniettata attraverso un piccolo condensatore di test, misura ciascuno di essi. Più avanti la fisica fa di meglio: la massa nota del bosone Z, che decade in due elettroni, fissa la scala di energia di un intero calorimetro.
     </Step>
   </Scene>
+
+  {/* @m:xggrt */}
 
   <Deeper title="Filtro ottimale e intervallo dinamico">
     Dati i campioni $S_i$ e il piedistallo $p$, l'ampiezza $A$ e lo scarto temporale $t$ si stimano come somme pesate,
@@ -129,28 +201,53 @@ draft: true
 </Layer>
 
 <Layer id="trigger">
+
+  {/* @m:tmpvp */}
+
   Anche senza gli zeri, un incrocio vale circa un megabyte. Quaranta milioni al secondo non si possono conservare. Il <Term id="trigger">trigger</Term> decide quali tenere, in due stadi.
 
+  {/* @m:mo8nb */}
+
   <Scene id="sig.trigger">
+
+    {/* @m:w081i */}
+
     <Step state="pipeline">
       **Aspettare su un nastro trasportatore.** Una decisione richiede tempo, così ogni canale tiene i suoi dati in una *pipeline*: una memoria con una cella per incrocio che scorre come un nastro trasportatore. In CMS contiene 128 incroci, 3,2 microsecondi. La decisione per un incrocio arriva proprio quando la sua cella raggiunge la fine. Se accettati, i dati vengono copiati fuori. Se rifiutati, la cella viene sovrascritta.
     </Step>
+
+    {/* @m:dw7t6 */}
+
     <Step state="level1">
       **Primo livello, in hardware.** Nel frattempo una copia a bassa risoluzione dei dati del calorimetro e dei muoni va a un'elettronica dedicata, fatta di circuiti programmabili (FPGA). Questa somma le energie in grandi torri e cerca un elettrone, un fotone, un jet o un muone energetico sopra soglia. Il trigger di primo livello accetta circa un incrocio su 400, da 40 MHz a circa 100 kHz.
     </Step>
+
+    {/* @m:ya96g */}
+
     <Step state="building">
       **Costruzione dell'evento.** I dati di un incrocio accettato sono distribuiti su centinaia di schede di lettura, ciascuna al servizio di una parte del rivelatore. Ogni scheda invia il proprio frammento, etichettato con il numero di incrocio, attraverso un grande commutatore di rete. Un computer raccoglie tutti i frammenti con lo stesso numero in un unico evento.
     </Step>
+
+    {/* @m:0yg8f */}
+
     <Step state="farm">
       **Il trigger di alto livello, in software.** Gli eventi completi vanno a una farm di decine di migliaia di core di processore. Ogni evento ha una frazione di secondo su un core, abbastanza per ricostruire tracce e raffinare le energie, con lo stesso tipo di software usato offline. Si tiene circa un evento ogni cinquanta o cento: da uno a qualche migliaio al secondo.
     </Step>
+
+    {/* @m:ukqmv */}
+
     <Step state="funnel">
       **L'intero imbuto.** In scala logaritmica: 40 milioni di incroci al secondo in ingresso, circa 100.000 dopo il primo livello, circa mille su disco. In volume di dati: decine di terabyte al secondo se si leggesse tutto, circa cento gigabyte al secondo attraverso il costruttore di eventi e pochi gigabyte al secondo verso la memorizzazione.
     </Step>
+
+    {/* @m:yqvog */}
+
     <Step state="streaming">
       **Oppure leggere tutto.** Non tutti gli esperimenti hanno bisogno di un primo livello in hardware. Quando gli eventi interessanti sono comuni, o troppo sottili per una decisione rapida, conviene leggere tutto. Ogni hit porta un'etichetta temporale (time stamp), e il software divide poi il flusso in collisioni. Dall'inizio del Run 3, nel 2022, ALICE legge in modo continuo e comprime i dati in tempo reale, e LHCb usa un trigger interamente software, con il primo stadio su schede grafiche. Il prezzo è spostare molti più dati, molto più in fretta.
     </Step>
   </Scene>
+
+  {/* @m:3uqbi */}
 
   <Deeper title="Latenza, tempo morto e dimensioni della farm">
     La pipeline deve essere lunga quanto la latenza del primo livello: $3.2\ \mu\text{s} / 25\ \text{ns} = 128$ celle. L'orologio funziona a 40 MHz, ma l'anello di LHC ha 3564 posizioni per pacchetti e solo circa 2500-2800 sono riempite, quindi la frequenza media di incroci è circa 30 MHz.
@@ -160,34 +257,61 @@ draft: true
     Dopo un'accettazione, parti dell'elettronica di lettura restano occupate per un tempo $\tau$ e non possono accettarne un'altra. Per accettazioni casuali con frequenza $R$, la frazione di tempo perso (tempo morto) è $R\tau/(1+R\tau)$. I buffer smussano i picchi, e regole semplici come "non più di qualche accettazione in ogni cento incroci" tengono il tempo morto al livello del per cento. Gli eventi di tipo molto comune si tengono solo in una frazione fissa, per esempio uno su mille: sono *prescalati*.
   </Deeper>
 
+  {/* @m:y7a6b */}
+
   In ogni caso il trigger fa parte della misura. Ciò che scarta non potrà mai essere studiato: le sue scelte riflettono ciò che l'esperimento cerca, e la sua efficienza va misurata con la stessa cura di quella di qualunque rivelatore.
 </Layer>
 
 <Layer id="reconstruction">
+
+  {/* @m:xszd1 */}
+
   Ciò che arriva su disco è ancora un elenco di numeri di canale e di valori. La ricostruzione lo trasforma in particelle. La figura segue un evento simulato nel piano perpendicolare al fascio.
+
+  {/* @m:q78qv */}
 
   <Figure kind="simulated" caption="Un evento giocattolo simulato in un rivelatore schematico a barile, visto lungo il fascio: strati del tracciatore, calorimetri e camere per muoni. Non in scala.">
     <Scene id="sig.reconstruction">
+
+      {/* @m:qttoq */}
+
       <Step state="hits">
         **Hit.** Si parte dall'evento memorizzato: alcune migliaia di hit negli strati del tracciatore e le energie nelle celle del calorimetro. Una mappa trasforma ogni indirizzo di canale in una posizione nello spazio. Prima si applicano due insiemi di costanti: l'allineamento, cioè dove si trova davvero ogni sensore, a pochi micrometri, e la calibrazione, cioè qual è davvero il guadagno di ogni canale.
       </Step>
+
+      {/* @m:ceanx */}
+
       <Step state="clusters">
         **Cluster.** Una particella di solito accende due o tre pixel o strip vicini. Si raggruppano in un cluster, e il centro pesato con la carica dà un punto più fine di un pixel. Nel calorimetro, le celle attorno a un massimo locale si raggruppano allo stesso modo in un cluster di energia.
       </Step>
+
+      {/* @m:7af7b */}
+
       <Step state="seeds">
         **Seed.** La ricerca delle tracce parte da tre punti negli strati più interni che possono stare su una stessa elica diretta verso il fascio. Tre punti fissano un cerchio, e quindi una prima stima di impulso e direzione. La maggior parte delle combinazioni è sbagliata. Vengono scartate appena puntano in una direzione senza senso.
       </Step>
+
+      {/* @m:imqvj */}
+
       <Step state="tracks">
         **Tracce.** Ogni seed viene esteso verso l'esterno, strato dopo strato. Un filtro di Kalman prevede dove la traccia dovrebbe attraversare lo strato successivo, sceglie l'hit più vicino in una piccola finestra e aggiorna la sua stima. Alla fine tutti gli hit vengono interpolati insieme con un unico fit. La curvatura dà l'impulso, il verso della curvatura la carica.
       </Step>
+
+      {/* @m:lixi2 */}
+
       <Step state="vertices">
         **Vertici.** Viste di lato, le tracce vengono prolungate all'indietro fino alla linea del fascio. Dove se ne incontrano diverse, c'è stata una collisione: un vertice. Con decine di collisioni per incrocio ci sono decine di vertici, distribuiti su una decina di centimetri. Poche tracce che si incontrano a qualche millimetro da tutti gli altri vertici provengono dal decadimento di una particella a vita lunga, come un adrone B.
       </Step>
+
+      {/* @m:7fxer */}
+
       <Step state="objects">
         **Particelle.** Infine i pezzi vengono combinati. Una traccia che termina in un cluster elettromagnetico di energia corrispondente è un elettrone. Un cluster senza traccia è un fotone. Una traccia che raggiunge le camere per muoni è un muone. Tracce e cluster nel calorimetro adronico sono adroni. Usare ogni sottorivelatore in questo modo si chiama *flusso di particelle* (particle flow). Getti di particelle vengono raggruppati in jet, e qualunque squilibrio nel piano dà l'impulso mancante.
       </Step>
     </Scene>
   </Figure>
+
+  {/* @m:ydkm4 */}
 
   <Deeper title="Il filtro di Kalman in poche righe">
     Lo stato della traccia nello strato $k$ è un vettore $\mathbf{x}_k$ di cinque parametri dell'elica con covarianza $C_k$. **Si prevede** lo stato nello strato successivo con il modello di traccia $F$, aggiungendo lo scattering multiplo atteso $Q$:
@@ -201,25 +325,43 @@ draft: true
     Il risultato è lo stesso di un fit ai minimi quadrati su tutti i punti, ma viene costruito un punto alla volta. Così il filtro può scegliere tra hit candidati lungo il percorso e include in modo naturale lo scattering nel materiale.
   </Deeper>
 
+  {/* @m:zqhte */}
+
   La ricostruzione è il passo più costoso dal punto di vista del calcolo. Quando le collisioni si accumulano, il numero di possibili combinazioni di hit cresce molto più in fretta del numero di particelle, perciò la ricerca delle tracce domina il tempo. Lo stesso software gira su eventi simulati, in modo da poter confrontare i due casi.
+
+  {/* @m:bmchg */}
 
   <Bridge id="sig-reco-to-hi-detection" />
 </Layer>
 
 <Layer id="storage">
+
+  {/* @m:ib4an */}
+
   <Figure kind="schematic" caption="Schema: dimensioni degli eventi nei vari formati di dati in scala logaritmica, livelli (tier) della griglia di calcolo e un istogramma di analisi. Dimensioni e numeri sono ordini di grandezza.">
     <Scene id="sig.data-flow">
+
+      {/* @m:zy0ot */}
+
       <Step state="tiers">
         **Formati che si riducono.** I dati grezzi, circa un megabyte per evento, si conservano per sempre: si possono sempre ricostruire di nuovo con una calibrazione migliore. La ricostruzione scrive un riassunto che tiene solo gli oggetti fisici, alcune centinaia di kilobyte. La maggior parte delle analisi usa formati ancora più piccoli, da decine di kilobyte fino a circa un kilobyte per evento, con le sole grandezze necessarie. Un anno di presa dati, circa dieci miliardi di eventi, sta allora in pochi dischi invece che in un centro di calcolo.
       </Step>
+
+      {/* @m:twt8g */}
+
       <Step state="grid">
         **Una griglia di computer.** Nessun centro da solo può contenere o elaborare tutto questo. La Worldwide LHC Computing Grid collega circa 170 centri in più di 40 paesi. Il Tier-0 al CERN conserva la prima copia dei dati grezzi ed esegue la prima ricostruzione, entro circa due giorni. Una dozzina di grandi centri Tier-1, tra cui KISTI a Daejeon e il CNAF a Bologna, tengono una seconda copia e la rielaborano. Più di cento centri Tier-2 in università e laboratori eseguono simulazione e analisi.
       </Step>
+
+      {/* @m:fo9sx */}
+
       <Step state="analysis">
         **Analisi.** Un analista seleziona gli eventi, per esempio quelli con due fotoni energetici, calcola una grandezza come la loro massa combinata e riempie un istogramma. Una nuova particella appare come un piccolo picco su un fondo regolare. La simulazione si usa per intere distribuzioni, non per singoli eventi: predice la forma del fondo e di un segnale, e i parametri si variano finché previsione e dati possono essere confrontati.
       </Step>
     </Scene>
   </Figure>
+
+  {/* @m:ai6s4 */}
 
   <Deeper title="Quanti dati, e quanto piccolo un formato di analisi">
     Con 1-3 kHz per circa $5\times 10^6$ secondi di collisioni all'anno, un esperimento registra dell'ordine di $10^{10}$ eventi, circa 10 PB di dati grezzi all'anno. Gli stessi eventi in un formato da 1 kB occupano circa 10 TB. Tutti gli esperimenti di LHC insieme scrivono dell'ordine di cento petabyte all'anno, e la griglia conserva dell'ordine di un exabyte (un miliardo di gigabyte), al 2025.
@@ -227,9 +369,15 @@ draft: true
     L'analisi stessa è una catena di selezioni, ciascuna un taglio su grandezze ricostruite, seguita da un fit dell'istogramma con una forma per il fondo e una per il segnale. La significatività di un picco si giudica rispetto alle fluttuazioni attese del fondo, non a occhio.
   </Deeper>
 
+  {/* @m:1g1iu */}
+
   **Che cosa sta cambiando.** LHC ad alta luminosità (HL-LHC), previsto attorno al 2030, porterà fino a 200 collisioni per incrocio. Il primo livello accetterà fino a circa un milione di incroci al secondo, con una latenza di circa 10 microsecondi, e in CMS userà per la prima volta i dati del tracciatore. I trigger software si stanno spostando sulle schede grafiche, e una parte maggiore dell'analisi si fa in tempo reale, conservando gli oggetti ricostruiti invece dei dati grezzi. L'apprendimento automatico è usato in quasi ogni fase, dall'hardware del primo livello alla selezione finale.
 
+  {/* @m:ffpny */}
+
   Gran parte dei dati diventa alla fine pubblica. Il portale CERN Open Data offre eventi reali di LHC con il software per analizzarli: la stessa catena di questa pagina, dagli hit memorizzati a un istogramma.
+
+  {/* @m:8flzz */}
 
   Questa pagina usa immagini semplificate e nessun dato reale. Per i dettagli, si parta dai libri di testo e dagli articoli nei riferimenti qui sotto.
 </Layer>

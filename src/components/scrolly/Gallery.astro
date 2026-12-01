@@ -8,7 +8,7 @@ import { getLangFromUrl, useT } from '../../i18n';
 const t = useT(getLangFromUrl(Astro.url));
 ---
 
-<section class="gallery" data-gallery>
+<section class="gallery" data-gallery data-m={Astro.props['data-m']}>
   <div class="gallery__pin" data-gallery-pin>
     <div class="gallery__track" data-gallery-track tabindex="0" role="group" aria-label={t('scrolly.gallery.label')}>
       <slot />

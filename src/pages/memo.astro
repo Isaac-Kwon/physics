@@ -237,6 +237,14 @@ import '../styles/global.css';
     color: var(--accent-text);
     text-decoration: underline;
   }
+  .mv__lost {
+    font-size: var(--fs-xs);
+    color: var(--fg-faint);
+  }
+  .mv__memo.is-lost .mv__body,
+  .mv__memo.is-lost pre {
+    opacity: 0.7;
+  }
   .mv__body {
     line-height: 1.55;
     overflow-wrap: anywhere;

@@ -5,8 +5,10 @@ interface Props {
   scene: string;
   to: string;
   label?: string;
+  /** Memo anchor (src/lib/remark-memo-anchors.mjs). */
+  'data-m'?: string;
 }
 const { scene, to, label } = Astro.props;
 ---
 
-<Scene id={scene} mode="portal" to={to} label={label} />
+<Scene id={scene} mode="portal" to={to} label={label} data-m={Astro.props['data-m']} />

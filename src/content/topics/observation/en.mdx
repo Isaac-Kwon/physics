@@ -40,35 +40,73 @@ draft: true
 ---
 
 <Layer id="hook">
+
+  {/* @m:5wx6d */}
+
   <Scene id="obs.hook" mode="scrub">
+
+    {/* @m:1yo88 */}
+
     <Step state="lamp">Light leaves a lamp and flies past. You see nothing.</Step>
+
+    {/* @m:9nrou */}
+
     <Step state="object">Put a ball in its way. Light hits the ball, then your eye.</Step>
+
+    {/* @m:86vkp */}
+
     <Step state="particle">A particle is seen the same way: something hits it.</Step>
   </Scene>
+
+  {/* @m:6xcnm */}
+
   <BigNumber value={1.6e-22} unit="s" approx caption="The lifetime of a Higgs boson. It decays long before it could reach any instrument. Everything we know about it comes from what it turns into." />
 </Layer>
 
 <Layer id="interaction">
+
+  {/* @m:df7zv */}
+
   Physicists use the word *observe* in a strict sense. A particle is observed when it hands some of its energy or momentum to a measuring system, and the system changes in a way that can be recorded. No interaction, no observation.
 
+  {/* @m:mlh00 */}
+
   <Scene id="obs.probe">
+
+    {/* @m:6wpo6 */}
+
     <Step state="kick">
       A fast charged particle passes an atom. Its electric field pulls on an electron, which gets a small kick. That kick, a transfer of energy and momentum, is all any instrument can register.
     </Step>
+
+    {/* @m:xnct7 */}
+
     <Step state="charged">
       A charged particle kicks electrons all along its path, through the **electromagnetic** force. The freed electrons mark its trail. This is why charged particles are the easiest to observe.
     </Step>
+
+    {/* @m:01pzo */}
+
     <Step state="neutral">
       A photon or a neutron leaves no trail. It is seen only where it interacts: a photon turns into an electron pair, a neutron knocks a proton out of a nucleus through the **strong** force.
     </Step>
+
+    {/* @m:l88br */}
+
     <Step state="neutrino">
       A neutrino feels only the **weak** force. It almost always crosses the whole detector, and the whole Earth, untouched. To see one, you need a huge target and patience.
     </Step>
   </Scene>
 
+  {/* @m:c3cc5 */}
+
   So what you can learn depends on which interaction you rely on. The electromagnetic force gives trails and flashes of light. The strong force gives collisions with nuclei and showers of new particles. The weak force gives a rare, single event. Gravity is far too weak to notice a single particle at all.
 
+  {/* @m:7d8a7 */}
+
   The question also decides the probe. To see the shape of a proton, you scatter electrons off it. To find a neutrino, you wait for one to hit a nucleus. To weigh a Higgs boson, you catch what it decays into.
+
+  {/* @m:ueosd */}
 
   <Deeper title="The size of the kick">
     Treat the passing particle (charge $ze$, speed $v$) as moving in a straight line at a distance $b$ from a free electron. The force along the path pushes first one way and then the other, and cancels. The force across the path does not:
@@ -78,6 +116,8 @@ draft: true
     A slow particle spends longer near each electron and kicks harder, so slow particles ionize more densely. Summed over all distances $b$, this estimate (due to Bohr) is the starting point of the Bethe formula for energy loss.
   </Deeper>
 
+  {/* @m:5x6b7 */}
+
   <Deeper title="Why seeing smaller things needs harder hits">
     A probe can resolve details only about as small as its wavelength. For a particle of momentum $p$, the de Broglie wavelength is $\lambda = h/p$, or in convenient units
 
@@ -86,29 +126,51 @@ draft: true
     Visible light, with $\lambda \approx 500$ nm, cannot resolve an atom of 0.1 nm. To see inside a proton, about 1 fm across, the probe needs $pc$ of a GeV or more. This is one reason particle physics needs high energies: not only to make new particles, but to look closer.
   </Deeper>
 
+  {/* @m:rnboi */}
+
   <Bridge id="obs-interaction-to-nu-ghost" />
 </Layer>
 
 <Layer id="messenger">
+
+  {/* @m:q508b */}
+
   In particle physics, the particle that reaches the detector is rarely the one we care about. It is a messenger. The interesting event happened earlier, in a region far smaller than any instrument, and was over in far less time than any clock can measure.
+
+  {/* @m:asp77 */}
 
   <Figure kind="schematic" caption="Schematic: mean distance cτ that unstable particles travel before decaying, on a logarithmic scale, compared with the size of a collider detector. A particle moving close to the speed of light travels βγ times farther. Values rounded from the Particle Data Group.">
     <Scene id="obs.lifetimes">
+
+      {/* @m:6xk8c */}
+
       <Step state="ruler">
         Hundreds of kinds of particles are known, and most decay almost at once. The scale shows how far each one travels, on average, before it decays: from less than the width of a proton to farther than the Sun.
       </Step>
+
+      {/* @m:udv1g */}
+
       <Step state="reach">
         Only a handful live long enough to cross a detector: electrons, muons, photons, charged pions and kaons, protons, neutrons, a long-lived neutral kaon, and neutrinos. These are the **final-state** particles. Everything a detector ever records is made of them.
       </Step>
+
+      {/* @m:1jugh */}
+
       <Step state="short">
         The rest are seen only through their children. Some, such as B mesons or τ leptons, fly a fraction of a millimetre and leave a decay point displaced from the collision. Others, such as the W, Z and Higgs bosons, decay within a distance smaller than an atomic nucleus.
       </Step>
     </Scene>
   </Figure>
 
+  {/* @m:s13i2 */}
+
   <Explainer id="collision-event" />
 
+  {/* @m:glpuc */}
+
   So the detector never measures a Z boson or a neutrino. It measures a few final-state particles, and conservation of energy and momentum lets us rebuild the interaction that made them.
+
+  {/* @m:n25cc */}
 
   <Deeper title="Why only the transverse momentum balances">
     In a proton collider, the objects that collide are quarks and gluons, each carrying an unknown share of its proton's momentum along the beam. So the total momentum along the beam is not known. Across the beam it was zero:
@@ -118,28 +180,49 @@ draft: true
     A single neutrino can therefore be recovered in the transverse plane only. Its momentum along the beam stays unknown. This is why the W mass is measured from the transverse mass, $m_T^2 = 2\,p_T^{e}\,p_T^{\nu}\,(1-\cos\Delta\phi)$, whose distribution ends sharply near $m_W \approx 80.4$ GeV.
   </Deeper>
 
+  {/* @m:4d4us */}
+
   <Bridge id="obs-messenger-to-hi-detection" />
 </Layer>
 
 <Layer id="reconstruct">
+
+  {/* @m:eqats */}
+
   One pair of muons with a mass of 91 GeV does not prove that a Z boson was there. Muon pairs are also made without one. The proof is statistical.
+
+  {/* @m:gx8vz */}
 
   <Figure kind="simulated" caption="Simulated example: distribution of the invariant mass of muon pairs, then of photon pairs, built from toy events (a smooth background plus a resonance). The Higgs bump is drawn larger than in real data.">
     <Scene id="obs.mass-peak">
+
+      {/* @m:396iw */}
+
       <Step state="one">
         Compute the mass of the pair in one event and put a mark on the axis. On its own, one number says almost nothing.
       </Step>
+
+      {/* @m:srl62 */}
+
       <Step state="many">
         Do it for thousands of events. Pairs made in other ways spread over a smooth, falling background. Pairs from Z bosons all land near the same value. A peak grows.
       </Step>
+
+      {/* @m:dbbtj */}
+
       <Step state="peak">
         The position of the peak is the mass of the Z: 91.2 GeV. Its width, once the blur of the detector is accounted for, tells how long the Z lives: a wider peak means a shorter life, about 3 × 10⁻²⁵ s. We never see a Z. We measure its mass and lifetime anyway.
       </Step>
+
+      {/* @m:7bdod */}
+
       <Step state="higgs">
         In 2012 the same method found the Higgs boson. In the mass of photon pairs, a small bump appeared at 125 GeV above a large background. ATLAS and CMS each saw it independently, in this and in other decay channels.
       </Step>
     </Scene>
   </Figure>
+
+  {/* @m:3eyfm */}
 
   <Deeper title="Invariant mass">
     For particles with energies $E_i$ and momenta $\vec p_i$, the quantity
@@ -153,32 +236,59 @@ draft: true
     with $\theta_{12}$ the angle between them. So the mass comes from two energies and one angle: exactly what a tracker and a calorimeter measure. The peak has a natural width $\Gamma = \hbar/\tau$. For the Z, $\Gamma \approx 2.5$ GeV, so $\tau \approx 2.6\times10^{-25}$ s.
   </Deeper>
 
+  {/* @m:kdqff */}
+
   This is the general pattern. The question is about an interaction: does a particle exist, how heavy is it, how often does it decay in a certain way? The answer comes from final-state particles, counted event after event, and from asking which combinations stand out.
 </Layer>
 
 <Layer id="measure">
+
+  {/* @m:ljjbb */}
+
   A detector cannot measure everything about a particle at once. Each quantity needs its own kind of interaction, and every interaction changes the particle a little. A detector is a sequence of choices.
 
+  {/* @m:ktk00 */}
+
   <Scene id="obs.quantities">
+
+    {/* @m:51w42 */}
+
     <Step state="position">
       **Position.** A thin silicon layer registers where the particle crossed it, to about ten micrometres. One hit is a point with an uncertainty, and several hits make a track. The particle hardly notices: it loses about 0.1 MeV in each layer, a ten-thousandth of the energy of this 1 GeV/c kaon.
     </Step>
+
+    {/* @m:a5va1 */}
+
     <Step state="momentum">
       **Momentum.** In a magnetic field the track bends. The radius of the curve gives the momentum, $p = 0.3\,B R$ in GeV/c, tesla and metres. The direction of the bend gives the sign of the charge. A stiff track is nearly straight, so the sagitta $s$, the small depth of the arc, is what the hits must resolve.
     </Step>
+
+    {/* @m:hhk9w */}
+
     <Step state="disturb">
       **Every look disturbs.** Each layer also deflects the particle a little, through many small collisions with atomic nuclei: multiple scattering. For this kaon, a 0.3 mm layer of silicon turns the path by about 0.7 milliradian, in a random direction. The kicks blur the curve the tracker is trying to measure, which is why trackers are built as thin as possible.
     </Step>
+
+    {/* @m:xysw1 */}
+
     <Step state="time">
       **Time.** Two thin, fast layers a metre apart record when the particle passes, each to a few tens of picoseconds. Distance over time gives the speed. At 1 GeV/c a kaon takes 3.72 ns to cross the metre, and a pion 3.37 ns: a difference ten times larger than the timing error.
     </Step>
+
+    {/* @m:5et7t */}
+
     <Step state="identity">
       **Identity.** Momentum and speed together give the mass: $m = p\sqrt{1/\beta^2-1}$, with $c = 1$. A mass of 0.49 GeV is a kaon. Identity is not measured directly. It is inferred, by combining two measurements made with two different interactions.
     </Step>
+
+    {/* @m:ycl2j */}
+
     <Step state="energy">
       **Energy.** To measure energy, stop the particle. In a calorimeter it hits nucleus after nucleus, and its energy is shared out over a shower of secondary particles whose total signal is proportional to the energy. The measurement is complete, and the particle is gone.
     </Step>
   </Scene>
+
+  {/* @m:p2c18 */}
 
   <Deeper title="Multiple scattering, in numbers">
     The spread of the deflection angle after a thickness $x$ of material with radiation length $X_0$ is given by the Highland formula,
@@ -188,11 +298,17 @@ draft: true
     For 300 μm of silicon ($X_0 = 9.37$ cm, so $x/X_0 = 0.0032$) and a kaon of 1 GeV/c ($\beta = 0.90$), $\theta_0 \approx 0.7$ mrad. The angle falls as $1/p$, so multiple scattering limits the momentum measurement at low momentum, and the curvature measurement limits it at high momentum.
   </Deeper>
 
+  {/* @m:n69zq */}
+
   <Deeper title="Heisenberg's microscope">
     To locate an electron with light of wavelength $\lambda$, the position can be known only to about $\Delta x \approx \lambda$. But the photon scattered into the microscope carries momentum $h/\lambda$, and an uncertain part of it is given to the electron: $\Delta p \approx h/\lambda$. The product $\Delta x\,\Delta p \approx h$ does not depend on the wavelength. Heisenberg's argument is a heuristic. The uncertainty relation $\Delta x\,\Delta p \ge \hbar/2$ is a property of quantum states, more general than any particular disturbance. But the microscope shows in one line why observing is never free.
   </Deeper>
 
+  {/* @m:6rebv */}
+
   Which quantity matters most depends on the question.
+
+  {/* @m:qo82y */}
 
   | Question | What has to be measured well |
   |---|---|
@@ -204,19 +320,38 @@ draft: true
 </Layer>
 
 <Layer id="beyond">
+
+  {/* @m:x4ed0 */}
+
   Some of the most important observations are of things that never reach a detector, or never exist alone.
+
+  {/* @m:f5r6m */}
 
   <Explainer id="unseen-signatures" />
 
+  {/* @m:revfh */}
+
   **Quarks that are never free.** Quarks and gluons are never observed alone. The strong force confines them. A quark knocked out of a proton pulls new quark–antiquark pairs out of the vacuum within about a femtometre, and turns into a narrow spray of hadrons: a jet. We observe the quark through its jet, whose total energy and direction follow those of the quark. The thing we observe and the thing we learn about are, again, not the same.
+
+  {/* @m:881go */}
 
   <Deeper title="Why a track is a line (Mott, 1929)">
     An alpha particle leaving a nucleus is described by a spherical wave, spreading in all directions. Why, then, does a cloud chamber show a straight line, and not a fuzzy sphere of droplets? Nevill Mott showed that quantum mechanics answers this by itself. Once one atom is ionized, a second atom can be ionized with appreciable probability only if it lies on the straight line from the source through the first. The ionizations are correlated. Each interaction with the medium acts as a small measurement of position, and a sequence of them is a track. In this sense the detector is part of what makes a particle look like a particle.
   </Deeper>
 
+  {/* @m:bm2iz */}
+
   Every observation on this page came down to the same thing: an interaction, recorded. The next two pages take that apart. [Particle detectors](../detectors/) explains how each kind of particle is caught, and why a photon, a muon and a neutron need different instruments, stacked in layers. [From signal to data](../signal-to-data/) follows the signal from the sensor to a stored event and a physics plot.
 
+  {/* @m:jskvy */}
+
   <Bridge id="obs-beyond-to-det-hook" />
+
+  {/* @m:bp2ia */}
+
   <Bridge id="obs-beyond-to-sig-hook" />
+
+  {/* @m:170mx */}
+
   <Bridge id="obs-beyond-to-dm-search" />
 </Layer>

@@ -38,6 +38,8 @@ interface Props {
   to?: string;
   /** Scrub only: seconds each state's build animation takes when its step becomes current (default 1.8). */
   build?: number;
+  /** Memo anchor (src/lib/remark-memo-anchors.mjs). */
+  'data-m'?: string;
 }
 const { id, mode = 'steps', state, label, to, build } = Astro.props;
 const lang = getLangFromUrl(Astro.url);
@@ -51,6 +53,7 @@ const stageTheme = !missing && isLightReady(id) ? 'theme-page' : 'theme-dark';
 <div
   class={`scene scene--${kind}`}
   data-scene-root
+  data-m={Astro.props['data-m']}
   data-scene-id={id}
   data-mode={kind}
   data-lang={lang}

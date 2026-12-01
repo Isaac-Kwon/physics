@@ -14,6 +14,8 @@ interface Props {
   scene: string;
   experiment: string;
   also?: string;
+  /** Memo anchor (src/lib/remark-memo-anchors.mjs). */
+  'data-m'?: string;
 }
 const { scene, experiment, also } = Astro.props;
 const lang = getLangFromUrl(Astro.url);
@@ -26,7 +28,7 @@ const own =
     : undefined;
 ---
 
-<div class="walkthrough" id={own?.data.explainer}>
+<div class="walkthrough" id={own?.data.explainer} data-m={Astro.props['data-m']}>
   <header class="walkthrough__head">
     {
       !standalone && (

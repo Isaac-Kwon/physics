@@ -8,22 +8,42 @@ title: "Il rivelatore di tempo ad alta granularità di ATLAS (HGTD)"
 summary: "Sensori LGAD misurano il tempo di ogni particella a decine di picosecondi"
 ---
 
+{/* @m:u7qxj */}
+
 <Walkthrough scene="sc.walkthrough-lgad" experiment="ATLAS High-Granularity Timing Detector (HGTD)" also="Lo stesso principio: l'endcap timing layer (ETL) di CMS. Gli strati di timing aggiungono un orologio al tracciamento.">
+
+  {/* @m:c44vn */}
+
   <Step state="goal" kind="goal">
     Assegnare il tempo di arrivo di una particella con una precisione di poche decine di picosecondi, per distinguere le particelle di collisioni che si sovrappongono nello spazio ma non nel tempo.
   </Step>
+
+  {/* @m:y7ffj */}
+
   <Step state="drift" kind="signal">
     Un sensore di silicio sottile, spesso solo circa 50 micrometri, crea le coppie come al solito. Sottile significa deriva breve e impulso breve.
   </Step>
+
+  {/* @m:b0ln5 */}
+
   <Step state="gain-layer" kind="signal">
     Vicino all'elettrodo c'è uno strato in più, drogato in modo speciale, con un campo intenso. Gli elettroni che lo attraversano acquistano energia a sufficienza per strappare altre coppie: una valanga. Il segnale viene moltiplicato per un fattore da dieci a trenta circa.
   </Step>
+
+  {/* @m:5474c */}
+
   <Step state="fast-edge" kind="signal">
     Un impulso più grande ha un fronte di salita più ripido, e un fronte più ripido si può datare con una piccola frazione della larghezza dell'impulso. Il sensore sottile mantiene netto il fronte.
   </Step>
+
+  {/* @m:lgppb */}
+
   <Step state="timestamp" kind="readout">
     L'elettronica registra l'istante in cui il fronte supera una soglia. Il tempo di arrivo, con una precisione di circa 30-50 picosecondi, viene salvato insieme al colpo.
   </Step>
+
+  {/* @m:dahcd */}
+
   <Step state="trick" kind="trick">
     Il guadagno si mantiene basso, circa 20, non le migliaia di un contatore Geiger. Basta per sollevare il fronte sopra il rumore, e l'impulso resta proporzionale alla carica originale.
   </Step>

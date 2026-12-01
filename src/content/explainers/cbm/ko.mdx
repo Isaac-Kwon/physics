@@ -8,22 +8,42 @@ title: "CBM"
 summary: "FAIR의 고정 표적 실험"
 ---
 
+{/* @m:7erzo */}
+
 <Walkthrough scene="hi.walkthrough-fixed-target" experiment="CBM" also="HADES, NA61/SHINE, 고정 표적 모드의 STAR.">
+
+  {/* @m:ls5xx */}
+
   <Step state="cone" kind="goal">
     핵자당 수 GeV의 금–표적 충돌에서, 초당 최대 1000만 번의 충돌 가운데 전자쌍이나 s 쿼크·c 쿼크를 가진 입자 같은 희귀 탐침을 잽니다. 입자는 앞쪽 원뿔 안으로 나옵니다.
   </Step>
+
+  {/* @m:js7te */}
+
   <Step state="silicon-stations" kind="signal">
     추적은 앞쪽 원뿔 안에서 빔을 따라 쌓인 실리콘 검출기 스테이션들이 맡습니다. 표적에 가장 가까운 곳에는 픽셀 층(MAPS)이, 그보다 바깥에는 띠 층이 놓입니다.
   </Step>
+
+  {/* @m:wnoys */}
+
   <Step state="bend" kind="signal">
     스테이션들은 쌍극자 자석 안에 있습니다. 궤적은 수평면에서 휘고, 그 곡률이 운동량과 전하를 알려 줍니다. 원통형 구조와 똑같습니다.
   </Step>
+
+  {/* @m:q4msz */}
+
   <Step state="time-stamp" kind="signal">
     바깥쪽 검출기가 입자를 식별합니다. 비행시간 벽은 속도를 재고, 체렌코프 검출기는 가장 빠른 전자를 파이온과 가려냅니다. 모든 신호에는 타임스탬프이 찍혀 있습니다.
   </Step>
+
+  {/* @m:fvjkp */}
+
   <Step state="reconstruct" kind="readout">
     소프트웨어가 신호를 모아 궤적에 배정합니다. 궤적을 사건으로 묶고, 사건에서 전자쌍 같은 희귀 신호를 찾습니다.
   </Step>
+
+  {/* @m:bhyja */}
+
   <Step state="free-streaming" kind="trick">
     충돌이 너무 빨라서 하나씩 골라낼 수 없습니다. 그래서 모든 검출기가 트리거(trigger) 없이 모든 신호를 타임스탬프과 함께 흘려보냅니다. 나중에 컴퓨터가 시간과 위치를 써서 충돌별로 분류합니다.
   </Step>

@@ -6,6 +6,7 @@ import sitemap from '@astrojs/sitemap';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import remarkDisplayMath from './src/lib/remark-display-math.mjs';
+import remarkMemoAnchors from './src/lib/remark-memo-anchors.mjs';
 import offlineManifest from './scripts/offline-manifest.mjs';
 
 export default defineConfig({
@@ -19,7 +20,7 @@ export default defineConfig({
     routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false },
   },
   markdown: {
-    remarkPlugins: [remarkMath, remarkDisplayMath],
+    remarkPlugins: [remarkMath, remarkDisplayMath, remarkMemoAnchors],
     rehypePlugins: [rehypeKatex],
   },
   integrations: [

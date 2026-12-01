@@ -4,6 +4,11 @@
  *  - The field follows the current slide (it stays on its slide while you type). Every keystroke is saved in
  *    localStorage, per page, so closing the tab or the browser at any moment loses nothing (saved again on IME end,
  *    change and pagehide; a failed write is shown). Other open tabs pick up changes (storage event).
+ *  - A memo belongs to a block of the page, not to a slide number: it is saved against the block's permanent anchor
+ *    (`anchorOf`: the MDX marker id of src/lib/remark-memo-anchors.mjs, a layer id, …). Rewriting the text, adding
+ *    content or pages, or another screen size that groups the slides differently do not move it. A memo whose block
+ *    is gone is listed under "Slide not found" with its last number, and can be attached to the current slide.
+ *    Memos saved under a slide number (before the anchors) move to the anchor of that slide once the page settles.
  *  - ‹ › jump to the previous / next slide with a memo on this page; "List" shows the memos of this page (click =
  *    go to that slide) and of the other pages (links). Slides with a memo get a dot on their slide-number badge and
  *    on their Depth Gauge tick.
@@ -19,24 +24,123 @@
  *    The window follows this tab's current slide; PageDown / PageUp in it turn this page. Closing it (or "Back to
  *    page") brings the panel back. Store, labels and the message format: src/lib/memo-store.ts.
  *
- * Export format: `exported time: …`, then per page `# <page title>` and per memo `[3.4]` + a fenced block. Pages are
- * matched by title on import; a page not seen in this browser yet is kept under its title and joined to the page on
- * its first visit.
+ * Export format: `exported time: …`, then per page `# <page title>` and per memo `[3.4 m:k3x9]` (number when
+ * exported, anchor) + a fenced block. Pages are matched by title on import; a page not seen in this browser yet is
+ * kept under its title and joined to the page on its first visit. Files from before the anchors (`[3.4]`) still import.
  *
  * Not linked anywhere. Switched on and off by typing m e m o (physical keys, so the Korean IME does not matter)
  * outside a form field, or with `?memo=1` / `?memo=0`; the state is remembered.
  */
 import { list, currentIndex, go, pageStep, type Slide } from './checkpoints';
 import {
-  BY_TITLE, CHANNEL, KEY_DATA, KEY_ON, KEY_POS, KEY_VIEW, L, byId, canPopOut, exportMarkdown, fill, hrefOf, idsOf,
-  parseMarkdown, read, same, saveMemo, stamp, total, winName, winUrl, write, type LinkMsg,
+  BY_TITLE, CHANNEL, KEY_DATA, KEY_ON, KEY_POS, KEY_VIEW, L, canPopOut, exportMarkdown, fill, hrefOf, isNum, keysOf,
+  numOf, parseMarkdown, read, same, saveMemo, stamp, total, winName, winUrl, write, type LinkMsg,
 } from './memo-store';
 
 const SEQ = ['KeyM', 'KeyE', 'KeyM', 'KeyO'];
 
 const page = () => location.pathname.replace(/\/+$/, '') || '/';
 const title = () => (document.querySelector('.hero h1')?.textContent ?? document.title).replace(/\s+/g, ' ').trim();
-const pageIds = () => idsOf(read()[page()]?.memos);
+
+// ---- anchors: which memo belongs to which slide -------------------------------------------------------------------
+/** Permanent anchor of one element of a slide (null: none, the slide then falls back to its number). */
+function anchorOf(el: HTMLElement): string | null {
+  if (el.matches('.hero')) return 'hero';
+  const step = el.closest<HTMLElement>('[data-step]');
+  if (step) {
+    if (step.dataset.m) return `m:${step.dataset.m}`;
+    const scene = step.closest('[data-scene-id]')?.getAttribute('data-scene-id');
+    return scene && step.dataset.state ? `step:${scene}:${step.dataset.state}` : null;
+  }
+  if (el.dataset.m) return `m:${el.dataset.m}`;
+  if (el.matches('.layer__head')) {
+    const id = el.closest('section[data-layer]')?.id;
+    return id ? `layer:${id}` : null;
+  }
+  const own = el.closest<HTMLElement>('[data-m]'); // e.g. the head of a <Walkthrough>
+  if (own) return `m:${own.dataset.m}`;
+  const after = el.closest('.topic__after') && (el.id || el.classList[0]);
+  return after ? `after:${after}` : null;
+}
+
+/** Anchor → slide index for the current slide list (rebuilt with it). */
+let anchorCache: { slides: Slide[]; map: Map<string, number> } | null = null;
+function anchorMap() {
+  const slides = list();
+  if (anchorCache?.slides === slides) return anchorCache.map;
+  const map = new Map<string, number>();
+  slides.forEach((s, i) => {
+    for (const el of s.els) {
+      const a = anchorOf(el);
+      if (a && !map.has(a)) map.set(a, i);
+    }
+  });
+  anchorCache = { slides, map };
+  return map;
+}
+
+/** Slide index of a memo key on this page; -1 when its block is not on the page (any more). */
+function indexOf(key: string): number {
+  const i = anchorMap().get(key);
+  if (i !== undefined) return i;
+  return isNum(key) ? list().findIndex((s) => s.id === key) : -1;
+}
+
+/** Memo key of a slide: an anchor of it that has a memo, an old number memo, its first anchor, its number. */
+function keyOf(s: Slide): string {
+  const memos = read()[page()]?.memos ?? {};
+  const anchors = s.els.map(anchorOf).filter((a): a is string => !!a);
+  return anchors.find((a) => memos[a]?.trim()) ?? (memos[s.id]?.trim() ? s.id : (anchors[0] ?? s.id));
+}
+
+/**
+ * Numbering settles after load (lazy figures mount and regroup the slides); until then old number memos are not
+ * moved and the stored numbers are not rewritten.
+ */
+let settled = false;
+
+/** Memos saved under a slide number (before the anchors) move to that slide's anchor. */
+function migrate() {
+  if (!settled) return;
+  const s = read();
+  const p = s[page()];
+  if (!p) return;
+  let changed = false;
+  for (const k of Object.keys(p.memos)) {
+    if (!isNum(k)) continue;
+    const a = list()
+      .find((x) => x.id === k)
+      ?.els.map(anchorOf)
+      .find((x): x is string => !!x);
+    if (!a) continue;
+    const text = p.memos[k];
+    p.memos[a] = p.memos[a]?.trim() ? `${p.memos[a].replace(/\s+$/, '')}\n\n${text}` : text;
+    p.nums = { ...p.nums, [a]: k };
+    delete p.memos[k];
+    delete p.nums[k];
+    changed = true;
+  }
+  if (changed) write(s);
+}
+
+/** Keep each memo's stored number (order, export, other pages' lists, the memo window) in step with the page. */
+function syncNums() {
+  if (!settled) return;
+  const s = read();
+  const p = s[page()];
+  if (!p) return;
+  p.nums ??= {};
+  let changed = false;
+  for (const k of Object.keys(p.memos)) {
+    const i = indexOf(k);
+    if (i < 0 || isNum(k)) continue;
+    if (p.nums[k] !== list()[i].id) {
+      p.nums[k] = list()[i].id;
+      changed = true;
+    }
+  }
+  if (changed) write(s);
+}
 
 /** An imported page kept under its title becomes this page on its first visit (fills only slides without a memo). */
 function adopt() {
@@ -45,8 +149,13 @@ function adopt() {
   const keys = Object.keys(s).filter((k) => k.startsWith(BY_TITLE) && same(s[k].title, t));
   if (!keys.length) return;
   const p = (s[page()] ??= { title: t, memos: {} });
+  p.nums ??= {};
   for (const k of keys) {
-    for (const [id, v] of Object.entries(s[k].memos)) if (!p.memos[id]?.trim()) p.memos[id] = v;
+    for (const [id, v] of Object.entries(s[k].memos))
+      if (!p.memos[id]?.trim()) {
+        p.memos[id] = v;
+        p.nums[id] = numOf(s[k], id);
+      }
     delete s[k];
   }
   write(s);
@@ -57,14 +166,14 @@ function adopt() {
 function importMarkdown(md: string): { n: number; m: number } | null {
   const pages = parseMarkdown(md);
   const s = read();
-  const keyOf = (t: string) =>
+  const keyOfTitle = (t: string) =>
     Object.keys(s).find((k) => !k.startsWith(BY_TITLE) && same(s[k].title, t)) ??
     (same(t, title()) ? page() : (Object.keys(s).find((k) => k.startsWith(BY_TITLE) && same(s[k].title, t)) ?? BY_TITLE + t));
   let n = 0;
   let m = 0;
   for (const p of pages)
     for (const [id, v] of Object.entries(p.memos)) {
-      const old = s[keyOf(p.title)]?.memos[id];
+      const old = s[keyOfTitle(p.title)]?.memos[id];
       if (old === v) continue;
       n++;
       if (old?.trim()) m++;
@@ -75,9 +184,10 @@ function importMarkdown(md: string): { n: number; m: number } | null {
   }
   if (!confirm(fill(m ? L().importConfirm : L().importConfirmNew, { n, m }))) return null;
   for (const p of pages) {
-    const k = keyOf(p.title);
+    const k = keyOfTitle(p.title);
     const e = (s[k] ??= { title: p.title, memos: {} });
     Object.assign(e.memos, p.memos);
+    e.nums = { ...e.nums, ...p.nums };
   }
   write(s);
   return { n, m };
@@ -90,31 +200,41 @@ let field: HTMLTextAreaElement | null = null;
 let label: HTMLElement | null = null;
 let count: HTMLElement | null = null;
 let listBox: HTMLElement | null = null;
-let slideId = '';
+/** The memo in the field: its key and the number of its slide now. */
+let cur = { key: '', num: '' };
 
 const $ = <T extends HTMLElement>(sel: string) => panel!.querySelector<T>(sel)!;
 
-function show(s: Slide | undefined) {
+/** Show a slide's memo (or the given memo of it, when several memos ended up on one slide). */
+function show(s: Slide | undefined, key?: string) {
   if (!field || !label) return;
-  slideId = s?.id ?? '';
-  label.textContent = slideId ? `${L().name} ${slideId}` : L().name;
-  field.disabled = !slideId;
-  field.value = slideId ? (read()[page()]?.memos[slideId] ?? '') : '';
+  cur = s ? { key: key ?? keyOf(s), num: s.id } : { key: '', num: '' };
+  label.textContent = cur.key ? `${L().name} ${cur.num}` : L().name;
+  field.disabled = !cur.key;
+  field.value = cur.key ? (read()[page()]?.memos[cur.key] ?? '') : '';
 }
+
+/** This page's memos found on the page, in slide order: [key, slide index]. */
+const placed = () =>
+  keysOf(read()[page()])
+    .map((k) => [k, indexOf(k)] as const)
+    .filter(([, i]) => i >= 0)
+    .sort((a, b) => a[1] - b[1]);
+const curIndex = () => (cur.key && indexOf(cur.key) >= 0 ? indexOf(cur.key) : currentIndex());
 
 /** Count, ‹ › state, the list and the dots on badges / gauge ticks. */
 function refresh() {
   document.documentElement.classList.toggle('memo-on', on);
   if (!panel) return;
-  const ids = pageIds();
-  const set = new Set(ids);
+  const at = placed();
+  const set = new Set(at.map(([, i]) => list()[i].id));
   document.querySelectorAll<HTMLElement>('.slide-badge[data-slide], .gauge__sub[data-slide]').forEach((el) => {
     el.classList.toggle('has-memo', on && set.has(el.dataset.slide!));
   });
   if (count) count.textContent = String(total());
-  const cur = slideId || list()[currentIndex()]?.id || '0';
-  $<HTMLButtonElement>('[data-act="prev"]').disabled = !ids.some((id) => byId(id, cur) < 0);
-  $<HTMLButtonElement>('[data-act="next"]').disabled = !ids.some((id) => byId(id, cur) > 0);
+  const ci = curIndex();
+  $<HTMLButtonElement>('[data-act="prev"]').disabled = !at.some(([, i]) => i < ci);
+  $<HTMLButtonElement>('[data-act="next"]').disabled = !at.some(([, i]) => i > ci);
   if (listBox && !listBox.hidden) renderList();
 }
 
@@ -130,19 +250,42 @@ function follow() {
 }
 
 function save() {
-  if (!field || !slideId) return;
-  const ok = saveMemo(page(), title(), slideId, field.value);
+  if (!field || !cur.key) return;
+  const ok = saveMemo(page(), title(), cur.key, cur.num, field.value);
   panel?.classList.toggle('is-unsaved', !ok);
-  if (label) label.textContent = ok ? `${L().name} ${slideId}` : `⚠ ${L().name} ${slideId} · ${L().unsaved}`;
+  if (label) label.textContent = ok ? `${L().name} ${cur.num}` : `⚠ ${L().name} ${cur.num} · ${L().unsaved}`;
   refresh();
 }
 
-function goTo(id: string) {
-  const i = list().findIndex((s) => s.id === id);
+function goTo(key: string) {
+  const i = indexOf(key);
   if (i < 0) return;
-  show(list()[i]);
+  show(list()[i], key);
   go(i);
   refresh();
+}
+
+/** ‹ ›: the previous / next memo of this page (by slide order). */
+function step(dir: 1 | -1) {
+  const ci = curIndex();
+  const at = placed();
+  const hit = dir > 0 ? at.find(([, i]) => i > ci) : at.reverse().find(([, i]) => i < ci);
+  if (hit) goTo(hit[0]);
+}
+
+/** A memo whose block is gone joins the memo of the current slide. */
+function attach(key: string) {
+  const s = list()[currentIndex()];
+  const p = read()[page()];
+  if (!s || !p?.memos[key]) return;
+  const to = keyOf(s);
+  if (to === key || !confirm(`${L().attach} (${s.id})?`)) return;
+  const old = p.memos[to]?.replace(/\s+$/, '') ?? '';
+  saveMemo(page(), title(), to, s.id, old ? `${old}\n\n${p.memos[key]}` : p.memos[key]);
+  saveMemo(page(), title(), key, '', '');
+  show(s, to);
+  refresh();
+  sendState();
 }
 
 const firstLine = (t: string) => {
@@ -166,45 +309,55 @@ function renderList() {
     }
     listBox!.append(h);
   };
-  const row = (el: HTMLElement, id: string, text: string) => {
+  const row = (el: HTMLElement, num: string, text: string) => {
     el.className = 'memo__row';
     const a = document.createElement('span');
     a.className = 'memo__rid';
-    a.textContent = id;
+    a.textContent = num;
     const b = document.createElement('span');
     b.textContent = firstLine(text);
     el.append(a, b);
     listBox!.append(el);
     return el;
   };
+  const button = (num: string, text: string, onClick: () => void, title = '') => {
+    const b = row(document.createElement('button'), num, text) as HTMLButtonElement;
+    b.type = 'button';
+    if (title) b.title = title;
+    b.addEventListener('click', onClick);
+    return b;
+  };
   const here = s[page()];
   head(l.thisPage);
-  const ids = idsOf(here?.memos);
-  if (!ids.length) {
+  const at = placed();
+  if (!at.length) {
     const p = document.createElement('p');
     p.className = 'memo__empty';
     p.textContent = l.empty;
     listBox.append(p);
   }
-  for (const id of ids) {
-    const b = row(document.createElement('button'), id, here!.memos[id]) as HTMLButtonElement;
-    b.type = 'button';
-    if (id === slideId) b.setAttribute('aria-current', 'true');
-    b.addEventListener('click', () => goTo(id));
+  for (const [k, i] of at) {
+    const b = button(list()[i].id, here!.memos[k], () => goTo(k));
+    if (k === cur.key) b.setAttribute('aria-current', 'true');
+  }
+  const lost = keysOf(here).filter((k) => indexOf(k) < 0);
+  if (lost.length) {
+    head(l.lost);
+    for (const k of lost) button(numOf(here, k), here!.memos[k], () => attach(k), l.attach);
   }
   for (const [key, p] of Object.entries(s)) {
     if (key === page()) continue;
-    const pids = idsOf(p.memos);
-    if (!pids.length) continue;
+    const keys = keysOf(p);
+    if (!keys.length) continue;
     const away = key.startsWith(BY_TITLE);
     head(p.title, away ? l.notVisited : '');
-    for (const id of pids) {
+    for (const k of keys) {
       if (away) {
-        row(document.createElement('span'), id, p.memos[id]);
+        row(document.createElement('span'), numOf(p, k), p.memos[k]);
         continue;
       }
-      const a = row(document.createElement('a'), id, p.memos[id]) as HTMLAnchorElement;
-      a.href = hrefOf(key, id)!;
+      const a = row(document.createElement('a'), numOf(p, k), p.memos[k]) as HTMLAnchorElement;
+      a.href = hrefOf(key, numOf(p, k))!;
     }
   }
 }
@@ -380,12 +533,8 @@ function build() {
     if (act === 'close') set(false);
     else if (act === 'pop') openWin(true, viewerPref());
     else if (act === 'view-win') openWin(false, true);
-    else if (act === 'prev' || act === 'next') {
-      const cur = slideId || list()[currentIndex()]?.id || '0';
-      const ids = pageIds();
-      const id = act === 'next' ? ids.find((x) => byId(x, cur) > 0) : ids.reverse().find((x) => byId(x, cur) < 0);
-      if (id) goTo(id);
-    } else if (act === 'list' || act === 'more') drawer(act);
+    else if (act === 'prev' || act === 'next') step(act === 'next' ? 1 : -1);
+    else if (act === 'list' || act === 'more') drawer(act);
     else if (act === 'import') drawer('import');
     else if (act === 'copy') copy(b, exportMarkdown());
     else if (act === 'copy-page') copy(b, exportMarkdown(page()));
@@ -397,9 +546,10 @@ function build() {
       const r = importMarkdown(src.value);
       if (!r) return;
       adopt();
+      migrate();
       src.value = '';
       drawer('list');
-      show(list().find((s) => s.id === slideId));
+      show(list()[curIndex()]);
       refresh();
       flash($<HTMLButtonElement>('[data-act="list"]'), fill(l.imported, { n: r.n }));
     } else if (act === 'clear') {
@@ -479,8 +629,9 @@ function quote() {
   };
   if (winEditor) {
     // the editor is in the memo window: write the store here; the window shows that slide with its new text
-    saveMemo(page(), title(), s.id, join(read()[page()]?.memos[s.id] ?? ''));
-    post({ t: 'quote', host: hostId, slide: s.id });
+    const key = keyOf(s);
+    saveMemo(page(), title(), key, s.id, join(read()[page()]?.memos[key] ?? ''));
+    post({ t: 'quote', host: hostId, key, num: s.id });
     getSelection()?.removeAllRanges();
     refresh();
     return;
@@ -530,7 +681,12 @@ const post = (m: LinkMsg) => channel?.postMessage(m);
 function sendState() {
   if (!on || !channel) return;
   const s = list()[currentIndex()];
-  post({ t: 'state', host: hostId, page: page(), title: title(), slide: s?.id ?? '', lang: document.documentElement.lang });
+  const at: Record<string, number> = {};
+  for (const [k, i] of placed()) at[k] = i;
+  post({
+    t: 'state', host: hostId, page: page(), title: title(), key: s ? keyOf(s) : '', num: s?.id ?? '', idx: currentIndex(), at,
+    lang: document.documentElement.lang,
+  });
 }
 const viewerPref = () => {
   try {
@@ -588,7 +744,7 @@ function onLink(m: LinkMsg) {
     setWinEditor(m.editor);
   } else if (m.t === 'ask') sendState();
   else if (m.t === 'key') pageStep(m.dir);
-  else if (m.t === 'go') goTo(m.id);
+  else if (m.t === 'go') goTo(m.key);
   else if (m.t === 'open') {
     const u = new URL(m.href, location.href);
     if (u.origin === location.origin && u.pathname.startsWith(import.meta.env.BASE_URL)) location.assign(u.href);
@@ -685,7 +841,20 @@ export function initMemo() {
     }
   });
   document.addEventListener('checkpoint:change', follow);
-  document.addEventListener('slides:change', follow);
+  document.addEventListener('slides:change', () => {
+    syncNums();
+    follow();
+  });
+  // the numbering settles once lazy figures have mounted: then old number memos move to their anchors
+  const settle = () =>
+    setTimeout(() => {
+      settled = true;
+      migrate();
+      syncNums();
+      if (on) follow();
+    }, 2500);
+  if (document.readyState === 'complete') settle();
+  else addEventListener('load', settle, { once: true });
   document.addEventListener('slides:numbers', refresh); // badges were rebuilt
   // backup save when the page goes away or to the background (input already saved each keystroke)
   const flush = () => on && document.activeElement === field && save();
@@ -700,8 +869,9 @@ export function initMemo() {
       on = e.newValue === '1';
       apply();
     } else if ((e.key === KEY_DATA || e.key === null) && on) {
-      if (document.activeElement !== field) show(list().find((s) => s.id === slideId) ?? list()[currentIndex()]);
+      if (document.activeElement !== field) show(list()[curIndex()], cur.key || undefined);
       refresh();
+      sendState(); // the memo window's ‹ › and "not found" marks
     }
   });
 }

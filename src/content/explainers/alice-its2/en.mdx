@@ -8,22 +8,42 @@ title: "ALICE ITS2 and the ALPIDE chip"
 summary: "Monolithic active pixel sensors (MAPS)"
 ---
 
+{/* @m:6povz */}
+
 <Walkthrough scene="sc.walkthrough-maps" experiment="ALICE ITS2 (ALPIDE chip)" also="Same principle: STAR's MAPS vertex detector, the CBM micro-vertex detector, and ALICE's next-generation ITS3.">
+
+  {/* @m:o5vx9 */}
+
   <Step state="goal" kind="goal">
     Make a very thin, very light tracker, so that particles are barely disturbed on their way out, for a low price over many square metres.
   </Step>
+
+  {/* @m:gm7k4 */}
+
   <Step state="epi-layer" kind="signal">
     The sensor is a thin, lightly doped layer grown on top of a silicon chip, about 25 micrometres thick. Particles make pairs inside that layer.
   </Step>
+
+  {/* @m:hxr3c */}
+
   <Step state="collect" kind="signal">
     Part of the layer has only a weak field. The pairs spread by diffusion until they reach the small collection electrode, and are then collected. It is slower than drift, but plenty fast for this use.
   </Step>
+
+  {/* @m:o6o2i */}
+
   <Step state="in-pixel" kind="signal">
     On the same chip, in the same pixel, are an amplifier, a discriminator and a memory cell. The circuits are protected from the charge by a deep well, so they do not steal it.
   </Step>
+
+  {/* @m:lbtyy */}
+
   <Step state="readout" kind="readout">
     Only the addresses of the pixels that fired leave the chip. Nothing else is sent, so the power per area stays low enough to cool with air or a little water.
   </Step>
+
+  {/* @m:fftuw */}
+
   <Step state="trick" kind="trick">
     Sensor and electronics are the same piece of silicon, made in a standard chip factory. No bump bonds, so the chip can be thinned to about 50 micrometres, and a whole detector costs far less.
   </Step>

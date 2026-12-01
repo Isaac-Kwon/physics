@@ -5,6 +5,8 @@ import { getLangFromUrl, localizePath, useT } from '../../i18n';
 
 interface Props {
   id: string;
+  /** Memo anchor (src/lib/remark-memo-anchors.mjs). */
+  'data-m'?: string;
 }
 const lang = getLangFromUrl(Astro.url);
 const t = useT(lang);
@@ -15,7 +17,7 @@ const href = link.live ? localizePath(lang, `/${link.to.topic}/#${link.to.layer}
 const Tag = href ? 'a' : 'div';
 ---
 
-<aside class="bridge-wrap" data-bridge={link.id}>
+<aside class="bridge-wrap" data-bridge={link.id} data-m={Astro.props['data-m']}>
   <Tag class:list={['bridge', { 'bridge--soon': !href }]} href={href} style={`--bridge-accent:${accentCss(link.to.topic)}`}>
     <span class="bridge__title">{t('connections.bridge.more', { topic: title })}</span>: <span class="bridge__reason">{link.reason[lang]}</span>
     {href ? <span aria-hidden="true"> →</span> : <em class="bridge__soon"> ({t('connections.bridge.soon')})</em>}

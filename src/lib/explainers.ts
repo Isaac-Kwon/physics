@@ -33,7 +33,9 @@ export const placeId = (e: Explainer) => (e.data.leading ? e.data.layer : e.data
 export const placeHref = (lang: Lang, e: Explainer) => localizePath(lang, `/${e.data.topic}/#${placeId(e)}`);
 
 /** The block is a <Walkthrough> (its head carries the anchor and the link) rather than a bare <Scene>. */
-export const isWalkthrough = (e: Explainer) => /^\s*<Walkthrough\b/.test(e.body ?? '');
+export const isWalkthrough = (e: Explainer) => /^\s*<Walkthrough\b/.test(stripAnchors(e.body ?? ''));
+/** MDX source without its memo anchors `{/* @m:… *\/}` (src/lib/remark-memo-anchors.mjs). */
+export const stripAnchors = (body: string) => body.replace(/\{\/\*\s*@m:[a-z0-9]+\s*\*\/\}/g, '');
 
 /** Where a component is rendered: a topic page (/topic/), an explainer page (/topic/slug/), or elsewhere. */
 export function pageKind(url: URL): { kind: 'topic' | 'explainer' | 'other'; topic?: TopicId; slug?: string } {

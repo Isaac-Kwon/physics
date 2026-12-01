@@ -43,42 +43,87 @@ draft: true
 ---
 
 <Layer id="hook">
+
+  {/* @m:0s0bo */}
+
   <Scene id="sig.hook">
+
+    {/* @m:83r8i */}
+
     <Step state="hits">This is all a detector sees of a collision. Not particles, but hits. Each dot is one sensor that registered a signal.</Step>
+
+    {/* @m:oo0t7 */}
+
     <Step state="pileup">At the LHC, dozens of proton pairs collide in the same instant. Their hits all land on top of each other.</Step>
+
+    {/* @m:fls28 */}
+
     <Step state="stream">Twenty-five nanoseconds later, the next bunches of protons cross. Then the next. Up to forty million times a second.</Step>
+
+    {/* @m:nrjb0 */}
+
     <Step state="keep">Fewer than one crossing in ten thousand can be kept. The choice must be made within microseconds. Whatever is not kept is gone for good.</Step>
   </Scene>
 
+  {/* @m:g7fne */}
+
   <BigNumber value={40} unit="terabytes per second" approx caption="What a large LHC detector would have to write if it kept everything: about a megabyte per crossing, forty million crossings a second. What actually reaches storage is a few gigabytes per second." />
 
+  {/* @m:m9fon */}
+
   The [Detectors](../detectors/) page shows how a particle leaves a trace in matter. This page starts where that one ends, with a small electrical pulse. Five steps turn it into physics: shape the pulse, turn it into numbers, decide whether to keep it, rebuild the particles, and store the result where thousands of people can analyse it.
+
+  {/* @m:3rxul */}
 
   <Bridge id="sig-hook-to-det-measurement" />
 </Layer>
 
 <Layer id="pulse">
+
+  {/* @m:7g7ec */}
+
   Start with one sensor and one particle.
 
+  {/* @m:bxt61 */}
+
   <Scene id="sig.pulse">
+
+    {/* @m:j2nkj */}
+
     <Step state="current">
       A charged particle crosses a thin silicon sensor and frees about 22,000 electrons. While they move to the electrodes, a tiny current flows for a few nanoseconds. The total charge is about 3.5 femtocoulombs.
     </Step>
+
+    {/* @m:1xw09 */}
+
     <Step state="preamp">
       That is far too little to send down a cable. A **charge amplifier**, right next to the sensor, collects it on a tiny capacitor. Its output jumps by a voltage proportional to the charge.
     </Step>
+
+    {/* @m:8yae3 */}
+
     <Step state="shaper">
       A **shaper** then turns the step into a smooth bump, a few tens of nanoseconds long. Its height still measures the charge. Its length sets how soon the channel is ready for the next particle.
     </Step>
+
+    {/* @m:k67f3 */}
+
     <Step state="noise">
       Every amplifier also adds **noise**, random wiggles from the thermal motion of electrons. In a good silicon channel the noise is worth about a thousand electrons or less. The signal stands well above it.
     </Step>
+
+    {/* @m:a3dls */}
+
     <Step state="threshold">
       A comparator, the **discriminator**, asks one question: is the bump higher than a threshold? Set the threshold about five times above the noise. Then noise almost never crosses it, and a real particle almost always does.
     </Step>
   </Scene>
 
+  {/* @m:11nxk */}
+
   The same chain serves every kind of sensor. A gas wire or a photomultiplier gives a larger pulse to begin with, but it is still amplified, shaped and compared with a threshold. Why the current flows while the charges are moving, and not only when they arrive, is explained on the [Semiconductor Detectors](../semiconductor-detectors/#mechanism) page.
+
+  {/* @m:6rytw */}
 
   <Deeper title="The shaped pulse and the noise threshold, in numbers">
     A charge amplifier with feedback capacitance $C_f$ turns a charge $Q$ into a voltage step $V = Q/C_f$. For $Q = 3.5$ fC and $C_f = 0.1$ pF that is 35 mV. One differentiating (CR) and one integrating (RC) stage with the same time constant $\tau$ turn the step into
@@ -90,32 +135,59 @@ draft: true
     For Gaussian noise of width $\sigma$, the chance that one sample exceeds $5\sigma$ is about $3\times 10^{-7}$. Even with $10^8$ channels that is only some tens of noise hits per crossing, against thousands of real ones. How the noise depends on the shaping time and the sensor capacitance is worked out on the Semiconductor Detectors page.
   </Deeper>
 
+  {/* @m:iznpr */}
+
   <Bridge id="sig-pulse-to-sc-mechanism" />
 </Layer>
 
 <Layer id="digitize">
+
+  {/* @m:r2975 */}
+
   A threshold says yes or no. Often we also want to know how much, and when. That is the job of the digitizers.
 
+  {/* @m:67dyu */}
+
   <Scene id="sig.digitize">
+
+    {/* @m:ombua */}
+
     <Step state="sample">
       **Sampling.** An analogue-to-digital converter (ADC) measures the voltage at fixed instants, here every 25 nanoseconds, in step with the collider's clock. Each measurement becomes a whole number, counted in ADC counts. A 12-bit ADC has 4096 levels.
     </Step>
+
+    {/* @m:kymvw */}
+
     <Step state="amplitude">
       **How much.** A few samples around the peak are enough. The shape of the pulse is known in advance, so a weighted sum of the samples gives its height with less noise than any single sample. The height is proportional to the charge, and so to the deposited energy.
     </Step>
+
+    {/* @m:p1583 */}
+
     <Step state="time">
       **When.** A time-to-digital converter (TDC) records when the pulse crosses a threshold, in steps of tens of picoseconds. But a large pulse crosses earlier than a small one that started at the same moment. This *time walk* is corrected with the measured amplitude. The peak itself comes at the same time for every height.
     </Step>
+
+    {/* @m:9meh4 */}
+
     <Step state="pedestal">
       **The zero point.** With no particle at all, an ADC does not read zero. Each channel reads its own baseline, the *pedestal*, plus noise. Pedestals are measured in events with no beam and subtracted. The width of a channel's pedestal is its noise.
     </Step>
+
+    {/* @m:70vda */}
+
     <Step state="zero-suppression">
       **Throwing away the zeros.** In one crossing, most channels see nothing. So the electronics send only the channels above a threshold, each with its address. Often fewer than one channel in a hundred is hit, so this alone shrinks the data by a large factor.
     </Step>
+
+    {/* @m:2u7j2 */}
+
     <Step state="calibration">
       **Making channels agree.** No two channels have exactly the same gain. A known charge, injected through a small test capacitor, measures each one. Later, physics does better: the known mass of the Z boson, decaying into two electrons, fixes the energy scale of a whole calorimeter.
     </Step>
   </Scene>
+
+  {/* @m:12z6b */}
 
   <Deeper title="Optimal filtering and dynamic range">
     With samples $S_i$ and pedestal $p$, the amplitude $A$ and the time offset $t$ are estimated as weighted sums,
@@ -129,28 +201,53 @@ draft: true
 </Layer>
 
 <Layer id="trigger">
+
+  {/* @m:f65bh */}
+
   Even with zeros removed, one crossing is about a megabyte. Forty million of them every second cannot be kept. The <Term id="trigger">trigger</Term> decides which ones are, in two stages.
 
+  {/* @m:jkxok */}
+
   <Scene id="sig.trigger">
+
+    {/* @m:apxda */}
+
     <Step state="pipeline">
       **Wait on a conveyor belt.** A decision takes time, so every channel keeps its data in a *pipeline*: a memory with one cell per crossing that moves along like a conveyor belt. In CMS it holds 128 crossings, 3.2 microseconds. The decision for a crossing arrives exactly when its cell reaches the end. Accepted, the data are copied out. Rejected, the cell is overwritten.
     </Step>
+
+    {/* @m:ejkkj */}
+
     <Step state="level1">
       **Level 1, in hardware.** Meanwhile a coarse copy of the calorimeter and muon data goes to custom electronics built from programmable chips (FPGAs). They sum energies in large towers and look for an energetic electron, photon, jet or muon above a threshold. Level 1 accepts about one crossing in 400, from 40 MHz down to about 100 kHz.
     </Step>
+
+    {/* @m:i2275 */}
+
     <Step state="building">
       **Building the event.** The data of one accepted crossing are spread over hundreds of readout boards, each serving one part of the detector. Every board sends its fragment, labelled with the crossing number, through a large network switch. One computer gathers all the fragments with the same number into a single event.
     </Step>
+
+    {/* @m:4sas8 */}
+
     <Step state="farm">
       **The high-level trigger, in software.** Complete events go to a farm of tens of thousands of processor cores. Each event gets a fraction of a second on one core, enough to reconstruct tracks and refine energies, with the same kind of software used offline. Roughly one event in fifty to a hundred is kept: one to a few thousand per second.
     </Step>
+
+    {/* @m:pmm0d */}
+
     <Step state="funnel">
       **The whole funnel.** On a logarithmic scale: 40 million crossings per second in, about 100,000 after level 1, about a thousand to disk. In data volume: tens of terabytes per second if everything were read, about a hundred gigabytes per second through the event builder, and a few gigabytes per second to storage.
     </Step>
+
+    {/* @m:vehp6 */}
+
     <Step state="streaming">
       **Or read everything.** Not every experiment needs a hardware first level. When the interesting events are common, or too subtle for a quick decision, it is better to read out everything. Each hit carries a time stamp, and software sorts the stream into collisions afterwards. Since Run 3 began in 2022, ALICE reads out continuously and compresses the data in real time, and LHCb runs a trigger made entirely of software, its first stage on graphics cards. The price is moving far more data, much faster.
     </Step>
   </Scene>
+
+  {/* @m:h7uf2 */}
 
   <Deeper title="Latency, dead time and the size of the farm">
     The pipeline must be as long as the level-1 latency: $3.2\ \mu\text{s} / 25\ \text{ns} = 128$ cells. The clock runs at 40 MHz, but the LHC ring has 3564 bunch slots and only about 2500 to 2800 of them are filled, so the mean crossing rate is about 30 MHz.
@@ -160,34 +257,61 @@ draft: true
     After an accept, parts of the front end are busy for a time $\tau$ and cannot take another. For random accepts at rate $R$, the fraction of time lost (dead time) is $R\tau/(1+R\tau)$. Buffers smooth out bursts, and simple rules such as "no more than a few accepts in any hundred crossings" keep the dead time at the per-cent level. Very common kinds of event are kept only in a fixed fraction, say one in a thousand: they are *prescaled*.
   </Deeper>
 
+  {/* @m:1szjd */}
+
   Either way, the trigger is part of the measurement. What it throws away can never be studied, so its choices encode what the experiment is looking for, and its efficiency must be measured as carefully as any detector's.
 </Layer>
 
 <Layer id="reconstruction">
+
+  {/* @m:hrclr */}
+
   What reaches the disk is still a list of channel numbers and values. Reconstruction turns it into particles. The figure follows one simulated event in the plane perpendicular to the beam.
+
+  {/* @m:rzqz2 */}
 
   <Figure kind="simulated" caption="A simulated toy event in a schematic barrel detector, seen along the beam: tracker layers, calorimeters and muon chambers. Not to scale.">
     <Scene id="sig.reconstruction">
+
+      {/* @m:w4x5e */}
+
       <Step state="hits">
         **Hits.** Start from the stored event: a few thousand hits in the tracker layers and energies in calorimeter cells. A map turns each channel address into a position in space. First, two sets of constants are applied: alignment, where each sensor really sits, to a few micrometres, and calibration, what each channel's gain really is.
       </Step>
+
+      {/* @m:eqoci */}
+
       <Step state="clusters">
         **Clusters.** A particle usually fires two or three neighbouring pixels or strips. They are grouped into a cluster, and the charge-weighted centre gives a point finer than one pixel. In the calorimeter, cells around a local maximum are grouped the same way into an energy cluster.
       </Step>
+
+      {/* @m:7q26o */}
+
       <Step state="seeds">
         **Seeds.** Track finding starts from three points in the innermost layers that could lie on one helix pointing back to the beam. Three points fix a circle, and so a first guess of the momentum and direction. Most combinations are wrong. They are dropped as soon as they point nowhere sensible.
       </Step>
+
+      {/* @m:z7n2l */}
+
       <Step state="tracks">
         **Tracks.** Each seed is extended outward, layer by layer. A Kalman filter predicts where the track should cross the next layer, picks the nearest hit in a small window, and updates its estimate. At the end, all the hits are fitted together. The curvature gives the momentum, the direction of the bend the charge.
       </Step>
+
+      {/* @m:6etuf */}
+
       <Step state="vertices">
         **Vertices.** Seen from the side, tracks are extended back to the beam line. Where several meet, there was a collision: a vertex. With dozens of collisions per crossing there are dozens of vertices, spread over some ten centimetres. A few tracks that meet a few millimetres away from all of them come from the decay of a long-lived particle, such as a B hadron.
       </Step>
+
+      {/* @m:rfhsv */}
+
       <Step state="objects">
         **Particles.** Finally the pieces are combined. A track ending in an electromagnetic cluster of matching energy is an electron. A cluster with no track is a photon. A track that reaches the muon chambers is a muon. Tracks and clusters in the hadron calorimeter are hadrons. Using every subdetector this way is called *particle flow*. Sprays of particles are grouped into jets, and any imbalance in the plane gives the missing momentum.
       </Step>
     </Scene>
   </Figure>
+
+  {/* @m:sc2df */}
 
   <Deeper title="The Kalman filter in a few lines">
     The track state at layer $k$ is a vector $\mathbf{x}_k$ of five helix parameters with covariance $C_k$. **Predict** to the next layer with the track model $F$, adding the expected multiple scattering $Q$:
@@ -201,25 +325,43 @@ draft: true
     The result is the same as a least-squares fit to all points, but it is built up one point at a time. So the filter can choose between candidate hits as it goes, and it includes the scattering in the material in a natural way.
   </Deeper>
 
+  {/* @m:od3e4 */}
+
   Reconstruction is the most expensive step in computing. As collisions pile up, the number of possible hit combinations grows much faster than the number of particles, so track finding dominates the time. The same software runs on simulated events, so that the two can be compared.
+
+  {/* @m:um0eu */}
 
   <Bridge id="sig-reco-to-hi-detection" />
 </Layer>
 
 <Layer id="storage">
+
+  {/* @m:4sde0 */}
+
   <Figure kind="schematic" caption="Schematic: event sizes of the data formats on a logarithmic scale, the tiers of the computing grid, and an analysis histogram. Sizes and counts are orders of magnitude.">
     <Scene id="sig.data-flow">
+
+      {/* @m:3xwwm */}
+
       <Step state="tiers">
         **Formats that shrink.** The raw data, about a megabyte per event, are kept for good: they can always be reconstructed again with better calibration. Reconstruction writes a summary that keeps only the physics objects, a few hundred kilobytes. Most analyses use smaller formats still, from tens of kilobytes down to about a kilobyte per event, holding only the quantities they need. A year of running, about ten billion events, then fits on a few disks instead of a data centre.
       </Step>
+
+      {/* @m:3o8ii */}
+
       <Step state="grid">
         **A grid of computers.** No single centre can hold or process all of this. The Worldwide LHC Computing Grid links about 170 centres in more than 40 countries. The Tier-0 at CERN stores the first copy of the raw data and runs the first reconstruction, within about two days. About a dozen large Tier-1 centres, among them KISTI in Daejeon and CNAF in Bologna, keep a second copy and reprocess it. Over a hundred Tier-2 centres at universities and laboratories run simulation and analysis.
       </Step>
+
+      {/* @m:x4n96 */}
+
       <Step state="analysis">
         **Analysis.** An analyst selects events, for example those with two energetic photons, computes a quantity such as their combined mass, and fills a histogram. A new particle shows up as a small bump on a smooth background. Simulation is used for whole distributions, not single events: it predicts the shape of the background and of a signal, and parameters are varied until prediction and data can be compared.
       </Step>
     </Scene>
   </Figure>
+
+  {/* @m:t6knw */}
 
   <Deeper title="How much data, and how small an analysis format">
     At 1 to 3 kHz for about $5\times 10^6$ seconds of collisions a year, an experiment records of order $10^{10}$ events, about 10 PB of raw data a year. The same events in a format of 1 kB take about 10 TB. All LHC experiments together write of order a hundred petabytes a year, and the grid stores of order an exabyte (a billion gigabytes), as of 2025.
@@ -227,9 +369,15 @@ draft: true
     The analysis itself is a chain of selections, each a cut on reconstructed quantities, followed by a fit of the histogram with a background shape and a signal shape. The significance of a bump is judged against the expected fluctuations of the background, not by eye.
   </Deeper>
 
+  {/* @m:htg6f */}
+
   **What is changing.** The High-Luminosity LHC, planned for around 2030, will bring up to 200 collisions per crossing. Level 1 will accept up to about a million crossings per second, with a latency of about 10 microseconds, and in CMS it will use tracker data for the first time. Software triggers are moving onto graphics cards, and more analysis is done in real time, keeping the reconstructed objects instead of the raw data. Machine learning is used at nearly every stage, from the level-1 hardware to the final selection.
 
+  {/* @m:xf6e0 */}
+
   Much of the data eventually becomes public. The CERN Open Data portal offers real LHC events with the software to analyse them: the same chain as on this page, from stored hits to a histogram.
+
+  {/* @m:lfblt */}
 
   This page uses simplified pictures and no real data. For detail, start with the textbooks and papers in the references below.
 </Layer>

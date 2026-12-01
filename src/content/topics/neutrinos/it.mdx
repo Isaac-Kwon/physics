@@ -44,59 +44,118 @@ draft: true
 ---
 
 <Layer id="hook">
+
+  {/* @m:20jke */}
+
   <Scene id="nu.hook" mode="scrub">
+
+    {/* @m:fht6v */}
+
     <Step state="dark">Sessanta miliardi di fantasmi stanno attraversando la tua unghia.</Step>
+
+    {/* @m:h4b5z */}
+
     <Step state="sun">Hanno lasciato il Sole otto minuti fa.</Step>
+
+    {/* @m:b4exj */}
+
     <Step state="through-earth">La notte non li ferma. Per loro l'intera Terra è trasparente.</Step>
+
+    {/* @m:2amy7 */}
+
     <Step state="thumbnail">In una vita, solo qualche migliaio urterà un atomo del tuo corpo.</Step>
   </Scene>
+
+  {/* @m:q3xhe */}
+
   <BigNumber value={6e10} unit="neutrini per cm² al secondo" approx caption="Neutrini solari che attraversano ogni secondo una superficie grande quanto la tua unghia." />
 </Layer>
 
 <Layer id="ghost">
+
+  {/* @m:7e4hp */}
+
   <Primer id="standard-model" />
 
+  {/* @m:t5x3n */}
+
   <Scene id="nu.beta-decay">
+
+    {/* @m:f1hcb */}
+
     <Step state="missing-energy">
       Nel 1930 il decadimento beta sembrava sbagliato. Un nucleo emette un elettrone, ma gli elettroni escono con un'intera gamma di energie, come se parte dell'energia sparisse.
     </Step>
+
+    {/* @m:9dtiu */}
+
     <Step state="neutrino">
       Wolfgang Pauli lo chiamò un «rimedio disperato»: una seconda particella, invisibile, porta via l'energia mancante. Fu catturata solo nel 1956, accanto a un reattore nucleare. Noi la chiamiamo <Term id="neutrino">neutrino</Term>.
     </Step>
   </Scene>
 
+  {/* @m:q8yui */}
+
   <Scene id="nu.flavours">
+
+    {/* @m:aaat5 */}
+
     <Step state="three">
       I neutrini esistono in tre sapori: elettronico, muonico e tauonico, ciascuno partner del leptone carico con lo stesso nome. Un neutrino nato insieme a un elettrone è un neutrino elettronico.
     </Step>
+
+    {/* @m:mzjyw */}
+
     <Step state="neutral">
       Un neutrino non ha carica elettrica né carica di colore. Soltanto la forza debole, e la gravità, possono toccarlo. La sua massa non è nulla, ma è inferiore a un milionesimo di quella dell'elettrone.
     </Step>
   </Scene>
 
+  {/* @m:ai8hk */}
+
   <Primer id="weak-interaction" />
 
+  {/* @m:hh193 */}
+
   <Scene id="nu.oscillation">
+
+    {/* @m:3j2o7 */}
+
     <Step state="produce">
       Un neutrino nasce con un sapore ben definito. Per esempio, un neutrino elettronico prodotto nel Sole.
     </Step>
+
+    {/* @m:yxopk */}
+
     <Step state="fly">
       Lungo il percorso, il sapore cambia. Elettronico, poi muonico, poi di nuovo elettronico, come se la particella non riuscisse a decidersi. È l'<Term id="neutrino-oscillation">oscillazione dei neutrini</Term>, ed è possibile solo se i neutrini hanno massa.
     </Step>
+
+    {/* @m:1qlm4 */}
+
     <Step state="detect">
       Al rivelatore, la probabilità di trovare ciascun sapore dipende da due cose: la distanza percorsa dal neutrino e la sua energia.
     </Step>
   </Scene>
 
+  {/* @m:euh3j */}
+
   <Widget name="Oscillation" />
+
+  {/* @m:3vx2g */}
 
   <Figure kind="schematic" caption="Schema: la probabilità che un neutrino muonico sia ancora muonico, in funzione della distanza divisa per l'energia, dalla formula a due sapori con parametri arrotondati.">
     <Scene id="nu.oscillation">
+
+      {/* @m:rwphb */}
+
       <Step state="probability-plot">
         La probabilità oscilla ripetutamente tra 1 e un valore più basso. Per una data energia, il primo minimo si trova a una distanza ben precisa.
       </Step>
     </Scene>
   </Figure>
+
+  {/* @m:u4n3g */}
 
   <Deeper title="La formula di oscillazione a due sapori">
     Per due sapori mescolati da un angolo $\theta$, con differenza dei quadrati delle masse $\Delta m^2$, la probabilità che un neutrino di sapore $\alpha$ venga trovato con sapore $\beta$ dopo una distanza $L$ è
@@ -106,64 +165,120 @@ draft: true
     con $\Delta m^2$ in eV², $L$ in km ed $E$ in GeV. Per i neutrini atmosferici, $\Delta m^2 \approx 2.5\times10^{-3}$ eV² e il mescolamento è quasi massimo, quindi la prima conversione completa avviene a $L/E \approx 500$ km/GeV. Per esempio, neutrini da 1 GeV richiedono circa 500 km. I neutrini reali hanno tre sapori e tre masse, il che aggiunge un terzo angolo di mescolamento e una fase. L'immagine a due sapori è una buona approssimazione vicino a ciascun massimo di oscillazione.
   </Deeper>
 
+  {/* @m:zgfnd */}
+
   <Scene id="nu.oscillation">
+
+    {/* @m:1qdxj */}
+
     <Step state="solar-deficit">
       Negli anni Sessanta Raymond Davis Jr. contò solo circa un terzo dei neutrini elettronici che il Sole avrebbe dovuto inviare. Avevano cambiato sapore lungo il cammino. Super-Kamiokande (1998) e SNO (2001–02) lo confermarono. Il premio Nobel 2015 ha onorato la scoperta.
     </Step>
   </Scene>
 
+  {/* @m:i33m9 */}
+
   Oggi le oscillazioni si misurano anche con neutrini prodotti apposta, di cui sono noti la distanza e l'energia. La figura successiva segue uno di questi esperimenti, DUNE, dall'acceleratore del Fermilab vicino a Chicago fino al rivelatore nel Sud Dakota. Trascina la figura per ruotarla.
+
+  {/* @m:2rfdu */}
 
   <Explainer id="long-baseline" />
 
+  {/* @m:u1pgu */}
+
   Un percorso più lungo non è l'unica strada. Il fascio giapponese è puntato su Kamioka, ma non si ferma lì: continua ad allargarsi sotto il mare e raggiunge la Corea, dove un secondo rivelatore potrebbe raccoglierlo al secondo massimo di oscillazione. Quel rivelatore, KNO, per ora è solo una proposta: la figura successiva mostra l'idea, non un esperimento.
+
+  {/* @m:24hzg */}
 
   <Explainer id="kno" />
 </Layer>
 
 <Layer id="sources">
+
+  {/* @m:u49tz */}
+
   <Scene id="nu.sources">
+
+    {/* @m:c0d2n */}
+
     <Step state="cosmic-background">
       I più deboli sono i neutrini relitti del Big Bang, circa 100 per centimetro cubo per ciascun sapore. La loro energia è una frazione di millielettronvolt. Nessuno li ha ancora rivelati.
     </Step>
+
+    {/* @m:pntnh */}
+
     <Step state="geo-reactor">
       Poi, alla scala del MeV: gli antineutrini dai decadimenti radioattivi di uranio e torio all'interno della Terra e dai reattori nucleari. Un reattore ne produce circa 2 × 10²⁰ al secondo per ogni gigawatt di potenza termica. Sono i più facili da catturare con una sorgente nota.
     </Step>
+
+    {/* @m:w1tz3 */}
+
     <Step state="sun">
       Il Sole brucia idrogeno in elio e rilascia neutrini elettronici. La reazione principale, la fusione protone-protone, ne dà di più ma alle energie più basse (sotto 0,5 MeV). Un ramo raro che coinvolge il boro-8 ne dà pochi, ma fino a 15 MeV.
     </Step>
+
+    {/* @m:dus9j */}
+
     <Step state="supernova">
       Una stella che collassa libera circa il 99% della sua energia sotto forma di neutrini, ciascuno di alcune decine di MeV. Nel 1987 ne furono catturati una ventina dalla supernova SN1987A, in un lampo di 10 secondi, ore prima dell'arrivo della luce.
     </Step>
+
+    {/* @m:n2u68 */}
+
     <Step state="atmosphere">
       I raggi cosmici colpiscono l'aria e producono pioni e muoni, i cui decadimenti danno neutrini da circa 0,1 GeV in su. Arrivano da ogni direzione: dall'alto dopo 20 km di aria, dal basso dopo aver attraversato fino a 13.000 km di Terra.
     </Step>
+
+    {/* @m:ncrqa */}
+
     <Step state="accelerator">
       Gli acceleratori producono fasci: si fanno urtare protoni contro un bersaglio, si raccolgono i pioni e li si lascia decadere. Il fascio può essere puntato verso un rivelatore a centinaia di chilometri di distanza, con energie di alcuni GeV.
     </Step>
+
+    {/* @m:4sah4 */}
+
     <Step state="astro">
       I più energetici, da acceleratori cosmici molto al di fuori della nostra Galassia, raggiungono da TeV a PeV, un milione di volte oltre i fasci. Sono rari e conservano la direzione della loro sorgente.
     </Step>
   </Scene>
 
+  {/* @m:bhj95 */}
+
   <Figure kind="schematic" caption="Schema: dove si colloca ciascuna sorgente di neutrini su un asse di energia (logaritmico). Le posizioni sono approssimate; le altezze verticali non hanno alcun significato.">
     <Scene id="nu.sources">
+
+      {/* @m:yzjgz */}
+
       <Step state="overview">
         Venti ordini di grandezza in energia, dai neutrini relitti agli acceleratori cosmici. Nessun rivelatore, da solo, ne copre più di pochi.
       </Step>
     </Scene>
   </Figure>
 
+  {/* @m:qxnbg */}
+
   <Scene id="nu.interactions">
+
+    {/* @m:wn8bq */}
+
     <Step state="cc">
       Un neutrino può interagire in due modi. In un'interazione a <strong>corrente carica</strong> cede una carica elettrica e si trasforma nel suo partner carico: un neutrino elettronico in un elettrone, un neutrino muonico in un muone. La particella carica è ciò che vediamo, e ci dice il sapore.
     </Step>
+
+    {/* @m:xa6ly */}
+
     <Step state="nc">
       In un'interazione a <strong>corrente neutra</strong> il neutrino rimbalza, lascia un po' di energia e se ne va ancora neutrino. Funziona per tutti i sapori, quindi non permette di distinguerli. È più difficile da vedere.
     </Step>
+
+    {/* @m:fcbrs */}
+
     <Step state="targets">
       Tre bersagli importanti. Un <strong>elettrone</strong>: diffusione elastica. Un <strong>protone</strong>: decadimento beta inverso, per antineutrini di alcuni MeV. Un intero <strong>nucleo</strong>: a bassa energia il nucleo rincula come un tutt'uno, un processo detto CEvNS. Ciascuno sarà un rivelatore più avanti.
     </Step>
+
+    {/* @m:5lpjz */}
+
     <Step state="cross-section">
       Quanto è raro? Per un neutrino da GeV, la probabilità di colpire un nucleone è dell'ordine di $10^{-38}$ cm². Un anno luce di piombo ferma solo circa la metà dei neutrini da pochi MeV. Per questo servono rivelatori con kilotonnellate di bersaglio, fino a un chilometro cubo, e molta pazienza.
     </Step>
@@ -171,23 +286,43 @@ draft: true
 </Layer>
 
 <Layer id="detection">
+
+  {/* @m:hshpj */}
+
   <Scene id="nu.site">
+
+    {/* @m:0pjds */}
+
     <Step state="surface-background">
       In superficie i raggi cosmici producono una pioggia continua di muoni e altre particelle. Seppellirebbero i pochi eventi di neutrino. Per questo la maggior parte dei rivelatori di neutrini va in profondità sottoterra, o sott'acqua o sotto il ghiaccio.
     </Step>
   </Scene>
 
+  {/* @m:a1y45 */}
+
   <Primer id="underground-lab" />
+
+  {/* @m:2y2un */}
 
   Seguono sei modi per catturare i neutrini. Ciascuno è una risposta diversa a una sola domanda: qual è l'unico segnale che solo un neutrino può produrre?
 
+  {/* @m:5hm0f */}
+
   <Explainer id="homestake" />
+
+  {/* @m:0loo1 */}
 
   <Primer id="cherenkov" />
 
+  {/* @m:jdu6t */}
+
   <Explainer id="super-kamiokande" />
 
+  {/* @m:973om */}
+
   <Widget name="RingClassifier" />
+
+  {/* @m:a0e8o */}
 
   <Deeper title="L'angolo Čerenkov e la soglia">
     $$\cos\theta_c = \frac{1}{n\beta}.$$
@@ -195,71 +330,136 @@ draft: true
     Per l'acqua, $n \approx 1.33$, e una particella con $\beta \to 1$ dà $\theta_c = \arccos(0.75) \approx 41^\circ$. La luce compare solo sopra la soglia $\beta > 1/n \approx 0.75$. Ciò corrisponde a un'energia cinetica di circa 0,26 MeV per un elettrone e di circa 54 MeV per un muone. Sotto questi valori la particella è invisibile al rivelatore.
   </Deeper>
 
+  {/* @m:jd689 */}
+
   <Primer id="scintillation" />
+
+  {/* @m:f7juj */}
 
   <Explainer id="juno" />
 
+  {/* @m:ffcu3 */}
+
   <Widget name="IbdCoincidence" />
+
+  {/* @m:pqv32 */}
 
   <Bridge id="nu-detection-to-det-interactions" />
 
+  {/* @m:1cqmc */}
+
   <Primer id="tpc" />
+
+  {/* @m:e1bbm */}
 
   <Explainer id="dune" />
 
+  {/* @m:y21qn */}
+
   <Explainer id="icecube" />
+
+  {/* @m:9ao9j */}
 
   <Explainer id="coherent" />
 
+  {/* @m:mnsrs */}
+
   <Bridge id="nu-cevns-to-dm-frontier" />
+
+  {/* @m:x0kn2 */}
 
   Sei rivelatori molto diversi, un solo tema. Un neutrino non si mostra mai. Vediamo ciò che lascia dietro di sé: un atomo chimico, un anello di luce, due lampi, una scia di elettroni, un'onda di luce nel ghiaccio, la spinta a un nucleo. Da lì ragioniamo all'indietro.
 </Layer>
 
 <Layer id="frontier">
+
+  {/* @m:6o1sr */}
+
   <Scene id="nu.frontier">
+
+    {/* @m:5nvwq */}
+
     <Step state="mass-ordering">
       **Ordinamento delle masse.** Le oscillazioni ci dicono le differenze tra i quadrati delle masse, non quale neutrino sia il più pesante. Ci sono due possibilità. Nell'ordinamento «normale» la terza massa è la più pesante. In quello «invertito» è la più leggera. Al 2025 i fit globali propendono per il normale, ma senza certezza.
     </Step>
+
+    {/* @m:iphwa */}
+
     <Step state="cp">
       **Violazione di CP.** Neutrini e antineutrini oscillano esattamente allo stesso modo? Se no, la differenza potrebbe essere un ingrediente del motivo per cui l'universo contiene materia e quasi nessuna antimateria. Quel legame è un'ipotesi, non un risultato.
     </Step>
+
+    {/* @m:vx8c5 */}
+
     <Step state="absolute-mass">
       **Massa assoluta.** Le oscillazioni mostrano che le tre masse sommate valgono almeno circa 0,06 eV. Una misura diretta (KATRIN, 2025) mostra che la massa del neutrino elettronico è inferiore a circa 0,45 eV. La cosmologia, se il modello standard dell'universo regge, limita la somma a meno di circa 0,07 eV (DESI con il fondo cosmico a microonde, 2025), vicino al minimo delle oscillazioni. I tre metodi testano combinazioni diverse delle masse, quindi tutti vengono perseguiti.
     </Step>
+
+    {/* @m:2nah1 */}
+
     <Step state="majorana">
       **Il neutrino è la propria antiparticella?** Ogni altro fermione che conosciamo ha un'antiparticella distinta. Un neutrino, privo di carica, potrebbe non averla. Una particella di questo tipo si chiama particella di Majorana. Il test è un decadimento molto raro: il doppio decadimento beta senza neutrini.
     </Step>
   </Scene>
 
+  {/* @m:80v8e */}
+
   Ciascuna di queste domande richiede un esperimento proprio. Ciò che un esperimento vuole imparare fissa tre scelte: da dove vengono i suoi neutrini, quanto percorrono, e che cosa li cattura. La figura successiva disegna otto impostazioni sulla stessa striscia: la sorgente a sinistra, il rivelatore a destra, e la distanza tra i due su una scala logaritmica.
 
+  {/* @m:qfgqx */}
+
   <Scene id="nu.setups">
+
+    {/* @m:tpoaz */}
+
     <Step state="reactor">
       **Reattore, distanza media: l'ordinamento delle masse.** Un reattore nucleare è una sorgente gratuita e intensa di antineutrini elettronici da alcuni MeV. JUNO si trova a 52,5 km da due centrali nucleari nella Cina meridionale. Le sue 20.000 tonnellate di scintillatore liquido catturano gli antineutrini per decadimento beta inverso. JUNO conta quelli che sono *mancati*. Il loro spettro di energia mostra una lenta depressione con oscillazioni rapide sovrapposte, e le oscillazioni si spostano leggermente con l'ordinamento delle masse. Per vedere quello spostamento serve una risoluzione in energia di circa il 3% a 1 MeV.
     </Step>
+
+    {/* @m:tjc3b */}
+
     <Step state="beam">
       **Fascio da acceleratore, distanza grande: violazione di CP.** Un acceleratore produce un fascio di neutrini muonici da circa 1 GeV e lo dirige attraverso la Terra. Un rivelatore vicino, a poche centinaia di metri dalla sorgente, misura il fascio prima che cambi. Un rivelatore lontano, a centinaia di chilometri, conta quanti neutrini elettronici sono *comparsi*. Poi il fascio viene commutato in antineutrini e i due risultati vengono confrontati. T2K (295 km, Giappone) e NOvA (810 km, USA) vedono indizi di una differenza, ma nessuna scoperta, al 2025. Hyper-Kamiokande e DUNE (1.300 km) sono costruiti per risolvere la questione. Il percorso più lungo di DUNE attraverso la roccia rivela anche l'ordinamento delle masse.
     </Step>
+
+    {/* @m:gfskv */}
+
     <Step state="atmospheric">
       **Fasci naturali, ogni distanza: Super-Kamiokande.** I neutrini prodotti nell'atmosfera arrivano da tutte le direzioni. Quelli dall'alto hanno percorso circa 15 km. Quelli dal basso hanno attraversato fino a 13.000 km di Terra. Quindi una grande cisterna d'acqua campiona tutte le distanze in una volta sola. Nel 1998 Super-Kamiokande trovò che circa metà dei neutrini muonici dal basso mancava: la scoperta dell'oscillazione. La stessa cisterna vede i neutrini elettronici dal Sole, li rimanda indietro verso di sé, e sorveglia una supernova.
     </Step>
+
+    {/* @m:xsbro */}
+
     <Step state="l-over-e">
       **Perché queste distanze?** Un'oscillazione si vede più facilmente al suo primo massimo, dove il rapporto tra distanza ed energia, $L/E$, ha un valore fisso (si veda sopra «La formula di oscillazione a due sapori»). Se si rappresenta ogni esperimento per distanza ed energia, gli esperimenti di oscillazione si allineano su due diagonali. Una appartiene alla differenza di massa grande: fasci, neutrini atmosferici ed esperimenti con reattori a circa 1,5 km, che nel 2012 misurarono il terzo angolo di mescolamento (Daya Bay, RENO). L'altra appartiene alla differenza di massa piccola: JUNO. La distanza è scelta dalla domanda, non dalla comodità. Una terza diagonale, alle brevi distanze, è dove potrebbe comparire un quarto neutrino, *sterile*. Diversi esperimenti hanno cercato lì.
     </Step>
+
+    {/* @m:h2vs9 */}
+
     <Step state="telescope">
       **Il cosmo, la distanza più lunga: IceCube.** I neutrini più energetici arrivano da fuori della nostra Galassia, alcuni da miliardi di anni luce. Sono così rari che serve un bersaglio di un chilometro cubo, e la natura ne fornisce uno: il ghiaccio antartico. Qui la domanda non è come cambiano i neutrini lungo il cammino, ma da dove vengono. Quindi la direzione conta più di tutto. IceCube la ricava dai tempi di arrivo della luce sui suoi sensori.
     </Step>
+
+    {/* @m:9d7z6 */}
+
     <Step state="cevns">
       **Una sorgente a impulsi, 20 metri: verifica del Modello Standard.** COHERENT si trova a circa 20 m dalla Spallation Neutron Source nel Tennessee. I suoi neutrini arrivano in lampi lunghi circa un microsecondo, 60 volte al secondo. Tra un lampo e l'altro il rivelatore misura il proprio fondo. Poiché la diffusione coerente è abbastanza probabile, per la prima osservazione è bastato un rivelatore da circa 15 kg. La domanda: i neutrini spingono i nuclei esattamente come prevede il Modello Standard? Una deviazione indicherebbe una nuova forza, o un nuovo tipo di neutrino.
     </Step>
+
+    {/* @m:59snl */}
+
     <Step state="tritium">
       **Nessun rivelatore di neutrini: KATRIN.** Per pesare il neutrino direttamente, KATRIN, a Karlsruhe in Germania, non cattura neutrini. Misura gli elettroni del decadimento beta del trizio, lungo una linea di fascio di 70 m. Vicino alla fine del loro spettro, a 18,6 keV, la massa di un neutrino toglierebbe alcuni degli elettroni più energetici. Il neutrino stesso sfugge non visto. La passeggiata KATRIN che segue questa figura percorre la linea di fascio passo dopo passo.
     </Step>
+
+    {/* @m:pw7o3 */}
+
     <Step state="double-beta">
       **Nessuna distanza: doppio decadimento beta senza neutrini.** L'ultimo esperimento non ha sorgente né fascio. I nuclei che potrebbero decadere stanno dentro il rivelatore: il rivelatore *è* la sorgente. La domanda è se il neutrino sia la propria antiparticella. Gli esperimenti differiscono per il nucleo che usano. KamLAND-Zen scioglie lo xeno-136 in scintillatore liquido. LEGEND usa cristalli di germanio-76. CUPID e AMoRE usano molibdeno-100 in cristalli che funzionano da termometri. Dopo KATRIN seguono due passeggiate, sul germanio e sul molibdeno.
     </Step>
   </Scene>
+
+  {/* @m:alt0x */}
 
   <Deeper title="Un quarto neutrino, sterile?">
     Un neutrino *sterile* sarebbe un quarto tipo di neutrino che non sente nemmeno la forza debole. Non potrebbe essere catturato direttamente. Si manifesterebbe solo attraverso il mescolamento: un neutrino ordinario potrebbe oscillare in esso e semplicemente sparire dal conteggio, o tornare con un sapore diverso. Con una massa vicina a 1 eV, ciò avverrebbe a $L/E$ vicino a 1 km/GeV, cioè decine di metri per gli antineutrini di reattore o centinaia di metri per un fascio da GeV.
@@ -271,15 +471,27 @@ draft: true
     I neutrini sterili molto più pesanti, con masse di alcuni keV, sono un'altra idea: sono un candidato per la materia oscura (si veda [la pagina sulla materia oscura](../dark-matter/#candidates)). La prossima fase di KATRIN, con un nuovo rivelatore chiamato TRISTAN, cercherà loro in tutto lo spettro del trizio.
   </Deeper>
 
+  {/* @m:qzfcq */}
+
   <Explainer id="katrin" />
+
+  {/* @m:qg9ys */}
 
   <Explainer id="legend" />
 
+  {/* @m:d7cmb */}
+
   <Widget name="DbdSpectrum" />
+
+  {/* @m:pue33 */}
 
   <Bridge id="nu-0vbb-to-sc-zoo" />
 
+  {/* @m:p4r64 */}
+
   <Explainer id="amore-cupid" />
+
+  {/* @m:3k49n */}
 
   | | AMoRE-II | CUPID |
   |---|---|---|
@@ -289,6 +501,8 @@ draft: true
   | Rivelatore di luce | wafer di germanio con un proprio MMC | wafer di germanio con un proprio termistore |
   | Stadi precedenti | AMoRE-Pilot e AMoRE-I a Yangyang (700 m), con cristalli di calcio e di molibdato di litio | CUORE (742 kg di biossido di tellurio) e CUPID-Mo |
   | Stato, al 2025 | in installazione a Yemilab per stadi successivi | in preparazione, per riutilizzare il criostato di CUORE |
+
+  {/* @m:8ehw2 */}
 
   <Deeper title="Perché un cristallo a 10 mK è un termometro sensibile">
     Un deposito di energia $E$ alza la temperatura di un corpo con capacità termica $C$ di $\Delta T = E/C$. Per un cristallo isolante ben al di sotto della sua temperatura di Debye $\Theta_D$ (circa 300 K in questo caso), il modello di Debye dà
@@ -300,6 +514,8 @@ draft: true
     Il rovescio è la velocità. Un impulso dura una frazione di secondo. Il molibdeno-100 ha anche il doppio decadimento beta ordinario più rapido, con un tempo di dimezzamento di circa $7\times10^{18}$ anni. Due decadimenti ordinari nello stesso cristallo entro pochi millisecondi possono sommarsi a energie vicine a $Q$. Sensori più veloci e l'analisi della forma dell'impulso mantengono piccolo questo fondo di «accumulo».
   </Deeper>
 
+  {/* @m:1m1u5 */}
+
   <Deeper title="Che cosa significa un limite sul tempo di dimezzamento">
     Se il processo è mediato dallo scambio di un neutrino di Majorana leggero, il tasso di decadimento è
 
@@ -308,14 +524,24 @@ draft: true
     dove $G^{0\nu}$ è un fattore di spazio delle fasi, $M^{0\nu}$ un elemento di matrice nucleare e $\langle m_{\beta\beta}\rangle$ la massa efficace di Majorana. I limiti attuali sul tempo di dimezzamento superano $10^{26}$ anni per il germanio-76 e lo xeno-136, milioni di miliardi di volte l'età dell'universo. Si traducono in limiti da diverse decine a un centinaio circa di meV, con un'incertezza dovuta soprattutto agli elementi di matrice nucleare. Per il molibdeno-100, i limiti migliori finora, ottenuti con rivelatori molto più piccoli (CUPID-Mo, AMoRE-I), sono di alcuni $10^{24}$ anni. Il suo $Q$ più grande dà un $G^{0\nu}$ più grande, quindi un dato tempo di dimezzamento sonda una massa più piccola che per il germanio. È un limite specifico a una data ipotesi: altri meccanismi darebbero numeri diversi.
   </Deeper>
 
+  {/* @m:2fgpx */}
+
   <Scene id="nu.frontier">
+
+    {/* @m:9mfsr */}
+
     <Step state="cosmic">
       **Neutrini cosmici.** Nel 2013 IceCube vide neutrini da fuori del Sistema Solare. Nel 2018 uno fu ricondotto a un blazar, TXS 0506+056, e altri in seguito alla galassia NGC 1068 e al piano della Via Lattea. Nel 2025 il telescopio KM3NeT ha riportato KM3-230213A, un singolo muone con un'energia stimata del neutrino di circa 220 PeV, la più alta mai vista. La sua origine è ignota. I neutrini indicano i luoghi in cui nascono i raggi cosmici.
     </Step>
+
+    {/* @m:rsv9k */}
+
     <Step state="snews">
       **La prossima supernova.** I neutrini lasciano una stella che collassa ore prima della sua luce. Diversi rivelatori condividono ora una rete di allerta, SNEWS, che avverte gli astronomi nel giro di minuti. Una supernova nella nostra Galassia, attesa circa una o due volte per secolo, darebbe migliaia di eventi in Super-Kamiokande, JUNO, IceCube e DUNE, contro la ventina di SN1987A.
     </Step>
   </Scene>
+
+  {/* @m:w5kwg */}
 
   | Domanda | Impostazione | Esperimenti (al 2025) |
   |---|---|---|
@@ -326,6 +552,8 @@ draft: true
   | Un neutrino sterile? | fasci e sorgenti a corta distanza | SBND, MicroBooNE, ICARUS; esperimenti con reattori; KATRIN |
   | Verifiche del Modello Standard | diffusione coerente vicino a una sorgente a impulsi | COHERENT ed esperimenti con reattori |
   | Sorgenti ad alta energia | un chilometro cubo di ghiaccio o acqua | IceCube, KM3NeT, Baikal-GVD |
+
+  {/* @m:11lmf */}
 
   Questa pagina usa immagini semplificate e nessun dato reale. Per approfondire, si parta dalla rassegna del PDG e dai manuali elencati nei riferimenti qui sotto.
 </Layer>

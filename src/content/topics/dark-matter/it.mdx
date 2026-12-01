@@ -40,36 +40,72 @@ draft: true
 ---
 
 <Layer id="hook">
+
+  {/* @m:1tcmv */}
+
   <Scene id="dm.hook" mode="scrub">
+
+    {/* @m:jnf2l */}
+
     <Step state="galaxy-visible">Una galassia a spirale: miliardi di stelle, gas incandescente, polvere.</Step>
+
+    {/* @m:1fbv1 */}
+
     <Step state="halo-reveal">Pesiamola con la sua gravità e compare un vasto alone invisibile, molte volte più grande e più pesante di tutto ciò che vediamo.</Step>
+
+    {/* @m:nmj33 */}
+
     <Step state="rotation-curve">Le stelle ai suoi margini girano troppo velocemente per la sola materia visibile.</Step>
   </Scene>
+
+  {/* @m:q189d */}
+
   <BigNumber value={85} unit="%" approx caption="di tutta la materia dell'universo è oscura: non emette alcuna luce che possiamo vedere. Nel bilancio totale di energia, la materia ordinaria è solo circa il 5 %, la materia oscura circa il 27 % e l'energia oscura il resto (secondo Planck)." />
 </Layer>
 
 <Layer id="evidence">
+
+  {/* @m:id0g7 */}
+
   <Scene id="dm.evidence">
+
+    {/* @m:hwis1 */}
+
     <Step state="coma">
       1933: Fritz Zwicky pesa l'ammasso di galassie della Chioma dalla velocità con cui si muovono le sue galassie. Vanno molto troppo veloci per la luce che vediamo. L'ammasso dovrebbe essersi disperso. Qualcosa di invisibile aggiunge gravità.
     </Step>
+
+    {/* @m:g5h5b */}
+
     <Step state="rotation">
       Anni Settanta: Vera Rubin e Kent Ford misurano la <Term id="rotation-curve">curva di rotazione</Term>, la velocità delle stelle in funzione della distanza. Lontano dal centro le stelle dovrebbero rallentare, come i pianeti esterni. Non lo fanno. La velocità resta costante: la massa continua dove la luce finisce.
     </Step>
   </Scene>
 
+  {/* @m:5e20r */}
+
   <Figure kind="schematic" caption="Schema: velocità orbitale in funzione della distanza dal centro galattico, da semplici funzioni modello. Il solo disco visibile dà una curva decrescente. Aggiungendo un alone oscuro la curva resta piatta. Non sono dati reali.">
     <Scene id="dm.rotation">
+
+      {/* @m:2fgak */}
+
       <Step state="disc-only">
         Con il solo disco visibile, la velocità sale e poi scende con la distanza, circa come l'inverso della radice quadrata del raggio.
       </Step>
+
+      {/* @m:h2cd6 */}
+
       <Step state="with-halo">
         Aggiungiamo un alone la cui massa continua a crescere con il raggio, e la curva resta piatta. È ciò che si osserva.
       </Step>
     </Scene>
   </Figure>
 
+  {/* @m:4r8y6 */}
+
   <Widget name="RotationCurve" />
+
+  {/* @m:b8o5l */}
 
   <Deeper title="Curve di rotazione e forma degli aloni">
     Per un'orbita circolare, la gravità fornisce la forza centripeta:
@@ -85,17 +121,30 @@ draft: true
     che scende come $r^{-1}$ vicino al centro e come $r^{-3}$ lontano, mentre la velocità resta più o meno piatta nell'intervallo osservato. Il widget usa un alone più semplice, con nucleo e plateau. I dischi reali non sono sfere, quindi la formula per $M(r)$ è un'approssimazione.
   </Deeper>
 
+  {/* @m:lbzhi */}
+
   <Scene id="dm.evidence">
+
+    {/* @m:q5tho */}
+
     <Step state="lensing">
       La massa curva la luce (<Term id="gravitational-lensing">lente gravitazionale</Term>). Un ammasso davanti a una galassia lontana fa da lente e la stira in archi. La deviazione pesa l'ammasso, qualunque sia la sua composizione: parecchie volte più delle sue stelle e del suo gas.
     </Step>
+
+    {/* @m:8uktm */}
+
     <Step state="bullet">
       Due ammassi si sono scontrati. Il loro gas caldo, che brilla nei raggi X, si è scontrato frontalmente ed è rimasto vicino al centro. Ma la lente gravitazionale mostra che la maggior parte della massa è passata oltre, insieme alle galassie. La massa non si trova dove c'è la materia visibile.
     </Step>
+
+    {/* @m:qt1wd */}
+
     <Step state="cmb">
       Nell'universo neonato la materia ordinaria era legata alla luce e non poteva aggregarsi. Le increspature della radiazione cosmica di fondo si spiegano solo se una materia aggiuntiva, cieca alla luce, si stava già raccogliendo. Senza di essa le galassie non avrebbero fatto in tempo a crescere.
     </Step>
   </Scene>
+
+  {/* @m:n9ozo */}
 
   <Deeper title="A che cosa portano le misure">
     La lente gravitazionale debole devia la luce di un angolo $\alpha \approx 4GM/(c^2 b)$ per un raggio di luce che passa a distanza $b$ da una massa $M$. Mappando molte galassie di sfondo distorte si ottiene una mappa della massa.
@@ -105,31 +154,57 @@ draft: true
     Metodi indipendenti (ammassi, lenti gravitazionali, radiazione cosmica di fondo, rotazione delle galassie) danno risposte coerenti. Questo accordo è l'argomento più forte.
   </Deeper>
 
+  {/* @m:chob4 */}
+
   <Bridge id="hi-universe-to-dm-evidence" />
 </Layer>
 
 <Layer id="candidates">
+
+  {/* @m:lnukx */}
+
   <Primer id="standard-model" />
 
+  {/* @m:ll2dz */}
+
   <Scene id="dm.candidates">
+
+    {/* @m:5xnhz */}
+
     <Step state="axis">
       Qualunque cosa sia la <Term id="dark-matter">materia oscura</Term>, non è fatta di alcuna particella del Modello Standard che conosciamo. Allora che cos'è? I candidati coprono un intervallo di masse sbalorditivo, da molto più leggeri di un elettrone a molte volte più pesanti del Sole: circa 90 potenze di dieci.
     </Step>
+
+    {/* @m:jv1ik */}
+
     <Step state="axion">
       Gli <Term id="axion">assioni</Term> sono estremamente leggeri, dell'ordine da un milionesimo a un millesimo di elettronvolt. Furono proposti per risolvere un problema indipendente della forza forte, e riempirebbero lo spazio come un'onda e non come particelle separate. Ancora più leggera è la materia oscura «fuzzy».
     </Step>
+
+    {/* @m:cgrq1 */}
+
     <Step state="wimp">
       I <Term id="wimp">WIMP</Term>: particelle massicce debolmente interagenti, con masse da circa 1 GeV a 10 TeV. Una particella che sente solo la gravità e la forza debole, e che fu prodotta nell'universo primordiale caldo, sarebbe rimasta oggi in una quantità più o meno giusta. Questo «miracolo dei WIMP» li ha resi i favoriti per decenni.
     </Step>
+
+    {/* @m:9zg4w */}
+
     <Step state="sterile">
       Neutrini sterili: cugini più pesanti dei neutrini che non sentono nemmeno la forza debole, con masse intorno al kiloelettronvolt. Decadrebbero lentissimamente in un fotone X e un neutrino, che i telescopi potrebbero vedere.
     </Step>
+
+    {/* @m:8cknq */}
+
     <Step state="pbh">
       Buchi neri primordiali: buchi neri formati nel primo secondo dell'universo, non da stelle morenti. Non sono affatto nuove particelle. Le osservazioni escludono la maggior parte delle masse, ma alcune finestre restano aperte.
     </Step>
   </Scene>
 
+  {/* @m:fz2rb */}
+
   <Primer id="weak-interaction" />
+
+  {/* @m:ast83 */}
 
   <Deeper title="Che cosa vuol dire fredda, e perché una particella?">
     «Fredda» significa che si muove lentamente rispetto alla luce quando cominciò a formarsi la struttura. Particelle veloci, «calde», come i neutrini ordinari cancellerebbero i piccoli addensamenti, ma noi vediamo piccole galassie nane. Perciò la maggior parte della materia oscura è fredda, o quasi.
@@ -141,34 +216,64 @@ draft: true
     La gravità modificata (MOND, Milgrom 1983) cambia la legge di forza alle accelerazioni bassissime invece di aggiungere massa. Descrive sorprendentemente bene le curve di rotazione delle galassie. Ma fatica con gli ammassi di galassie, con l'ammasso Proiettile (Bullet Cluster) e con la radiazione cosmica di fondo, dove sembra ancora servire massa invisibile. Per questo la maggior parte dei fisici preferisce la materia oscura fatta di particelle. La questione è ancora sotto verifica, non chiusa.
   </Deeper>
 
+  {/* @m:gfosg */}
+
   **Sappiamo che la materia oscura c'è grazie alla gravità. Nessun'altra forza ci ha ancora mostrato nulla.**
 </Layer>
 
 <Layer id="search">
+
+  {/* @m:scj7r */}
+
   <Scene id="dm.channels">
+
+    {/* @m:8q0r5 */}
+
     <Step state="direct">
       Disegniamo una sola interazione: una particella di materia oscura χ incontra una particella ordinaria. Questo tipo di disegno è un diagramma di Feynman: lo si legge con il tempo che scorre lungo la freccia grande, e si osserva la linea tratteggiata, che mostra un istante di tempo e attraversa le particelle che esistono in quell'istante. Qui il tempo scorre dall'alto in basso. Prima dell'interazione le due particelle sono lontane, e quando la linea scende la distanza tra loro si riduce finché si incontrano. Allora una particella di materia oscura ha colpito un nucleo atomico ed è rimbalzata. Costruiamo un rivelatore per vedere quel singolo rinculo: la ricerca diretta.
     </Step>
+
+    {/* @m:iusty */}
+
     <Step state="indirect">
       Girate la freccia del tempo: leggiamo lo stesso diagramma da sinistra a destra, e ora la linea tratteggiata si sposta lateralmente. Due particelle di materia oscura si avvicinano, si incontrano e annichilano in particelle ordinarie. Dove la materia oscura è densa, come al centro della nostra galassia, i telescopi possono cercare raggi gamma, antimateria o neutrini: la ricerca indiretta.
     </Step>
+
+    {/* @m:8pgrl */}
+
     <Step state="collider">
       Girate ancora la freccia del tempo: leggiamolo da destra a sinistra. Due particelle ordinarie vengono fatte scontrare con energia sufficiente perché si possa produrre materia oscura. Uscirebbe dal rivelatore senza essere vista, lasciando energia mancante: le ricerche ai collisori, a LHC.
     </Step>
   </Scene>
 
+  {/* @m:3fno2 */}
+
   Ciascun modo ha il suo punto di forza. La ricerca diretta è la più sensibile per le particelle pesanti. La ricerca indiretta sonda il cosmo. I collisori raggiungono quelle leggere e non dipendono dal fatto che la materia oscura sia presente intorno a noi. Una vera scoperta ne richiederebbe più di uno.
 </Layer>
 
 <Layer id="direct-detection">
+
+  {/* @m:18dbq */}
+
   <Primer id="scintillation" />
+
+  {/* @m:3n52d */}
+
   <Primer id="tpc" />
+
+  {/* @m:x480a */}
 
   La Terra non è ferma. Il Sole ci trasporta attorno alla galassia a circa 230 km/s, attraverso un alone di materia oscura con una densità locale di circa 0,3 GeV per centimetro cubo. Per una particella da 100 GeV sono solo circa tre particelle ogni mille centimetri cubi. Eppure circa 70.000 di esse attraversano ogni centimetro quadrato ogni secondo. Quasi tutte passano dritte. Speriamo in una che non lo faccia.
 
+  {/* @m:dnozi */}
+
   <Explainer id="xenonnt" />
 
+  {/* @m:7qt9t */}
+
   <Widget name="ErNrClassifier" />
+
+  {/* @m:r5bi8 */}
 
   <Deeper title="Cinematica del rinculo per una particella pesante">
     Una particella di materia oscura di massa $m_\chi$ e velocità $v$ si diffonde elasticamente su un nucleo di massa $m_N$. Nel sistema del centro di massa trasferisce un impulso $q = 2\mu v \sin(\theta/2)$, con la massa ridotta $\mu = m_\chi m_N/(m_\chi + m_N)$. Il nucleo rincula con
@@ -180,66 +285,119 @@ draft: true
     Lo spettro di rinculo è decrescente e quasi esponenziale, quindi una soglia bassa del rivelatore è importante. Il tasso di eventi cresce anche con il nucleo bersaglio circa come $A^2$ per un'interazione indipendente dallo spin (i nucleoni agiscono in modo coerente), una ragione per cui lo xeno ($A \approx 131$) è un buon bersaglio.
   </Deeper>
 
+  {/* @m:3jkn2 */}
+
   <Bridge id="dm-tpc-to-det-measurement" />
+
+  {/* @m:u9ur4 */}
 
   Lo xeno non è l'unica strada. Ciascuna tecnica qui sotto scambia qualcosa con qualcos'altro.
 
+  {/* @m:ybc86 */}
+
   <Scene id="dm.technique-cards">
+
+    {/* @m:nxoc4 */}
+
     <Step state="bolometer">
       Bolometri criogenici (CRESST, SuperCDMS): un cristallo raffreddato a pochi millesimi di grado sopra lo zero assoluto. Un rinculo di qualche keV immette una piccolissima quantità di calore in un cristallo che a quella temperatura quasi non ne può immagazzinare, quindi la sua temperatura sale di circa un milionesimo di grado e poi ricade. Un termometro sensibile sul cristallo legge quello scatto: il rivelatore è letteralmente un termometro. Luce o carica lette in parallelo separano i rinculi nucleari da quelli elettronici. Poiché l'energia è misurata così bene, le soglie possono essere bassissime, ideali per la materia oscura leggera.
     </Step>
+
+    {/* @m:uers9 */}
+
     <Step state="ccd">
       CCD skipper (SENSEI, DAMIC-M): sensori al silicio che possono misurare più volte la carica di ciascun pixel e quindi contare i singoli elettroni. Una particella di materia oscura molto leggera può liberare un elettrone o due, troppo poco perché lo xeno se ne accorga. Cercano materia oscura molto più leggera di un protone.
     </Step>
+
+    {/* @m:pio6w */}
+
     <Step state="bubble">
       Camere a bolle (PICO): un liquido tenuto appena sotto il punto di ebollizione. Un rinculo nucleare deposita in un punto minuscolo energia sufficiente a far partire una bolla, che viene fotografata. I rinculi elettronici dovuti alla radioattività sono troppo radi per produrre bolle, quindi la camera è cieca alla maggior parte del fondo. È un buon modo per cercare interazioni dipendenti dallo spin.
     </Step>
+
+    {/* @m:obckn */}
+
     <Step state="nai-modulation">
       Modulazione annuale: la Terra orbita attorno al Sole e a giugno il moto orbitale si somma al moto del Sole attraverso l'alone, mentre a dicembre si sottrae. Un segnale di materia oscura dovrebbe salire e scendere una volta all'anno. DAMA/LIBRA, un insieme di cristalli di ioduro di sodio, riporta proprio una modulazione di questo tipo. Altri esperimenti con lo stesso materiale (COSINE-100, ANAIS-112) non l'hanno confermata, e la tensione è cresciuta. Il problema è irrisolto (al 2025).
     </Step>
+
+    {/* @m:qj677 */}
+
     <Step state="argon-psd">
       Argon liquido (DarkSide-50, DEAP-3600, DarkSide-20k): la luce dell'argon decade in due modi, una parte veloce di circa 7 ns e una parte lenta di circa 1,5 µs. I rinculi nucleari producono soprattutto la parte veloce; i rinculi elettronici soprattutto quella lenta. La quota di luce nei primi 90 ns, da sola, respinge i rinculi elettronici di un fattore dieci milioni e oltre. Il problema, il ³⁹Ar radioattivo nell'argon dell'aria, si risolve con argon sotterraneo. DarkSide-20k, più sotto, lo segue passo dopo passo.
     </Step>
   </Scene>
 
+  {/* @m:bulfw */}
+
   <Explainer id="darkside" />
 
+  {/* @m:zwde9 */}
+
   <Bridge id="dm-ccd-to-sc-zoo" />
+
+  {/* @m:d8eh1 */}
 
   <Primer id="silicon-sensor" />
 </Layer>
 
 <Layer id="frontier">
+
+  {/* @m:gd268 */}
+
   <Scene id="dm.backgrounds">
+
+    {/* @m:ewa1p */}
+
     <Step state="muons">
       I raggi cosmici colpiscono l'atmosfera e producono muoni che piovono a circa uno per centimetro quadrato al minuto e attraversano qualunque cosa. Un rivelatore di eventi rari deve andare in un <Term id="underground-laboratory">laboratorio sotterraneo</Term>: con uno o due chilometri di roccia sopra, il flusso di muoni si riduce di un fattore un milione o più. I muoni che restano vengono marcati da una cisterna d'acqua circostante che si illumina (luce Čerenkov).
     </Step>
+
+    {/* @m:6njsh */}
+
     <Step state="radioactivity">
       Poi c'è la radioattività del rivelatore stesso: tracce di uranio, torio e potassio nell'acciaio e nel vetro, il gas radon nell'aria e il kripton radioattivo nello xeno stesso. Tutto ciò che sta vicino al rivelatore è scelto per radiopurezza, in parte fatto di rame elettroformato sottoterra. La schermatura viene dall'acqua e dallo xeno liquido stesso: il volume fiduciale.
     </Step>
   </Scene>
 
+  {/* @m:y48uj */}
+
   <Gallery>
+
+    {/* @m:n6txw */}
+
     <GalleryItem title="Italia: LNGS, Gran Sasso">
       Sotto una montagna dell'Appennino, circa 1,4 km di roccia. Ospita XENONnT, DarkSide e molti altri esperimenti a basso fondo.
 
       <Scene id="dm.lab-depth" state="lngs" />
     </GalleryItem>
+
+    {/* @m:nq0l6 */}
+
     <GalleryItem title="Corea: Yemilab, Jeongseon">
       Costruito in una miniera della provincia di Gangwon e aperto nel 2022, con circa 1 km di roccia. Ospita un programma di materia oscura basato su cristalli di ioduro di sodio ed è una base per ricerche di neutrini e di doppio decadimento beta senza neutrini.
 
       <Scene id="dm.lab-depth" state="yemilab" />
     </GalleryItem>
+
+    {/* @m:377zf */}
+
     <GalleryItem title="USA: SURF, Sanford Underground Research Facility">
       Un'ex miniera d'oro nel Sud Dakota, a circa 1,5 km di profondità. Ospita LZ.
 
       <Scene id="dm.lab-depth" state="surf" />
     </GalleryItem>
+
+    {/* @m:92ow4 */}
+
     <GalleryItem title="Canada: SNOLAB">
       In una miniera di nichel in attività vicino a Sudbury, a circa 2 km di profondità. Ospita PICO e SuperCDMS.
 
       <Scene id="dm.lab-depth" state="snolab" />
     </GalleryItem>
+
+    {/* @m:94m7j */}
+
     <GalleryItem title="Cina: CJPL, Jinping">
       Sotto una montagna, con circa 2,4 km di roccia. Ospita PandaX.
 
@@ -247,40 +405,72 @@ draft: true
     </GalleryItem>
   </Gallery>
 
+  {/* @m:bwkct */}
+
   <Scene id="dm.exclusion">
+
+    {/* @m:5b3g2 */}
+
     <Step state="axes">
       Gli esperimenti non riportano scoperte ma limiti. Il grafico ha la massa della particella su un asse e l'intensità della sua interazione con i nuclei (una sezione d'urto) sull'altro. Una curva mostra l'interazione più debole che un esperimento avrebbe potuto vedere. Tutto ciò che sta sopra è escluso, nelle ipotesi dell'analisi.
     </Step>
   </Scene>
 
+  {/* @m:ssnrm */}
+
   <Figure kind="schematic" caption="Schema: curve di esclusione per l'intensità dell'interazione in funzione della massa della materia oscura. Ogni generazione di esperimenti traccia una curva più bassa ed esclude di più. La banda ombreggiata in basso è la nebbia di neutrini. Non sono dati reali.">
     <Scene id="dm.exclusion">
+
+      {/* @m:ejgak */}
+
       <Step state="early">
         I primi esperimenti escludono solo interazioni forti. La migliore sensibilità è vicino a una massa di decine di GeV, dove il rinculo della materia oscura è meglio adattato al nucleo bersaglio. Per masse più leggere o più pesanti, la curva sale.
       </Step>
+
+      {/* @m:iy557 */}
+
       <Step state="improving">
         In decenni, rivelatori più grandi e più puliti spingono la curva in basso di molti ordini di grandezza, e il segnale non si vede. I modelli di WIMP più semplici, e molti altri, sono ora esclusi. È un vero progresso anche senza una scoperta.
       </Step>
+
+      {/* @m:42e4h */}
+
       <Step state="neutrino-fog">
         In fondo la curva incontra un pavimento. I neutrini del Sole e dell'atmosfera rimbalzano sui nuclei in modo simile: diffusione coerente elastica neutrino-nucleo. Sotto questa «nebbia di neutrini» un rinculo potrebbe essere un neutrino. Attraversarla richiede un rivelatore direzionale o un'idea molto diversa. Gli esperimenti a xeno hanno riportato nel 2024 i primi indizi di neutrini solari.
       </Step>
     </Scene>
   </Figure>
 
+  {/* @m:4i6mw */}
+
   <Bridge id="dm-fog-to-nu-cevns" />
+
+  {/* @m:5wr94 */}
 
   <Explainer id="admx" />
 
+  {/* @m:0dp67 */}
+
   <Scene id="dm.indirect">
+
+    {/* @m:rauti */}
+
     <Step state="annihilation">
       La ricerca indiretta guarda dove la materia oscura è densa. Se due particelle possono annichilare, il centro della nostra galassia, le galassie nane e gli ammassi brillerebbero nei raggi gamma e produrrebbero positroni e antiprotoni in eccesso. Satelliti come Fermi-LAT e il rivelatore AMS-02 sulla stazione spaziale cercano un eccesso del genere.
     </Step>
+
+    {/* @m:6aw79 */}
+
     <Step state="sky">
       Sono comparsi eccessi interessanti, come un bagliore di raggi gamma al centro galattico e un eccesso di positroni cosmici. Ma anche l'astrofisica ordinaria, per esempio le pulsar, può spiegarli. Finora nessuno è conclusivo.
     </Step>
   </Scene>
 
+  {/* @m:kmlxb */}
+
   Dopo quattro decenni di ricerche dirette, nessuna particella di materia oscura è stata vista (al 2025). Anche questa è informazione: i WIMP più semplici sono quasi esclusi e il campo si allarga a particelle più leggere, assioni e altre idee. La prossima generazione di rivelatori a xeno liquido (XLZD, con un progetto di circa 60–100 tonnellate, che riunisce i gruppi XENON, LZ e DARWIN) punta a raggiungere la nebbia di neutrini. La materia oscura può essere una sola particella, molte, o qualcosa che non abbiamo immaginato. La gravità dice che c'è. Stiamo ancora aspettando che bussi.
+
+  {/* @m:fawkn */}
 
   Questa pagina usa immagini semplificate e nessun dato reale. Per approfondire, si parta dalla rassegna del Particle Data Group e dalla storia di Bertone e Hooper elencate nei riferimenti qui sotto.
 </Layer>

@@ -35,62 +35,118 @@ draft: true
 ---
 
 <Layer id="hook">
+
+  {/* @m:603do */}
+
   <Scene id="det.hook" mode="scrub">
+
+    {/* @m:gdehp */}
+
     <Step state="dark">
       What does it mean to observe something? You see a cup because light bounces off it and is absorbed in your eye. Every observation works like this: two things interact, and the interaction leaves a record.
     </Step>
+
+    {/* @m:8ut60 */}
+
     <Step state="burst">
       A particle is observed the same way. We see it only where it interacts with matter: where it frees an electron from an atom, makes a flash of light, or breaks up a nucleus. Each line here is drawn through such points. It is not the particle itself.
     </Step>
+
+    {/* @m:76tix */}
+
     <Step state="detector">
       What we build depends on what we want to know: where a particle went, how much momentum it had, how much energy it carried, what kind it was. Each question needs its own kind of interaction. So a detector is many instruments around one point, together the size of a building.
     </Step>
   </Scene>
 
+  {/* @m:kqkjh */}
+
   Why go to all this trouble? Usually the particle is not what we are after. We want the collision or decay that made it, and the particles are our only witnesses. That question has [a page of its own](../observation/). This page is about how the observing is done.
 
+  {/* @m:wpmkq */}
+
   <BigNumber value={1e8} unit="channels" approx caption="A large detector at the LHC reads out about a hundred million channels. Each one reports whether, and how strongly, a particle interacted in one small piece of the detector." />
+
+  {/* @m:281p2 */}
+
   <Bridge id="det-hook-to-obs-interaction" />
 
 </Layer>
 
 <Layer id="history">
+
+  {/* @m:hhjwf */}
+
   <Scene id="det.history">
+
+    {/* @m:9qup3 */}
+
     <Step state="scintillation-screen">
       1909. Geiger and Marsden sit in a dark room, counting faint flashes on a zinc sulphide screen. Each flash is one alpha particle. The detector is a human eye.
     </Step>
+
+    {/* @m:ir8oi */}
+
     <Step state="cloud-chamber">
       1911. Charles Wilson makes a cloud chamber: air supersaturated with vapour, so that droplets form along a particle's path. Photographs of these tracks revealed the positron in 1932 and the muon in 1936.
     </Step>
+
+    {/* @m:2ei2u */}
+
     <Step state="emulsion">
       Photographic emulsion records tracks as chains of silver grains. In 1947, emulsions exposed on mountain tops showed the pion.
     </Step>
+
+    {/* @m:8fr2z */}
+
     <Step state="bubble-chamber">
       1952. Donald Glaser invents the bubble chamber: liquid held just above its boiling point, with bubbles along each path. It was dense, so particles interacted. Many new resonances were found, and in 1973 the Gargamelle chamber at CERN saw neutral currents.
     </Step>
+
+    {/* @m:9q84x */}
+
     <Step state="wire-chamber">
       1968. Georges Charpak builds a chamber of thin wires that gives an electrical pulse for each passing particle. Photographs were out. Data that a computer can read were in, and rates rose by orders of magnitude.
     </Step>
+
+    {/* @m:2arck */}
+
     <Step state="electronic">
       From the 1980s, silicon strips and pixels bring micron precision, and dense crystal calorimeters bring precise energy. Today these are combined into detectors the size of a building.
     </Step>
   </Scene>
 
+  {/* @m:zsqyi */}
+
   <Explainer id="cloud-chamber" />
+
+  {/* @m:okkyb */}
 
   The same trick, ionization seeds a visible change, runs through every detector below. Only the readout changed: from eyes, to film, to electronics.
 </Layer>
 
 <Layer id="interactions">
+
+  {/* @m:ci0vj */}
+
   <Scene id="det.matter-block">
+
+    {/* @m:f334d */}
+
     <Step state="ionization">
       Every detection starts with an interaction. A fast charged particle crossing matter pushes on the electrons of atoms near its path and sometimes frees one. This is <Term id="ionization">ionization</Term>. Each event costs the particle a very small part of its energy, but along a centimetre it happens a hundred times in a gas, and thousands of times in a solid.
     </Step>
   </Scene>
 
+  {/* @m:ff5le */}
+
   The mean energy lost per unit path, called dE/dx, follows a characteristic curve with speed: it falls steeply as the particle speeds up, reaches a broad minimum, and then rises slowly. A particle at the minimum is a **minimum-ionizing particle** (MIP). It loses 1 to 2 MeV for each g/cm² of material it crosses (about 2 in light materials such as plastic or water, about 1.1 in lead), so the loss per unit mass changes surprisingly little from one material to another. Try it: choose a momentum and see where each particle sits on the curve.
 
+  {/* @m:9ozn6 */}
+
   <Widget name="BetheBloch" />
+
+  {/* @m:11a9y */}
 
   <Deeper title="The Bethe–Bloch formula and the Landau tail">
     For a particle of charge $z$ and speed $\beta$ in a medium of atomic number $Z$ and mass number $A$, the mean loss is
@@ -102,39 +158,70 @@ draft: true
     In a thin layer the actual loss fluctuates a lot, because a few rare collisions free electrons with large energy. The distribution is skewed: a **Landau distribution** with a long high-side tail. Its most probable value is lower than its mean, so a thin detector reports the most probable loss, not the mean.
   </Deeper>
 
+  {/* @m:olul5 */}
+
   <Scene id="det.matter-block">
+
+    {/* @m:kyw2b */}
+
     <Step state="brems">
       Electrons are special. They are so light that when they are deflected by an atomic nucleus they radiate photons: **bremsstrahlung**, braking radiation. At high energy this dominates ionization. An electron loses most of its energy in a distance called the <Term id="radiation-length">radiation length</Term> $X_0$: about 0.5 cm in lead, 10 cm in silicon, 36 cm in water. A muon is two hundred times heavier, and radiates some forty thousand times less. That is why it passes through things.
     </Step>
+
+    {/* @m:d84ni */}
+
     <Step state="photon-pe">
       Photons have no charge, so they leave no trail of their own. They are detected only after something happens to them, once, and fully. At low energy (up to a few hundred keV in lead), a photon is absorbed by an atom and frees an electron: the photoelectric effect.
     </Step>
+
+    {/* @m:phb3q */}
+
     <Step state="photon-compton">
       At intermediate energies, around a MeV, the photon scatters off an electron and loses some of its energy: Compton scattering. It carries on in a new direction, with a fast electron knocked out.
     </Step>
+
+    {/* @m:p43ha */}
+
     <Step state="photon-pair">
       Above 1.022 MeV, twice the electron mass, the photon can turn into an electron and a positron in the field of a nucleus: pair production. At high energy this takes over completely. Which process wins depends on the energy and on the material.
     </Step>
   </Scene>
 
+  {/* @m:hpovv */}
+
   <Figure kind="schematic" caption="Schematic: which photon process dominates, as a function of photon energy and the atomic number Z of the material. Region boundaries are approximate.">
     <Scene id="det.photon-regions">
+
+      {/* @m:84a6b */}
+
       <Step state="regions">
         Low energy and high Z: photoelectric. Intermediate energy and low Z: Compton. High energy: pair production. In lead the Compton and pair regions meet at a few MeV; in silicon, not until tens of MeV.
       </Step>
     </Scene>
   </Figure>
 
+  {/* @m:93011 */}
+
   <Scene id="det.matter-block">
+
+    {/* @m:oogt8 */}
+
     <Step state="em-shower">
       Put the pieces together. An electron of high energy radiates a photon. The photon makes an electron–positron pair. Each of those radiates again. The number of particles doubles about every two-thirds of a radiation length while the energy per particle halves. This chain is an <Term id="shower">electromagnetic shower</Term>.
     </Step>
+
+    {/* @m:obnie */}
+
     <Step state="had-shower">
       Hadrons such as pions and protons feel the strong force. They collide with nuclei, break them up and make new particles. This builds a <Term id="shower">hadronic shower</Term>. It is wider, longer and more irregular than an electromagnetic one, because a third of the pions made along the way are neutral. They decay at once to two photons, each starting a small electromagnetic shower inside it.
     </Step>
   </Scene>
 
+  {/* @m:kzta9 */}
+
   <Primer id="quarks-gluons" />
+
+  {/* @m:fx663 */}
 
   <Deeper title="A toy model of an electromagnetic shower (Heitler)">
     In the simplest (Heitler) model each particle splits in two after a distance $X_0\ln 2 \approx 0.7\,X_0$. After $n$ splittings there are $N = 2^n$ particles, each with energy $E_0/2^n$. The multiplication stops when the energy per particle falls to the critical energy $E_c$ (about 7 MeV in lead), below which ionization wins over radiation. That happens at
@@ -144,17 +231,30 @@ draft: true
     So the depth of the shower grows only logarithmically with energy, while the number of particles at the maximum, $E_0/E_c$, grows in proportion to the energy. That proportionality is why a calorimeter can measure energy by counting particles. The toy model gets the scaling right and the numbers only roughly. Hadronic showers scale with the nuclear interaction length $\lambda_I$ (about 17 cm in iron, roughly ten times its $X_0$) instead of $X_0$.
   </Deeper>
 
+  {/* @m:olg2c */}
+
   <Scene id="det.matter-block">
+
+    {/* @m:xurji */}
+
     <Step state="neutral">
       Neutral particles leave no ionization of their own. A neutron must hit a nucleus, and the charged fragments it knocks loose are then detected. A neutrino almost never interacts: for neutrinos from the Sun, roughly a light-year of lead would be needed to stop half of them. We detect it by what is missing, or by rare interactions in very large targets.
     </Step>
+
+    {/* @m:1q4s8 */}
+
     <Step state="cherenkov">
       A charged particle can also shine. In a medium with refractive index $n$, light travels at $c/n$. If the particle is faster, it emits <Term id="cherenkov-radiation">Cherenkov</Term> light on a cone with opening angle $\cos\theta_c = 1/(n\beta)$. In water the threshold is $\beta = 0.75$, and the light comes out at 41° for a particle near the speed of light. Transition radiation, a weaker X-ray flash when a very fast particle crosses between two materials, serves a similar role for electrons.
     </Step>
+
+    {/* @m:7nn2x */}
+
     <Step state="scintillation">
       Finally, some materials give back the deposited energy as visible light, in proportion to how much was deposited. This is scintillation. A MeV of energy yields of order ten thousand photons in a good scintillator, a few hundred Cherenkov photons per centimetre in water, and none at all for a neutral particle that does not interact.
     </Step>
   </Scene>
+
+  {/* @m:o69ps */}
 
   <Deeper title="The Cherenkov angle and photon yield">
     Wavefronts emitted at each point of the path overlap into a cone. In time $t$ the particle moves $\beta c t$ and the light moves $ct/n$, so
@@ -168,47 +268,87 @@ draft: true
     which gives a few hundred photons per cm in the visible range for $z = 1$ in water. Cherenkov light carries only a tiny fraction of the particle's energy compared with ionization.
   </Deeper>
 
+  {/* @m:61qi1 */}
+
   This is the full list. Everything a detector does is one of these: ionization, radiation, nuclear collision, light. Notice that no particle does all of them, and each kind of particle does a different few. The next layer asks how to turn each into a number.
 </Layer>
 
 <Layer id="measurement">
+
+  {/* @m:x3tw6 */}
+
   Every detector has to do two things: convert a trace into an electrical signal, and decide what that signal means. We start with the conversion.
 
+  {/* @m:9bix3 */}
+
   <Scene id="det.signal-chain">
+
+    {/* @m:ta1oe */}
+
     <Step state="charge">
       **Collect the charge.** Ionization frees electrons. An electric field pulls them to an electrode, where they make a small current. In a gas the electrons can be amplified near a thin wire, where the field is strong enough to make avalanches. In silicon, where it takes only 3.6 eV to free a charge pair, a thin wafer gives thousands of pairs and the pulse needs no amplification in the medium.
     </Step>
   </Scene>
 
+  {/* @m:83xf3 */}
+
   <Primer id="silicon-sensor" />
+
+  {/* @m:nqta6 */}
 
   <Bridge id="det-measurement-to-sc-mechanism" />
 
+  {/* @m:6uoxw */}
+
   <Scene id="det.signal-chain">
+
+    {/* @m:e1jqn */}
+
     <Step state="scintillation">
       **Collect the light.** A scintillator turns energy into photons. They must be converted back into electrons: a photomultiplier tube amplifies a single photoelectron a million times, and a silicon photomultiplier does the same in a compact, field-tolerant package. Plastic scintillator is fast and cheap. Dense crystals stop high-energy photons.
     </Step>
+
+    {/* @m:1709a */}
+
     <Step state="cherenkov">
       **Collect Cherenkov light.** The same photosensors catch a cone of light. Its angle or its shape reports the speed of the particle, and, in a very large tank of water or ice, the direction of a single neutrino.
     </Step>
   </Scene>
 
+  {/* @m:ne289 */}
+
   <Explainer id="pmt" />
+
+  {/* @m:6mtvl */}
 
   <Bridge id="det-measurement-to-nu-detection" />
 
+  {/* @m:yu2bx */}
+
   Each of these ends as a small electrical pulse. What happens to the pulse next, as it is digitized, selected and turned into stored data, is the subject of [the page after this one](../signal-to-data/). Here we ask what the pulses can tell us. Four quantities are worth measuring: position and momentum, energy, identity and time. Each needs its own tool. We take them one at a time, and in the next layer put the tools together.
 
+  {/* @m:frbqu */}
+
   <Scene id="shared.magnetic-track">
+
+    {/* @m:jid5y */}
+
     <Step state="tracks">
       **Momentum, from a curve.** A charged particle moving through a magnetic field follows an arc. Its radius gives the momentum, and the direction of the bend gives the sign of the charge. A tracker records points along the path and the bend comes from fitting them.
     </Step>
+
+    {/* @m:n0i89 */}
+
     <Step state="fit">
       The rule of thumb: $p\,[\text{GeV}/c] \approx 0.3\,B\,[\text{T}]\,R\,[\text{m}]$. In a 4 T solenoid, a 10 GeV/c track bends on a circle of radius 8 m. A 1 TeV/c track on 800 m: almost a straight line, which is why high momenta are hard.
     </Step>
   </Scene>
 
+  {/* @m:6zfdp */}
+
   <Widget name="TrackCurvature" />
+
+  {/* @m:0gatl */}
 
   <Deeper title="Where p = 0.3 B R comes from">
     The magnetic force provides the centripetal force: $qvB = mv^2/R$, so $p = qBR$. In units of GeV/c, tesla and metre, for charge $q = e$, this is
@@ -218,38 +358,71 @@ draft: true
     The $p$ is the component perpendicular to the field. A particle with momentum along the field spirals as a helix. The measured sagitta over a track length $L$ is $s = L^2/8R = 0.3\,B L^2/8p$, which falls as $1/p$. This is the origin of the resolution behaviour discussed in the last layer.
   </Deeper>
 
+  {/* @m:63bbf */}
+
   <Primer id="tpc" />
 
+  {/* @m:rqnwn */}
+
   <Scene id="shared.tpc">
+
+    {/* @m:m0j3b */}
+
     <Step state="drift">
       **A whole track in one shot.** In a time projection chamber, electrons from ionization drift at constant speed along the field to the end plane, which records where each one arrives. That gives two coordinates. The arrival time gives the third.
     </Step>
+
+    {/* @m:m5flf */}
+
     <Step state="readout">
       The amount of charge along the track gives dE/dx. The price is time: a drift takes microseconds to milliseconds, long compared with the interval between collisions.
     </Step>
   </Scene>
 
+  {/* @m:rd8cx */}
+
   <Bridge id="det-measurement-to-dm-direct" />
+
+  {/* @m:kdm2w */}
+
   <Bridge id="det-measurement-to-hi-detection" />
+
+  {/* @m:yxhjr */}
 
   <Explainer id="cms-ecal" />
 
+  {/* @m:8ikct */}
+
   <Figure kind="schematic" caption="Schematic: relative energy resolution of a calorimeter versus energy. Three terms with different energy dependence, and their quadratic sum.">
     <Scene id="det.energy-resolution">
+
+      {/* @m:vxmtb */}
+
       <Step state="stochastic">
         The first term is statistical: the number of particles in the shower fluctuates like $\sqrt{N}$, so $\sigma/E \propto 1/\sqrt{E}$. It dominates at low energy.
       </Step>
+
+      {/* @m:g7fm2 */}
+
       <Step state="noise">
         The second term is electronic noise, a fixed amount of energy no matter what. Relative to the signal it falls as $1/E$ and matters at very low energy.
       </Step>
+
+      {/* @m:afec9 */}
+
       <Step state="constant">
         The third term is a constant fraction: calibration errors and non-uniformities scale with the signal itself. It sets the limit at high energy.
       </Step>
+
+      {/* @m:monq9 */}
+
       <Step state="sum">
         They add in quadrature: $\sigma/E = a/\sqrt{E} \oplus b \oplus c/E$. Which term dominates depends on the energy, and on the detector.
       </Step>
     </Scene>
   </Figure>
+
+  {/* @m:sedod */}
 
   <Deeper title="Resolution in numbers">
     $$\frac{\sigma_E}{E} = \frac{a}{\sqrt{E}} \oplus b \oplus \frac{c}{E}, \qquad x\oplus y = \sqrt{x^2+y^2},$$
@@ -257,105 +430,198 @@ draft: true
     with $E$ in GeV. Typical values of the stochastic term $a$: about 2 to 3 % for a crystal calorimeter, 10 % for a sampling calorimeter with lead absorber, and about 50 % for a hadron calorimeter. The constant term $b$ is about 1 % in good cases. For a 100 GeV electron in a crystal calorimeter this gives roughly $0.03/10 \oplus 0.005 \approx 0.6\,\%$, but hadron calorimeter values are an order of magnitude worse. This is why the electromagnetic and hadronic calorimeters are separate layers.
   </Deeper>
 
+  {/* @m:p82u5 */}
+
   <Scene id="det.signal-chain">
+
+    {/* @m:oyt2q */}
+
     <Step state="timing">
       **Time.** Light travels 30 cm in a nanosecond. Timing layers, built from fast silicon or scintillator, record when a particle passes to tens of picoseconds: the time light takes to cross about a centimetre. A clock this fine can separate overlapping collisions, and measure the speed of a particle over a known distance.
     </Step>
   </Scene>
 
+  {/* @m:42kps */}
+
   <Primer id="particle-id" />
+
+  {/* @m:kxvji */}
 
   <Explainer id="lhcb-rich" />
 
+  {/* @m:ih8j3 */}
+
   <Widget name="BetheBloch" mode="pid" />
+
+  {/* @m:nolnl */}
 
   Each tool answers one question, about some particles and not others. The next layer asks why they cannot be merged into one, and in what order they must be stacked.
 </Layer>
 
 <Layer id="stack">
+
+  {/* @m:100wo */}
+
   Why not build one perfect instrument that measures everything at once? Because particles are not alike. Charged particles ionize and neutral ones do not. Electrons are light and radiate; muons are two hundred times heavier and barely do. Hadrons feel the strong force and shower over the nuclear interaction length, ten to thirty times longer than the radiation length that sets the size of an electron's shower. Muons cross metres of iron. Neutrinos cross almost anything. No single material responds to all of these in a useful way.
+
+  {/* @m:342wv */}
 
   And measuring one thing can spoil another. Every layer of matter scatters a particle a little. A calorimeter measures energy by destroying the particle completely, so nothing behind it can measure that particle again. The order of the layers follows from this.
 
+  {/* @m:go53m */}
+
   <Primer id="standard-model" />
 
+  {/* @m:ie2r0 */}
+
   <Scene id="det.planar-stack">
+
+    {/* @m:40a6s */}
+
     <Step state="one-block">
       Start simple. Particles arrive from the left, all in one direction, and hit one thick block of dense matter. Electrons, photons and hadrons stop inside it and deposit their energy. A muon comes out of the back. A neutrino does not notice the block at all. We learn one total energy, and almost nothing about which particle was which, or where each was going.
     </Step>
+
+    {/* @m:0c35p */}
+
     <Step state="tracker">
       **Where did it go? Add tracking planes.** Put thin sensor planes in front, so light that particles cross them almost undisturbed. Each charged particle leaves a hit in every plane, and a line through the hits gives its direction. The photon and the neutron leave nothing: without charge, they do not ionize.
     </Step>
+
+    {/* @m:7yhfc */}
+
     <Step state="magnet">
       **How much momentum? Add a magnet.** A magnetic field across the planes bends every charged track. Particles with less momentum bend more. The radius gives the momentum and the direction of the bend gives the sign of the charge. The tracker has to come first, while each particle is still intact.
     </Step>
+
+    {/* @m:90umn */}
+
     <Step state="ecal">
       **How much energy? Add an electromagnetic calorimeter.** Behind the tracker comes a dense block about 25 radiation lengths deep. Electrons and photons shower and stop in it, and their energy is measured. This destroys them, which is why it must come after the tracker. Hadrons often start to shower here too, but the block is too short to stop them, and most of their energy carries on.
     </Step>
+
+    {/* @m:1hwoc */}
+
     <Step state="hcal">
       **And the hadrons? Add a hadron calorimeter.** Next comes a much thicker block, usually steel or brass with sensor layers in between, several nuclear interaction lengths deep. Pions, protons and neutrons shower and stop. The neutron, invisible until now, finally shows up. Its energy is measured less precisely, because hadronic showers fluctuate more.
     </Step>
+
+    {/* @m:je9kt */}
+
     <Step state="identity">
       **What was it? Add identification.** Two more pieces. Between the tracker and the calorimeters, a layer that measures speed, with Cherenkov light or time of flight. With the momentum, the speed gives the mass, and that tells a pion from a kaon or a proton. And behind everything, after thick iron, a set of muon chambers. Only muons get that far, so a track there names the particle.
     </Step>
+
+    {/* @m:1filp */}
+
     <Step state="hermetic">
       **What escaped? Close every gap.** The neutrino crossed every layer without a trace. We can still infer it, but only if the detector catches everything else: then the momentum that does not balance must have been carried away. So bend the stack around the collision point until it covers every direction. The flat layers become nested cylinders, closed at both ends.
     </Step>
   </Scene>
 
+  {/* @m:c90g6 */}
+
   <Scene id="det.onion">
+
+    {/* @m:v2dsn */}
+
     <Step state="assembled">
       Seen end-on, this is a real collider detector. Around the beam pipe sits the same sequence as in the flat stack: tracker, electromagnetic and hadron calorimeters, muon system. The largest are 15 to 25 metres across.
     </Step>
+
+    {/* @m:jc2lo */}
+
     <Step state="vertex">
       Two details the flat picture left out. The innermost layers are silicon pixels, a few centimetres from the beam. They are precise enough to tell whether a track started at the collision itself or at a decay a few millimetres away.
     </Step>
+
+    {/* @m:c2s29 */}
+
     <Step state="magnet">
       And the magnet must go somewhere. In CMS the solenoid sits outside the calorimeters, so its coil does not get in their way. In ATLAS a thin solenoid sits inside them, and large toroid magnets outside bend the muons.
     </Step>
   </Scene>
 
+  {/* @m:q1mpc */}
+
   Now read the stack backwards. A particle's identity is the pattern of layers in which it interacts.
 
+  {/* @m:34y1k */}
+
   <Scene id="det.signatures">
+
+    {/* @m:2e3dl */}
+
     <Step state="photon">
       **Photon.** No track in the tracker. A shower in the electromagnetic calorimeter.
     </Step>
+
+    {/* @m:vo3fd */}
+
     <Step state="electron">
       **Electron.** A track in the tracker, ending in a shower in the electromagnetic calorimeter, with the energy matching the momentum.
     </Step>
+
+    {/* @m:lvvsi */}
+
     <Step state="muon">
       **Muon.** A track in the tracker, a faint trace in each calorimeter, and a track in the muon system.
     </Step>
+
+    {/* @m:j7vat */}
+
     <Step state="charged-hadron">
       **Charged hadron.** A track in the tracker, and a shower that begins late and ends in the hadron calorimeter.
     </Step>
+
+    {/* @m:6jzhd */}
+
     <Step state="neutral-hadron">
       **Neutral hadron.** No track. A shower in the hadron calorimeter.
     </Step>
+
+    {/* @m:2qe4a */}
+
     <Step state="neutrino">
       **Neutrino.** Nothing at all. The only trace is missing momentum: the visible particles do not add up to zero in the plane perpendicular to the beam.
     </Step>
   </Scene>
 
+  {/* @m:z06k0 */}
+
   <Widget name="ParticleSignatures" />
 
+  {/* @m:46he0 */}
+
   <Explainer id="atlas-muon" />
+
+  {/* @m:b4bqz */}
 
   The same stack, in the same order, is found in almost every collider experiment. In the last layer we ask what it costs to build one, and how we know it works.
 </Layer>
 
 <Layer id="design">
+
+  {/* @m:cu7il */}
+
   <Figure kind="schematic" caption="Schematic: relative momentum resolution of a tracker versus momentum. Multiple scattering dominates at low momentum. The curvature measurement dominates at high momentum, where it grows in proportion to p.">
     <Scene id="det.momentum-resolution">
+
+      {/* @m:z3agc */}
+
       <Step state="terms">
         There is no best detector, only trade-offs. Take momentum. A long, strongly bent track measured at many accurate points is good. But at high momentum the track is almost straight, so the error grows with $p$. At low momentum, the particle is deflected by every atom it passes, and the error is set by the material, not the sensors.
       </Step>
+
+      {/* @m:jdc7h */}
+
       <Step state="lever-arm">
         Which levers does a designer have? A longer track, a stronger field, more and more accurate points. Resolution improves as $1/(BL^2)$, so doubling the radius of the tracker improves it fourfold — but the silicon area, the magnet and the cost grow much faster than that.
       </Step>
     </Scene>
   </Figure>
+
+  {/* @m:q1hir */}
 
   <Deeper title="Momentum resolution, quantitatively">
     For $N$ equally spaced points of resolution $\sigma_x$ over a length $L$ in a field $B$ (the Gluckstern formula),
@@ -369,89 +635,168 @@ draft: true
     with $L/X_0$ the total material in radiation lengths. The first term grows with $p_T$, the second does not depend on it. The sum is smallest at some intermediate momentum.
   </Deeper>
 
+  {/* @m:ziim9 */}
+
   <Scene id="det.tradeoffs">
+
+    {/* @m:8a2nq */}
+
     <Step state="material">
       **Material.** Every sensor, wire, cable and cooling pipe is matter that scatters particles and that makes photons convert into pairs before they reach the calorimeter. Silicon trackers aim for a few per cent of a radiation length per layer. Thinner is better for measurement, but thinner means less signal.
     </Step>
+
+    {/* @m:qkvru */}
+
     <Step state="readout">
       **Speed, power, cooling.** Faster readout needs more power, and power turns into heat that must be carried away through more material. A designer trades read-out time against power and cooling mass. All three limit how fast a pixel can be read out.
     </Step>
+
+    {/* @m:1e2hd */}
+
     <Step state="radiation">
       **Radiation and cost.** Near the beam, the radiation dose is large enough to damage silicon and blind photosensors. Components must survive, or be replaced as upgrades. And everything has to be built within a budget, in a fixed time, by hundreds of institutes.
     </Step>
   </Scene>
 
+  {/* @m:8eqbt */}
+
   <Bridge id="det-design-to-bld-hook" />
+
+  {/* @m:q5ikb */}
 
   Two calorimeters built in the last twenty years show how a design follows from the question it must answer. Both stop particles in dense matter, like the crystal calorimeter above. Each adds one idea aimed at one weakness, and the rest of the design follows from it.
 
+  {/* @m:epbto */}
+
   <Explainer id="dual-readout" />
+
+  {/* @m:xb82g */}
 
   <Explainer id="epic-bic" />
 
+  {/* @m:cewhk */}
+
   <Scene id="det.trigger">
+
+    {/* @m:866gq */}
+
     <Step state="rate">
       **What to keep.** At the LHC, bunches of protons cross 40 million times each second, and only about a thousand events per second can be stored. So part of the detector, mainly the calorimeters and the muon system, is built to be read out quickly and coarsely, fast enough to decide within microseconds which collisions to keep. This decision is the <Term id="trigger">trigger</Term>. How it works, and how the pulses become stored data, is the subject of [the next page](../signal-to-data/).
     </Step>
   </Scene>
 
+  {/* @m:wq9fn */}
+
   <Scene id="det.simulation">
+
+    {/* @m:7wfeh */}
+
     <Step state="transport">
       **Build it on a computer first.** Before steel is cut, the detector exists as a simulation. An event generator draws the particles of a collision at random, following a physics model. A program such as **Geant4** then carries each particle through a full 3D model of the detector, step by step, sampling every interaction on this page: ionization, radiation, scattering, showers, light.
     </Step>
+
+    {/* @m:dmryf */}
+
     <Step state="digitize">
       A model of the electronics turns each energy deposit into the signal the real sensor would give, with its noise, thresholds and dead channels. What comes out looks like raw data from the real detector. Billions of such virtual particles are produced before a design is chosen.
     </Step>
   </Scene>
 
+  {/* @m:wuyeg */}
+
   <Figure kind="simulated" caption="Simulated example: counts of a reconstructed quantity over many events. The points are pseudo-data drawn at random from a model for this figure, not a measurement.">
     <Scene id="det.sim-compare">
+
+      {/* @m:34wwo */}
+
       <Step state="reconstruct">
         Once the detector runs, simulated events and recorded events go through exactly the same reconstruction software. It finds tracks, showers and particles in both, and it does not know which is which.
       </Step>
+
+      {/* @m:gcrqh */}
+
       <Step state="distribution">
         But we never compare one simulated event with one recorded event. Collisions are random, so no simulated event is meant to be a copy of a real one. Instead we choose a quantity we can measure, such as the mass computed from two reconstructed particles, and count how often each value occurs over many events. The points are the recorded counts with their statistical uncertainty. The stacked shape is what the simulation predicts, process by process.
       </Step>
+
+      {/* @m:wugpr */}
+
       <Step state="tune">
         The simulation has adjustable parts: the energy scale and resolution of the calorimeter, the alignment of the tracker, details of the physics model. They are tuned on control samples, where we know what to expect, such as decays of the Z boson, whose mass is known to a few parts in a hundred thousand. Here, changing the energy scale moves the simulated peak until it sits on the data. Whatever cannot be pinned down this way is carried as a systematic uncertainty.
       </Step>
+
+      {/* @m:tepgl */}
+
       <Step state="signal">
         Only then do we look where the effect we are searching for would appear. The question is whether the counts there agree with the prediction without the effect, or need it. This region is often kept hidden until the tuning is finished, so that the answer cannot steer the tuning. Here the counts follow the prediction without the effect, which rules out an effect as large as the dashed one. A limit is a result too.
       </Step>
     </Scene>
   </Figure>
 
+  {/* @m:bhxu4 */}
+
   <Scene id="det.frontier">
+
+    {/* @m:rlyxd */}
+
     <Step state="timing4d">
       **Detectors in four dimensions.** Timing layers with resolutions of a few tens of picoseconds are being added to the large LHC detectors for the high-luminosity upgrade, planned for around 2030. With position and time together, overlapping collisions that occur within the same bunch crossing can be told apart.
     </Step>
+
+    {/* @m:onpf4 */}
+
     <Step state="ml">
       **Machine learning.** Neural networks are already used in triggers, track finding and jet identification. They can run inside custom electronics fast enough for the first trigger level. The open question is control: how to know an algorithm has not learned the simulation's flaws rather than the physics.
     </Step>
+
+    {/* @m:xvfzq */}
+
     <Step state="next">
       **Next machines.** Experiments proposed for the 2030s and beyond, such as ALICE 3 and detectors for future colliders, aim for even thinner silicon, finer timing and more compact calorimeters. As of 2025 these remain designs under study.
     </Step>
   </Scene>
 
+  {/* @m:zawyn */}
+
   <Gallery>
+
+    {/* @m:clwbp */}
+
     <GalleryItem title="Tracker">
       Silicon pixels and strips, optionally a gas chamber. Measures charge and momentum while disturbing as little as possible.
     </GalleryItem>
+
+    {/* @m:rxmmu */}
+
     <GalleryItem title="Calorimeter">
       Dense material that absorbs the whole particle. Measures energy, and the position of the shower.
     </GalleryItem>
+
+    {/* @m:nzeiw */}
+
     <GalleryItem title="Particle identification">
       Time of flight, Cherenkov rings and transition radiation. Measures speed, and with momentum, the mass.
     </GalleryItem>
+
+    {/* @m:gxf1j */}
+
     <GalleryItem title="Muon system">
       Gas chambers behind all the absorber. Measures the one particle that gets through.
     </GalleryItem>
+
+    {/* @m:eg39s */}
+
     <GalleryItem title="Trigger and data acquisition">
       Fast electronics and computers. Decide what is kept, and turn pulses into data.
     </GalleryItem>
   </Gallery>
 
+  {/* @m:5hz4a */}
+
   This page uses simplified pictures and no real data. The story continues with [what happens to the signals](../signal-to-data/) once they leave the detector. For detail, start with the Particle Data Group reviews and the two textbooks in the references below.
+
+  {/* @m:0fluk */}
+
   <Bridge id="det-design-to-sig-trigger" />
 
 </Layer>

@@ -131,56 +131,110 @@ draft: true
 ---
 
 <Layer id="hook">
+
+  {/* @m:1vd9p */}
+
   Building an accelerator or an underground detector costs public money, and nobody can promise what it will find. So a fair question keeps being asked: does investing in this kind of science pay?
+
+  {/* @m:vu074 */}
 
   <BigNumber value={50} unit="years" caption="From Bragg's measurement of how alpha particles stop, in 1904, to the first patient treated with a proton beam, in 1954." />
 
+  {/* @m:xen32 */}
+
   This page does not answer with a slogan. It follows nine cases, each in the same four steps: a question about nature, the tool built to answer it, where the tool ended up outside physics, and how long that took.
 
+  {/* @m:thidh */}
+
   <Scene id="imp.timeline">
+
+    {/* @m:uu0g4 */}
+
     <Step state="all">Nine cases on one time axis, from 1900 to today. Each row is one tool and its path out of physics.</Step>
+
+    {/* @m:ukt49 */}
+
     <Step state="reading">Read a row from left to right. An open circle is the question, a diamond a tool built for physics, a dot a use outside it. The thick stretch is the wait.</Step>
   </Scene>
 </Layer>
 
 <Layer id="two-answers">
+
+  {/* @m:bz9yv */}
+
   We say *frontier science* here rather than basic science. What matters in these stories is that the question sat at the edge of what anyone could measure. Such science reaches engineering in two different ways.
 
+  {/* @m:barbt */}
+
   <Scene id="imp.timeline">
+
+    {/* @m:qf3af */}
+
     <Step state="goal">**Pulled by a goal.** Engineering mostly improves what already exists. Some leaps came because physicists had to measure something nobody could. That goal set a specification no customer would ask for, and meeting it left a new tool behind.</Step>
+
+    {/* @m:c9ogb */}
+
     <Step state="discovery">**Discovery first.** Sometimes the use came much later. A fact about nature, found because someone wanted to know, turned out decades on to be useful, often to people in another field.</Step>
   </Scene>
+
+  {/* @m:tlznr */}
 
   Neither is a promise. Most questions in physics never turn into a product, and the ones that do rarely keep to a schedule. What the cases can show is a structure: what kind of push frontier science gives, and how long it takes to arrive.
 </Layer>
 
 <Layer id="body">
+
+  {/* @m:xro0d */}
+
   Four of the nine cases ended in hospitals.
 
+  {/* @m:gljfa */}
+
   <Scene id="imp.timeline">
+
+    {/* @m:4i78w */}
+
     <Step state="pet">
       **Positron → PET.** In 1932 Carl Anderson saw, in a cloud chamber exposed to cosmic rays, a particle like the electron but positive: the positron. Physicists also had a trick from cosmic-ray work, counting only when two detectors fire together. In 1953 a group in Boston combined the two to locate brain tumours. Twenty-one years from discovery to patient.
     </Step>
   </Scene>
 
+  {/* @m:617ty */}
+
   <Figure kind="schematic" caption="Schematic slice through a PET scanner: a ring of detector blocks 76 cm across, a body, and two places where a tracer has gathered. Simulated lines, not a real scan.">
     <Scene id="imp.pet">
+
+      {/* @m:r5hey */}
+
       <Step state="annihilation">
         A PET tracer is a molecule, often a sugar, carrying a nucleus that emits positrons. The positron travels about a millimetre in tissue, meets an electron, and both vanish. Their energy leaves as two photons of 511 keV each, flying apart in opposite directions.
       </Step>
+
+      {/* @m:ne208 */}
+
       <Step state="coincidence">
         A ring of detector blocks surrounds the patient: crystals that turn a photon into a flash of light, read by photosensors. When two blocks fire within a few nanoseconds, the annihilation happened somewhere on the line between them. A photon whose partner was lost is not used.
       </Step>
+
+      {/* @m:d2hn2 */}
+
       <Step state="image">
         Millions of such lines are recorded. Where they cross most often, the tracer has gathered, for example in a tumour that takes up more sugar than the tissue around it. Computing the picture from the lines is the same kind of problem as in X-ray CT.
       </Step>
+
+      {/* @m:fe22s */}
+
       <Step state="tof">
         Modern scanners also time the two photons. If one arrives 400 picoseconds before the other, the annihilation was about 6 cm closer to that side. Each event then marks a short segment instead of a whole line, and a clear picture needs fewer events: a smaller dose or a shorter scan.
       </Step>
     </Scene>
   </Figure>
 
+  {/* @m:xk775 */}
+
   The detectors in a PET scanner are particle-physics detectors in miniature. Since 2013 some scanners read their crystals with silicon photomultipliers, the photon counters described on the [Semiconductor Detectors](../semiconductor-detectors/#zoo) page. Not every piece came from physics, though: the lutetium crystal used in many scanners since 1999 was first made for well logging in the oil industry.
+
+  {/* @m:128g3 */}
 
   <Deeper title="Why 511 keV, and why back to back">
     The rest energy of an electron, and of a positron, is $m_e c^2 = 511$ keV. The pair is nearly at rest when it annihilates, so its total energy $2m_ec^2$ goes into photons, and its total momentum is nearly zero. Two photons of equal energy, flying in opposite directions, satisfy both. A small leftover momentum tilts the pair by a fraction of a degree, which slightly blurs the image.
@@ -188,29 +242,51 @@ draft: true
     With time of flight, a difference $\Delta t$ in arrival times moves the point by $\Delta x = c\,\Delta t/2$ from the middle of the line. With $c = 30$ cm/ns, $\Delta t = 400$ ps gives $\Delta x = 6$ cm.
   </Deeper>
 
+  {/* @m:ngei4 */}
+
   <Bridge id="imp-body-to-sc-zoo" />
 
+  {/* @m:0v6y7 */}
+
   <Scene id="imp.timeline">
+
+    {/* @m:6wal9 */}
+
     <Step state="therapy">
       **Bragg peak → particle therapy.** In 1904 William Henry Bragg and Richard Kleeman found that an alpha particle ionises most just before it stops. In 1946 Robert Wilson, a physicist building accelerators, pointed out that protons behave the same way, so a beam could deliver its dose at a chosen depth. The first patient was treated at Berkeley in 1954, fifty years after Bragg.
     </Step>
   </Scene>
 
+  {/* @m:mhez6 */}
+
   <Figure kind="schematic" caption="Schematic depth–dose curves in water for one X-ray beam and one proton beam of about 140 MeV, from textbook formulas, not measured data.">
     <Scene id="imp.bragg">
+
+      {/* @m:w8nvn */}
+
       <Step state="xray">
         An X-ray beam deposits most of its dose near the surface and keeps going. To reach a tumour 10 to 14 cm deep, it also irradiates the healthy tissue in front of it and behind it.
       </Step>
+
+      {/* @m:55snl */}
+
       <Step state="proton">
         A proton slows down as it travels, and the slower it goes, the more it ionises, until it stops. Most of its dose comes in a sharp peak at the end of its range. Almost none goes beyond.
       </Step>
+
+      {/* @m:2coz6 */}
+
       <Step state="sobp">
         One peak is narrower than a tumour. Beams of slightly different energies, each with its own weight, add up to a flat dose across it: a spread-out Bragg peak. The tissue in front gets less than with X-rays, and the tissue behind almost nothing.
       </Step>
     </Scene>
   </Figure>
 
+  {/* @m:8ghid */}
+
   The machines came from physics too. Wilson later became the first director of Fermilab, and from 1986 Fermilab worked with Loma Linda University in California on the accelerator of the first proton centre built in a hospital. It treated its first patient in 1990. In Europe, a design study at CERN that began in 1996, PIMMS, led to the CNAO centre in Pavia, which treated its first patient in 2011, and to MedAustron in Austria (2016). Both treat with protons and with carbon ions.
+
+  {/* @m:h6rll */}
 
   <Deeper title="The Bragg peak in two formulas">
     The Bethe formula for the energy a charged particle loses per unit length depends on its speed mainly as $-\,dE/dx \propto z^2/\beta^2$: the slower, the more. For protons in water, the range follows closely the rule $R = \alpha E^{p}$ with $\alpha \approx 0.0022$ cm MeV$^{-p}$ and $p \approx 1.77$. So 140 MeV reaches about 14 cm, and 230 MeV about 33 cm, deep enough for any tumour in the body.
@@ -218,18 +294,32 @@ draft: true
     Turning the rule around gives the energy loss at a residual range $r = R - x$: $-\,dE/dx = r^{1/p-1}/(p\,\alpha^{1/p})$, which grows steeply as $r \to 0$. In a real beam the protons do not all stop at the same depth. Their ranges scatter by about 1 % of $R$, which rounds off the peak.
   </Deeper>
 
+  {/* @m:wjh8c */}
+
   <Bridge id="imp-bragg-to-det-interactions" />
 
+  {/* @m:sy7pv */}
+
   <Scene id="imp.timeline">
+
+    {/* @m:2zekv */}
+
     <Step state="pixel">
       **Pixel chips → X-ray imaging.** To follow thousands of particles from one heavy-ion collision, physicists built hybrid pixel detectors: a silicon sensor with its own amplifier behind every tiny pixel, first used at scale in 1995. Chips of the same kind, made to count single X-ray photons, became Medipix. Their Timepix cousins have measured the radiation on the space station since 2012.
     </Step>
+
+    {/* @m:9vitz */}
+
     <Step state="magnet">
       **Accelerator magnets → MRI wire.** To double its energy in the same tunnel, Fermilab needed magnets stronger than copper allows. The Tevatron, running from 1983, used about a thousand superconducting magnets and some 200 tonnes of niobium–titanium conductor, a record order. Making that much wire reliably built an industry, and MRI scanners became its main customer.
     </Step>
   </Scene>
 
+  {/* @m:ce14y */}
+
   In 2018 a New Zealand company, MARS Bioimaging, used the Medipix3 chip for the first colour X-ray CT scan of a person. The chip measures the energy of each X-ray photon, so the image tells apart materials such as fat, water and calcium. The specification physics had asked for, one particle at a time, each with its own measurement, is exactly what this kind of imaging needs.
+
+  {/* @m:6s01e */}
 
   <Deeper title="How much did the Tevatron do for MRI?">
     Superconducting MRI did not begin with the Tevatron. Oxford Instruments built its first prototype MRI magnet in 1979. What the Tevatron changed was the wire. Its order was a record and pushed manufacturers to improve refining, melting, extrusion and drawing, so the wire became cheaper and more reliable.
@@ -239,21 +329,39 @@ draft: true
 </Layer>
 
 <Layer id="matter">
+
+  {/* @m:xb0yc */}
+
   Three cases look inside things that are not bodies: protein crystals, pyramids and volcanoes, nuclear reactors.
 
+  {/* @m:dlrtk */}
+
   <Scene id="imp.timeline">
+
+    {/* @m:2uh4h */}
+
     <Step state="light">
       **Synchrotron light.** Electrons forced around a ring radiate. The light was first seen in 1947, at a General Electric synchrotron built for physics. For accelerator builders it was energy lost on every turn. From 1961 others used it, parasitically, and in 1976 it gave the first protein diffraction images, at Stanford's SPEAR collider. In 1981 the first ring built to make X-ray light opened, in England.
     </Step>
+
+    {/* @m:fy5w2 */}
+
     <Step state="muon">
       **Cosmic muons → muography.** In 1937 a penetrating particle was found in cosmic rays: the muon. Muons cross hundreds of metres of rock, but lose energy on the way, so fewer get through where there is more stone. In 1970 Luis Alvarez used this to search Khafre's pyramid for hidden chambers, and found none. Volcanoes, cargo and Khufu's pyramid followed.
     </Step>
+
+    {/* @m:i7vi7 */}
+
     <Step state="reactor">
       **Reactor neutrinos → reactor monitoring.** Neutrinos were first detected in 1956, beside a nuclear reactor. A reactor's antineutrinos follow its power and change as its fuel burns, and no shielding hides them. Since 1978 physicists have proposed checking reactors this way from outside. Prototypes worked, but it is still not a routine safeguard.
     </Step>
   </Scene>
 
+  {/* @m:d3u73 */}
+
   In 2017 the ScanPyramids team found a void at least 30 m long above the Grand Gallery of Khufu's pyramid. Three kinds of muon detector saw it, each analysed separately: nuclear emulsion film of the type made for the OPERA neutrino experiment, plastic scintillators, and gas detectors. Only about one muon in a hundred reaches detectors inside a structure that large, so each had to collect for months.
+
+  {/* @m:5cswb */}
 
   <Deeper title="What reactor monitoring can and cannot do">
     The first proposal came from Lev Mikaelyan, at the Neutrino '77 conference, and a Soviet experiment at the Rovno power plant in the 1980s showed that the antineutrino rate follows the reactor's power and its fuel burn-up. In California, a one-cubic-metre detector placed 25 m from a reactor core at San Onofre saw a shutdown within five hours and followed the relative power to 3 % within a week (2008).
@@ -261,42 +369,79 @@ draft: true
     A 2020 review concludes that monitoring a reactor from close by is now feasible. Watching a reactor from very far away, or detecting a nuclear explosion this way, is not feasible for the foreseeable future. The detector principle, inverse beta decay, is the same one that first caught the neutrino in 1956.
   </Deeper>
 
+  {/* @m:1km1p */}
+
   <Bridge id="imp-reactor-to-nu-detection" />
 </Layer>
 
 <Layer id="information">
+
+  {/* @m:0nuo0 */}
+
   Two cases left physics for computing and for quantum technology.
 
+  {/* @m:xjwb1 */}
+
   <Scene id="imp.timeline">
+
+    {/* @m:ohew7 */}
+
     <Step state="web">
       **Physics collaborations → the Web.** In March 1989 Tim Berners-Lee, at CERN, proposed a fix for a practical problem: a laboratory of several thousand people, many staying only a couple of years, where information was constantly lost. By November 1990 the first web server ran at CERN. On 30 April 1993 CERN declared the software free for anyone to use. Four years.
     </Step>
+
+    {/* @m:ypizz */}
+
     <Step state="tes">
       **Dark-matter sensors → quantum devices.** In 1985 Goodman and Witten pointed out that dark-matter particles might be seen through the tiny recoil of nuclei they hit. Reading that recoil as heat needed new thermometers. In 1995 Kent Irwin, in a dark-matter group at Stanford, made the transition-edge sensor stable. By 2008 one counted single infrared photons with 95 % efficiency.
     </Step>
   </Scene>
 
+  {/* @m:ju4gn */}
+
   The Internet already existed in 1989. What the proposal added was a simple way to link documents across it, and CERN's decision to give it away mattered as much as the software.
+
+  {/* @m:fl5vg */}
 
   The sensor is a thin superconducting film held right at the edge of its transition, where its resistance changes steeply with temperature. The cryogenic detectors on the [Dark Matter](../dark-matter/#direct-detection) page read heat this way. As photon counters, such sensors are now used in quantum optics.
 
+  {/* @m:j15vk */}
+
   Knowledge also runs back. In 2020 a study showed that natural radioactivity and cosmic rays disturb superconducting qubits, the basis of several quantum computers. In 2021 a team tested qubits under 1,400 m of rock at Gran Sasso, the underground laboratory built for dark-matter and neutrino experiments, using the quiet environment those experiments rely on.
 
+  {/* @m:2mpgk */}
+
   <Bridge id="imp-tes-to-dm-direct" />
+
+  {/* @m:0nap5 */}
+
   <Bridge id="imp-web-to-sig-storage" />
 </Layer>
 
 <Layer id="pattern">
+
+  {/* @m:g1keo */}
+
   <Scene id="imp.timeline">
+
+    {/* @m:2mq7i */}
+
     <Step state="lags">
       **The wait.** Lined up from the question, the cases took from 4 to 50 years to reach a first use outside physics, and one is still waiting. Six of the eight took between 12 and 33 years. That is far longer than a funding cycle, so the use usually arrives long after the decision to pay for the question was made.
     </Step>
+
+    {/* @m:3y3qo */}
+
     <Step state="explore">
       **Look for yourself.** Pick a case, or click its row. The list gives each step with its year, and the link leads to the place on this site where the physics behind it is explained.
     </Step>
   </Scene>
 
+  {/* @m:kp8wk */}
+
   **Extreme specifications cross over.** In the cases pulled by a goal, the tool was not an improved version of something on sale. Physics asked for a number nobody else needed yet, and engineers had to reach it:
+
+  {/* @m:mu5hz */}
 
   | Case | What physics demanded | What others later needed |
   |---|---|---|
@@ -305,13 +450,23 @@ draft: true
   | The Web | Shared documents for thousands of people who come and go | Linked documents for everyone on the Internet |
   | Sensors | A temperature rise of about a millionth of a degree, at a few thousandths of a kelvin | Counting single photons for quantum optics |
 
+  {/* @m:17wbt */}
+
   A market would not have set any of these targets. Once reached, they were useful to people with very different problems.
+
+  {/* @m:0k2iu */}
 
   **It also runs the other way.** Physics depends on engineering at least as much. Every tool on this page was built by engineers, and its parts came from industry: crystals, electronics, cryogenics, computers. How a physics goal becomes a list of specifications, and the specifications a detector, is the subject of the [Building a Detector](../building-a-detector/#requirements) page.
 
+  {/* @m:e1pml */}
+
   <Bridge id="imp-pattern-to-bld-requirements" />
 
+  {/* @m:n9v2k */}
+
   **What the list does not show.** These nine cases were chosen because they worked. Many tools built for physics stayed in physics, and no list can count the uses that never came. Nobody can test whether MRI or the Web would have arrived anyway, a little later or much later. And every outside use needed much more than physics: doctors, companies, computers, regulators, money. So the cases show a structure, not a rate of return.
+
+  {/* @m:1ib0m */}
 
   <Deeper title="How the dates were chosen">
     The start of each lag is the published discovery, or the start of the project that set the goal. Its end is the first documented use outside physics: a patient treated, a pyramid searched, a monitor flown on the space station, software released to the public. Where a date is only known to the decade, the figure says so (for example "1980s").
@@ -321,9 +476,16 @@ draft: true
 </Layer>
 
 <Layer id="knowing">
+
+  {/* @m:e4bu4 */}
+
   None of the people at the start of these rows were trying to build a scanner, a website or a cancer treatment. Anderson wanted to know what cosmic rays are made of. Bragg wanted to know how alpha particles lose their energy. Goodman and Witten wanted to know whether dark matter could be caught at all.
 
+  {/* @m:ewcmy */}
+
   So does frontier science pay? Sometimes, after decades, and in ways nobody planned. That is a real answer, but it is not the main reason to ask. The positron, the muon and the neutrino are worth knowing about because they are part of how the world is made, and every other page on this site is about that kind of knowing. The tools it leaves behind are a second value: real, slow and unplanned. A case for frontier science that rested on them alone would promise more than history shows.
+
+  {/* @m:1hqjr */}
 
   This page uses simplified pictures and no real data. Years and facts come from the papers and institutional sources in the references below.
 </Layer>

@@ -12,12 +12,14 @@ interface Props {
   caption?: string;
   scene?: string;
   state?: string;
+  /** Memo anchor (src/lib/remark-memo-anchors.mjs). */
+  'data-m'?: string;
 }
 const { kind, caption, scene, state } = Astro.props;
 const t = useT(getLangFromUrl(Astro.url));
 ---
 
-<figure class="fig">
+<figure class="fig" data-m={Astro.props['data-m']}>
   <div class="fig__frame">
     {scene && <Scene id={scene} state={state} label={caption} />}
     <slot />

@@ -13,7 +13,7 @@ import { micromark } from 'micromark';
 import { gfm, gfmHtml } from 'micromark-extension-gfm';
 import { math, mathHtml } from 'micromark-extension-math';
 import {
-  BY_TITLE, CHANNEL, KEY_DATA, KEY_ON, KEY_VIEW, L, byId, exportMarkdown, hrefOf, idsOf, memoBlock, read, saveMemo,
+  BY_TITLE, CHANNEL, KEY_DATA, KEY_ON, KEY_VIEW, L, exportMarkdown, hrefOf, keysOf, memoBlock, numOf, read, saveMemo,
   total, type LinkMsg, type Store,
 } from './memo-store';
 
@@ -37,9 +37,9 @@ const beat = () => post({ t: 'beat', host: hostId, editor });
 
 // ---- state ----------------------------------------------------------------------------------------------------
 /** Last state from the host (null: not heard yet, or the host page went away). */
-let host: { page: string; title: string; slide: string } | null = null;
-/** The memo in the editor: page key, page title and slide id (it may stay behind the host while you type). */
-let ed = { page: '', title: '', slide: '' };
+let host: { page: string; title: string; key: string; num: string; idx: number; at: Record<string, number> } | null = null;
+/** The memo in the editor: page, page title, memo key and slide number (it may stay behind the host while you type). */
+let ed = { page: '', title: '', key: '', num: '' };
 let paging = false;
 
 const root = document.getElementById('mw')!;
@@ -141,37 +141,48 @@ function setMode(e: boolean, v: boolean) {
 // ---- editor ---------------------------------------------------------------------------------------------------
 function label() {
   const l = L();
-  $('.mw__id').textContent = editor ? (ed.slide ? `${l.name} ${ed.slide}` : l.name) : l.winTitle;
+  $('.mw__id').textContent = editor ? (ed.key ? `${l.name} ${ed.num}` : l.name) : l.winTitle;
   $('.mw__count').textContent = String(total());
   $('.mw__page').textContent = editor ? ed.title : '';
-  const ids = idsOf(read()[ed.page]?.memos);
   const here = !!host && host.page === ed.page;
-  const cur = ed.slide || host?.slide || '0';
-  $<HTMLButtonElement>('[data-act="prev"]').disabled = !here || !ids.some((id) => byId(id, cur) < 0);
-  $<HTMLButtonElement>('[data-act="next"]').disabled = !here || !ids.some((id) => byId(id, cur) > 0);
+  const ci = cursor();
+  const at = placed();
+  $<HTMLButtonElement>('[data-act="prev"]').disabled = !here || !at.some(([, i]) => i < ci);
+  $<HTMLButtonElement>('[data-act="next"]').disabled = !here || !at.some(([, i]) => i > ci);
 }
 
+/** Memos of the host's page found on it, in slide order (from the host's last state). */
+const placed = () =>
+  host
+    ? keysOf(read()[host.page])
+        .filter((k) => k in host!.at)
+        .map((k) => [k, host!.at[k]] as const)
+        .sort((a, b) => a[1] - b[1])
+    : [];
+/** Slide index of the editor's memo on the host page (the host's current slide when not known). */
+const cursor = () => (host ? (host.at[ed.key] ?? host.idx) : -1);
+
 function load() {
-  field.value = ed.slide ? (read()[ed.page]?.memos[ed.slide] ?? '') : '';
-  field.disabled = !ed.slide;
+  field.value = ed.key ? (read()[ed.page]?.memos[ed.key] ?? '') : '';
+  field.disabled = !ed.key;
 }
 
 /** Show the host's slide in the editor (unless you are typing in it). */
 function follow(force = false) {
   if (!editor || !host || (!force && typing())) return label();
-  if (ed.page !== host.page || ed.slide !== host.slide || force) {
-    ed = { page: host.page, title: host.title, slide: host.slide };
+  if (ed.page !== host.page || ed.key !== host.key || force) {
+    ed = { page: host.page, title: host.title, key: host.key, num: host.num };
     load();
   }
   label();
 }
 
 function save() {
-  if (!ed.slide) return;
-  const ok = saveMemo(ed.page, ed.title, ed.slide, field.value);
+  if (!ed.key) return;
+  const ok = saveMemo(ed.page, ed.title, ed.key, ed.num, field.value);
   root.classList.toggle('is-unsaved', !ok);
   label();
-  if (!ok) $('.mw__id').textContent = `⚠ ${L().name} ${ed.slide} · ${L().unsaved}`;
+  if (!ok) $('.mw__id').textContent = `⚠ ${L().name} ${ed.num} · ${L().unsaved}`;
   soon();
 }
 
@@ -194,20 +205,22 @@ function toHtml(md: string) {
 
 /** Pages with memos, the host's page first. */
 function pages(s: Store) {
-  const keys = Object.keys(s).filter((k) => idsOf(s[k].memos).length);
+  const keys = Object.keys(s).filter((k) => keysOf(s[k]).length);
   return host && keys.includes(host.page) ? [host.page, ...keys.filter((k) => k !== host!.page)] : keys;
 }
 
-function idButton(key: string, id: string, text: string) {
-  const linkable = !key.startsWith(BY_TITLE);
+/** The memo's number (or its Markdown head line); a button that turns the page window there. */
+function idButton(pageKey: string, key: string, num: string, text: string) {
+  const linkable = !pageKey.startsWith(BY_TITLE);
   const b = document.createElement(linkable ? 'button' : 'span');
   b.className = 'mv__id';
   b.textContent = text;
   if (linkable) {
     (b as HTMLButtonElement).type = 'button';
-    b.dataset.go = key;
-    b.dataset.id = id;
-    b.title = host?.page === key ? L().goSlide : L().openPage;
+    b.dataset.go = pageKey;
+    b.dataset.key = key;
+    b.dataset.num = num;
+    b.title = host?.page === pageKey ? L().goSlide : L().openPage;
   }
   return b;
 }
@@ -240,25 +253,35 @@ function render() {
       h.append(em);
     }
     sec.append(h);
-    for (const id of idsOf(pg.memos)) {
+    const here = key === host?.page;
+    for (const k of keysOf(pg)) {
+      // on the host's page a memo whose block is gone (not placed by the host) is marked
+      const lost = here && !(k in host!.at) && k !== host!.key;
+      const num = numOf(pg, k);
       const art = document.createElement('article');
-      art.className = 'mv__memo';
-      art.dataset.key = key;
-      art.dataset.id = id;
+      art.className = `mv__memo${lost ? ' is-lost' : ''}`;
+      art.dataset.page = key;
+      art.dataset.key = k;
       if (pref.fmt === 'md') {
-        const [head, ...rest] = memoBlock(id, pg.memos[id]);
+        const [head, ...rest] = memoBlock(num, k, pg.memos[k]);
         const pre = document.createElement('pre');
         pre.textContent = rest.join('\n');
-        art.append(idButton(key, id, head), pre);
+        art.append(idButton(key, k, num, head), pre);
       } else {
         const body = document.createElement('div');
         body.className = 'mv__body';
-        body.innerHTML = toHtml(pg.memos[id]);
+        body.innerHTML = toHtml(pg.memos[k]);
         body.querySelectorAll('a[href]').forEach((a) => {
           a.setAttribute('target', '_blank');
           a.setAttribute('rel', 'noopener noreferrer');
         });
-        art.append(idButton(key, id, id), body);
+        art.append(idButton(key, k, num, num), body);
+      }
+      if (lost) {
+        const tag = document.createElement('span');
+        tag.className = 'mv__lost';
+        tag.textContent = ` · ${l.notFound}`;
+        art.firstElementChild!.after(tag);
       }
       sec.append(art);
     }
@@ -272,9 +295,9 @@ function render() {
 let marked = '';
 function mark(scroll = true) {
   if (!out) return;
-  const want = host ? `${host.page}|${host.slide}` : '';
+  const want = host ? `${host.page}|${host.key}` : '';
   out.querySelectorAll('.mv__memo.is-current').forEach((el) => el.classList.remove('is-current'));
-  const el = host ? out.querySelector<HTMLElement>(`.mv__memo[data-key="${CSS.escape(host.page)}"][data-id="${CSS.escape(host.slide)}"]`) : null;
+  const el = host ? out.querySelector<HTMLElement>(`.mv__memo[data-page="${CSS.escape(host.page)}"][data-key="${CSS.escape(host.key)}"]`) : null;
   el?.classList.add('is-current');
   if (scroll && el && want !== marked) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   marked = want;
@@ -305,7 +328,7 @@ function onLink(m: LinkMsg) {
     const lang = m.lang.slice(0, 2);
     const relabel = lang && lang !== document.documentElement.lang.slice(0, 2);
     const moved = host?.page !== m.page;
-    host = { page: m.page, title: m.title, slide: m.slide };
+    host = { page: m.page, title: m.title, key: m.key, num: m.num, idx: m.idx, at: m.at };
     if (relabel) {
       document.documentElement.lang = m.lang;
       build();
@@ -315,10 +338,11 @@ function onLink(m: LinkMsg) {
     if (relabel || moved) layout();
     else $('.mw__note').hidden = true;
     follow();
+    soon(); // numbers and "not found" marks follow the page
     mark();
   } else if (m.t === 'quote') {
     if (!host || !editor) return;
-    ed = { page: host.page, title: host.title, slide: m.slide };
+    ed = { page: host.page, title: host.title, key: m.key, num: m.num };
     load();
     label();
     soon();
@@ -358,11 +382,11 @@ function onClick(e: MouseEvent) {
   }
   const go = t.closest<HTMLButtonElement>('[data-go]');
   if (go) {
-    const key = go.dataset.go!;
-    const id = go.dataset.id!;
-    if (host?.page === key) post({ t: 'go', host: hostId, id });
-    else if (host) post({ t: 'open', host: hostId, href: hrefOf(key, id)! });
-    else window.open(hrefOf(key, id)!, '_blank', 'noopener');
+    const pageKey = go.dataset.go!;
+    const href = hrefOf(pageKey, go.dataset.num!)!;
+    if (host?.page === pageKey) post({ t: 'go', host: hostId, key: go.dataset.key! });
+    else if (host) post({ t: 'open', host: hostId, href });
+    else window.open(href, '_blank', 'noopener');
     return;
   }
   const b = t.closest<HTMLButtonElement>('button[data-act]');
@@ -373,15 +397,15 @@ function onClick(e: MouseEvent) {
   else if (act === 'edit') setMode(true, pref.pane || innerWidth >= WIDE);
   else if (act === 'copy') copyAll(b);
   else if (act === 'prev' || act === 'next') {
-    const cur = ed.slide || host?.slide || '0';
-    const ids = idsOf(read()[ed.page]?.memos);
-    const id = act === 'next' ? ids.find((x) => byId(x, cur) > 0) : ids.reverse().find((x) => byId(x, cur) < 0);
-    if (id && host?.page === ed.page) {
-      ed.slide = id;
-      load();
-      label();
-      post({ t: 'go', host: hostId, id });
-    }
+    if (!host || host.page !== ed.page) return;
+    const ci = cursor();
+    const at = placed();
+    const hit = act === 'next' ? at.find(([, i]) => i > ci) : at.reverse().find(([, i]) => i < ci);
+    if (!hit) return;
+    ed = { ...ed, key: hit[0], num: numOf(read()[ed.page], hit[0]) };
+    load();
+    label();
+    post({ t: 'go', host: hostId, key: hit[0] });
   }
 }
 

@@ -1,6 +1,8 @@
 // Validates content consistency before build (PLAN §2.5, §4.2). Errors → exit 1; warnings/info do not fail.
 import { existsSync } from 'node:fs';
 import { parse } from 'yaml';
+import { scanAnchors } from './lib/memo-anchors.mjs';
+import { mdxFiles } from './memo-ids.mjs';
 import { p, read, listDirs, listFiles, loadTopicRegistry, loadSceneIds, loadConnections, splitFrontmatter, scanComponents } from './lib/registry.mjs';
 
 const errors = [];
@@ -219,6 +221,20 @@ for (const dir of listDirs(pdir)) {
   if (!existsSync(`${pdir}/${dir}/en.mdx`) && listFiles(`${pdir}/${dir}`, '.mdx').length) warn(`primers/${dir}: has no en.mdx (en is the fallback)`);
 }
 for (const id of PRIMER_IDS) if (!existsSync(`${pdir}/${id}/en.mdx`)) info(`primer "${id}" has no en.mdx yet (renders a placeholder)`);
+
+// ---- memo anchors (src/lib/remark-memo-anchors.mjs) -----------------------------------------
+// Saved memos point to these ids: every slide block needs one, and an id may appear only once in all files (a topic
+// page embeds its explainers). A copied block keeps its marker: delete the copy's marker and run the script.
+const anchorAt = new Map();
+for (const f of mdxFiles()) {
+  const { ids, missing } = scanAnchors(read(f));
+  if (missing.length)
+    err(`${f}: ${missing.length} block(s) without a memo anchor (first: ${missing[0].what} at line ${missing[0].line}) — run node scripts/memo-ids.mjs --write`);
+  for (const id of ids) {
+    if (anchorAt.has(id)) err(`${f}: memo anchor @m:${id} is also in ${anchorAt.get(id)} — delete the copy's marker and run node scripts/memo-ids.mjs --write`);
+    else anchorAt.set(id, f);
+  }
+}
 
 // ---- report --------------------------------------------------------------------------------
 for (const m of infos) console.log(`  info  ${m}`);

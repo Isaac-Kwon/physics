@@ -8,25 +8,48 @@ title: "ALICE"
 summary: "Ricostruire una collisione piombo–piombo a LHC"
 ---
 
+{/* @m:t6t8s */}
+
 <Walkthrough scene="hi.walkthrough-collider" experiment="ALICE" also="STAR (con una camera a proiezione temporale e un solenoide), sPHENIX, MPD.">
+
+  {/* @m:ql5qg */}
+
   <Step state="birth" kind="goal">
     Prendere una particella carica della palla di fuoco e scoprire dove è nata, quanto impulso porta e di che tipo di particella si tratta.
   </Step>
+
+  {/* @m:bh89h */}
+
   <Step state="pixels" kind="signal">
     Per prima cosa, sottili strati di pixel di silicio appena fuori dal tubo del fascio registrano alcuni punti della traccia. Prolungandoli all'indietro si ottiene il vertice di nascita. Una particella nata un poco lontano da esso proviene dal decadimento di una particella più pesante e di breve vita.
   </Step>
+
+  {/* @m:kmltn */}
+
   <Step state="curvature" kind="signal">
     Un magnete solenoidale curva la traccia in un arco. Il raggio fornisce l'impulso; il verso della curvatura dà il segno della carica.
   </Step>
+
+  {/* @m:oufd3 */}
+
   <Step state="tpc-drift" kind="signal">
     La traccia attraversa il grande volume di gas di una camera a proiezione temporale. Ionizza il gas, e gli elettroni liberati derivano verso le piastre terminali. La posizione di arrivo dà due coordinate, il tempo di arrivo la terza. La quantità di carica dà la perdita di energia dE/dx.
   </Step>
+
+  {/* @m:xreru */}
+
   <Step state="tof" kind="signal">
     All'esterno della camera, uno strato di tempo di volo registra l'istante di arrivo della particella con precisione di decine di picosecondi. Il tempo di volo sulla lunghezza di percorso nota ne fornisce la velocità.
   </Step>
+
+  {/* @m:86k5t */}
+
   <Step state="identity" kind="readout">
     L'impulso insieme alla velocità (da dE/dx o dal tempo di volo) dà la massa, e quindi la particella è identificata: pione, kaone, protone e così via. Lo si ripete per migliaia di tracce in ogni evento.
   </Step>
+
+  {/* @m:y4l7r */}
+
   <Step state="pid-trick" kind="trick">
     A pari impulso, una particella più pesante è più lenta e ionizza di più. Quindi, a impulso fissato, ogni tipo di particella lascia un segnale diverso. Proviamo.
   </Step>

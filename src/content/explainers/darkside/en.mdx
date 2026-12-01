@@ -8,28 +8,54 @@ title: "DarkSide-20k"
 summary: "A liquid-argon time projection chamber that tells dark matter from background by the timing of its light"
 ---
 
+{/* @m:7fk8o */}
+
 <Walkthrough scene="dm.darkside" experiment="DarkSide-20k" also="DarkSide-50 (its predecessor at Gran Sasso, 2013–2019) and DEAP-3600 (a single-phase argon detector at SNOLAB). ARGO is planned as the next step.">
+
+  {/* @m:0f18i */}
+
   <Step state="goal" kind="goal">
     The same idea as XENONnT, a time projection chamber with liquid below and gas on top, but filled with argon. DarkSide-20k is being built in Hall C of the Gran Sasso laboratory in Italy. Its octagonal chamber, 3.5 m wide and 3.5 m tall, will hold 49.7 tonnes of argon, of which the central 20 tonnes count for the search. It sits in a steel vessel filled with more argon, inside a large cryostat of ordinary argon.
   </Step>
+
+  {/* @m:l8a5n */}
+
   <Step state="why-argon">
     Why argon? It is about 1 % of the air, so it costs a tiny fraction of what xenon costs, and a detector can grow to tens or hundreds of tonnes. Its light also carries a label that tells the two kinds of recoil apart (more on that below). The catch is ³⁹Ar, a radioactive isotope made by cosmic rays in the atmosphere. Argon from the air has about one decay per second in every kilogram. In 50 tonnes that is 50,000 decays a second, about 190 while the electrons of a single event drift up. The chamber would be flooded.
   </Step>
+
+  {/* @m:9lwcn */}
+
   <Step state="underground-argon" kind="trick">
     The fix is argon that never saw the sky. Deep carbon-dioxide wells in Colorado hold argon that has been shielded from cosmic rays. DarkSide-50 measured its ³⁹Ar: about 1,400 times less than in air argon. The Urania plant in Colorado extracts it from the well gas, about 250 kg a day. The Aria plant in Sardinia, a 350 m distillation column in a mine shaft, purifies it further. About 100 tonnes are needed. With underground argon, a decay inside one drift window becomes rare. Switch between the two and compare.
   </Step>
+
+  {/* @m:9ojwt */}
+
   <Step state="readout" kind="readout">
     The signals are those of a xenon chamber: a flash in the liquid (S1), electrons drifting up at 0.93 mm per microsecond in a field of 200 V/cm (up to 3.7 ms over 3.5 m), and a second, brighter flash (S2) when they cross the 7 mm gas pocket. What is new is the light sensor. Instead of photomultiplier tubes, two planes of silicon photomultipliers (<Term id="photomultiplier">SiPMs</Term>) cover the top and bottom, about 10 m² each: 264 units per plane, each 20 cm square, with 384 SiPMs in it. They work at the argon's −186 °C, are very clean of radioactivity, and are cheaper per square metre than tubes.
   </Step>
+
+  {/* @m:16j00 */}
+
   <Step state="psd" kind="trick">
     The trick is time. Argon emits its light in two ways: a fast component that fades in about 7 nanoseconds and a slow one that takes about 1.5 microseconds. A <Term id="nuclear-recoil">nuclear recoil</Term> packs its energy into a dense track and makes mostly fast light. An electron recoil, such as a ³⁹Ar decay, makes mostly slow light. So the fraction of the light that arrives in the first 90 ns, f₉₀, is about 0.7 for nuclear recoils and about 0.3 for electron recoils. In xenon the slow component lasts only about 25 ns, too close to the fast one, so this works much less well there. To be clean over ten years, the pulse shape must reject electron recoils at the level of about one in 10⁸ or better. DarkSide-50 showed one in 1.5 × 10⁷ with air argon, and DEAP-3600 measured about 4 in 10⁹. The price: it needs enough photons, so argon searches start at higher recoil energies and suit heavier dark matter.
   </Step>
+
+  {/* @m:spzvh */}
+
   <Step state="vetoes">
     The dangerous background is the neutron: it gives a nuclear recoil, just like dark matter. So the chamber's walls are 15 cm of acrylic loaded with gadolinium. A neutron that scatters in the argon then slows down in the acrylic and is captured by gadolinium, which releases about 8 MeV of gamma rays. They light up the 32 tonnes of underground argon around the chamber, watched by 120 more SiPM units: the event is thrown away. Outside the steel vessel, about 650 tonnes of air argon in a membrane cryostat (the kind built for ProtoDUNE at CERN and for ships carrying liquefied gas) form the outer veto for cosmic muons. The aim is fewer than 0.1 neutron events in the whole search.
   </Step>
+
+  {/* @m:rhfyp */}
+
   <Step state="ds50">
     DarkSide-50 tried all this at Gran Sasso from 2013 to 2019, with a chamber 36 cm across holding 46 kg of argon, inside a 4 m sphere of liquid scintillator in an 11 m water tank. It was the first to run on underground argon and measured its ³⁹Ar. In 532 live days it found no event in its search region. It also turned to light dark matter: without the S1 light, which is too faint there, it counted S2 signals of a few electrons alone. In 2023 that gave the strongest limits of the time for particles between about 1.2 and 3.6 GeV.
   </Step>
+
+  {/* @m:e7wf7 */}
+
   <Step state="status">
     The cryostat of DarkSide-20k was built in 2023–2024, and its SiPM units have been in production since 2025. Filling and the first data are planned between late 2026 and 2028, depending on the source. With 200 tonne-years, about ten years of data, it is meant to reach a WIMP-nucleon cross section of 6 × 10⁻⁴⁸ cm² at 1 TeV, or to discover a signal about three times stronger than that. The argon groups have joined in the Global Argon Dark Matter Collaboration, which plans ARGO next: about 300 tonnes of argon in the search region, at SNOLAB in Canada.
   </Step>

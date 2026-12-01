@@ -45,51 +45,103 @@ draft: true
 ---
 
 <Layer id="hook">
+
+  {/* @m:7w4tz */}
+
   <Scene id="bld.hook">
+
+    {/* @m:8n7vn */}
+
     <Step state="chip">Questo è un sensore: un chip di silicio di 15 per 30 millimetri, con mezzo milione di pixel. Da solo non misura nulla.</Step>
+
+    {/* @m:t2mgx */}
+
     <Step state="stave">Gli servono alimentazione, un modo per inviare i suoi dati, qualcosa che porti via il suo calore e qualcosa che lo tenga fermo con una precisione di pochi micrometri.</Step>
+
+    {/* @m:d477i */}
+
     <Step state="barrel">Poi ne servono ventiquattromila compagni. Il tracciatore interno di ALICE, ITS2, avvolge 24.120 di questi chip in sette strati attorno al tubo del fascio.</Step>
+
+    {/* @m:8r44h */}
+
     <Step state="share">Negli strati esterni, i chip di silicio sono un decimo o meno del materiale che una particella deve attraversare. Il resto è tutto ciò che fa funzionare il silicio.</Step>
   </Scene>
 
+  {/* @m:yvofq */}
+
   <BigNumber value={24120} unit="chip di pixel" caption="Il numero di chip ALPIDE nel sistema di tracciamento interno di ALICE, ITS2: circa dieci metri quadrati di silicio e 12,5 miliardi di pixel, in funzione dal 2022." />
 
+  {/* @m:rro0h */}
+
   Un rivelatore non è un sensore dentro una scatola. È un grande progetto di ingegneria: un chip progettato per uno scopo, e attorno a esso alimentazione, raffreddamento, meccanica, lettura, produzione e installazione, ciascuno progettato per lo stesso scopo. Questa pagina segue un rivelatore attraverso tutto questo. Ogni parte tira tutte le altre, ed è la cosa principale da portare via.
+
+  {/* @m:h52u9 */}
 
   <Bridge id="bld-hook-to-det-design" />
 </Layer>
 
 <Layer id="requirements">
+
+  {/* @m:fziu1 */}
+
   Ogni rivelatore parte da una domanda. Per ITS2 era: possiamo vedere le particelle che contengono quark charm e beauty, a basso impulso, in ogni collisione piombo–piombo?
+
+  {/* @m:whsao */}
 
   <Figure kind="schematic" caption="Schema: una particella a vita breve decade a una frazione di millimetro dalla collisione; i suoi prodotti non passano dal punto di collisione. Poi i requisiti che ne derivano, prima (ITS1, fino al 2018) e dopo (ITS2). Non in scala.">
     <Scene id="bld.requirements">
+
+      {/* @m:apg1j */}
+
       <Step state="decay">
         Un mesone D⁰, che contiene un quark charm, vive abbastanza a lungo da percorrere circa un decimo di millimetro. Poi decade in due particelle più leggere.
       </Step>
+
+      {/* @m:dapth */}
+
       <Step state="miss">
         Riportate indietro, le due tracce mancano il punto di collisione di alcune decine di micrometri. Il rivelatore deve misurare quello scarto. La precisione dei punti e la diffusione nel materiale lo sfumano entrambi.
       </Step>
+
+      {/* @m:t3z1n */}
+
       <Step state="radius">
         **Vicino.** Il primo strato deve stare il più vicino possibile al fascio. ALICE ha ridotto il tubo del fascio e ha spostato il primo strato da 39 a 23 millimetri.
       </Step>
+
+      {/* @m:d8afh */}
+
       <Step state="material">
         **Sottile.** Ogni strato diffonde un po' le particelle. Gli strati interni possono essere spessi solo lo 0,3 per cento di una lunghezza di radiazione: meno di un terzo di millimetro di silicio.
       </Step>
+
+      {/* @m:dnslb */}
+
       <Step state="pitch">
         **Fine.** Pixel di circa 30 micrometri di lato, invece di 50 per 425, danno punti con una precisione di 5 micrometri e separano le tracce nelle collisioni affollate.
       </Step>
+
+      {/* @m:qkdt9 */}
+
       <Step state="rate">
         **Veloce.** Cinquantamila collisioni piombo–piombo al secondo, e tutte vanno lette. Il vecchio rivelatore ne gestiva circa mille.
       </Step>
+
+      {/* @m:i6uvo */}
+
       <Step state="radiation">
         **Resistente.** Vicino al fascio, i chip devono sopravvivere per anni alla radiazione, con un fattore di sicurezza di dieci.
       </Step>
+
+      {/* @m:vohec */}
+
       <Step state="table">
         Insieme, questi numeri sono la specifica. Nessuno può essere soddisfatto senza toccare gli altri. Progettare il rivelatore significa soddisfarli tutti insieme.
       </Step>
     </Scene>
   </Figure>
+
+  {/* @m:n614w */}
 
   <Deeper title="Perché più vicino e più sottile, in una formula">
     Il parametro d'impatto $d_0$ è la distanza di cui una traccia, estrapolata all'indietro, manca il punto di collisione. La sua risoluzione ha due parti,
@@ -101,92 +153,168 @@ draft: true
 </Layer>
 
 <Layer id="sensor">
+
+  {/* @m:nhj80 */}
+
   Il chip di pixel venne dopo. ALICE non poteva comprarne uno che soddisfacesse la tabella, quindi ne progettò uno proprio: ALPIDE.
+
+  {/* @m:satmj */}
 
   <Figure kind="schematic" caption="Schema: il chip ALPIDE, il suo pixel e il suo bilancio di potenza. Gli spessori degli strati nella sezione sono in scala; i blocchi dei circuiti sono simbolici.">
     <Scene id="bld.chip">
+
+      {/* @m:8i32z */}
+
       <Step state="floorplan">
         **Un chip da fotocamera, adattato.** ALPIDE è realizzato con un processo commerciale a 180 nanometri, pensato per sensori d'immagine, quelli dei telefoni. Ha 512 × 1024 pixel, ciascuno di 27 per 29 micrometri. Una stretta striscia lungo un bordo contiene i circuiti che comunicano con l'esterno.
       </Step>
+
+      {/* @m:fhub3 */}
+
       <Step state="pixel">
         **Tutto dentro il pixel.** Ogni pixel ha il proprio amplificatore, discriminatore e memoria, accanto a un piccolo elettrodo di raccolta. Sono schermati in un pozzo profondo, così non sottraggono carica. Un pixel scatta quando arrivano più di circa 100 elettroni. Il suo rumore è di soli circa 4 elettroni.
       </Step>
+
+      {/* @m:iym30 */}
+
       <Step state="power">
         **La potenza è calore.** Ogni pixel assorbe solo circa 40 nanowatt. L'intero chip, con la logica digitale e il collegamento dati, assorbe circa 0,2 watt: circa 47 milliwatt per centimetro quadrato. Il rapporto di progetto ammetteva fino a 300. Ogni milliwatt risparmiato qui è raffreddamento, cavi e materiale risparmiati dopo.
       </Step>
+
+      {/* @m:v97hd */}
+
       <Step state="thin">
         **Abbastanza sottile da piegarsi.** I chip vengono assottigliati a 50 micrometri per gli strati interni e a 100 per quelli esterni. Cinquanta micrometri di silicio sono solo lo 0,05 per cento di una lunghezza di radiazione. Un chip così è flessibile come la carta e va maneggiato con utensili a vuoto.
       </Step>
     </Scene>
   </Figure>
 
+  {/* @m:dsm1y */}
+
   Poiché il sensore e la sua elettronica sono un unico pezzo di silicio, non ci sono bump bond né un chip di lettura separato, e i chip escono da una normale linea di produzione commerciale. Questa scelta ha reso accessibili dieci metri quadrati. Come viene raccolta la carica dentro un pixel del genere è mostrato passo passo nella pagina [Rivelatori a semiconduttore](../semiconductor-detectors/).
+
+  {/* @m:rgisk */}
 
   <Bridge id="bld-sensor-to-sc-zoo" />
 </Layer>
 
 <Layer id="systems">
+
+  {/* @m:two0n */}
+
   Un chip su un tavolo non è ancora un rivelatore. In ITS2, la più piccola unità che funziona da sola è lo **stave**: una lunga striscia di chip con la propria alimentazione, le proprie linee dati, il raffreddamento e il supporto. Smontiamone uno.
+
+  {/* @m:e7nuk */}
 
   <Explainer id="its2-stave" />
 
+  {/* @m:svf9a */}
+
   Visto così, ogni strato dello stave è il progetto di qualcuno, e ciascuno aggiunge materiale. La figura successiva conta quel materiale per uno stave dello strato esterno, dove i numeri sono più grandi e più facili da leggere.
+
+  {/* @m:r793n */}
 
   <Figure kind="schematic" caption="Materiale di un mezzo stave dello strato esterno di ITS2, per componente, dal rapporto di progetto. Poi gli strati interni di tre generazioni di tracciatori di ALICE. Valori in percentuale di una lunghezza di radiazione.">
     <Scene id="bld.material">
+
+      {/* @m:htt7p */}
+
       <Step state="breakdown">
         **Dove va il materiale.** Una particella che attraversa uno stave esterno incontra circa lo 0,8 per cento di una lunghezza di radiazione. La parte singola più grande è il bus di alimentazione in alluminio, che deve trasportare ampere per un metro e mezzo. Poi l'acqua di raffreddamento, il modulo e il telaio di carbonio.
       </Step>
+
+      {/* @m:s86yx */}
+
       <Step state="silicon">
         **E il sensore?** I chip di silicio stessi sono circa lo 0,05 per cento in questa tabella, un quindicesimo del totale. I chip esterni sono stati infine realizzati spessi 100 micrometri, il che lo raddoppia: resta circa un decimo. Il progettista di un rivelatore spende la maggior parte del budget di materiale sui sistemi attorno al sensore.
       </Step>
+
+      {/* @m:5jzxm */}
+
       <Step state="generations">
         **Tre generazioni.** Per strato interno, ITS1 aveva circa l'1,1 per cento, ITS2 lo 0,36 per cento come costruito, e ITS3 punta allo 0,07 per cento, eliminando quasi tutto tranne il silicio.
       </Step>
     </Scene>
   </Figure>
 
+  {/* @m:nbf0q */}
+
   Dietro gli stave ci sono i servizi che non compaiono mai in un'immagine del rivelatore.
+
+  {/* @m:abdpi */}
 
   <Figure kind="schematic" caption="Schema: come l'alimentazione raggiunge i chip di ITS2 e come escono i loro dati. Conteggi e frequenze dagli articoli di ALICE; percorsi dei cavi semplificati.">
     <Scene id="bld.services">
+
+      {/* @m:wumap */}
+
       <Step state="power">
         **Alimentazione.** 142 schede di alimentazione fuori dal rivelatore alimentano ogni modulo con 1,8 volt, più una piccola tensione negativa per il sensore. I cavi sottili causano cadute di tensione, quindi ogni linea di alimentazione passa attraverso un proprio regolatore sulle schede ed è monitorata dalla sala di controllo.
       </Step>
+
+      {/* @m:cxdf2 */}
+
       <Step state="data">
         **Dati.** Ogni chip interno invia i suoi hit a 1,2 gigabit al secondo lungo fino a 8 metri di rame. Lì, 192 schede di lettura, una per stave, costruite attorno a chip programmabili (FPGA), li raccolgono e li inviano in fibra ottica ai computer della sala di conteggio.
       </Step>
+
+      {/* @m:din0j */}
+
       <Step state="rate">
         **Ogni collisione.** Nulla seleziona quali collisioni ITS2 conserva: i chip vengono letti frame dopo frame, in continuo, e il software ordina il flusso in eventi. La catena è progettata per saturarsi solo a circa 200.000 collisioni piombo–piombo al secondo, quattro volte ciò che fornisce l'LHC.
       </Step>
     </Scene>
   </Figure>
 
+  {/* @m:lounz */}
+
   <Bridge id="bld-systems-to-sig-trigger" />
 </Layer>
 
 <Layer id="production">
+
+  {/* @m:cfwh9 */}
+
   Un progetto che funziona una volta deve poi essere costruito ventiquattromila volte, da persone di una dozzina di paesi, senza un solo difetto che non si possa trovare.
+
+  {/* @m:xg9ob */}
 
   <Figure kind="schematic" caption="Schema: produzione di ITS2, dai chip collaudati agli stave installati, e la sua messa in servizio. Conteggi, rese e date dagli articoli di ALICE.">
     <Scene id="bld.production">
+
+      {/* @m:32q05 */}
+
       <Step state="test">
         **Collaudare ogni chip.** Dal 2017 al 2019 quasi 40.000 chip sono stati collaudati uno per uno, al CERN e in Corea. Circa il 64 per cento era abbastanza buono per il rivelatore; gli altri non hanno superato uno o l'altro test. Una resa del genere va pianificata fin dall'inizio.
       </Step>
+
+      {/* @m:hpx3n */}
+
       <Step state="modules">
         **Moduli.** Una macchina allinea i chip con una precisione migliore di 5 micrometri, si incolla il circuito flessibile, e ogni chip viene collegato con fili e collaudato di nuovo. Tredici siti in Nord America, Europa e Asia hanno svolto questo lavoro. I 2.500 moduli esterni hanno richiesto 80 settimane.
       </Step>
+
+      {/* @m:3umja */}
+
       <Step state="staves">
         **Stave.** I moduli vengono incollati alle strutture di carbonio raffreddate. Solo il 73 per cento degli stave interni ha superato tutti i test; ne sono stati costruiti abbastanza da riempire due volte il barile interno, 95 stave buoni. Gli stave vengono poi montati sui loro anelli di supporto, ciascuno posizionato con una precisione di pochi micrometri e misurato.
       </Step>
+
+      {/* @m:rcevy */}
+
       <Step state="install">
         **Installazione.** Il barile esterno è entrato in ALICE dal marzo 2021 e il barile interno nel maggio 2021. I due semibarili interni sono scivolati attorno al tubo del fascio con circa un millimetro di margine, sorvegliati da telecamere.
       </Step>
+
+      {/* @m:i6n5r */}
+
       <Step state="commission">
         **Messa in servizio.** Poi il lavoro passa al software. Le soglie vengono regolate in ogni pixel. I pixel rumorosi, meno di uno su diecimila, vengono mascherati. I falsi hit scendono a circa uno ogni cento milioni di pixel per collisione, molto al di sotto di quanto richiesto. Le tracce dei raggi cosmici, e poi quelle delle collisioni, allineano il rivelatore: le tracce misurate mostrano dove si trova davvero ogni chip.
       </Step>
     </Scene>
   </Figure>
+
+  {/* @m:rgqgp */}
 
   <Deeper title="Aritmetica delle rese">
     Se ciascuno di $n$ passaggi riesce con probabilità $y_i$, la frazione di oggetti finali buoni è $Y = \prod_i y_i$. Per moduli e stave del barile esterno, ALICE ha pianificato con $0{,}82 \times 0{,}90 \approx 0{,}74$ e ha ottenuto circa $0{,}84 \times 0{,}9 \approx 0{,}76$. Il numero di pezzi da ordinare è quindi quello necessario diviso per $Y$, più le scorte. La stessa logica vale per i chip: 24.120 chip installati con una resa di chip di 0,64 e perdite nei passaggi successivi hanno comportato il collaudo di circa 40.000. Il programma di un rivelatore è stabilito tanto da queste rese quanto dalla fisica.
@@ -194,36 +322,65 @@ draft: true
 </Layer>
 
 <Layer id="method">
+
+  {/* @m:e6v0q */}
+
   Come può qualcuno progettare qualcosa in cui ogni parte tira ogni altra? Non in un solo passaggio. Il rivelatore viene progettato in un ciclo, più volte, nell'arco di circa un decennio.
+
+  {/* @m:ntz2p */}
 
   <Figure kind="schematic" caption="Schema: il ciclo di progettazione di un rivelatore, le interazioni tra le sue parti e la cronologia di ITS2. Date dagli articoli di ALICE.">
     <Scene id="bld.design-loop">
+
+      {/* @m:j0kwo */}
+
       <Step state="loop">
         **Un ciclo, non una linea.** I requisiti vengono dalla fisica. La simulazione verifica se un progetto li soddisfa: le prestazioni di tracciamento, ma anche il flusso di calore e l'abbassamento meccanico. I prototipi vengono costruiti e misurati in laboratorio e nei fasci di prova. Il rapporto di progetto viene esaminato da esperti esterni. Ogni passo può rimandare il progetto a uno precedente. Solo allora inizia la produzione.
       </Step>
+
+      {/* @m:oqa8z */}
+
       <Step state="coupled">
         **Tutto è accoppiato.** Una lettura più veloce richiede più potenza. Più potenza richiede più raffreddamento. Più raffreddamento significa più tubi e acqua, più materiale, più diffusione e un parametro d'impatto peggiore. Pixel più piccoli significano più circuiti per centimetro quadrato, quindi di nuovo più potenza. Una scelta fatta per una parte si paga con un'altra.
       </Step>
+
+      {/* @m:33vsi */}
+
       <Step state="timeline">
         **Dieci anni.** ITS2 è passato dal progetto concettuale nel 2012 e dal rapporto di progetto nel 2013, attraverso cinque generazioni di chip prototipo, dal 2012 al 2016, alla produzione dal 2017 al 2019, all'installazione nel 2021 e alle prime collisioni nel 2022. Il chip stava ancora cambiando mentre si progettavano il raffreddamento e gli stave, quindi questi sono stati progettati con dei margini.
       </Step>
+
+      {/* @m:coh50 */}
+
       <Step state="next">
         **La generazione successiva.** La lezione di ITS2 si vede nella figura del materiale: la maggior parte non è silicio. ITS3, previsto per il prossimo aggiornamento, elimina quasi tutto il resto. Chip di dimensioni di wafer, piegati in semicilindri, si reggono da soli e vengono raffreddati ad aria.
       </Step>
     </Scene>
   </Figure>
 
+  {/* @m:hwy4n */}
+
   <Deeper title="Il compromesso in numeri">
     Prendiamo il modello semplificato della figura dello stave. Uno strato con $x/X_0 = 0{,}36\,\%$ contiene circa $0{,}08\,\%$ di raffreddamento: piastra, tubi e acqua. Raddoppiare quel raffreddamento dimezza l'aumento di temperatura dei chip, ma aggiunge $0{,}08\,\%$, e a $p = 0{,}5$ GeV/c la risoluzione del parametro d'impatto peggiora di alcuni micrometri, cioè qualche percento. Con i 300 mW/cm² ammessi dal rapporto di progetto, il raffreddamento non poteva essere molto assottigliato. Con i 47 mW/cm² che ALPIDE ha effettivamente raggiunto, la stessa piastra dà un aumento inferiore a un kelvin ($16\ \text{K cm}^2/\text{W} \times 0{,}047\ \text{W/cm}^2$), quindi c'è spazio per togliere materiale. È questa l'apertura che usa ITS3: chip a bassa densità di potenza, raffreddati ad aria, con il materiale lasciato al solo silicio.
   </Deeper>
 
+  {/* @m:3ed9x */}
+
   Un rivelatore è la somma di decisioni di questo tipo. Ciascuna è presa per una ragione che viene dalla domanda di fisica all'inizio, e ciascuna viene pagata altrove. Il prossimo tracciatore di ALICE è la risposta a ciò che ha insegnato ITS2.
+
+  {/* @m:yqlh8 */}
 
   <Bridge id="bld-method-to-sc-its3" />
 
+  {/* @m:r8lrr */}
+
   La freccia punta anche nell'altra direzione. I rivelatori costruiti per la fisica, come questi chip di pixel, diventano in seguito tecnologia per la medicina, l'industria e lo spazio, argomento di una pagina dedicata.
 
+  {/* @m:yh1oo */}
+
   <Bridge id="bld-method-to-imp" />
+
+  {/* @m:cxq99 */}
 
   Questa pagina usa immagini semplificate e numeri rappresentativi, non dati. Per i dettagli, partire dal rapporto di progetto e dagli articoli nei riferimenti qui sotto.
 </Layer>

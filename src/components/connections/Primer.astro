@@ -12,6 +12,8 @@ interface Props {
   lang?: Lang;
   /** MDX component map for the primer body; defaults to scrolly/mdx-components.ts when it exists. */
   components?: Record<string, any>;
+  /** Memo anchor (src/lib/remark-memo-anchors.mjs). */
+  'data-m'?: string;
 }
 const { id, open = false, components } = Astro.props;
 const uid = pageUid(Astro.locals, `primer-${id}`); // before the first await: numbering in document order
@@ -45,11 +47,11 @@ const originTitle = origin ? t(`topic.${origin.topic}.title`) : '';
 
 {
   !entry ? (
-    <aside class="primer primer--missing" data-primer={id}>
+    <aside class="primer primer--missing" data-primer={id} data-m={Astro.props['data-m']}>
       {t('connections.primer.missing', { id })}
     </aside>
   ) : (
-    <div class="aside primer" data-primer={id} lang={shownLang !== lang ? shownLang : undefined}>
+    <div class="aside primer" data-primer={id} data-m={Astro.props['data-m']} lang={shownLang !== lang ? shownLang : undefined}>
       <button type="button" class="aside__open" data-modal-open aria-haspopup="dialog" aria-controls={uid}>
         <span class="aside__kind">{t('primer.label')}</span>
         <span class="aside__title">{entry.data.title}</span>

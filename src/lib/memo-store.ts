@@ -3,6 +3,8 @@
  * Shared by the panel on topic pages (src/lib/memo.ts) and the memo window (src/lib/memo-window.ts,
  * src/pages/memo.astro).
  */
+import { LANGS, TOPIC_IDS } from '../data/topics';
+
 export const KEY_ON = 'physics.memo.on';
 export const KEY_DATA = 'physics.memo';
 export const KEY_POS = 'physics.memo.pos';
@@ -71,11 +73,40 @@ export type Store = Record<string, Page>;
 
 export const read = (): Store => {
   try {
-    return JSON.parse(localStorage.getItem(KEY_DATA) ?? '{}') as Store;
+    return movePages(JSON.parse(localStorage.getItem(KEY_DATA) ?? '{}') as Store);
   } catch {
     return {};
   }
 };
+
+/**
+ * Standalone explainer pages moved from /<lang>/<topic>/<slug>/ to /<lang>/contents/<slug>/ (PLAN §10 B21): page
+ * keys saved before the move are renamed once, on the first read, and written back. When the new key already has
+ * memos, the two are merged; the same slide with two different texts keeps both (new first).
+ */
+const OLD_EXPLAINER = new RegExp(`^(.*/(?:${LANGS.join('|')}))/(?:${TOPIC_IDS.join('|')})/([^/]+)$`);
+function movePages(s: Store): Store {
+  const old = Object.keys(s).filter((k) => OLD_EXPLAINER.test(k));
+  if (!old.length) return s;
+  for (const k of old) {
+    const to = k.replace(OLD_EXPLAINER, '$1/contents/$2');
+    const from = s[k];
+    delete s[k];
+    const into = s[to];
+    if (!into) {
+      s[to] = from;
+      continue;
+    }
+    into.nums ??= {};
+    for (const [m, text] of Object.entries(from.memos)) {
+      const here = into.memos[m];
+      into.memos[m] = here && here !== text ? `${here}\n\n${text}` : (here ?? text);
+      if (!into.nums[m] && from.nums?.[m]) into.nums[m] = from.nums[m];
+    }
+  }
+  write(s);
+  return s;
+}
 export const write = (s: Store) => {
   try {
     localStorage.setItem(KEY_DATA, JSON.stringify(s));

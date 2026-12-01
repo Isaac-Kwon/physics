@@ -24,7 +24,7 @@ const where = pageKind(Astro.url);
 const standalone = where.kind === 'explainer';
 const own =
   where.kind === 'topic'
-    ? (await getCollection('explainers', (e) => e.data.topic === where.topic && e.data.scene === scene)).sort((a, b) => Number(b.data.lang === lang) - Number(a.data.lang === lang))[0]
+    ? (await getCollection('explainers', (e) => e.data.topic === where.topic && e.data.scene === scene && !!e.data.layer)).sort((a, b) => Number(b.data.lang === lang) - Number(a.data.lang === lang))[0]
     : undefined;
 ---
 

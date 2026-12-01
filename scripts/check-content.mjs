@@ -70,8 +70,10 @@ for (const pr of conn.primers ?? []) {
 
 // ---- explainers (PLAN §10 B1) ----------------------------------------------------------------
 // src/content/explainers/<slug>/<lang>.mdx = one 3D experiment/detector block, rendered in its topic page by
-// <Explainer id="slug" /> and on its own page. For the topic checks below, each <Explainer> is replaced by the body of
-// the explainer in the same language, so the en/ko/it scene/step comparison still covers every step.
+// <Explainer id="slug" /> and on its own page (/<lang>/contents/<slug>/). Without `layer` it is index-only (PLAN §10
+// B21): own page and index only, and it must not appear in any topic page. For the topic checks below, each
+// <Explainer> is replaced by the body of the explainer in the same language, so the en/ko/it scene/step comparison
+// still covers every step.
 const xdir = p('src/content/explainers');
 const explainers = {}; // slug → lang → { data, body }
 for (const dir of listDirs(xdir)) {
@@ -90,7 +92,8 @@ for (const dir of listDirs(xdir)) {
     if (data.explainer !== dir) err(`${where}: frontmatter explainer "${data.explainer}" != folder "${dir}"`);
     if (data.lang !== lang) err(`${where}: frontmatter lang "${data.lang}" != "${lang}"`);
     if (!TOPICS[data.topic]) err(`${where}: unknown topic "${data.topic}"`);
-    else if (!TOPICS[data.topic].layers.includes(data.layer)) err(`${where}: topic "${data.topic}" has no layer "${data.layer}"`);
+    else if (data.layer !== undefined && !TOPICS[data.topic].layers.includes(data.layer)) err(`${where}: topic "${data.topic}" has no layer "${data.layer}"`);
+    if (data.layer === undefined && data.leading) err(`${where}: "leading" needs a layer (an index-only explainer has no place in a topic page)`);
     for (const k of ['title', 'summary']) if (!String(data[k] ?? '').trim()) err(`${where}: missing ${k}`);
     const blocks = scanComponents(body).filter((u) => u.comp === 'Scene' || u.comp === 'Walkthrough');
     if (blocks.length !== 1) err(`${where}: must hold exactly one <Walkthrough> or <Scene> block (found ${blocks.length})`);
@@ -198,6 +201,10 @@ for (const topicDir of listDirs(topicsDir)) {
 for (const [slug, byLang] of Object.entries(explainers)) {
   for (const [lang, x] of Object.entries(byLang)) {
     const uses = explainerUse[`${slug}/${lang}`] ?? [];
+    if (x.data.layer === undefined) {
+      for (const u of uses) err(`${x.where}: index-only (no layer), but used in ${u.topic}#${u.layer} — add layer: ${u.layer} to the frontmatter of every language, or remove the <Explainer>`);
+      continue;
+    }
     if (uses.length !== 1) err(`${x.where}: used ${uses.length} times in topics/${x.data.topic}/${lang}.mdx (must be exactly once)`);
     for (const u of uses) if (u.topic !== x.data.topic || u.layer !== x.data.layer) err(`${x.where}: used in ${u.topic}#${u.layer}, but frontmatter says ${x.data.topic}#${x.data.layer}`);
   }

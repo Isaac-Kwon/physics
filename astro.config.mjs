@@ -9,6 +9,10 @@ import remarkDisplayMath from './src/lib/remark-display-math.mjs';
 import remarkMemoAnchors from './src/lib/remark-memo-anchors.mjs';
 import offlineManifest from './scripts/offline-manifest.mjs';
 
+// Pages that only forward an old address (src/components/ui/Moved.astro, PLAN §10 B21): /<lang>/explanations/ and
+// /<lang>/<topic>/<slug>/. The only other two-segment pages are /<lang>/contents/<slug>/.
+const MOVED = /\/(?:ko|en|it)\/(?:explanations\/|(?!contents\/)[^/]+\/[^/]+\/)$/;
+
 export default defineConfig({
   site: 'https://isaac-kwon.github.io',
   base: '/physics',
@@ -26,7 +30,7 @@ export default defineConfig({
   integrations: [
     mdx(),
     svelte(),
-    sitemap({ filter: (page) => !page.endsWith('/memo/'), i18n: { defaultLocale: 'en', locales: { ko: 'ko-KR', en: 'en-US', it: 'it-IT' } } }),
+    sitemap({ filter: (page) => !page.endsWith('/memo/') && !MOVED.test(page), i18n: { defaultLocale: 'en', locales: { ko: 'ko-KR', en: 'en-US', it: 'it-IT' } } }),
     offlineManifest(), // last: hashes the finished dist/ (PWA offline copy)
   ],
 });

@@ -102,6 +102,8 @@
 | `/{lang}/neutrinos/` | 중성미자 검출기의 검출 방법 | [neutrinos](storyboards/neutrinos.md) |
 | `/{lang}/semiconductor-detectors/` | 반도체 검출기의 원리와 연구 방법 | [semiconductor-detectors](storyboards/semiconductor-detectors.md) |
 | `/{lang}/detectors/` | 검출기의 기본 원리 | [detectors](storyboards/detectors.md) |
+| `/{lang}/contents/` | 설명 색인: 단독 설명 페이지 목록 + 토픽별 층 목록 (§10 B2, B21) | — |
+| `/{lang}/contents/{slug}/` | 단독 설명 페이지 (3D 실험·검출기 설명 하나). 토픽 페이지에 자리가 없는 색인 전용 설명도 여기 (§10 B1, B21) | — |
 | `/{lang}/glossary/` | 용어집 (3개 언어 대조) | — |
 | `/{lang}/about/` | 제작자, 출처, 라이선스, 감사의 글 | — |
 
@@ -499,6 +501,7 @@ B9 는 이번에는 하지 않음(사용자, 2026-11-30).
 | B18 | **작은 수정에도 오프라인 사본 업데이트가 거의 전부(약 22 MB / 28 MB)를 다시 받음 — 줄이기.** 업데이터(`src/lib/offline.ts`)는 해시가 같은 파일을 이미 재사용한다. 문제는 빌드 결과에서 한 줄만 고쳐도 대부분 파일의 해시가 바뀐다는 것. | 진단(2026-11-30). 연쇄: 씬 하나 수정 → 그 씬 청크 → `registry`(씬 179개 파일명 보유) → `runtime` → `scroll` 청크(약 740 KB, `src/i18n/index.ts` 가 3개 언어 문자열 전부를 eager 로 묶음) → `_id_`/`TopicLayout` 엔트리 스크립트 → 그 스크립트를 참조하는 HTML 495개(19.7 MB) 전부 변경. i18n 문자열 하나를 고쳐도 `scroll` 부터 같은 연쇄. `canvas2d` 도 `scroll` 을 import 해서 2D 씬 청크 약 130개도 이름이 바뀜. 해결 후보(효과 큰 순): ① 엔트리 스크립트를 고정 이름으로(`entryFileNames`) → HTML 이 JS 변경에 따라 바뀌지 않음(약 20 MB). HTML 은 해시 CSS 5개도 직접 참조하므로 CSS 수정은 여전히 HTML 전체를 바꿈 ② i18n 을 `scroll` 에서 분리(언어별 정적 import 가 비동기 로딩보다 안전) ③ `registry`/`runtime` 이 `scroll` 에 정적으로 묶이지 않게. **리스크:** ①은 배포 직후 약 10분(Pages 캐시) 동안 "새 HTML + 캐시된 옛 엔트리 → 지워진 옛 청크 404 → 그 페이지 JS 전부 멈춤"이 생길 수 있음 → 직전 배포의 `_astro/` 를 함께 올려 두는 식의 완화 필요. ②③은 지금도 `scroll` ↔ 씬 ↔ `canvas2d` 가 순환이라 `manualChunks` 로 떼면 "Cannot access … before initialization" 런타임 오류가 특정 페이지에서만 날 수 있음 → 먼저 headless 스모크 테스트(모든 페이지를 열어 콘솔 오류·404 가 0인지, 스크린샷 없이)를 두고 시작. 효과 측정은 git worktree 에서 "한 줄만 바꾼 빌드"와 비교. 이미 한 것: 무작위 id 제거로 같은 소스면 빌드가 바이트 단위로 동일(`f3d9afd`, 전에는 매 빌드 HTML 50개 · 6 MB 가 달랐음) |
 | B19 | **오프라인 사본 다운로드 중 "Download failed" — 원인 찾아 고치기.** 사이트 용량이 커진 뒤 다운로드 도중 실패한다는 사용자 보고(2026-11-30). | 다운로드 코드에는 타임아웃이 없고, 연결이 끊기거나 멈추면 다른 문구("Could not reach the server…")가 나온다. "Download failed" 는 ㉮ 404 가 아닌 HTTP 오류(5xx, 429 등) 또는 ㉯ 저장 중 브라우저 오류인데 quota 로 인식되지 않은 것(`download()` 는 `QuotaExceededError` 이름만 quota 로 봄)일 때만 나옴. ㉯가 유력: 업데이트 동안 이전 사본과 새 사본을 동시에 보관하므로 용량이 커질수록 한도에 먼저 닿음. `7f65651` 부터 메시지 뒤 괄호에 원인(HTTP 상태와 파일, 또는 브라우저 오류 이름)이 보이고 콘솔에도 남음(배포 후 적용). 다음: 배포 후 재현해 괄호 내용과 기기·브라우저 확인 → 저장 오류면 브라우저별 오류 이름을 quota 로 분류, 남은 공간(`navigator.storage.estimate`)이 부족하면 받기 전에 알리기, 필요하면 이전 사본을 먼저 지우고 받는 선택지. B18 로 업데이트 용량이 줄면 함께 완화됨 |
 | B20 | **404 페이지의 언어 링크 고치고, 빌드 결과 검사를 빌드·CI 에 연결.** | `npm run check:dist`(`scripts/check-dist.mjs`, `f3d9afd`): 참조 파일 존재, 페이지 안 중복 id, aria 참조 대상, 오프라인 매니페스트 일치, `--same A B` 로 두 빌드 동일성. 지금 오류 6건 = 404.html 의 언어 전환 링크와 hreflang 이 없는 `/ko/404/`·`/en/404/`·`/it/404/` 를 가리킴. 이것을 고친 뒤 `npm run build` 끝에 붙이면 CI(PR)와 배포 모두에서 깨진 참조가 배포 전에 걸림 |
+| B21 | **단독 설명 페이지를 `/{lang}/contents/{slug}/` 로 옮기고, Belle II · KoBRA · LAMPS 설명을 색인 전용으로 추가.** 먼저 구조 변경(I0: 경로 이동, 옛 주소 이동 페이지, 메모 키 이전, 층 없는 설명 지원), 그다음 세 실험을 병렬로(I1–I3). 새 실험은 설명 색인과 단독 페이지에만 있고 토픽 페이지(메인 시나리오)에는 없다. | 외부 요청 + 사용자 결정(2026-12-01): 어디에 넣을지는 미정, 지금은 주소가 토픽에 묶여 있어 구조부터 바꾼다. I0 완료(2026-12-01, 커밋은 아래 §10.2 로 옮길 때 적음). I1–I3 남음. 상세: `docs/plan-index-only-experiments.md` |
 
 ### 10.2 완료
 모두 육안 검토 전. 검토 목록: `docs/review-wave8.md`, `review-wave9.md`, `review-wave10.md`. 웨이브 계획은 `docs/BUILD.md`.

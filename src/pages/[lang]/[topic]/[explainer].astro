@@ -1,21 +1,16 @@
 ---
 /**
- * Standalone explainer page (PLAN §1.1 "one story at a time", §10 B1): /<lang>/<topic>/<slug>/.
- * Renders src/content/explainers/<slug>/<lang>.mdx — the same source the topic page renders in place with
- * <Explainer id="slug" /> — inside the topic page shell (Depth Gauge, ▲▼ slides, live step announcements), then links
- * back to its exact place in the topic page, to related topics and to the other explainers of the topic.
+ * Old address of a standalone explainer page, /<lang>/<topic>/<slug>/ (before PLAN §10 B21). Forwards to
+ * /<lang>/contents/<slug>/ (../contents/[slug].astro). Only explainers placed in a topic page had such an address;
+ * index-only explainers (no `layer`) were never published there, so they get none.
  */
-import { getCollection, getEntry, render } from 'astro:content';
-import TopicLayout from '../../../layouts/TopicLayout.astro';
-import Layer from '../../../components/scrolly/Layer.astro';
-import components from '../../../components/scrolly/mdx-components';
-import { TOPICS } from '../../../data/topics';
-import { linksFrom, relatedTopics } from '../../../lib/connections';
-import { explainerHref, explainersFor, placeHref, type Explainer } from '../../../lib/explainers';
-import { localizePath, useT, type Lang } from '../../../i18n';
+import { getCollection } from 'astro:content';
+import Moved from '../../../components/ui/Moved.astro';
+import type { Explainer } from '../../../lib/explainers';
+import type { Lang } from '../../../i18n';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('explainers');
+  const entries = await getCollection('explainers', (e) => !!e.data.layer);
   return entries.map((entry) => ({
     params: { lang: entry.data.lang, topic: entry.data.topic, explainer: entry.data.explainer },
     props: { entry },
@@ -23,128 +18,6 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props as { entry: Explainer };
-const d = entry.data;
-const lang = d.lang as Lang;
-const t = useT(lang);
-const { Content } = await render(entry);
-const topicTitle = t(`topic.${d.topic}.title`);
-const topicEntry = await getEntry('topics', `${d.topic}/${lang}`);
-const layerTitle = topicEntry?.data.layers.find((l) => l.id === d.layer)?.title ?? d.layer;
-const tier = TOPICS[d.topic].layers.find((l) => l.id === d.layer)?.tier ?? 'T2';
-const description = t('chrome.explainer.description', { title: d.title, summary: d.summary, topic: topicTitle });
-
-// Related: connections that start in the explainer's layer first, then the topic's related topics (one per place).
-const seen = new Set<string>();
-const related = [...linksFrom(d.topic, d.layer), ...relatedTopics(d.topic).map((r) => r.link)]
-  .filter((l) => l.live && l.to.topic !== d.topic)
-  .filter((l) => {
-    const k = `${l.to.topic}#${l.to.layer}`;
-    if (seen.has(k)) return false;
-    seen.add(k);
-    return true;
-  })
-  .slice(0, 4);
-const siblings = (await explainersFor(lang)).filter((e) => e.data.topic === d.topic && e.data.explainer !== d.explainer);
 ---
 
-<TopicLayout lang={lang} topic={d.topic} title={d.title} subtitle={d.summary} description={description} layers={[{ id: 'explainer', title: d.title, tier }]}>
-  <Fragment slot="meta">
-    {t('chrome.explainer.partOf')} <a href={localizePath(lang, `/${d.topic}/`)}>{topicTitle}</a> › <a href={placeHref(lang, entry)}>{layerTitle}</a>
-  </Fragment>
-  <Layer id="explainer" title="" tier={tier}>
-    <Content components={components} />
-  </Layer>
-  <Fragment slot="after">
-    <nav class="explainer-after" aria-label={t('chrome.explainer.navLabel')}>
-      <p class="explainer-after__place">
-        <a href={placeHref(lang, entry)}>{t('chrome.explainer.inPlace', { topic: topicTitle })}</a>
-      </p>
-      {
-        related.length > 0 && (
-          <section aria-labelledby="explainer-related">
-            <h2 id="explainer-related">{t('related.title')}</h2>
-            <ul>
-              {related.map((l) => (
-                <li>
-                  <a href={localizePath(lang, `/${l.to.topic}/#${l.to.layer}`)}>{t(`topic.${l.to.topic}.title`)}</a>
-                  <span class="explainer-after__note">{l.reason[lang]}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )
-      }
-      {
-        siblings.length > 0 && (
-          <section aria-labelledby="explainer-more">
-            <h2 id="explainer-more">{t('chrome.explainer.more', { topic: topicTitle })}</h2>
-            <ul>
-              {siblings.map((e) => (
-                <li>
-                  <a href={explainerHref(lang, e)}>{e.data.title}</a>
-                  <span class="explainer-after__note">{e.data.summary}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )
-      }
-      <p class="explainer-after__all">
-        <a href={localizePath(lang, '/explanations/')}>{t('chrome.explainer.allLink')}</a>
-      </p>
-    </nav>
-  </Fragment>
-</TopicLayout>
-
-<style>
-  .explainer-after {
-    max-width: var(--measure);
-    margin: var(--space-8) auto 0;
-    padding: 0 var(--space-4);
-  }
-  .explainer-after section {
-    margin-top: var(--space-12);
-  }
-  .explainer-after h2 {
-    font-size: var(--fs-lg);
-    letter-spacing: -0.01em;
-    margin: 0 0 var(--space-3);
-  }
-  :lang(ko) .explainer-after h2 {
-    letter-spacing: 0;
-  }
-  .explainer-after ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--line);
-  }
-  .explainer-after li {
-    padding: var(--space-3) 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .explainer-after li > a {
-    display: block;
-    font-weight: 600;
-    color: var(--fg);
-    text-decoration: none;
-  }
-  .explainer-after li > a:hover,
-  .explainer-after li > a:focus-visible {
-    color: var(--accent-text);
-    text-decoration: underline;
-  }
-  .explainer-after__note {
-    display: block;
-    font-size: var(--fs-sm);
-    color: var(--fg-muted);
-  }
-  .explainer-after__place,
-  .explainer-after__all {
-    margin: 0;
-  }
-  .explainer-after__all {
-    margin-top: var(--space-12);
-    font-size: var(--fs-sm);
-  }
-</style>
+<Moved lang={entry.data.lang as Lang} to={`/contents/${entry.data.explainer}/`} title={entry.data.title} />

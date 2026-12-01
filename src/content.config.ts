@@ -74,8 +74,10 @@ const glossary = defineCollection({
 /**
  * Explainers (PLAN §1.1 "one story at a time", §10 B1): one 3D experiment/detector block per folder,
  * src/content/explainers/<slug>/<lang>.mdx → id "<slug>/<lang>". The body is the block itself (<Walkthrough> or <Scene>),
- * written once: the topic page renders it in place with <Explainer id="slug" />, and /<lang>/<topic>/<slug>/ renders it
- * on its own page. `layer` = the topic layer holding the <Explainer> (checked by scripts/check-content.mjs).
+ * written once: the topic page renders it in place with <Explainer id="slug" />, and /<lang>/contents/<slug>/ renders it
+ * on its own page. `layer` = the topic layer holding the <Explainer> (checked by scripts/check-content.mjs). Without a
+ * `layer` the explainer is index-only (PLAN §10 B21): its own page and the index, no place in a topic page; `topic`
+ * then only groups it in the index and gives the accent colour.
  */
 const explainers = defineCollection({
   loader: glob({ pattern: '*/*.mdx', base: './src/content/explainers' }),
@@ -83,7 +85,8 @@ const explainers = defineCollection({
     explainer: z.string().regex(kebab),
     lang: z.enum(LANGS),
     topic: z.enum(TOPIC_IDS),
-    layer: z.string().regex(kebab),
+    /** Topic layer holding the <Explainer>; absent = index-only (not in any topic page). */
+    layer: z.string().regex(kebab).optional(),
     /** Scene id of the block (<Walkthrough scene> / <Scene id>). */
     scene: z.string(),
     /** Title (h1) of the standalone page and of the index entry. */

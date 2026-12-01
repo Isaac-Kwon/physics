@@ -48,3 +48,55 @@ test.describe('reduced motion', () => {
     expect(errors, errors.join('\n')).toEqual([]);
   });
 });
+
+// PLAN §10 B21: standalone explainer pages live at /<lang>/contents/<slug>/, the index at /<lang>/contents/;
+// the old addresses forward (src/components/ui/Moved.astro), keeping the #hash.
+test.describe('contents', () => {
+  test('index lists the explainer pages under contents/', async ({ page }) => {
+    const response = await page.goto('en/contents/');
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('h1').first()).toBeVisible();
+    await expect(page.locator('a.own__title[href$="/en/contents/alice/"]')).toHaveCount(1);
+  });
+
+  test('explainer page opens at contents/<slug>/ and links back to its place', async ({ page }) => {
+    const response = await page.goto('en/contents/alice/');
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('h1').first()).toHaveText('ALICE');
+    await expect(page.locator('.explainer-after__place a')).toHaveAttribute('href', /\/en\/heavy-ion\/#/);
+  });
+
+  test('old explainer address forwards to contents/, keeping the hash', async ({ page }) => {
+    await page.goto('en/heavy-ion/alice/#s-1-2');
+    await page.waitForURL(/\/en\/contents\/alice\/#s-1-2$/);
+  });
+
+  test('memos saved under the old explainer address move to the new one', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem(
+        'physics.memo',
+        JSON.stringify({
+          '/physics/en/heavy-ion/alice': { title: 'ALICE', memos: { 'm:old1': 'from before the move' }, nums: { 'm:old1': '1.1' } },
+          '/physics/en/contents/alice': { title: 'ALICE', memos: { 'm:new1': 'after' }, nums: { 'm:new1': '1.2' } },
+        }),
+      );
+    });
+    await page.goto('en/contents/alice/?memo=1');
+    await expect
+      .poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('physics.memo') ?? '{}')))
+      .toEqual({
+        '/physics/en/contents/alice': {
+          title: 'ALICE',
+          memos: { 'm:new1': 'after', 'm:old1': 'from before the move' },
+          nums: { 'm:new1': '1.2', 'm:old1': '1.1' },
+        },
+      });
+  });
+
+  test('old index address forwards to contents/', async ({ page }) => {
+    await page.goto('ko/explanations/');
+    await page.waitForURL(/\/ko\/contents\/$/);
+  });
+});

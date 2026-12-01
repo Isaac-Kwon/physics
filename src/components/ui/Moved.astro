@@ -1,0 +1,40 @@
+---
+/**
+ * A page that only forwards an old address to its new one (PLAN §10 B21): links shared before the move keep working.
+ * Static site, so no server redirect: an inline script replaces the location (keeping #hash and ?query), and
+ * <meta http-equiv="refresh"> does the same without script. noindex + canonical point search engines at the new
+ * page; these pages are left out of the sitemap (astro.config.mjs). Used by src/pages/[lang]/[topic]/[explainer].astro
+ * and src/pages/[lang]/explanations/index.astro.
+ */
+import { HTML_LANG, localizePath, useT, type Lang } from '../../i18n';
+
+interface Props {
+  lang: Lang;
+  /** New path without language and base, e.g. `/contents/alice/`. */
+  to: string;
+  /** Title of the new page. */
+  title: string;
+}
+const { lang, to, title } = Astro.props;
+const t = useT(lang);
+const href = localizePath(lang, to);
+const abs = new URL(href, Astro.site!).href;
+---
+
+<!doctype html>
+<html lang={HTML_LANG[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <link rel="canonical" href={abs} />
+    <script is:inline define:vars={{ href }}>
+      location.replace(href + location.search + location.hash);
+    </script>
+    <meta http-equiv="refresh" content={`0; url=${href}`} />
+  </head>
+  <body>
+    <p>{t('chrome.moved')} <a href={href}>{title}</a></p>
+  </body>
+</html>

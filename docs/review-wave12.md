@@ -19,14 +19,16 @@ Fact sheets with sources: `docs/research/w12-*.md`.
       swinger and shielding are drawn, not sourced.
 - [ ] Korean terms: 디그레이더(degrader), 빔 스윙어(beam swinger), 빈 필터(Wien filter), 자기 강성(magnetic rigidity).
 
-## LAMPS (72f6ce3) — `hi.lamps`, built, no beam
+## LAMPS (72f6ce3) — `hi.lamps`
 - [ ] `goal` / `neutrons` span ~19 m (target to the array 15 m downstream): is the 2 m array or the TPC too small?
 - [ ] `collision`: zoom from metres to the femtometre view, cross-fade, nucleons stay in frame.
 - [ ] `tpc`: 21,584 pads of 3 × 10 mm — are the lit pads visible from the camera distance?
 - [ ] Pixel 7: top lines, note and inset overlap, especially in `ratios` (the counts line has math).
 - [ ] `ratios` inset says "illustrative model, not data": clear enough?
-- [ ] Status wording (never had beam; SCL2 not built; 2035 target vs "~2030 or later") — confirm with the LAMPS group if
-      possible. NDA angle, ToF radii, target holder are drawn, not sourced.
+- [ ] No beam / SCL2-schedule statements on the page (user decision 2026-12-01): the page says only that LAMPS is built
+      and installed at RAON, tested with cosmic muons, and designed for SCL2 beams; the badge says the events are
+      simulated. The sourced status stays in docs/research/w12-lamps.md and LAMPS_STATUS (not printed).
+      NDA angle, ToF radii, target holder are drawn, not sourced.
 - [ ] Korean terms: 단단한(stiff) / 무른(soft), 수송 모형(transport model), veto 벽.
 
 ## Belle II (09d7985) — `det.belle2`

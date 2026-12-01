@@ -1,6 +1,6 @@
 {
   "scene.hi.lamps.dragHint": "Trascina per ruotare",
-  "scene.hi.lamps.badge": "LAMPS è costruito ma non ha ancora funzionato con un fascio (al 2026)",
+  "scene.hi.lamps.badge": "Eventi simulati nel progetto di LAMPS",
   "scene.hi.lamps.magnet": "solenoide superconduttore",
   "scene.hi.lamps.tpc": "camera a proiezione temporale (TPC)",
   "scene.hi.lamps.padPlane": "piano dei pad: lettura",
@@ -57,7 +57,7 @@
   "scene.hi.lamps.noteNeutrons": "Linee tratteggiate: percorsi dei neutroni, invisibili nella realtà. L'array copre un piccolo angolo solido, quindi la maggior parte degli eventi non vi mette neutroni; questo evento è uno di quelli che sì.",
   "scene.hi.lamps.thisEvent": "Emessi in questo evento (modello):",
   "scene.hi.lamps.noteRatios": "Modello illustrativo con l'effetto ingrandito: non dati, non un calcolo di trasporto. Rigida: più neutroni spinti fuori, meno π⁻ per π⁺. Morbida: il contrario.",
-  "scene.hi.lamps.topStatus": "Stato 2026: assemblato al RAON, provato solo con muoni cosmici",
-  "scene.hi.lamps.topStatus2": "Attende il linac ad alta energia SCL2, che non è costruito",
-  "scene.hi.lamps.noteStatus": "Un muone cosmico attraversa la TPC in linea retta: finora la TPC ha funzionato senza campo magnetico. Prova un altro."
+  "scene.hi.lamps.topStatus": "Costruito e installato al RAON; rivelatori provati con muoni cosmici",
+  "scene.hi.lamps.topStatus2": "Progettato per i fasci del linac ad alta energia SCL2 del RAON",
+  "scene.hi.lamps.noteStatus": "Un muone cosmico attraversa la TPC in linea retta, come nelle prove con il magnete spento. Prova un altro."
 }

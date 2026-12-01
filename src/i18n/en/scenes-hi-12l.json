@@ -1,6 +1,6 @@
 {
   "scene.hi.lamps.dragHint": "Drag to rotate",
-  "scene.hi.lamps.badge": "LAMPS is built but has not run with beam (as of 2026)",
+  "scene.hi.lamps.badge": "Simulated events in the LAMPS design",
   "scene.hi.lamps.magnet": "superconducting solenoid",
   "scene.hi.lamps.tpc": "time projection chamber (TPC)",
   "scene.hi.lamps.padPlane": "pad plane: readout",
@@ -57,7 +57,7 @@
   "scene.hi.lamps.noteNeutrons": "Dashed lines: neutron paths, invisible in reality. The array covers a small solid angle, so most events put no neutron into it; this event is one that does.",
   "scene.hi.lamps.thisEvent": "Emitted in this event (model):",
   "scene.hi.lamps.noteRatios": "Illustrative model with the effect enlarged: not data, not a transport calculation. Stiff: more neutrons pushed out, fewer π⁻ per π⁺. Soft: the reverse.",
-  "scene.hi.lamps.topStatus": "Status 2026: assembled at RAON, tested with cosmic muons only",
-  "scene.hi.lamps.topStatus2": "It waits for the high-energy linac SCL2, which is not built",
-  "scene.hi.lamps.noteStatus": "A cosmic muon crosses the TPC in a straight line: so far the TPC has run without magnetic field. Try another one."
+  "scene.hi.lamps.topStatus": "Built and installed at RAON; detectors tested with cosmic muons",
+  "scene.hi.lamps.topStatus2": "Designed for the beams of RAON's high-energy linac SCL2",
+  "scene.hi.lamps.noteStatus": "A cosmic muon crosses the TPC in a straight line, as in the tests with the magnet off. Try another one."
 }

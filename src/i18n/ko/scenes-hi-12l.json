@@ -1,6 +1,6 @@
 {
   "scene.hi.lamps.dragHint": "끌어서 돌리기",
-  "scene.hi.lamps.badge": "LAMPS는 건설되었지만 빔으로 가동된 적은 없습니다 (2026년 기준)",
+  "scene.hi.lamps.badge": "LAMPS 설계에서 시뮬레이션한 사건",
   "scene.hi.lamps.magnet": "초전도 솔레노이드",
   "scene.hi.lamps.tpc": "시간 투영 상자 (TPC)",
   "scene.hi.lamps.padPlane": "패드 평면: 읽기",
@@ -57,7 +57,7 @@
   "scene.hi.lamps.noteNeutrons": "점선: 중성자 경로, 실제로는 보이지 않습니다. 배열은 작은 입체각을 덮으므로 대부분의 사건은 중성자를 넣지 않습니다. 이 사건은 넣는 사건입니다.",
   "scene.hi.lamps.thisEvent": "이 사건에서 방출됨 (모형):",
   "scene.hi.lamps.noteRatios": "효과를 확대한 예시 모형: 데이터도 수송 계산도 아닙니다. 단단한(stiff): 중성자를 더 많이 밀어내고 π⁺당 π⁻가 줄어듭니다. 무른(soft): 반대입니다.",
-  "scene.hi.lamps.topStatus": "2026년 상태: RAON에서 조립, 우주선 뮤온으로만 시험",
-  "scene.hi.lamps.topStatus2": "고에너지 선형 가속기 SCL2를 기다리는 중이며, 이 가속기는 아직 건설되지 않았습니다",
-  "scene.hi.lamps.noteStatus": "우주선 뮤온은 TPC를 직선으로 가로지릅니다: 지금까지 TPC는 자기장 없이 가동되었습니다. 다른 것을 시도해 보세요."
+  "scene.hi.lamps.topStatus": "RAON에 설치 완료, 검출기는 우주선 뮤온으로 시험",
+  "scene.hi.lamps.topStatus2": "RAON 고에너지 선형 가속기 SCL2의 빔을 위해 설계",
+  "scene.hi.lamps.noteStatus": "우주선 뮤온은 자석을 끈 시험 때처럼 TPC를 직선으로 가로지릅니다. 다른 것을 시도해 보세요."
 }

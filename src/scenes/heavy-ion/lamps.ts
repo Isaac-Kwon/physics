@@ -1,7 +1,7 @@
 /**
  * hi.lamps — LAMPS (Large Acceptance Multi-Purpose Spectrometer) at RAON, IBS, Korea, as one rotatable 3D figure
- * (wave 12, track W12-lamps). Index-only explainer. LAMPS is BUILT BUT HAS NOT RUN WITH BEAM (as of 2026): the high-energy
- * linac SCL2 it needs is not built, so every event in this figure is a simulation of the design (said in the badge).
+ * (wave 12, track W12-lamps). Index-only explainer. Every event in this figure is a simulation of the design (said in the
+ * badge). The page does not discuss beam availability or SCL2 schedules (user decision 2026-12-01).
  *
  * States: goal (the whole setup in its hall; inset: symmetry energy vs density, soft / stiff, schematic) → collision (zoom
  * from the setup into the target; a nucleus–nucleus collision drawn in the centre-of-mass frame, femtometres, as a separate

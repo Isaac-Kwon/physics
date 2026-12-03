@@ -208,6 +208,10 @@ samp,
   box-shadow: 0 2px 12px var(--shadow);
   font-size: var(--fs-sm);
 }
+.memo.is-drop {
+  outline: 2px dashed var(--accent);
+  outline-offset: -3px;
+}
 .memo[hidden],
 .memo [hidden],
 .memo-quote[hidden] {
@@ -218,6 +222,7 @@ samp,
   touch-action: none;
   user-select: none;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1);
   margin-bottom: var(--space-2);
@@ -254,9 +259,13 @@ samp,
 .memo button:focus-visible,
 .memo__file:hover,
 .memo__file:focus-within,
-.memo button[aria-expanded='true'] {
+.memo button[aria-expanded='true'],
+.memo button[aria-pressed='true'] {
   color: var(--fg);
   border-color: var(--fg-faint);
+}
+.memo button[aria-pressed='true'] {
+  background: var(--bg-raised);
 }
 .memo button:disabled {
   opacity: 0.4;
@@ -277,6 +286,68 @@ samp,
 }
 .memo textarea:disabled {
   opacity: 0.5;
+}
+.memo__preview {
+  min-height: 5.5rem;
+  max-height: min(45dvh, 22rem);
+  overflow: auto;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--fg);
+  user-select: text;
+}
+/* Formatted Markdown preview shared by the memo panel (.memo__preview) and the memo window (.mv__body). */
+.memo-md {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+/* a single line break in a memo is kept (as in comments on GitHub) */
+.memo-md :is(p, li, td, th) {
+  white-space: pre-line;
+}
+.memo-md > :first-child {
+  margin-top: 0;
+}
+.memo-md > :last-child {
+  margin-bottom: 0;
+}
+.memo-md :is(p, ul, ol, pre, table, blockquote) {
+  margin: var(--space-1) 0 var(--space-2);
+}
+.memo-md :is(ul, ol) {
+  padding-left: 1.25em;
+}
+.memo-md :is(h1, h2, h3, h4, h5, h6) {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: var(--fs-sm);
+}
+.memo-md blockquote {
+  padding-left: var(--space-2);
+  border-left: 2px solid var(--line);
+  color: var(--fg-muted);
+}
+.memo-md code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+.memo-md pre {
+  overflow: auto;
+  padding: var(--space-2);
+  background: var(--bg-sunken);
+  border-radius: var(--radius-sm);
+}
+.memo-md table {
+  border-collapse: collapse;
+}
+.memo-md :is(td, th) {
+  padding: 2px var(--space-2);
+  border: 1px solid var(--line);
+}
+.memo-md .katex-display {
+  margin: var(--space-2) 0;
+  overflow-x: auto;
 }
 .memo__tools {
   display: flex;

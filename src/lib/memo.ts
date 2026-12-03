@@ -33,8 +33,9 @@
  */
 import { list, currentIndex, go, pageStep, type Slide } from './checkpoints';
 import {
-  BY_TITLE, CHANNEL, KEY_DATA, KEY_ON, KEY_POS, KEY_VIEW, L, canPopOut, exportMarkdown, fill, hrefOf, isNum, keysOf,
-  numOf, parseMarkdown, read, same, saveMemo, stamp, total, winName, winUrl, write, type LinkMsg,
+  BY_TITLE, CHANNEL, KEY_DATA, KEY_ON, KEY_POS, KEY_VIEW, L, bindFileDrop, canPopOut, downloadMarkdown,
+  exportMarkdown, fill, hrefOf, importMarkdown, isNum, keysOf, numOf, read, same, saveMemo, total, winName, winUrl,
+  write, type LinkMsg,
 } from './memo-store';
 
 const SEQ = ['KeyM', 'KeyE', 'KeyM', 'KeyO'];
@@ -161,49 +162,52 @@ function adopt() {
   write(s);
 }
 
-// ---- import -----------------------------------------------------------------------------------------------------
-/** Merge parsed pages into the store; returns counts (or null when cancelled). */
-function importMarkdown(md: string): { n: number; m: number } | null {
-  const pages = parseMarkdown(md);
-  const s = read();
-  const keyOfTitle = (t: string) =>
-    Object.keys(s).find((k) => !k.startsWith(BY_TITLE) && same(s[k].title, t)) ??
-    (same(t, title()) ? page() : (Object.keys(s).find((k) => k.startsWith(BY_TITLE) && same(s[k].title, t)) ?? BY_TITLE + t));
-  let n = 0;
-  let m = 0;
-  for (const p of pages)
-    for (const [id, v] of Object.entries(p.memos)) {
-      const old = s[keyOfTitle(p.title)]?.memos[id];
-      if (old === v) continue;
-      n++;
-      if (old?.trim()) m++;
-    }
-  if (!n) {
-    alert(L().importNone);
-    return null;
-  }
-  if (!confirm(fill(m ? L().importConfirm : L().importConfirmNew, { n, m }))) return null;
-  for (const p of pages) {
-    const k = keyOfTitle(p.title);
-    const e = (s[k] ??= { title: p.title, memos: {} });
-    Object.assign(e.memos, p.memos);
-    e.nums = { ...e.nums, ...p.nums };
-  }
-  write(s);
-  return { n, m };
-}
-
 // ---- panel --------------------------------------------------------------------------------------------------------
 let on = false;
 let panel: HTMLElement | null = null;
 let field: HTMLTextAreaElement | null = null;
+let previewBox: HTMLElement | null = null;
 let label: HTMLElement | null = null;
 let count: HTMLElement | null = null;
 let listBox: HTMLElement | null = null;
+let previewing = false;
+let renderMod: Promise<typeof import('./memo-render')> | null = null;
+let renderSeq = 0;
 /** The memo in the field: its key and the number of its slide now. */
 let cur = { key: '', num: '' };
 
 const $ = <T extends HTMLElement>(sel: string) => panel!.querySelector<T>(sel)!;
+
+function renderPreview() {
+  if (!previewBox || !field || !previewing) return;
+  const text = field.value;
+  const seq = ++renderSeq;
+  if (!text.trim()) {
+    previewBox.replaceChildren();
+    const p = document.createElement('p');
+    p.className = 'memo__empty';
+    p.textContent = L().empty;
+    previewBox.append(p);
+    requestAnimationFrame(place);
+    return;
+  }
+  renderMod ??= import('./memo-render');
+  void renderMod.then(({ fillMemoBody }) => {
+    if (!previewBox || !previewing || seq !== renderSeq) return;
+    fillMemoBody(previewBox, text);
+    requestAnimationFrame(place);
+  });
+}
+
+function setPreview(v: boolean) {
+  if (!field || !previewBox || !panel) return;
+  previewing = v;
+  field.hidden = v;
+  previewBox.hidden = !v;
+  panel.querySelector('[data-act="preview"]')?.setAttribute('aria-pressed', String(v));
+  if (v) renderPreview();
+  else requestAnimationFrame(place);
+}
 
 /** Show a slide's memo (or the given memo of it, when several memos ended up on one slide). */
 function show(s: Slide | undefined, key?: string) {
@@ -212,6 +216,7 @@ function show(s: Slide | undefined, key?: string) {
   label.textContent = cur.key ? `${L().name} ${cur.num}` : L().name;
   field.disabled = !cur.key;
   field.value = cur.key ? (read()[page()]?.memos[cur.key] ?? '') : '';
+  if (previewing) renderPreview();
 }
 
 /** This page's memos found on the page, in slide order: [key, slide index]. */
@@ -375,22 +380,11 @@ function copy(b: HTMLButtonElement, md: string) {
   );
 }
 
-function download(md: string) {
-  const d = stamp().slice(0, 19).replace(/[-:]/g, '').replace(' ', '-');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown;charset=utf-8' }));
-  a.download = `memo-${d}.md`;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-}
-
-/** Open one of the drawers under the field (list / more / import); the same one again closes it. */
-function drawer(name: 'list' | 'more' | 'import' | null) {
+/** Open one of the drawers under the field (list / more / import); the same one again closes it unless forced open. */
+function drawer(name: 'list' | 'more' | 'import' | null, forceOpen = false) {
   for (const d of ['list', 'more', 'import'] as const) {
     const el = $(`.memo__${d}`);
-    el.hidden = d !== name || !el.hidden;
+    el.hidden = d !== name || (!forceOpen && !el.hidden);
     panel!.querySelector(`[data-act="${d}"]`)?.setAttribute('aria-expanded', String(!el.hidden));
   }
   if (!listBox!.hidden) renderList();
@@ -480,12 +474,14 @@ function build() {
       <span class="memo__count" title="${l.total}"></span>
       <button type="button" data-act="prev" aria-label="${l.prev}" title="${l.prev}">‹</button>
       <button type="button" data-act="next" aria-label="${l.next}" title="${l.next}">›</button>
+      <button type="button" data-act="preview" aria-pressed="false">${l.preview}</button>
       <button type="button" data-act="list" aria-expanded="false">${l.list}</button>
       <button type="button" data-act="pop" class="memo__win" aria-label="${l.popOut}" title="${l.popOut}">⧉</button>
       <button type="button" data-act="more" aria-expanded="false" aria-label="${l.more}" title="${l.more}">⋯</button>
       <button type="button" data-act="close" aria-label="${l.hide}" title="${l.hide}">×</button>
     </div>
     <textarea class="memo__field" rows="4" aria-label="${l.field}" data-page-keys></textarea>
+    <div class="memo__preview memo-md" hidden></div>
     <div class="memo__more memo__tools" hidden>
       <button type="button" data-act="copy">${l.copy}</button>
       <button type="button" data-act="copy-page">${l.copyPage}</button>
@@ -504,6 +500,7 @@ function build() {
     </div>
     <div class="memo__list" hidden></div>`;
   field = $<HTMLTextAreaElement>('.memo__field');
+  previewBox = $('.memo__preview');
   label = $('.memo__id');
   count = $('.memo__count');
   listBox = $('.memo__list');
@@ -526,6 +523,11 @@ function build() {
     if (f) src.value = await f.text();
     (e.target as HTMLInputElement).value = '';
   });
+  bindFileDrop(panel, (text) => {
+    src.value = text;
+    drawer('import', true);
+    src.focus();
+  });
   panel.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-act]');
     if (!b) return;
@@ -534,16 +536,17 @@ function build() {
     else if (act === 'pop') openWin(true, viewerPref());
     else if (act === 'view-win') openWin(false, true);
     else if (act === 'prev' || act === 'next') step(act === 'next' ? 1 : -1);
+    else if (act === 'preview') setPreview(!previewing);
     else if (act === 'list' || act === 'more') drawer(act);
     else if (act === 'import') drawer('import');
     else if (act === 'copy') copy(b, exportMarkdown());
     else if (act === 'copy-page') copy(b, exportMarkdown(page()));
-    else if (act === 'download') download(exportMarkdown());
+    else if (act === 'download') downloadMarkdown(exportMarkdown());
     else if (act === 'import-cancel') {
       src.value = '';
       drawer(null);
     } else if (act === 'import-run') {
-      const r = importMarkdown(src.value);
+      const r = importMarkdown(src.value, { page: page(), title: title() });
       if (!r) return;
       adopt();
       migrate();
@@ -551,6 +554,7 @@ function build() {
       drawer('list');
       show(list()[curIndex()]);
       refresh();
+      sendState();
       flash($<HTMLButtonElement>('[data-act="list"]'), fill(l.imported, { n: r.n }));
     } else if (act === 'clear') {
       const n = total();
@@ -558,6 +562,7 @@ function build() {
       write({});
       show(list()[currentIndex()]);
       refresh();
+      sendState();
     }
   });
   if (!canPopOut()) panel.querySelectorAll<HTMLElement>('.memo__win').forEach((b) => b.remove());
@@ -640,6 +645,7 @@ function quote() {
   field.value = join(field.value);
   save();
   getSelection()?.removeAllRanges();
+  if (previewing) setPreview(false);
   field.focus();
   field.setSelectionRange(field.value.length, field.value.length);
   field.scrollTop = field.scrollHeight;
@@ -869,6 +875,8 @@ export function initMemo() {
       on = e.newValue === '1';
       apply();
     } else if ((e.key === KEY_DATA || e.key === null) && on) {
+      adopt();
+      migrate();
       if (document.activeElement !== field) show(list()[curIndex()], cur.key || undefined);
       refresh();
       sendState(); // the memo window's ‹ › and "not found" marks

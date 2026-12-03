@@ -50,6 +50,10 @@ import '../styles/global.css';
     flex-direction: column;
     height: 100%;
   }
+  .mw.is-drop {
+    outline: 2px dashed var(--accent);
+    outline-offset: -3px;
+  }
   .mw [hidden] {
     display: none !important;
   }
@@ -85,7 +89,8 @@ import '../styles/global.css';
   .mw:not(.has-editor) .mw__count {
     flex: 1;
   }
-  .mw button {
+  .mw button,
+  .mw__file {
     padding: 1px 6px;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
@@ -98,11 +103,15 @@ import '../styles/global.css';
   }
   .mw button:hover,
   .mw button:focus-visible,
-  .mw button[aria-pressed='true'] {
+  .mw__file:hover,
+  .mw__file:focus-within,
+  .mw button[aria-pressed='true'],
+  .mw button[aria-expanded='true'] {
     color: var(--fg);
     border-color: var(--fg-faint);
   }
-  .mw button[aria-pressed='true'] {
+  .mw button[aria-pressed='true'],
+  .mw button[aria-expanded='true'] {
     background: var(--bg-raised);
   }
   .mw button:disabled {
@@ -115,6 +124,30 @@ import '../styles/global.css';
     border-bottom: 1px solid var(--line);
     font-size: var(--fs-xs);
     color: var(--fg-muted);
+  }
+  .mw__import {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--line);
+  }
+  .mw__src {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    resize: vertical;
+    padding: var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg-raised);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    line-height: 1.45;
+  }
+  .mw__itools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-top: var(--space-2);
   }
   .mw__main {
     flex: 1;
@@ -245,53 +278,6 @@ import '../styles/global.css';
   .mv__memo.is-lost .mv__body,
   .mv__memo.is-lost pre {
     opacity: 0.7;
-  }
-  .mv__body {
-    line-height: 1.55;
-    overflow-wrap: anywhere;
-  }
-  /* a single line break in a memo is kept (as in comments on GitHub) */
-  .mv__body :is(p, li, td, th) {
-    white-space: pre-line;
-  }
-  .mv__body > :first-child {
-    margin-top: 0;
-  }
-  .mv__body > :last-child {
-    margin-bottom: 0;
-  }
-  .mv__body :is(p, ul, ol, pre, table, blockquote) {
-    margin: var(--space-1) 0 var(--space-2);
-  }
-  .mv__body :is(h1, h2, h3, h4, h5, h6) {
-    margin: var(--space-2) 0 var(--space-1);
-    font-size: var(--fs-sm);
-  }
-  .mv__body blockquote {
-    padding-left: var(--space-2);
-    border-left: 2px solid var(--line);
-    color: var(--fg-muted);
-  }
-  .mv__body code {
-    font-family: var(--font-mono);
-    font-size: 0.92em;
-  }
-  .mv__body pre {
-    overflow: auto;
-    padding: var(--space-2);
-    background: var(--bg-sunken);
-    border-radius: var(--radius-sm);
-  }
-  .mv__body table {
-    border-collapse: collapse;
-  }
-  .mv__body :is(td, th) {
-    padding: 2px var(--space-2);
-    border: 1px solid var(--line);
-  }
-  .mv__body .katex-display {
-    margin: var(--space-2) 0;
-    overflow-x: auto;
   }
   .is-md .mv__title {
     font-family: var(--font-mono);

@@ -9,12 +9,10 @@
  * All memos: read only, as Markdown (the export format) or as a rendered preview (GFM, `$…$` / `$$…$$` math with
  * KaTeX, single line breaks kept). Clicking a slide number moves the host there. Messages: src/lib/memo-store.ts.
  */
-import { micromark } from 'micromark';
-import { gfm, gfmHtml } from 'micromark-extension-gfm';
-import { math, mathHtml } from 'micromark-extension-math';
+import { fillMemoBody } from './memo-render';
 import {
-  BY_TITLE, CHANNEL, KEY_DATA, KEY_ON, KEY_VIEW, L, exportMarkdown, hrefOf, keysOf, memoBlock, numOf, read, saveMemo,
-  total, type LinkMsg, type Store,
+  BY_TITLE, CHANNEL, KEY_DATA, KEY_ON, KEY_VIEW, L, bindFileDrop, downloadMarkdown, exportMarkdown, fill, hrefOf,
+  importMarkdown, keysOf, memoBlock, numOf, read, saveMemo, total, type LinkMsg, type Store,
 } from './memo-store';
 
 const BEAT_MS = 2000;
@@ -46,6 +44,8 @@ const root = document.getElementById('mw')!;
 const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
 let field: HTMLTextAreaElement;
 let out: HTMLElement;
+let importBox: HTMLElement;
+let src: HTMLTextAreaElement;
 
 const typing = () => document.hasFocus() && document.activeElement === field && !paging;
 
@@ -64,6 +64,14 @@ function build() {
       <button type="button" data-act="edit" data-view>${l.editHere}</button>
     </header>
     <p class="mw__note" hidden>${l.noHost}</p>
+    <div class="mw__import" hidden>
+      <textarea class="mw__src" rows="5" placeholder="${l.importHint}" aria-label="${l.importHint}"></textarea>
+      <div class="mw__itools">
+        <label class="mw__file">${l.file}<input type="file" accept=".md,.txt,text/markdown,text/plain" hidden /></label>
+        <button type="button" data-act="import-run">${l.importRun}</button>
+        <button type="button" data-act="import-cancel">${l.cancel}</button>
+      </div>
+    </div>
     <div class="mw__main">
       <section class="mw__editor" aria-label="${l.name}">
         <textarea class="mw__field" aria-label="${l.field}" data-page-keys></textarea>
@@ -81,14 +89,23 @@ function build() {
           </span>
           <span class="mw__ro">${l.readOnly}</span>
           <button type="button" data-act="copy">${l.copy}</button>
+          <button type="button" data-act="download">${l.download}</button>
+          <button type="button" data-act="import" aria-expanded="false">${l.import}</button>
         </div>
         <div class="mw__out"></div>
       </section>
     </div>`;
   field = $<HTMLTextAreaElement>('.mw__field');
   out = $('.mw__out');
+  importBox = $('.mw__import');
+  src = $<HTMLTextAreaElement>('.mw__src');
   for (const ev of ['input', 'change', 'compositionend']) field.addEventListener(ev, save);
   field.addEventListener('input', () => (paging = false));
+  $<HTMLInputElement>('.mw__file input').addEventListener('change', async (e) => {
+    const f = (e.target as HTMLInputElement).files?.[0];
+    if (f) src.value = await f.text();
+    (e.target as HTMLInputElement).value = '';
+  });
 }
 
 function layout() {
@@ -193,22 +210,6 @@ function save() {
 }
 
 // ---- all memos (read only) ------------------------------------------------------------------------------------
-const cache = new Map<string, string>();
-function toHtml(md: string) {
-  let h = cache.get(md);
-  if (h === undefined) {
-    try {
-      // raw HTML in a memo is shown as text (micromark's default), so an imported file cannot run anything
-      h = micromark(md, { extensions: [gfm(), math()], htmlExtensions: [gfmHtml(), mathHtml({ throwOnError: false })] });
-    } catch {
-      h = '';
-    }
-    if (cache.size > 500) cache.clear();
-    cache.set(md, h);
-  }
-  return h;
-}
-
 /** The page window's page; kept when that window closes, so "This page" still shows it. */
 let lastPage = '';
 /** Pages with memos: the page window's page only ("This page"), or all with that page first ("All pages"). */
@@ -278,12 +279,8 @@ function render() {
         art.append(idButton(key, k, num, head), pre);
       } else {
         const body = document.createElement('div');
-        body.className = 'mv__body';
-        body.innerHTML = toHtml(pg.memos[k]);
-        body.querySelectorAll('a[href]').forEach((a) => {
-          a.setAttribute('target', '_blank');
-          a.setAttribute('rel', 'noopener noreferrer');
-        });
+        body.className = 'mv__body memo-md';
+        fillMemoBody(body, pg.memos[k]);
         art.append(idButton(key, k, num, num), body);
       }
       if (lost) {
@@ -318,14 +315,25 @@ const soon = () => {
   if (!editor || viewer) renderTimer = window.setTimeout(render, 250);
 };
 
-function copyAll(b: HTMLButtonElement) {
-  const md = pref.scope === 'page' ? exportMarkdown(lastPage || '-') : exportMarkdown();
+function flash(b: HTMLButtonElement, text: string) {
   const was = b.textContent;
+  b.textContent = text;
+  setTimeout(() => (b.textContent = was), 1400);
+}
+
+const scopedMarkdown = () => (pref.scope === 'page' ? exportMarkdown(lastPage || '-') : exportMarkdown());
+
+function toggleImport(open?: boolean) {
+  const show = open ?? importBox.hidden;
+  importBox.hidden = !show;
+  root.querySelector('[data-act="import"]')?.setAttribute('aria-expanded', String(show));
+  if (show) src.focus();
+}
+
+function copyAll(b: HTMLButtonElement) {
+  const md = scopedMarkdown();
   navigator.clipboard?.writeText(md).then(
-    () => {
-      b.textContent = L().copied;
-      setTimeout(() => (b.textContent = was), 1400);
-    },
+    () => flash(b, L().copied),
     () => window.prompt(L().name, md),
   );
 }
@@ -371,6 +379,7 @@ function onLink(m: LinkMsg) {
 }
 
 function onKey(e: KeyboardEvent) {
+  if (document.activeElement === src) return;
   if (e.key !== 'PageDown' && e.key !== 'PageUp') return;
   if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
   e.preventDefault();
@@ -414,7 +423,21 @@ function onClick(e: MouseEvent) {
   else if (act === 'dock') setMode(false, viewer);
   else if (act === 'edit') setMode(true, pref.pane || innerWidth >= WIDE);
   else if (act === 'copy') copyAll(b);
-  else if (act === 'prev' || act === 'next') {
+  else if (act === 'download') downloadMarkdown(scopedMarkdown());
+  else if (act === 'import') toggleImport();
+  else if (act === 'import-cancel') {
+    src.value = '';
+    toggleImport(false);
+  } else if (act === 'import-run') {
+    const r = importMarkdown(src.value, host ? { page: host.page, title: host.title } : undefined);
+    if (!r) return;
+    src.value = '';
+    toggleImport(false);
+    load();
+    label();
+    if (!editor || viewer) render();
+    flash($<HTMLButtonElement>(!editor || viewer ? '[data-act="import"]' : '[data-act="pane"]'), fill(L().imported, { n: r.n }));
+  } else if (act === 'prev' || act === 'next') {
     if (!host || host.page !== ed.page) return;
     const ci = cursor();
     const at = placed();
@@ -446,6 +469,10 @@ export function initMemoWindow() {
   channel.addEventListener('message', (e: MessageEvent<LinkMsg>) => onLink(e.data));
   addEventListener('keydown', onKey);
   root.addEventListener('click', onClick);
+  bindFileDrop(root, (text) => {
+    src.value = text;
+    toggleImport(true);
+  });
   // typing stops counting when you go back to the page window: the editor catches up with its slide
   addEventListener('blur', () => {
     paging = false;

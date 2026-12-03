@@ -18,7 +18,7 @@ const LABELS = {
     name: 'Memo', field: 'Memo for this slide', total: 'Memos on all pages', hide: 'Hide memo',
     prev: 'Previous memo', next: 'Next memo', list: 'List', more: 'More',
     copy: 'Copy all', copyPage: 'Copy this page', copied: 'Copied', download: 'Download .md', import: 'Import', clear: 'Clear all',
-    importHint: 'Paste exported Markdown here, or pick a file', file: 'File…', importRun: 'Import', cancel: 'Cancel',
+    importHint: 'Paste exported Markdown here, or pick or drop a file', file: 'File…', importRun: 'Import', cancel: 'Cancel',
     importNone: 'No memos found in this text.', importConfirm: 'Import {n} memos? {m} memos on the same slides will be replaced.', importConfirmNew: 'Import {n} memos?', imported: '{n} imported',
     thisPage: 'This page', notVisited: 'not opened in this browser yet', empty: 'No memos yet.', lost: 'Slide not found on this page', notFound: 'slide not found', attach: 'Attach to the current slide',
     quote: 'Quote in memo', unsaved: 'not saved (storage full)', confirm: 'Delete all {n} memos on all pages?',
@@ -32,7 +32,7 @@ const LABELS = {
     name: '메모', field: '이 슬라이드 메모', total: '모든 페이지의 메모 수', hide: '메모 숨기기',
     prev: '이전 메모', next: '다음 메모', list: '목록', more: '더 보기',
     copy: '전체 복사', copyPage: '이 페이지 복사', copied: '복사됨', download: '.md 받기', import: '가져오기', clear: '모두 지우기',
-    importHint: '내보낸 Markdown을 붙여넣거나 파일을 고르세요', file: '파일…', importRun: '가져오기', cancel: '취소',
+    importHint: '내보낸 Markdown을 붙여넣거나 파일을 고르거나 끌어다 놓으세요', file: '파일…', importRun: '가져오기', cancel: '취소',
     importNone: '이 글에서 메모를 찾지 못했습니다.', importConfirm: '메모 {n}개를 가져올까요? 같은 슬라이드의 메모 {m}개는 덮어씁니다.', importConfirmNew: '메모 {n}개를 가져올까요?', imported: '{n}개 가져옴',
     thisPage: '이 페이지', notVisited: '이 브라우저에서 아직 안 연 페이지', empty: '메모가 없습니다.', lost: '이 페이지에서 슬라이드를 찾지 못한 메모', notFound: '슬라이드 찾지 못함', attach: '지금 슬라이드에 붙이기',
     quote: '메모에 인용', unsaved: '저장 안 됨 (저장 공간 부족)', confirm: '모든 페이지의 메모 {n}개를 지울까요?',
@@ -46,7 +46,7 @@ const LABELS = {
     name: 'Appunti', field: 'Appunto per questa slide', total: 'Appunti su tutte le pagine', hide: 'Nascondi appunti',
     prev: 'Appunto precedente', next: 'Appunto successivo', list: 'Elenco', more: 'Altro',
     copy: 'Copia tutto', copyPage: 'Copia questa pagina', copied: 'Copiato', download: 'Scarica .md', import: 'Importa', clear: 'Cancella tutto',
-    importHint: 'Incolla qui il Markdown esportato o scegli un file', file: 'File…', importRun: 'Importa', cancel: 'Annulla',
+    importHint: 'Incolla qui il Markdown esportato, oppure scegli o trascina un file', file: 'File…', importRun: 'Importa', cancel: 'Annulla',
     importNone: 'Nessun appunto trovato in questo testo.', importConfirm: 'Importare {n} appunti? {m} appunti sulle stesse slide saranno sostituiti.', importConfirmNew: 'Importare {n} appunti?', imported: '{n} importati',
     thisPage: 'Questa pagina', notVisited: 'non ancora aperta in questo browser', empty: 'Ancora nessun appunto.', lost: 'Slide non trovata in questa pagina', notFound: 'slide non trovata', attach: 'Collega alla slide attuale',
     quote: 'Cita negli appunti', unsaved: 'non salvato (memoria piena)', confirm: 'Eliminare tutti i {n} appunti di tutte le pagine?',
@@ -218,6 +218,87 @@ export function parseMarkdown(md: string): { title: string; memos: Record<string
     i = j;
   }
   return out.filter((p) => Object.keys(p.memos).length);
+}
+
+/** Merge parsed pages into the store; returns counts (or null when cancelled or storage failed). */
+export function importMarkdown(md: string, current?: { page: string; title: string }): { n: number; m: number } | null {
+  const pages = parseMarkdown(md);
+  const s = read();
+  const keyOfTitle = (t: string) =>
+    Object.keys(s).find((k) => !k.startsWith(BY_TITLE) && same(s[k].title, t)) ??
+    (current && same(t, current.title)
+      ? current.page
+      : (Object.keys(s).find((k) => k.startsWith(BY_TITLE) && same(s[k].title, t)) ?? BY_TITLE + t));
+  let n = 0;
+  let m = 0;
+  for (const p of pages)
+    for (const [id, v] of Object.entries(p.memos)) {
+      const old = s[keyOfTitle(p.title)]?.memos[id];
+      if (old === v) continue;
+      n++;
+      if (old?.trim()) m++;
+    }
+  if (!n) {
+    alert(L().importNone);
+    return null;
+  }
+  if (!confirm(fill(m ? L().importConfirm : L().importConfirmNew, { n, m }))) return null;
+  for (const p of pages) {
+    const k = keyOfTitle(p.title);
+    const e = (s[k] ??= { title: p.title, memos: {} });
+    Object.assign(e.memos, p.memos);
+    e.nums = { ...e.nums, ...p.nums };
+  }
+  if (!write(s)) {
+    alert(L().unsaved);
+    return null;
+  }
+  return { n, m };
+}
+
+export function downloadMarkdown(md: string) {
+  const d = stamp().slice(0, 19).replace(/[-:]/g, '').replace(' ', '-');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown;charset=utf-8' }));
+  a.download = `memo-${d}.md`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/** Accept dropped .md / .txt files on an element; highlights it with `.is-drop` while a file hovers over it. */
+export function bindFileDrop(target: HTMLElement, onText: (text: string) => void) {
+  const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types && Array.from(e.dataTransfer.types).includes('Files');
+  let depth = 0;
+  target.addEventListener('dragenter', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    depth++;
+    target.classList.add('is-drop');
+  });
+  target.addEventListener('dragover', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+  });
+  target.addEventListener('dragleave', (e) => {
+    if (!hasFiles(e)) return;
+    depth = Math.max(0, depth - 1);
+    if (!depth) target.classList.remove('is-drop');
+  });
+  target.addEventListener('drop', async (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    depth = 0;
+    target.classList.remove('is-drop');
+    const all = Array.from(e.dataTransfer?.files ?? []);
+    if (!all.length) return;
+    const textFiles = all.filter((f) => /\.(?:md|markdown|txt)$/i.test(f.name) || f.type.startsWith('text/'));
+    const pick = textFiles.length ? textFiles : [all[0]];
+    const parts = await Promise.all(pick.map((f) => f.text()));
+    onText(parts.join('\n\n'));
+  });
 }
 
 // ---- page ⇄ memo window -------------------------------------------------------------------------------------------

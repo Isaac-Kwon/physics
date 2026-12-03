@@ -198,15 +198,56 @@ samp,
   left: var(--space-3);
   bottom: var(--space-3);
   z-index: calc(var(--z-gauge) + 1);
+  display: flex;
+  flex-direction: column;
   width: min(22rem, calc(100vw - 2 * var(--space-3)));
+  max-width: calc(100vw - 2 * var(--space-3));
   max-height: calc(100dvh - 2 * var(--space-3));
-  overflow: auto;
-  padding: var(--space-2);
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--bg);
   box-shadow: 0 2px 12px var(--shadow);
   font-size: var(--fs-sm);
+}
+.memo.is-resizing {
+  user-select: none;
+}
+.memo__inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-2) var(--space-2) calc(var(--space-2) + 4px);
+}
+.memo__resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  touch-action: none;
+  user-select: none;
+}
+.memo__resize::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 9px;
+  height: 9px;
+  background: linear-gradient(135deg, transparent 48%, var(--fg-faint) 48%);
+  border-bottom-right-radius: 2px;
+  pointer-events: none;
+}
+.memo__resize:hover::after {
+  background: linear-gradient(135deg, transparent 48%, var(--fg-muted) 48%);
+}
+.memo.is-resizing .memo__resize::after {
+  background: linear-gradient(135deg, transparent 48%, var(--accent) 48%);
 }
 .memo.is-drop {
   outline: 2px dashed var(--accent);
@@ -218,6 +259,7 @@ samp,
   display: none;
 }
 .memo__bar {
+  flex: none;
   cursor: move; /* drag the panel by its bar; double click resets the position */
   touch-action: none;
   user-select: none;
@@ -284,10 +326,16 @@ samp,
   font: inherit;
   line-height: 1.45;
 }
+.memo__field {
+  flex: 1 1 auto;
+  min-height: 5.5rem;
+  resize: none !important;
+}
 .memo textarea:disabled {
   opacity: 0.5;
 }
 .memo__preview {
+  flex: 1 1 auto;
   min-height: 5.5rem;
   max-height: min(45dvh, 22rem);
   overflow: auto;
@@ -297,6 +345,9 @@ samp,
   background: var(--bg-raised);
   color: var(--fg);
   user-select: text;
+}
+.memo.has-size .memo__preview {
+  max-height: none;
 }
 /* Formatted Markdown preview shared by the memo panel (.memo__preview) and the memo window (.mv__body). */
 .memo-md {

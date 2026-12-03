@@ -8,6 +8,7 @@ import { LANGS, TOPIC_IDS } from '../data/topics';
 export const KEY_ON = 'physics.memo.on';
 export const KEY_DATA = 'physics.memo';
 export const KEY_POS = 'physics.memo.pos';
+export const KEY_SIZE = 'physics.memo.size';
 export const KEY_VIEW = 'physics.memo.view'; // memo window: 'preview' | 'md', and the viewer pane on / off
 export const BY_TITLE = 'title:';
 /** BroadcastChannel between a page (host) and its memo window; messages carry the host's id. */

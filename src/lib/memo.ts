@@ -33,7 +33,7 @@
  */
 import { list, currentIndex, go, pageStep, type Slide } from './checkpoints';
 import {
-  BY_TITLE, CHANNEL, KEY_DATA, KEY_ON, KEY_POS, KEY_VIEW, L, bindFileDrop, canPopOut, downloadMarkdown,
+  BY_TITLE, CHANNEL, KEY_DATA, KEY_ON, KEY_POS, KEY_SIZE, KEY_VIEW, L, bindFileDrop, canPopOut, downloadMarkdown,
   exportMarkdown, fill, hrefOf, importMarkdown, isNum, keysOf, numOf, read, same, saveMemo, total, winName, winUrl,
   write, type LinkMsg,
 } from './memo-store';
@@ -391,10 +391,27 @@ function drawer(name: 'list' | 'more' | 'import' | null, forceOpen = false) {
   requestAnimationFrame(place);
 }
 
-// ---- position: dragged by the bar, remembered, kept inside the window ---------------------------------------------
+// ---- position & size: dragged by the bar / bottom-right triangle, remembered, kept inside the window --------------
+const MIN_W = 240;
+const MIN_H = 140;
 let pos: { x: number; y: number } | null = null;
+let size: { w: number; h: number } | null = null;
+function applySize() {
+  if (!panel) return;
+  panel.classList.toggle('has-size', !!size);
+  if (!size) {
+    panel.style.removeProperty('width');
+    panel.style.removeProperty('height');
+    return;
+  }
+  const w = Math.min(Math.max(MIN_W, size.w), Math.max(MIN_W, innerWidth - 16));
+  const h = Math.min(Math.max(MIN_H, size.h), Math.max(MIN_H, innerHeight - 16));
+  panel.style.width = `${w}px`;
+  panel.style.height = `${h}px`;
+}
 function place() {
   if (!panel) return;
+  applySize();
   if (!pos) {
     panel.style.removeProperty('left');
     panel.style.removeProperty('top');
@@ -415,10 +432,26 @@ const loadPos = (v: string | null) => {
     pos = null;
   }
 };
+const loadSize = (v: string | null) => {
+  try {
+    const s = JSON.parse(v ?? 'null') as Partial<{ w: number; h: number }> | null;
+    size = s && typeof s.w === 'number' && typeof s.h === 'number' ? { w: s.w, h: s.h } : null;
+  } catch {
+    size = null;
+  }
+};
 function savePos() {
   try {
     if (pos) localStorage.setItem(KEY_POS, JSON.stringify(pos));
     else localStorage.removeItem(KEY_POS);
+  } catch {
+    /* storage unavailable */
+  }
+}
+function saveSize() {
+  try {
+    if (size) localStorage.setItem(KEY_SIZE, JSON.stringify(size));
+    else localStorage.removeItem(KEY_SIZE);
   } catch {
     /* storage unavailable */
   }
@@ -456,10 +489,64 @@ function draggable(bar: HTMLElement) {
   bar.addEventListener('dblclick', (e) => {
     if ((e.target as HTMLElement).closest('button')) return;
     pos = null;
+    size = null;
     savePos();
+    saveSize();
     place();
   });
   addEventListener('resize', place, { passive: true });
+}
+function resizable(handle: HTMLElement) {
+  try {
+    loadSize(localStorage.getItem(KEY_SIZE));
+  } catch {
+    size = null;
+  }
+  let sx = 0;
+  let sy = 0;
+  let sw = 0;
+  let sh = 0;
+  handle.addEventListener('pointerdown', (e) => {
+    if (!panel || e.button !== 0) return;
+    const r = panel.getBoundingClientRect();
+    if (!pos) {
+      pos = { x: r.left, y: r.top };
+      panel.style.left = `${pos.x}px`;
+      panel.style.top = `${pos.y}px`;
+      panel.style.bottom = 'auto';
+    }
+    sx = e.clientX;
+    sy = e.clientY;
+    sw = r.width;
+    sh = r.height;
+    handle.setPointerCapture(e.pointerId);
+    panel.classList.add('is-resizing');
+    e.preventDefault();
+  });
+  handle.addEventListener('pointermove', (e) => {
+    if (!handle.hasPointerCapture(e.pointerId) || !pos) return;
+    const maxW = Math.max(MIN_W, innerWidth - pos.x - 4);
+    const maxH = Math.max(MIN_H, innerHeight - pos.y - 4);
+    size = {
+      w: Math.min(Math.max(MIN_W, sw + (e.clientX - sx)), maxW),
+      h: Math.min(Math.max(MIN_H, sh + (e.clientY - sy)), maxH),
+    };
+    place();
+  });
+  const end = (e: PointerEvent) => {
+    if (!handle.hasPointerCapture(e.pointerId)) return;
+    handle.releasePointerCapture(e.pointerId);
+    panel?.classList.remove('is-resizing');
+    savePos();
+    saveSize();
+  };
+  handle.addEventListener('pointerup', end);
+  handle.addEventListener('pointercancel', end);
+  handle.addEventListener('dblclick', () => {
+    size = null;
+    saveSize();
+    place();
+  });
 }
 
 function build() {
@@ -469,36 +556,39 @@ function build() {
   panel.setAttribute('aria-label', l.name);
   panel.setAttribute('data-lenis-prevent', '');
   panel.innerHTML = `
-    <div class="memo__bar">
-      <span class="memo__id"></span>
-      <span class="memo__count" title="${l.total}"></span>
-      <button type="button" data-act="prev" aria-label="${l.prev}" title="${l.prev}">‹</button>
-      <button type="button" data-act="next" aria-label="${l.next}" title="${l.next}">›</button>
-      <button type="button" data-act="preview" aria-pressed="false">${l.preview}</button>
-      <button type="button" data-act="list" aria-expanded="false">${l.list}</button>
-      <button type="button" data-act="pop" class="memo__win" aria-label="${l.popOut}" title="${l.popOut}">⧉</button>
-      <button type="button" data-act="more" aria-expanded="false" aria-label="${l.more}" title="${l.more}">⋯</button>
-      <button type="button" data-act="close" aria-label="${l.hide}" title="${l.hide}">×</button>
-    </div>
-    <textarea class="memo__field" rows="4" aria-label="${l.field}" data-page-keys></textarea>
-    <div class="memo__preview memo-md" hidden></div>
-    <div class="memo__more memo__tools" hidden>
-      <button type="button" data-act="copy">${l.copy}</button>
-      <button type="button" data-act="copy-page">${l.copyPage}</button>
-      <button type="button" data-act="download">${l.download}</button>
-      <button type="button" data-act="view-win" class="memo__win">${l.viewWin}</button>
-      <button type="button" data-act="import" aria-expanded="false">${l.import}</button>
-      <button type="button" data-act="clear">${l.clear}</button>
-    </div>
-    <div class="memo__import" hidden>
-      <textarea class="memo__src" rows="5" placeholder="${l.importHint}" aria-label="${l.importHint}"></textarea>
-      <div class="memo__tools">
-        <label class="memo__file">${l.file}<input type="file" accept=".md,.txt,text/markdown,text/plain" hidden /></label>
-        <button type="button" data-act="import-run">${l.importRun}</button>
-        <button type="button" data-act="import-cancel">${l.cancel}</button>
+    <div class="memo__inner">
+      <div class="memo__bar">
+        <span class="memo__id"></span>
+        <span class="memo__count" title="${l.total}"></span>
+        <button type="button" data-act="prev" aria-label="${l.prev}" title="${l.prev}">‹</button>
+        <button type="button" data-act="next" aria-label="${l.next}" title="${l.next}">›</button>
+        <button type="button" data-act="preview" aria-pressed="false">${l.preview}</button>
+        <button type="button" data-act="list" aria-expanded="false">${l.list}</button>
+        <button type="button" data-act="pop" class="memo__win" aria-label="${l.popOut}" title="${l.popOut}">⧉</button>
+        <button type="button" data-act="more" aria-expanded="false" aria-label="${l.more}" title="${l.more}">⋯</button>
+        <button type="button" data-act="close" aria-label="${l.hide}" title="${l.hide}">×</button>
       </div>
+      <textarea class="memo__field" rows="4" aria-label="${l.field}" data-page-keys></textarea>
+      <div class="memo__preview memo-md" hidden></div>
+      <div class="memo__more memo__tools" hidden>
+        <button type="button" data-act="copy">${l.copy}</button>
+        <button type="button" data-act="copy-page">${l.copyPage}</button>
+        <button type="button" data-act="download">${l.download}</button>
+        <button type="button" data-act="view-win" class="memo__win">${l.viewWin}</button>
+        <button type="button" data-act="import" aria-expanded="false">${l.import}</button>
+        <button type="button" data-act="clear">${l.clear}</button>
+      </div>
+      <div class="memo__import" hidden>
+        <textarea class="memo__src" rows="5" placeholder="${l.importHint}" aria-label="${l.importHint}"></textarea>
+        <div class="memo__tools">
+          <label class="memo__file">${l.file}<input type="file" accept=".md,.txt,text/markdown,text/plain" hidden /></label>
+          <button type="button" data-act="import-run">${l.importRun}</button>
+          <button type="button" data-act="import-cancel">${l.cancel}</button>
+        </div>
+      </div>
+      <div class="memo__list" hidden></div>
     </div>
-    <div class="memo__list" hidden></div>`;
+    <span class="memo__resize" aria-hidden="true"></span>`;
   field = $<HTMLTextAreaElement>('.memo__field');
   previewBox = $('.memo__preview');
   label = $('.memo__id');
@@ -568,6 +658,7 @@ function build() {
   if (!canPopOut()) panel.querySelectorAll<HTMLElement>('.memo__win').forEach((b) => b.remove());
   document.body.append(panel);
   draggable($('.memo__bar'));
+  resizable($('.memo__resize'));
 }
 
 // ---- quote: selected page text → "> …" in the memo of its slide ---------------------------------------------------
@@ -870,6 +961,9 @@ export function initMemo() {
   addEventListener('storage', (e) => {
     if (e.key === KEY_POS) {
       loadPos(e.newValue);
+      place();
+    } else if (e.key === KEY_SIZE) {
+      loadSize(e.newValue);
       place();
     } else if (e.key === KEY_ON) {
       on = e.newValue === '1';

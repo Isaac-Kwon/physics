@@ -26,7 +26,7 @@ const others = d ? LANGS.filter((l) => l !== lang) : [];
       </span>
       <span class="term__tip" role="tooltip" id={tipId}>
         <strong>{d[lang].term}</strong>
-        {d.abbr && <span class="abbr"> ({d.abbr})</span>}
+        {d.abbr && d.abbr !== d[lang].term && <span class="abbr"> ({d.abbr})</span>}
         <span class="def">{d[lang].definition}</span>
         <span class="others">
           {others.map((l) => (

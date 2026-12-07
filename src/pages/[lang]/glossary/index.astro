@@ -28,7 +28,7 @@ const others = LANGS.filter((l) => l !== lang);
               <a class="anchor" href={`#${e.id}`} aria-label={e[lang].term}>
                 <span lang={lang}>{e[lang].term}</span>
               </a>
-              {e.abbr && <span class="abbr">{e.abbr}</span>}
+              {e.abbr && e.abbr !== e[lang].term && <span class="abbr">{e.abbr}</span>}
               {e[lang].alt && <span class="alt">({e[lang].alt})</span>}
             </dt>
             <dd>

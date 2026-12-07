@@ -1,7 +1,7 @@
 id: maps
 abbr: MAPS
 ko:
-  term: 모놀리식 능동 픽셀 센서
+  term: 단일활성픽셀센서
   definition: 센서와 읽기 회로를 같은 실리콘 칩 안에 함께 만든 픽셀형 입자 센서다. 얇고 가벼워 궤적 검출기에 널리 쓰인다.
 en:
   term: monolithic active pixel sensor

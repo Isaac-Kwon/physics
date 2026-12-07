@@ -1,7 +1,7 @@
 id: confinement
 ko:
-  term: 가둠
-  alt: 색 가둠
+  term: 속박
+  alt: 색 속박
   definition: "쿼크와 글루온이 홀로 떨어져 나올 수 없고, 항상 양성자나 중성자 같은 강입자 안에 묶여 있는 성질이다."
 en:
   term: confinement

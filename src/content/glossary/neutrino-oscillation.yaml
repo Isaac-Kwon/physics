@@ -1,12 +1,12 @@
 id: neutrino-oscillation
 ko:
   term: 중성미자 진동
-  definition: 중성미자가 날아가는 동안 전자형, 뮤온형, 타우형 사이를 주기적으로 바꾸는 현상이다.
+  definition: 중성미자가 날아가는 동안 전자·뮤온·타우의 세 가지 맛깔 사이를 주기적으로 바꾸는 양자역학적 현상이다. 이 현상은 중성미자에 질량이 있음을 보여 준다.
 en:
   term: neutrino oscillation
-  definition: The phenomenon in which a neutrino changes its flavor (electron, muon, or tau type) as it travels. It shows that neutrinos have mass.
+  definition: "The quantum phenomenon in which a neutrino changes its flavour (electron, muon, or tau type) as it travels. It shows that neutrinos have mass."
 it:
   term: oscillazione dei neutrini
-  definition: Il fenomeno per cui un neutrino cambia sapore (elettronico, muonico o tauonico) mentre si propaga; prova che i neutrini hanno massa.
+  definition: "Il fenomeno per cui un neutrino cambia sapore (elettronico, muonico o tauonico) mentre si propaga; prova che i neutrini hanno massa."
 topics: [neutrinos]
 reviewed: false

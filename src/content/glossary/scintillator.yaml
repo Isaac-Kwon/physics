@@ -1,12 +1,12 @@
 id: scintillator
 ko:
   term: 섬광체
-  definition: 입자가 지나갈 때 짧은 빛을 내는 물질이다. 이 빛을 광검출기로 모아 입자를 세거나 시간을 잰다.
+  definition: 입자가 지나갈 때 짧은 섬광(빛)을 내는 물질이다. 이 빛을 광검출기로 모아 입자를 검출하고 에너지나 도달 시간을 잰다.
 en:
   term: scintillator
-  definition: A material that emits a brief flash of light when a particle passes through it; the flash is then detected to count particles or time them.
+  definition: A material that emits a brief flash of light when a particle passes through it; the flash is collected by photodetectors to detect the particle and measure its energy or arrival time.
 it:
   term: scintillatore
-  definition: Materiale che emette un breve lampo di luce quando vi passa una particella; il lampo viene rivelato per contare le particelle o misurarne il tempo.
-topics: [detectors]
+  definition: Materiale che emette un breve lampo di luce quando vi passa una particella; il lampo viene raccolto da fotorivelatori per rivelare la particella e misurarne energia o tempo di arrivo.
+topics: [detectors, neutrinos, dark-matter, science-to-technology]
 reviewed: false

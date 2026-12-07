@@ -1,12 +1,13 @@
 id: impact-parameter
 ko:
   term: 충돌 매개변수
-  definition: 두 원자핵 중심이 어긋난 거리로, 충돌이 정면에서 얼마나 벗어났는지를 나타내는 양이다.
+  alt: 충격 변수
+  definition: "충돌하는 두 원자핵 중심 사이의 어긋난 거리로, 충돌이 정면에서 얼마나 벗어났는지 나타낸다. 궤적 추적에서는 재구성된 궤적이 1차 충돌 꼭짓점을 비껴가는 거리를 뜻하기도 한다."
 en:
   term: impact parameter
-  definition: The offset between the centers of the two colliding nuclei; it measures how far the collision is from being head-on.
+  definition: "The transverse offset between the centres of two colliding nuclei, measuring how far a collision is from head-on. In tracking, it also denotes the distance by which an extrapolated track misses the primary vertex."
 it:
   term: "parametro d'impatto"
-  definition: "La distanza tra i centri dei due nuclei che collidono; misura quanto la collisione sia lontana dall'essere frontale."
-topics: [heavy-ion]
+  definition: "La distanza trasversa tra i centri di due nuclei in collisione, che misura quanto l'urto si discosti da una collisione frontale. Nel tracciamento indica anche la distanza con cui una traiettoria ricostruita manca il vertice primario."
+topics: [heavy-ion, building-a-detector, semiconductor-detectors]
 reviewed: false

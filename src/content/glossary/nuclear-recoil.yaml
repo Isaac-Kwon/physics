@@ -1,12 +1,12 @@
 id: nuclear-recoil
 ko:
   term: 핵 되튐
-  definition: 입자가 원자핵과 부딪혀 원자핵이 뒤로 튕겨 나가는 현상이다. 암흑물질 검출기는 이 희미한 신호를 찾는다.
+  definition: 입자가 원자핵과 부딪혀 원자핵이 튕겨 나가는 현상이다. 암흑물질이나 결맞음 중성미자 검출기는 이 미세한 신호를 찾는다.
 en:
   term: nuclear recoil
-  definition: The kick a nucleus receives when a particle collides with it and knocks it backward. Dark-matter detectors look for this faint signal.
+  definition: The sudden kick a nucleus receives when an incoming particle scatters off it. Dark-matter and coherent-neutrino detectors look for this faint signal.
 it:
   term: rinculo nucleare
-  definition: Il contraccolpo di un nucleo colpito da una particella, che lo fa rinculare. I rivelatori di materia oscura cercano questo segnale debole.
-topics: [dark-matter, detectors]
+  definition: Il contraccolpo subito da un nucleo quando una particella vi urta contro. I rivelatori di materia oscura e di diffusione coerente dei neutrini cercano questo debole segnale.
+topics: [dark-matter, detectors, neutrinos, science-to-technology]
 reviewed: false

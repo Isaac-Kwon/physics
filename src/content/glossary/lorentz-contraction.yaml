@@ -1,12 +1,12 @@
 id: lorentz-contraction
 ko:
   term: 로렌츠 수축
-  definition: 물체가 빠르게 움직이면 운동 방향으로 길이가 짧아져 보이는 상대성이론의 효과다. 빛에 가까운 속도의 원자핵은 납작하게 보인다.
+  definition: 물체가 빠르게 움직일수록 관찰자 기준계에서 운동 방향의 길이가 짧아지는 특수상대성이론의 효과다. 빛에 가까운 속도의 원자핵은 얇은 원반처럼 납작해진다.
 en:
   term: Lorentz contraction
-  definition: The relativistic effect by which a fast-moving object appears shorter along its direction of motion; colliding nuclei look like thin pancakes.
+  definition: "The relativistic effect by which a fast-moving object contracts along its direction of motion in the observer's frame; colliding nuclei flatten into thin pancakes."
 it:
   term: contrazione di Lorentz
-  definition: "L'effetto relativistico per cui un oggetto in rapido movimento appare più corto nella direzione del moto; i nuclei in collisione appaiono come sottili dischi."
+  definition: "L'effetto relativistico per cui un oggetto in rapido movimento si contrae lungo la direzione del moto nel sistema dell'osservatore; i nuclei in collisione si appiattiscono in sottili dischi."
 topics: [heavy-ion]
 reviewed: false

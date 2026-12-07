@@ -1,12 +1,12 @@
 id: baryon-chemical-potential
 ko:
   term: 바리온 화학 퍼텐셜
-  definition: 물질 안에 바리온(양성자, 중성자 같은 입자)이 얼마나 쉽게 늘어나는지를 나타내는 양이다. 값이 클수록 바리온이 많은 물질이다.
+  definition: 물질에서 반바리온에 비해 바리온(양성자·중성자 같은 입자)이 얼마나 우세한지를 나타내는 열역학적 양이다. 값이 클수록 순바리온 밀도가 높은 물질에 해당한다.
 en:
   term: baryon chemical potential
-  definition: A quantity that describes how readily baryons (such as protons and neutrons) are added to a system; larger values mean more baryon-rich matter.
+  definition: A thermodynamic quantity that measures the excess of baryons (such as protons and neutrons) over antibaryons in matter; larger values correspond to higher net baryon density.
 it:
   term: potenziale chimico barionico
-  definition: Una grandezza che descrive quanto facilmente si aggiungono barioni (come protoni e neutroni) a un sistema; valori maggiori indicano materia più ricca di barioni.
+  definition: "Una grandezza termodinamica che misura l'eccesso di barioni (come protoni e neutroni) rispetto agli antibarioni nella materia; valori maggiori corrispondono a una densità barionica netta più alta."
 topics: [heavy-ion]
 reviewed: false

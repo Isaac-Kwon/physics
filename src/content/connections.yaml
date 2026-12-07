@@ -76,7 +76,7 @@ links:
     related: false
     reason:
       en: Germanium detectors search for neutrinoless double-beta decay.
-      ko: 게르마늄 검출기로 중성미자 없는 이중 베타 붕괴를 찾는다.
+      ko: 게르마늄 검출기로 무중성미자 이중베타붕괴를 찾는다.
       it: I rivelatori al germanio cercano il doppio decadimento beta senza neutrini.
   - id: hi-its-to-sc-its3
     from: heavy-ion#detection
@@ -116,7 +116,7 @@ links:
     related: false
     reason:
       en: High-purity germanium in the hunt for neutrinoless double-beta decay.
-      ko: 고순도 게르마늄으로 중성미자 없는 이중 베타 붕괴를 찾는다.
+      ko: 고순도 게르마늄으로 무중성미자 이중베타붕괴를 찾는다.
       it: Germanio iperpuro alla caccia del doppio decadimento beta senza neutrini.
   - id: sc-ccd-to-dm-direct
     from: semiconductor-detectors#zoo

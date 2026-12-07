@@ -1,0 +1,13 @@
+id: muography
+ko:
+  term: 뮤오그래피
+  alt: 뮤온 투시
+  definition: "우주선에서 생긴 뮤온이 두꺼운 암석이나 구조물을 통과하며 흡수되는 정도를 측정해, 화산·피라미드·원자로 같은 거대한 물체의 내부 밀도 분포를 영상으로 만드는 기법이다."
+en:
+  term: muography
+  definition: "An imaging technique that measures how cosmic-ray muons are absorbed as they pass through thick rock or structures, revealing the hidden interior of volcanoes, pyramids, or reactors."
+it:
+  term: muografia
+  definition: "Una tecnica di imaging che misura l'assorbimento dei muoni cosmici attraverso spessi strati di roccia o strutture, rivelando l'interno di vulcani, piramidi o reattori."
+topics: [science-to-technology]
+reviewed: false

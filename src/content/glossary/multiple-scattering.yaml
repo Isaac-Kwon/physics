@@ -1,0 +1,13 @@
+id: multiple-scattering
+ko:
+  term: 다중 산란
+  definition: 하전 입자가 물질을 지나는 동안 수많은 원자핵의 전기장에 조금씩 반복해서 꺾이는 현상이다. 궤적 검출기의 각도 정밀도와 꼭짓점 분해능을 제한하는 주된 원인이다.
+en:
+  term: multiple scattering
+  definition: The cumulative effect of many small deflections suffered by a charged particle as it passes near atomic nuclei in matter. It limits how precisely a tracker can point a track back to its origin.
+it:
+  term: scattering multiplo
+  alt: diffusione multipla
+  definition: "L'effetto cumulativo di tante piccole deviazioni subite da una particella carica al passaggio vicino ai nuclei atomici della materia. Limita la precisione con cui un tracciatore ricostruisce l'origine di una traccia."
+topics: [observation, building-a-detector, detectors, semiconductor-detectors, signal-to-data]
+reviewed: false

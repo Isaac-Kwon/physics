@@ -1,0 +1,12 @@
+id: fiducial-volume
+ko:
+  term: 유효 부피
+  definition: "배경 방사선이 많은 검출기 벽면 근처를 제외하고, 외부 방사선을 스스로 차폐한 깨끗한 안쪽 영역만 분석에 사용하는 부피다."
+en:
+  term: fiducial volume
+  definition: "The clean inner region of a detector kept for analysis, excluding the outer layers near the walls where radioactivity from detector materials concentrates."
+it:
+  term: volume fiduciale
+  definition: "La regione interna più pulita di un rivelatore selezionata per l'analisi, escludendo gli strati esterni vicini alle pareti dove si concentra la radioattività dei materiali."
+topics: [dark-matter, neutrinos]
+reviewed: false

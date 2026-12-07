@@ -1,0 +1,13 @@
+id: cross-section
+ko:
+  term: 산란 단면적
+  alt: 반응 단면적
+  definition: 두 입자가 부딪혀 특정 상호작용을 일으킬 확률을 유효 면적으로 나타낸 양이다. 단면적이 작을수록 상호작용이 드물게 일어난다.
+en:
+  term: cross section
+  definition: An effective target area that expresses the probability of a specific interaction between colliding particles; a smaller cross section means a rarer process.
+it:
+  term: "sezione d'urto"
+  definition: "Un'area efficace che esprime la probabilità che due particelle in collisione diano luogo a una certa interazione; una sezione d'urto più piccola indica un processo più raro."
+topics: [dark-matter, neutrinos, heavy-ion, building-a-detector]
+reviewed: false

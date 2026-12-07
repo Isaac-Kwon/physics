@@ -1,0 +1,12 @@
+id: sterile-neutrino
+ko:
+  term: 비활성 중성미자
+  definition: 알려진 세 종류의 중성미자와 달리 약한 상호작용조차 하지 않고 중력과 중성미자 섞임으로만 존재를 드러낸다고 가정된 가상의 입자다.
+en:
+  term: sterile neutrino
+  definition: "A hypothetical type of neutrino that does not feel even the weak force, interacting with ordinary matter only through gravity and quantum mixing with known neutrinos."
+it:
+  term: neutrino sterile
+  definition: "Un ipotetico tipo di neutrino che non risente nemmeno dell'interazione debole e interagirebbe con la materia ordinaria solo attraverso la gravità e il mescolamento con i neutrini noti."
+topics: [neutrinos, dark-matter]
+reviewed: false

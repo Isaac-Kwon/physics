@@ -1,0 +1,13 @@
+id: vertex
+ko:
+  term: 꼭짓점
+  alt: 버텍스
+  definition: 입자 충돌이 일어나거나 수명이 짧은 입자가 붕괴해 여러 궤적이 갈라져 나오는 공간상의 지점이다. 주 충돌 꼭짓점에서 떨어진 2차 꼭짓점은 무거운 쿼크 입자의 핵심 단서다.
+en:
+  term: vertex
+  definition: The point in space where a collision occurs (primary vertex) or where a short-lived particle decays into several tracks (secondary vertex). A displaced vertex signals heavy-flavour decays.
+it:
+  term: vertice
+  definition: Il punto nello spazio in cui avviene una collisione (vertice primario) o in cui una particella instabile decade in più tracce (vertice secondario). Un vertice spostato è la firma tipica dei decadimenti di quark pesanti.
+topics: [observation, signal-to-data, building-a-detector, semiconductor-detectors, heavy-ion]
+reviewed: false

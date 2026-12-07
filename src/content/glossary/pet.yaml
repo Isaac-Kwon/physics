@@ -1,0 +1,13 @@
+id: pet
+abbr: PET
+ko:
+  term: 양전자 방출 단층촬영
+  definition: 체내에 주입한 방사성 추적자에서 나온 양전자가 전자와 쌍소멸하며 정반대 방향으로 내는 감마선 두 개를 동시 계수해 몸속 대사 활동을 3차원 영상으로 얻는 의료 기법이다.
+en:
+  term: positron emission tomography
+  definition: "A medical imaging technique that detects the back-to-back gamma-ray pairs produced when positrons from a tracer annihilate with electrons in the body, mapping metabolic activity in three dimensions."
+it:
+  term: tomografia a emissione di positroni
+  definition: "Una tecnica di imaging medico che rivela le coppie di raggi gamma emessi in direzioni opposte quando i positroni di un tracciante si annichilano con gli elettroni nel corpo, mappando il metabolismo in 3D."
+topics: [science-to-technology, semiconductor-detectors]
+reviewed: false

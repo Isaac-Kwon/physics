@@ -1,0 +1,14 @@
+id: missing-transverse-momentum
+ko:
+  term: 잃어버린 횡운동량
+  alt: 빠진 운동량
+  definition: 충돌에서 검출된 모든 입자의 횡운동량을 더했을 때 0이 되지 않고 비어 있는 몫이다. 검출기를 그냥 빠져나간 중성미자나 암흑물질 후보 입자의 존재를 간접적으로 드러낸다.
+en:
+  term: missing transverse momentum
+  definition: "The imbalance in momentum perpendicular to the beam when all detected particles in a collision are added up. It reveals invisible particles, such as neutrinos or dark-matter candidates, that escaped the detector."
+it:
+  term: quantità di moto trasversa mancante
+  alt: impulso mancante
+  definition: "Lo squilibrio nella quantità di moto perpendicolare al fascio sommando tutte le particelle rivelate in una collisione. Rivela particelle invisibili, come neutrini o candidati di materia oscura, fuggite dal rivelatore."
+topics: [observation, signal-to-data, detectors, dark-matter, neutrinos]
+reviewed: false

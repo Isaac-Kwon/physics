@@ -1,0 +1,13 @@
+id: bremsstrahlung
+ko:
+  term: 제동 복사
+  definition: 전자처럼 가벼운 하전 입자가 원자핵의 전기장에 휘어 급격히 감속할 때 광자를 방출하는 현상이다. 고에너지 전자의 주된 에너지 손실 방식이다.
+en:
+  term: bremsstrahlung
+  definition: "Electromagnetic radiation emitted when a light charged particle, especially an electron, is deflected and decelerated by an atomic nucleus. It dominates electron energy loss at high energy."
+it:
+  term: bremsstrahlung
+  alt: radiazione di frenamento
+  definition: "La radiazione elettromagnetica emessa quando una particella carica leggera, in particolare un elettrone, viene deviata e frenata da un nucleo atomico. Domina la perdita di energia degli elettroni ad alta energia."
+topics: [detectors]
+reviewed: false

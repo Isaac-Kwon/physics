@@ -1,0 +1,12 @@
+id: rare-isotope
+ko:
+  term: 희귀 동위원소
+  definition: 자연에는 거의 존재하지 않으며 양성자와 중성자의 비율이 크게 치우쳐 짧은 시간 안에 붕괴하는 불안정한 원자핵이다. 원자핵의 구조와 우주 원소 합성을 이해하는 단서가 된다.
+en:
+  term: rare isotope
+  definition: An unstable atomic nucleus with an extreme proton-to-neutron ratio that does not survive long in nature. Studying rare isotopes reveals nuclear structure and how heavy elements form in stars.
+it:
+  term: isotopo raro
+  definition: Un nucleo atomico instabile con un rapporto protoni-neutroni estremo che decade rapidamente e non sopravvive in natura. Il suo studio chiarisce la struttura nucleare e la sintesi degli elementi pesanti nelle stelle.
+topics: [heavy-ion]
+reviewed: false

@@ -1,0 +1,13 @@
+id: rich
+abbr: RICH
+ko:
+  term: 링 영상 체렌코프 검출기
+  definition: "하전 입자가 매질 속에서 낸 체렌코프 빛 원뿔을 거울로 모아 고리(링) 모양으로 기록하고, 그 반지름에서 입자의 속도를 정밀하게 구해 입자를 식별하는 검출기다."
+en:
+  term: ring-imaging Cherenkov detector
+  definition: "A particle-identification detector that focuses the cone of Cherenkov light emitted by a fast charged particle into a ring; the ring radius gives the particle's speed."
+it:
+  term: rivelatore Cherenkov a immagine ad anello
+  definition: "Un rivelatore per identificare le particelle che focalizza in un anello il cono di luce Cherenkov emesso da una particella carica veloce; il raggio dell'anello ne misura la velocità."
+topics: [detectors]
+reviewed: false

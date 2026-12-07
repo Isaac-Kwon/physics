@@ -1,0 +1,12 @@
+id: material-budget
+ko:
+  term: 물질 예산
+  definition: 입자가 검출기를 지나며 맞닥뜨리는 모든 재료의 두께를 복사 길이의 비율(x/X₀)로 나타낸 값이다. 값이 작을수록 다중 산란이 줄어 궤적 측정이 정밀해진다.
+en:
+  term: material budget
+  definition: "The total thickness of all material a particle crosses in a detector, expressed as a fraction of a radiation length (x/X₀). Keeping it low minimizes multiple scattering and sharpens tracking."
+it:
+  term: budget di materiale
+  definition: "Lo spessore complessivo dei materiali attraversati da una particella in un rivelatore, espresso come frazione della lunghezza di radiazione (x/X₀). Mantenerlo basso riduce lo scattering multiplo e migliora il tracciamento."
+topics: [building-a-detector, semiconductor-detectors]
+reviewed: false

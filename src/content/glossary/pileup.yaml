@@ -1,0 +1,14 @@
+id: pileup
+ko:
+  term: 파일업
+  alt: 사건 겹침
+  definition: 충돌기에서 한 번의 빔 교차나 검출기의 한 응답 시간 안에 여러 충돌 사건이 동시에 겹쳐 일어나는 현상이다. 관심 있는 충돌을 가려내려면 정밀한 꼭짓점과 시간 측정이 필요하다.
+en:
+  term: pileup
+  definition: The overlap of multiple particle collisions within the same beam crossing or detector readout window. Separating the collision of interest requires precise vertexing and timing.
+it:
+  term: pileup
+  alt: sovrapposizione di eventi
+  definition: La sovrapposizione di molte collisioni nello stesso incrocio di fasci o nella stessa finestra temporale di lettura. Separare la collisione di interesse richiede vertici e tempi molto precisi.
+topics: [signal-to-data, observation, neutrinos]
+reviewed: false

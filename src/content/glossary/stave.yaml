@@ -1,0 +1,12 @@
+id: stave
+ko:
+  term: 스테이브
+  definition: "실리콘 센서 칩, 연성 회로, 냉각판, 초경량 탄소 지지 틀을 하나로 조립한 길쭉한 검출기 단위 구조다. 여러 스테이브를 원통 모양으로 둘러 궤적 검출기 층을 만든다."
+en:
+  term: stave
+  definition: "A slender mechanical and electrical module combining silicon sensor chips, flexible readout circuits, cooling, and an ultralight carbon frame; staves are arranged side by side to form a cylindrical tracker layer."
+it:
+  term: stave
+  definition: "Un modulo meccanico ed elettrico allungato che integra chip di silicio, circuiti flessibili, raffreddamento e una struttura ultraleggera in carbonio; più stave affiancati formano uno strato cilindrico del tracciatore."
+topics: [building-a-detector, semiconductor-detectors]
+reviewed: false

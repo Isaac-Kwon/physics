@@ -1,0 +1,13 @@
+id: cevns
+abbr: CEvNS
+ko:
+  term: 결맞음 중성미자–원자핵 탄성 산란
+  definition: 낮은 에너지의 중성미자가 개별 양성자나 중성자가 아니라 원자핵 전체와 한꺼번에 탄성 산란해 아주 작은 핵 되튐을 일으키는 과정이다.
+en:
+  term: coherent elastic neutrino–nucleus scattering
+  definition: "A process in which a low-energy neutrino scatters elastically off an entire atomic nucleus at once, producing a tiny nuclear recoil."
+it:
+  term: diffusione elastica coerente neutrino–nucleo
+  definition: "Un processo in cui un neutrino di bassa energia diffonde elasticamente su un intero nucleo atomico nel suo insieme, producendo un minuscolo rinculo nucleare."
+topics: [neutrinos, dark-matter]
+reviewed: false

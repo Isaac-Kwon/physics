@@ -1,0 +1,12 @@
+id: discriminator
+ko:
+  term: 판별기
+  definition: "입력된 전기 펄스의 높이를 미리 정한 문턱값과 비교해, 잡음을 걸러 내고 문턱을 넘은 신호만 통과시키는 전자 회로다."
+en:
+  term: discriminator
+  definition: An electronic circuit that compares an incoming voltage pulse against a threshold and fires a clean digital signal only when the pulse rises above the noise.
+it:
+  term: discriminatore
+  definition: "Un circuito elettronico che confronta l'altezza di un impulso elettrico con una soglia e produce un segnale digitale netto solo quando l'impulso supera il rumore."
+topics: [signal-to-data, building-a-detector, semiconductor-detectors]
+reviewed: false

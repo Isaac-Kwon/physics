@@ -1,0 +1,13 @@
+id: baryon
+ko:
+  term: 바리온
+  alt: 중입자
+  definition: "쿼크 세 개로 이루어진 강입자로, 원자핵을 구성하는 양성자와 중성자가 가장 대표적이다."
+en:
+  term: baryon
+  definition: "A composite particle made of three quarks; protons and neutrons, the building blocks of atomic nuclei, are the most familiar examples."
+it:
+  term: barione
+  definition: "Una particella composta da tre quark; i protoni e i neutroni, che formano i nuclei atomici, ne sono gli esempi più familiari."
+topics: [heavy-ion, dark-matter]
+reviewed: false

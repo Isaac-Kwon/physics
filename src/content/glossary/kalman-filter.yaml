@@ -1,0 +1,12 @@
+id: kalman-filter
+ko:
+  term: 칼만 필터
+  definition: 검출기 층마다 측정된 위치를 차례로 추가하며 입자 궤적의 위치와 운동량을 단계적으로 갱신하는 알고리즘이다. 물질 속 다중 산란과 에너지 손실을 자연스럽게 반영한다.
+en:
+  term: Kalman filter
+  definition: "A step-by-step algorithm that fits a particle track one detector layer at a time, updating its path while accounting for multiple scattering and energy loss along the way."
+it:
+  term: filtro di Kalman
+  definition: "Un algoritmo iterativo che ricostruisce la traiettoria di una particella strato per strato, aggiornando la stima tenendo conto dello scattering multiplo e della perdita di energia nei materiali."
+topics: [signal-to-data]
+reviewed: false

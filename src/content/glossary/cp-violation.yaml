@@ -1,0 +1,13 @@
+id: cp-violation
+ko:
+  term: CP 위반
+  alt: CP 대칭성 깨짐
+  definition: "입자와 반입자(전하 켤레, C), 그리고 거울 반전(공간 반전, P)을 함께 바꾸었을 때 물리 법칙이 완전히 같지 않은 현상이다. 우주에 물질이 반물질보다 압도적으로 많은 이유를 푸는 핵심 단서다."
+en:
+  term: CP violation
+  definition: A subtle difference in behaviour between particles and their mirror-image antiparticles. It is one of the ingredients needed to explain why the universe contains matter rather than equal amounts of antimatter.
+it:
+  term: violazione di CP
+  definition: "Una sottile differenza di comportamento tra le particelle e le loro antiparticelle riflesse allo specchio. È uno degli elementi necessari per spiegare perché l'universo contenga materia anziché quantità uguali di antimateria."
+topics: [neutrinos]
+reviewed: false

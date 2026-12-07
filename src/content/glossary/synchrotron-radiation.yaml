@@ -1,0 +1,15 @@
+id: synchrotron-radiation
+ko:
+  term: 싱크로트론 복사
+  alt: 방사광
+  definition: "빛에 가까운 속도로 움직이는 전자가 자기장에서 휘어질 때 내놓는 매우 밝은 전자기파다. 원래 가속기의 에너지 손실이었으나, 오늘날에는 단백질과 신소재 구조를 밝히는 광원으로 널리 쓰인다."
+en:
+  term: synchrotron radiation
+  alt: synchrotron light
+  definition: "Intense electromagnetic radiation emitted when relativistic electrons are bent by magnetic fields. Once seen as an energy loss in accelerators, it now powers bright light sources for studying materials and biomolecules."
+it:
+  term: radiazione di sincrotrone
+  alt: luce di sincrotrone
+  definition: "Intensa radiazione elettromagnetica emessa da elettroni relativistici curvati da campi magnetici. Nato come perdita di energia negli acceleratori, è oggi una sorgente luminosa fondamentale per studiare materiali e biomolecole."
+topics: [science-to-technology]
+reviewed: false

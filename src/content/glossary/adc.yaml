@@ -1,0 +1,13 @@
+id: adc
+abbr: ADC
+ko:
+  term: 아날로그–디지털 변환기
+  definition: 연속적인 전압 펄스를 일정 간격으로 표본화해 숫자로 바꾸는 전자 회로다. 검출기 신호의 크기나 파형을 기록하는 데 쓰인다.
+en:
+  term: analogue-to-digital converter
+  definition: An electronic circuit that samples a continuous voltage pulse and converts its height into a number so a computer can record the signal.
+it:
+  term: convertitore analogico-digitale
+  definition: Un circuito elettronico che campiona un impulso di tensione continuo e ne converte ampiezza e forma in numeri registrabili da un computer.
+topics: [signal-to-data]
+reviewed: false

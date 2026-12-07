@@ -1,0 +1,13 @@
+id: time-of-flight
+abbr: TOF
+ko:
+  term: 비행 시간
+  definition: 입자가 출발 지점에서 검출기까지 일정한 거리를 날아가는 데 걸린 시간이다. 이 시간으로 입자의 속도를 구해 입자 종류를 식별하거나 PET 영상의 정밀도를 높인다.
+en:
+  term: time of flight
+  definition: "The time a particle takes to travel a known distance from its origin to a detector. Measuring it gives the particle's speed for identification and sharpens medical PET imaging."
+it:
+  term: tempo di volo
+  definition: "Il tempo impiegato da una particella per percorrere una distanza nota fino a un rivelatore. Misurarlo fornisce la velocità per l'identificazione delle particelle e migliora la precisione delle immagini PET."
+topics: [observation, detectors, heavy-ion, science-to-technology]
+reviewed: false

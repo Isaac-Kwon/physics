@@ -1,0 +1,12 @@
+id: quark
+ko:
+  term: 쿼크
+  definition: 양성자·중성자 같은 강입자를 이루는 기본 입자다. 여섯 가지 맛깔이 있으며 강한 상호작용으로 묶여 있어 평소에는 홀로 떨어져 나오지 못한다.
+en:
+  term: quark
+  definition: An elementary particle that combines via the strong force to form hadrons such as protons and neutrons. Quarks come in six flavours and are normally confined inside composite particles.
+it:
+  term: quark
+  definition: "Una particella elementare che si combina tramite l'interazione forte per formare adroni come protoni e neutroni. Esiste in sei sapori ed è normalmente confinata dentro particelle composte."
+topics: [heavy-ion, observation, detectors]
+reviewed: false

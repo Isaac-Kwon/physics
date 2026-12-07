@@ -1,0 +1,12 @@
+id: gluon
+ko:
+  term: 글루온
+  definition: 쿼크들을 강하게 묶어 양성자·중성자 같은 강입자를 이루게 하는 강한 상호작용의 매개 입자다. 질량과 전하는 없지만 색 전하를 띤다.
+en:
+  term: gluon
+  definition: "The massless carrier particle of the strong force that binds quarks together inside hadrons. Unlike photons, gluons carry colour charge and interact with one another."
+it:
+  term: gluone
+  definition: "La particella priva di massa che trasmette l'interazione forte e lega i quark dentro gli adroni. A differenza del fotone, porta carica di colore e interagisce con altri gluoni."
+topics: [heavy-ion, observation, detectors]
+reviewed: false

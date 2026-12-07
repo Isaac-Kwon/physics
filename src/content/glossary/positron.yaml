@@ -1,0 +1,12 @@
+id: positron
+ko:
+  term: 양전자
+  definition: "전자의 반입자로, 질량은 전자와 같고 전하는 반대인 양(+)전하를 띤다. 전자와 만나면 쌍소멸해 감마선 광자 쌍으로 바뀐다."
+en:
+  term: positron
+  definition: "The antiparticle of the electron, having the same mass and opposite (positive) electric charge. When it meets an electron, the pair annihilates into gamma-ray photons."
+it:
+  term: positrone
+  definition: "L'antiparticella dell'elettrone, con la stessa massa e carica elettrica opposta (positiva). Quando incontra un elettrone, la coppia si annichila in fotoni gamma."
+topics: [science-to-technology, neutrinos, detectors]
+reviewed: false

@@ -1,0 +1,15 @@
+id: neutrino-fog
+ko:
+  term: 중성미자 안개
+  alt: 중성미자 바닥
+  definition: 태양·대기·초신성에서 온 중성미자가 결맞음 산란으로 일으키는 핵 되튐 배경 영역이다. 암흑물질 직접 탐색의 감도가 여기에 이르면 암흑물질 신호와 중성미자 배경을 구별하기가 매우 어려워진다.
+en:
+  term: neutrino fog
+  alt: neutrino floor
+  definition: "The sensitivity regime where nuclear recoils from solar, atmospheric, and supernova neutrinos mimic a dark-matter signal, creating an irreducible background for conventional direct searches."
+it:
+  term: nebbia di neutrini
+  alt: pavimento di neutrini
+  definition: "Il regime di sensibilità in cui i rinculi nucleari prodotti da neutrini solari, atmosferici e di supernova imitano un segnale di materia oscura, creando un fondo difficile da separare nelle ricerche dirette convenzionali."
+topics: [dark-matter, neutrinos]
+reviewed: false

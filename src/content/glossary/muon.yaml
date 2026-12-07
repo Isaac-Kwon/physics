@@ -1,0 +1,12 @@
+id: muon
+ko:
+  term: 뮤온
+  definition: 전자와 성질이 비슷하지만 질량이 약 200배 무거운 기본 입자다. 무거워 제동 복사를 거의 하지 않으므로 두꺼운 철과 암석을 뚫고 검출기 가장 바깥층까지 도달한다.
+en:
+  term: muon
+  definition: "An elementary particle like the electron, but about 200 times heavier. Because it radiates far less energy than an electron, it penetrates thick steel and rock to reach the outermost layers of a detector."
+it:
+  term: muone
+  definition: "Una particella elementare simile all'elettrone, ma circa 200 volte più pesante. Poiché irraggia molta meno energia dell'elettrone, attraversa spessi strati di acciaio e roccia raggiungendo gli strati più esterni dei rivelatori."
+topics: [detectors, observation, neutrinos, dark-matter, science-to-technology]
+reviewed: false

@@ -1,0 +1,13 @@
+id: jet
+ko:
+  term: 제트
+  definition: 고에너지 쿼크나 글루온이 충돌에서 튀어나온 뒤 강입자화를 거치며 같은 방향으로 좁게 쏟아져 나오는 입자 다발이다.
+en:
+  term: jet
+  definition: "A collimated spray of hadrons travelling in roughly the same direction, formed when a high-energy quark or gluon turns into bound particles."
+it:
+  term: jet
+  alt: getto adronico
+  definition: "Un fascio stretto di adroni che viaggiano quasi nella stessa direzione, prodotto quando un quark o un gluone ad alta energia si trasforma in particelle legate."
+topics: [heavy-ion, observation, detectors, signal-to-data]
+reviewed: false

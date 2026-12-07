@@ -1,0 +1,13 @@
+id: event-reconstruction
+ko:
+  term: 사건 재구성
+  alt: 재구성
+  definition: "검출기가 기록한 수많은 전자 신호를 소프트웨어로 조합해, 충돌에서 나온 입자들의 궤적·에너지·종류와 전체 충돌 모습을 복원하는 과정이다."
+en:
+  term: event reconstruction
+  definition: "The software process that turns raw hits and energy deposits from every sub-detector back into tracks, vertices, and identified particles for each collision."
+it:
+  term: ricostruzione degli eventi
+  definition: "Il processo software che trasforma i segnali grezzi dei vari sottorivelatori in traiettorie, vertici e particelle identificate per ogni collisione."
+topics: [signal-to-data, observation, detectors, heavy-ion]
+reviewed: false

@@ -1,0 +1,12 @@
+id: cosmic-ray
+ko:
+  term: 우주선
+  definition: 우주 공간에서 지구로 날아오는 고에너지 양성자와 원자핵이다. 대기와 부딪혀 뮤온을 비롯한 수많은 이차 입자 샤워를 만들어 낸다.
+en:
+  term: cosmic ray
+  definition: "High-energy protons and atomic nuclei arriving at Earth from outer space. When they hit the atmosphere, they produce showers of secondary particles, including penetrating muons."
+it:
+  term: raggio cosmico
+  definition: "Protoni e nuclei atomici ad alta energia che arrivano sulla Terra dallo spazio. Urtando l'atmosfera producono sciami di particelle secondarie, tra cui muoni molto penetranti."
+topics: [dark-matter, neutrinos, building-a-detector, science-to-technology]
+reviewed: false

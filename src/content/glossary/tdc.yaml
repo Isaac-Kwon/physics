@@ -1,0 +1,13 @@
+id: tdc
+abbr: TDC
+ko:
+  term: 시간–디지털 변환기
+  definition: 입자 신호가 도착한 시각이나 두 신호 사이의 시간 간격을 정밀한 디지털 숫자로 바꾸는 전자 회로다. 수십 피코초 수준의 시간 측정에 쓰인다.
+en:
+  term: time-to-digital converter
+  definition: "An electronic circuit that converts the arrival time of a detector pulse, or the interval between two pulses, into a precise digital timestamp."
+it:
+  term: convertitore tempo-digitale
+  definition: "Un circuito elettronico che converte l'istante di arrivo di un impulso del rivelatore, o l'intervallo tra due impulsi, in un valore numerico di tempo molto preciso."
+topics: [signal-to-data]
+reviewed: false

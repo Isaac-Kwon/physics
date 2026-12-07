@@ -1,0 +1,13 @@
+id: mip
+abbr: MIP
+ko:
+  term: 최소 이온화 입자
+  definition: 베테-블로흐 곡선의 최솟값 부근 속도로 움직여 물질을 지날 때 단위 길이당 에너지 손실이 가장 작은 하전 입자다. 검출기 감도와 신호 크기를 평가하는 표준 기준이 된다.
+en:
+  term: minimum-ionizing particle
+  definition: "A fast charged particle near the minimum of the Bethe–Bloch curve, depositing the smallest average energy per unit length in matter. It serves as the standard benchmark for detector sensitivity."
+it:
+  term: particella al minimo di ionizzazione
+  definition: "Una particella carica veloce vicina al minimo della curva di Bethe-Bloch, che perde la minima energia media per unità di percorso nella materia. Funge da riferimento standard per la sensibilità di un rivelatore."
+topics: [detectors, semiconductor-detectors]
+reviewed: false

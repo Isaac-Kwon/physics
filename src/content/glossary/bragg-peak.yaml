@@ -1,0 +1,13 @@
+id: bragg-peak
+ko:
+  term: 브래그 봉우리
+  alt: 브래그 피크
+  definition: 양성자나 탄소 이온 같은 무거운 하전 입자가 물질 안에서 멈추기 직전에 에너지를 집중적으로 쏟아붓는 현상이다. 암 치료에서 종양에만 에너지를 전달하는 원리로 쓰인다.
+en:
+  term: Bragg peak
+  definition: "The sharp spike in energy deposited by a heavy charged particle, such as a proton or carbon ion, just before it stops in matter. Particle therapy uses it to concentrate dose in a tumour."
+it:
+  term: picco di Bragg
+  definition: "Il picco netto di energia depositata da una particella carica pesante, come un protone o uno ione carbonio, appena prima di fermarsi nella materia. L'adroterapia lo sfrutta per concentrare la dose sul tumore."
+topics: [science-to-technology, detectors]
+reviewed: false

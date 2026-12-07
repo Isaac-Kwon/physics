@@ -1,0 +1,12 @@
+id: doping
+ko:
+  term: 도핑
+  definition: "순수한 반도체 결정에 미량의 불순물 원자를 넣어, 자유 전자가 많은 n형이나 정공이 많은 p형 반도체를 만드는 공정이다."
+en:
+  term: doping
+  definition: The deliberate addition of trace impurity atoms to a pure semiconductor crystal to create n-type regions (extra electrons) or p-type regions (extra holes).
+it:
+  term: drogaggio
+  definition: "L'aggiunta controllata di tracce di atomi estranei a un cristallo semiconduttore puro per ottenere regioni di tipo n (con elettroni mobili) o di tipo p (con lacune mobili)."
+topics: [semiconductor-detectors]
+reviewed: false

@@ -1,0 +1,12 @@
+id: hadron
+ko:
+  term: 강입자
+  definition: 강한 상호작용으로 묶인 쿼크와 글루온으로 이루어진 복합 입자다. 양성자·중성자 같은 바리온과 파이온·케이온 같은 중간자가 여기에 속한다.
+en:
+  term: hadron
+  definition: "A composite particle made of quarks and gluons held together by the strong force, including baryons (such as protons and neutrons) and mesons (such as pions and kaons)."
+it:
+  term: adrone
+  definition: "Una particella composta da quark e gluoni legati dall'interazione forte; comprende i barioni (come protoni e neutroni) e i mesoni (come pioni e kaoni)."
+topics: [heavy-ion, detectors, observation, science-to-technology]
+reviewed: false

@@ -1,0 +1,13 @@
+id: sipm
+abbr: SiPM
+ko:
+  term: 실리콘 광전자 증배관
+  definition: 수천 개의 미세한 실리콘 눈사태 다이오드를 한 칩에 배열해 단일 광자까지 검출하는 고체 광검출기다. 진공관 PMT와 달리 작고 자기장 속에서도 작동한다.
+en:
+  term: silicon photomultiplier
+  definition: "A compact solid-state light sensor made of thousands of tiny avalanche photodiodes operated in Geiger mode. Unlike a vacuum PMT, it detects single photons even inside strong magnetic fields."
+it:
+  term: fotomoltiplicatore al silicio
+  definition: "Un fotorivelatore compatto allo stato solido formato da migliaia di minuscoli fotodiodi a valanga in modo Geiger. A differenza di un PMT a vuoto, rivela singoli fotoni anche in forti campi magnetici."
+topics: [semiconductor-detectors, detectors, dark-matter, science-to-technology]
+reviewed: false

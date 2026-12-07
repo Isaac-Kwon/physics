@@ -1,0 +1,13 @@
+id: lgad
+abbr: LGAD
+ko:
+  term: 저이득 눈사태 다이오드
+  definition: 센서 내부에 얇은 고전기장 이득층을 두어 신호를 약 10~30배 증폭하는 실리콘 센서다. 입자의 도착 시각을 수십 피코초 정밀도로 재는 4차원 추적에 쓰인다.
+en:
+  term: low-gain avalanche diode
+  definition: "A thin silicon sensor with a doped gain layer that amplifies the signal by a factor of 10 to 30, enabling particle arrival times to be measured to tens of picoseconds."
+it:
+  term: diodo a valanga a basso guadagno
+  definition: "Un sensore al silicio sottile dotato di uno strato di guadagno che amplifica il segnale di 10–30 volte, permettendo di misurare il tempo di arrivo delle particelle con precisione di decine di picosecondi."
+topics: [semiconductor-detectors, detectors]
+reviewed: false

@@ -1,0 +1,13 @@
+id: transition-edge-sensor
+abbr: TES
+ko:
+  term: 전이단 센서
+  definition: 초전도체가 일반 도체로 바뀌는 경계 온도에 정밀하게 맞춰 둔 극저온 온도계다. 입자나 광자 하나가 남긴 미세한 열에도 전기 저항이 크게 변해 아주 작은 에너지를 잴 수 있다.
+en:
+  term: transition-edge sensor
+  definition: "A cryogenic thermometer held right on the sharp boundary between superconducting and normal states, where even the tiny heat from a single photon or nuclear recoil produces a large jump in resistance."
+it:
+  term: sensore a bordo di transizione
+  definition: "Un termometro criogenico mantenuto sul confine netto tra stato superconduttore e stato normale, dove anche il minuscolo calore di un singolo fotone o di un rinculo nucleare provoca un grande salto di resistenza."
+topics: [science-to-technology, dark-matter]
+reviewed: false

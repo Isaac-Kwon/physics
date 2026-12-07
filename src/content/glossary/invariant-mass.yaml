@@ -1,0 +1,12 @@
+id: invariant-mass
+ko:
+  term: 불변 질량
+  definition: "붕괴로 나온 입자들의 에너지와 운동량을 상대론적으로 합해 계산한 원래 입자의 질량이다. 어떤 기준계에서 재어도 값이 같아, 수명이 짧은 입자를 발견하는 핵심 도구가 된다."
+en:
+  term: invariant mass
+  definition: "The mass of a short-lived parent particle reconstructed from the energies and momenta of its decay products. Because it is the same in every reference frame, a new particle shows up as a peak in its distribution."
+it:
+  term: massa invariante
+  definition: "La massa di una particella instabile ricostruita a partire dalle energie e dalle quantità di moto dei suoi prodotti di decadimento. Poiché è uguale in ogni sistema di riferimento, una nuova particella appare come un picco nella sua distribuzione."
+topics: [observation, signal-to-data]
+reviewed: false

@@ -19,7 +19,7 @@ links:
     related: true
     reason:
       en: Silicon CCDs count single electrons to hunt for light dark matter.
-      ko: 실리콘 CCD 로 전자 하나를 세어 가벼운 암흑물질을 찾는다.
+      ko: 실리콘 CCD로 전자 하나를 세어 가벼운 암흑물질을 찾는다.
       it: I CCD al silicio contano singoli elettroni per cercare la materia oscura leggera.
   - id: dm-tpc-to-det-measurement
     from: dark-matter#direct-detection
@@ -27,7 +27,7 @@ links:
     related: true
     reason:
       en: A xenon TPC is built from scintillation, drift and photosensors.
-      ko: 제논 TPC 는 섬광, 전자 표류, 광센서로 이루어진다.
+      ko: 제논 TPC는 섬광, 전자 표류, 광센서로 이루어진다.
       it: Una TPC a xeno combina scintillazione, deriva e fotosensori.
   - id: dm-fog-to-nu-cevns
     from: dark-matter#frontier
@@ -84,7 +84,7 @@ links:
     related: true
     reason:
       en: Silicon pixel trackers sit closest to the collision.
-      ko: 충돌 지점에 가장 가까이 있는 실리콘 픽셀 트래커.
+      ko: 충돌 지점에 가장 가까이 있는 실리콘 픽셀 궤적 검출기.
       it: I tracciatori a pixel di silicio sono i più vicini alla collisione.
   - id: hi-pid-to-det-interactions
     from: heavy-ion#detection
@@ -100,7 +100,7 @@ links:
     related: true
     reason:
       en: The same cosmological story, told from the other end.
-      ko: 같은 우주론 이야기의 다른 끝.
+      ko: 같은 우주론 이야기를 반대쪽 끝에서 본다.
       it: La stessa storia cosmologica, vista dall'altro capo.
   - id: sc-mip-to-det-interactions
     from: semiconductor-detectors#intuition
@@ -124,7 +124,7 @@ links:
     related: true
     reason:
       en: Skipper CCDs as dark-matter detectors.
-      ko: 암흑물질 검출기로 쓰이는 Skipper CCD.
+      ko: 암흑물질 검출기로 쓰이는 스키퍼 CCD.
       it: I CCD Skipper come rivelatori di materia oscura.
   - id: sc-its3-to-hi-detection
     from: semiconductor-detectors#case-its3
@@ -213,7 +213,7 @@ links:
     related: true
     reason:
       en: Continuous readout and track reconstruction in ALICE.
-      ko: ALICE 의 연속 읽기와 궤적 재구성.
+      ko: ALICE의 연속 읽기와 궤적 재구성.
       it: Lettura continua e ricostruzione delle tracce in ALICE.
   - id: sc-zoo-to-sig-pulse
     from: semiconductor-detectors#zoo
